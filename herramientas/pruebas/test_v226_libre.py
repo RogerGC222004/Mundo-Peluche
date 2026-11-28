@@ -2,7 +2,7 @@
 # teletransportador, catapulta, molino, piano de piso, caja sorpresa con pollito, saco de boxeo y máquina de burbujas
 # (tamaño, forma y color; la gigante te mete adentro y te eleva; sales con «Reventar burbuja» o «Tirarse»).
 # v227: los 13 rehechos con más detalle y menos piezas; la cuerda de la campana suena; columna de luz del teletransportador;
-# quitar cosas ya juntadas para dibujar no truena.
+# quitar cosas ya juntadas para dibujar no truena. (v279: se dan hasta 80 cuadros para que se junten: con la isla grande la vuelta de juntar tarda unos cuadros más)
 import asyncio, json
 from playwright.async_api import async_playwright
 REAL=open('threerepo/build/three.min.js').read()
@@ -78,7 +78,7 @@ async def m():
     ok(not r[0] and r[1] and not r[2], 'v227: la cuerda de la campana suena al pasar debajo (una vez) %s'%r[:3])
     ok(r[3]<r[4] and r[5] and r[6]==0 and r[7]<=.25, 'v227: el teletransportador tiene su columna de luz (más fuerte con pareja, del color de la pareja, sin sombra) y se sigue pisando bajito %s'%r[3:])
     r=await ev("""(async()=>{ __CLR(); const L=['canasta','porteria','campana','banda','tele','tele','catapulta','molino','piano','sorpresa','burbujas','saco']; L.forEach((id,i)=>__ST(id,(i%4-1.5)*4.5,5+Math.floor(i/4)*4.5,2)); player.pos.set(FREE.X,FREE.Y+.05,FREE.Z); __S(4);
-      let inB=0; for(let i=0;i<40 && !inB;i++){ capLast=-1e9; frame(); await new Promise(r=>setTimeout(r,400)); for(const o of FREE.objs) o.root.traverse(m=>{ const q=BATCH.recs.get(m); if(q && q.batch) inB++; }); } let err=''; try{ __CLR(); }catch(e){ err=String(e); } return [inB, err, FREE.objs.length]; })()""")
+      let inB=0; for(let i=0;i<80 && !inB;i++){ capLast=-1e9; frame(); await new Promise(r=>setTimeout(r,400)); for(const o of FREE.objs) o.root.traverse(m=>{ const q=BATCH.recs.get(m); if(q && q.batch) inB++; }); } let err=''; try{ __CLR(); }catch(e){ err=String(e); } return [inB, err, FREE.objs.length]; })()""")
     ok(r[0]>0 and not r[1] and r[2]==0, 'v227: quitar todo después de un rato (con piezas ya juntadas para dibujar) no truena %s'%r)
     ok(not errs,'sin errores %s'%errs[:3]); await ctx.close(); await b.close()
 asyncio.run(m())
