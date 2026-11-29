@@ -21,6 +21,9 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Manitas animadas en la guía (solo táctil): palanca, Saltar, botón del mapa, botón dorado + pellizcar, placa del minijuego.
 - Logros: «1 vez», «1 mascota», etc. Prueba nueva: test_v280_bienvenida.py (16 revisiones).
 
+## Ideas para después
+- Campo de fútbol y campo de béisbol con partidos completos (Tú solo, CPU y Jugadores). Faltan decisiones de Roger: lugar y formato de cada uno.
+
 ## Abierto / en pausa
 - Botón de salto «a veces no responde»: Roger lo dejó así. Idea anotada: área de toque más grande + registro de toques.
 
