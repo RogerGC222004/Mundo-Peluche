@@ -33,6 +33,8 @@ async def m():
       await ev("show('pause'); 1")
       hid=await ev("ui('guia').hidden")
       await ev("show('play'); 1")
+      gh=await ev("!GH.el || GH.el.hidden")
+      ok(gh, 'en computadora (sin pantalla táctil) no salen las manitas, solo el texto')
       ok(s1==1 and s2==2 and s3==3 and hid, 'la guía avanza al caminar, saltar y viajar con el mapa, y se esconde en la pausa (%s, %s, %s, %s)'%(s1,s2,s3,hid))
       await ev("document.querySelector('#guia .guia-x').click(); 1")
       r=json.loads(await ev("JSON.stringify({s:GUIA.s, ls:localStorage.getItem('mundoPelucheGuia')})"))
