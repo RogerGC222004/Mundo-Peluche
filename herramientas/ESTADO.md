@@ -12,6 +12,11 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción (~5 dic). Faltan enlaces de dos creadores.
 - Cuestionario de acceso a producción en Play (~5 dic).
 
+## Siguiente versión (280) — por decidir con Roger
+- Aprobada: línea guía en el piso con flechitas hacia la placa de un minijuego cuando el jugador da vueltas cerca sin entrar (solo hasta jugarlo una vez).
+- Del reporte «primeros 10 minutos» (Roger escoge): guía corta al empezar, cámara detrás del letrero al quedar fuera en Papa caliente, mapa más claro, palabra junto al botón del robot, regalo de bienvenida, textos de logros («1 veces»).
+- Pregunta abierta: ¿la noche (15 de 30 min) está bien así para jugadores nuevos?
+
 ## Abierto / en pausa
 - Botón de salto «a veces no responde»: Roger lo dejó así. Idea anotada: área de toque más grande + registro de toques.
 
