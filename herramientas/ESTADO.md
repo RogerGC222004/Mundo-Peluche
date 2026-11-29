@@ -19,7 +19,8 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Papa caliente: al quedar fuera miras desde la entrada y el letrero se movió atrás (ya no tapa).
 - Mapa: «Toca un botón dorado para viajar», «Cerrar mapa», se cierra solo al viajar. Misiones del día también en la pausa.
 - Manitas animadas en la guía (solo táctil): palanca, Saltar, botón del mapa, botón dorado + pellizcar, placa del minijuego.
-- Logros: «1 vez», «1 mascota», etc. Prueba nueva: test_v280_bienvenida.py (16 revisiones).
+- Logros: «1 vez», «1 mascota», etc. Prueba nueva: test_v280_bienvenida.py (17 revisiones).
+- Memoria: mergeStatic con índice, listas de copias (icull) solo con las de cerca (icCap), carteles de minijuegos chiquitos hasta pintarse. Memoria JS 388→341 MB, lienzos 98→57 MB, menos en la tarjeta de video. Imagen igual.
 
 ## Ideas para después
 - Campo de fútbol y campo de béisbol con partidos completos (Tú solo, CPU y Jugadores). Faltan decisiones de Roger: lugar y formato de cada uno.

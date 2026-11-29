@@ -9837,6 +9837,14 @@ let FAR_OFF=false;   // en el Modo libre no se pintan las montañas lejanas de l
 function icullAdd(m,X,Y,Z,R,NR){ const N=m.count, f=m.geometry.boundingSphere;
   const rec={m, N, M:m.instanceMatrix.array.slice(0,N*16), C:null, X, Y, Z, R, NR:NR||null, idx:new Int32Array(N), n:-1, bs:new THREE.Sphere(), full:f?f.clone():null, grabbed:false, dirty:true, L:undefined};
   m.userData.ic=rec; ICULL.L.push(rec); ICULL.dirty=true; return rec; }
+// v280: la lista que va a la tarjeta de video solo necesita las copias que se dibujan (las de cerca), no todas: la copia completa ya está en rec.M (y los colores en rec.C).
+// La primera vez que se acomodan se achica, y crece cuando hace falta (antes cada grupo guardaba dos veces todas sus copias: unos 20 MB de más, y otro tanto en la tarjeta de video).
+function icCap(r,n){ const m=r.m, N=r.N, IM=m.instanceMatrix, have=IM.array.length/16; let cap;
+  if(!r.capd){ r.capd=true; cap=Math.min(N,Math.max(64,n+64)); if(cap>=have) return; }
+  else { if(have>=n) return; cap=Math.min(N,Math.max(n+64,Math.ceil(have*1.5))); }
+  m.dispatchEvent({type:'dispose'});   /* (three.js suelta de la tarjeta de video las listas viejas) */
+  const a=new Float32Array(cap*16); a.set(IM.array.subarray(0,Math.min(IM.array.length,cap*16))); const u=IM.usage; m.instanceMatrix=new THREE.InstancedBufferAttribute(a,16); m.instanceMatrix.setUsage(u);
+  if(m.instanceColor){ const IC=m.instanceColor, c=new Float32Array(cap*3).fill(1); c.set(IC.array.subarray(0,Math.min(IC.array.length,cap*3))); const cu=IC.usage; m.instanceColor=new THREE.InstancedBufferAttribute(c,3); m.instanceColor.setUsage(cu); } }
 // un grupo hecho a mano, con sus copias ya puestas (los bombones de los portales…)
 function icullAddMesh(m){ m.updateMatrixWorld(true); const N=m.count, a=m.instanceMatrix.array, w=m.matrixWorld, ws=w.getMaxScaleOnAxis();
   m.geometry=shareGeo(m.geometry); const g=m.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); const gx=g.boundingSphere.radius+g.boundingSphere.center.length();
@@ -9868,7 +9876,7 @@ function icullApply(r,cx,cy,cz,R0){ const m=r.m, N=r.N;
     if(!same) for(let k=0;k<n;k++) idx[k]=B[k]; }
   const nm=ns+nv; r.ns=sh?ns:-1;   // cuántas hacen sombra (-1: todas las que se dibujan)
   if(same && n===r.n){ if(r.nm!==nm){ r.nm=nm; m.count=nm; if(r.hideEmpty) m.visible=nm>0; } return; } r.n=n; r.nm=nm; r.dirty=false;   // r.n: todas las cercanas; r.nm: las que se mandan a dibujar
-  const a=m.instanceMatrix.array, M=r.M; let x0=1e9, y0=1e9, z0=1e9, x1=-1e9, y1=-1e9, z1=-1e9, rm=0;
+  icCap(r,n); const a=m.instanceMatrix.array, M=r.M; let x0=1e9, y0=1e9, z0=1e9, x1=-1e9, y1=-1e9, z1=-1e9, rm=0;
   for(let k=0;k<n;k++){ const i=idx[k], s=i*16, d=k*16; for(let q=0;q<16;q++) a[d+q]=M[s+q];
     const x=r.X[i], y=r.Y[i], z=r.Z[i]; if(x<x0) x0=x; if(x>x1) x1=x; if(y<y0) y0=y; if(y>y1) y1=y; if(z<z0) z0=z; if(z>z1) z1=z; if(r.R[i]>rm) rm=r.R[i]; }
   const IM=m.instanceMatrix; IM.needsUpdate=true; IM.updateRange.offset=0; IM.updateRange.count=Math.max(16,n*16);
@@ -17142,7 +17150,7 @@ function mergeStatic(parent){
     if(!o.isMesh) return;
     o.updateMatrix();
     const src=o.geometry===sphereG?(slimFor(Math.max(o.scale.x,o.scale.y,o.scale.z)*ps)||sphereG):o.geometry;   // v200
-    const g=(src.index ? src.toNonIndexed() : src.clone()); g.applyMatrix4(o.matrix);
+    const g=src.clone(); g.applyMatrix4(o.matrix);   // v280: se queda con su índice (antes se repetía cada punto en cada triángulo: ~2.5 veces más memoria)
     const k=o.material.uuid; if(!groups.has(k)) groups.set(k,{mat:o.material, geos:[], sig:[]}); groups.get(k).geos.push(g);
     { const e=o.matrix.elements, S=groups.get(k).sig; S.push(src.uuid); for(let i=0;i<16;i++) S.push(Math.round(e[i]*1e5)); }   // v200: la receta (qué forma y dónde) para saber si ya se hizo una igual
     parent.remove(o);
@@ -17155,6 +17163,9 @@ function mergeStatic(parent){
       geos.forEach(g=>{ const a=g.attributes[name], n=g.attributes.position.count; if(a) arr.set(a.array.subarray(0,n*size), off); off+=n*size; });
       out.setAttribute(name, new THREE.BufferAttribute(arr,size));
     });
+    { const nv=geos.reduce((n,g)=>n+g.attributes.position.count,0), ni=geos.reduce((n,g)=>n+(g.index?g.index.count:g.attributes.position.count),0), ix=nv>65535?new Uint32Array(ni):new Uint16Array(ni); let vo=0, io=0;   // v280: los mismos triángulos, con índice
+      geos.forEach(g=>{ const n=g.attributes.position.count; if(g.index){ const ia=g.index.array, c=g.index.count; for(let i=0;i<c;i++) ix[io+i]=ia[i]+vo; io+=c; } else { for(let i=0;i<n;i++) ix[io+i]=vo+i; io+=n; } vo+=n; });
+      out.setIndex(new THREE.BufferAttribute(ix,1)); }
     geos.forEach(g=>g.dispose());
     parent.add(new THREE.Mesh(out,mat));
   });
@@ -26820,9 +26831,10 @@ const HOWTO=(()=>{ const F='Sniglet, Nunito, sans-serif', W=512, H=512;
     return PAPER[k]=c; }
   function warm(){ paper('¿Cómo se juega?'); paper('Instrucciones'); }
   // un cartel: banda de color arriba, y abajo el dibujo o la lista de indicaciones
-  function board(kind,col,draw){ const c=document.createElement('canvas'); c.width=W; c.height=H; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4;
-    { const q=c.getContext('2d'); q.fillStyle='#fff6e3'; q.fillRect(0,0,W,H); q.fillStyle=col; q.fillRect(0,0,W,70); }   // v200: de lejos, papel con su banda de color; el dibujo se pinta al acercarte
-    const paint=()=>{ const q=c.getContext('2d'); q.setTransform(1,0,0,1,0,0); q.drawImage(paper(kind),0,0);   // v228: el papel de fieltro se pinta una sola vez y se copia (antes se volvía a pintar en cada cartel: 100+ ms de tirón al llegar a un minijuego)
+  function board(kind,col,draw){ let c=document.createElement('canvas'); c.width=c.height=64; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4;
+    { const q=c.getContext('2d'); q.fillStyle='#fff6e3'; q.fillRect(0,0,64,64); q.fillStyle=col; q.fillRect(0,0,64,64*70/H); }   // v200: de lejos, papel con su banda de color; el dibujo se pinta al acercarte
+    // v280: mientras no se pinta, el cartel es un dibujo chiquito (de lejos se ve igual); el grande se hace al pintarlo (unos 2 MB menos por cada cartel que no has visto de cerca)
+    const paint=()=>{ if(c.width!==W){ c=document.createElement('canvas'); c.width=W; c.height=H; t.image=c; } const q=c.getContext('2d'); q.setTransform(1,0,0,1,0,0); q.drawImage(paper(kind),0,0);   // v228: el papel de fieltro se pinta una sola vez y se copia (antes se volvía a pintar en cada cartel: 100+ ms de tirón al llegar a un minijuego)
       q.fillStyle=col; q.fillRect(0,0,W,70); label(q,kind,W/2,38,34,'#ffffff');
       try{ TK.stitch(q,[[12,12],[W-12,12],[W-12,H-12],[12,H-12],[12,12]],{dash:18,gap:12,lw:7,col,shadow:'rgba(0,0,0,.22)',hole:'rgba(0,0,0,.25)'}); }catch(e){}
       draw(q); t.needsUpdate=true; };

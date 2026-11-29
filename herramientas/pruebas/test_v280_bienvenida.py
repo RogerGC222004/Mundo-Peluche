@@ -78,6 +78,13 @@ async def m():
       r=await ev("LOGROS.map(L=>lgPl(L[4].replace('{n}',lgFmtN(L[2],L[3][0])),L[3][0])).join(' | ')")
       bad=[x for x in ['1 veces','1 mascotas','1 planetas','1 minijuegos','1 criaturas','1 misiones'] if x in r]
       ok(not bad and 'Mejora tu pico 1 vez' in r and 'Ten 1 mascota' in r and 'Rebota 20 veces' in r, 'los logros dicen «1 vez», «1 mascota»… (y «20 veces» sigue igual) %s'%bad)
+      r=json.loads(await ev("""(()=>{ let sin=0, con=0; scene.traverse(o=>{ if(o.isMesh && !o.isInstancedMesh && o.geometry && o.geometry.attributes.position && o.geometry.attributes.position.count>3000){ if(o.geometry.index) con++; else sin++; } });
+        let N=0, cap=0; for(const r of ICULL.L){ if(r.n<0) continue; N+=r.N; cap+=r.m.instanceMatrix.array.length/16; }
+        const ok=ICULL.L.every(r=>r.n<0 || r.m.instanceMatrix.array.length/16>=Math.max(r.n,r.m.count));
+        const chicos=HOWTO.get('plat').concat(HOWTO.get('papa')).filter(t=>!t.__done).map(t=>t.image.width);
+        return JSON.stringify({sinIndice:sin, conIndice:con, copias:N, lugar:cap, alcanza:ok, carteles:chicos}); })()"""))
+      ok(r['sinIndice']*50<=r['conIndice'] and r['lugar']<r['copias']*.5 and r['alcanza'] and all(w==64 for w in r['carteles']),
+         'memoria: las piezas grandes usan índice, las listas de copias solo guardan las de cerca (y alcanzan) y los carteles lejanos son chiquitos %s'%r)
       await ev("I18N.set('en'); 1")
       r=await ev("['Mejora tu pico 1 vez','Ten 1 mascota','Sube 1 vez a un globo','Toca a alguien para pasarla','Cerrar mapa'].map(t=>txl(t)).join(' | ')")
       ok('once' in r and 'Have 1 pet' in r and 'Touch someone' in r and 'Close map' in r, 'en inglés también: %s'%r)
