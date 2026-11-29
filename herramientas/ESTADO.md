@@ -4,23 +4,16 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## Última versión publicada
-- **v279** (28 nov 2026): web (main 6dd727b), artifact y app-v279 (.aab firmado).
-- En Play: Roger sube la 279 directo (la 277 ya estaba aprobada). Notas combinadas 278+279.
-- Siguiente número: **280**. Borrador = main (no hay nada sin publicar).
+- **v280** (29 nov 2026): web, artifact (1795970729-88da) y app-v280 (.aab). Lista completa: 121 pruebas, todas bien.
+- En Play: Roger sube la 280 (notas incluidas en la conversación).
+- Siguiente número: **281**.
 
 ## Esperando a Roger
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción (~5 dic). Faltan enlaces de dos creadores.
 - Cuestionario de acceso a producción en Play (~5 dic).
 
-## En borrador (280, sin publicar)
-- Guía cortita para jugadores nuevos (4 pasos) + regalo de bienvenida de 100 monedas (solo jugadores nuevos).
-- Línea guía con flechitas hacia la placa de un minijuego (5 s brilla la placa, 15 s sale la línea; solo hasta jugarlo una vez).
-- Botón «Jugar contra la CPU» con dibujo de control de juego; minijuegos dicen qué hacer al prepararse; la papa dice «toca a alguien».
-- Papa caliente: al quedar fuera miras desde la entrada y el letrero se movió atrás (ya no tapa).
-- Mapa: «Toca un botón dorado para viajar», «Cerrar mapa», se cierra solo al viajar. Misiones del día también en la pausa.
-- Manitas animadas en la guía (solo táctil): palanca, Saltar, botón del mapa, botón dorado + pellizcar, placa del minijuego.
-- Logros: «1 vez», «1 mascota», etc. Prueba nueva: test_v280_bienvenida.py (17 revisiones).
-- Memoria: mergeStatic con índice, listas de copias (icull) solo con las de cerca (icCap), carteles de minijuegos chiquitos hasta pintarse. Memoria JS 388→341 MB, lienzos 98→57 MB, menos en la tarjeta de video. Imagen igual.
+## Lo que trajo la 280
+- Guía de bienvenida con manitas + 100 monedas (solo nuevos), línea guía a minijuegos, botón de jugar con control, minijuegos dicen qué hacer, papa caliente con vista libre, mapa más claro, misiones en la pausa, textos de logros, menos memoria (JS 391→343 MB).
 
 ## Ideas para después
 - Campo de fútbol y campo de béisbol con partidos completos (Tú solo, CPU y Jugadores). Faltan decisiones de Roger: lugar y formato de cada uno.
