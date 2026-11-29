@@ -12,10 +12,13 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción (~5 dic). Faltan enlaces de dos creadores.
 - Cuestionario de acceso a producción en Play (~5 dic).
 
-## Siguiente versión (280) — por decidir con Roger
-- Aprobada: línea guía en el piso con flechitas hacia la placa de un minijuego cuando el jugador da vueltas cerca sin entrar (solo hasta jugarlo una vez).
-- Del reporte «primeros 10 minutos» (Roger escoge): guía corta al empezar, cámara detrás del letrero al quedar fuera en Papa caliente, mapa más claro, palabra junto al botón del robot, regalo de bienvenida, textos de logros («1 veces»).
-- Pregunta abierta: ¿la noche (15 de 30 min) está bien así para jugadores nuevos?
+## En borrador (280, sin publicar)
+- Guía cortita para jugadores nuevos (4 pasos) + regalo de bienvenida de 100 monedas (solo jugadores nuevos).
+- Línea guía con flechitas hacia la placa de un minijuego (5 s brilla la placa, 15 s sale la línea; solo hasta jugarlo una vez).
+- Botón «Jugar contra la CPU» con dibujo de control de juego; minijuegos dicen qué hacer al prepararse; la papa dice «toca a alguien».
+- Papa caliente: al quedar fuera miras desde la entrada y el letrero se movió atrás (ya no tapa).
+- Mapa: «Toca un botón dorado para viajar», «Cerrar mapa», se cierra solo al viajar. Misiones del día también en la pausa.
+- Logros: «1 vez», «1 mascota», etc. Prueba nueva: test_v280_bienvenida.py (15 revisiones).
 
 ## Abierto / en pausa
 - Botón de salto «a veces no responde»: Roger lo dejó así. Idea anotada: área de toque más grande + registro de toques.
