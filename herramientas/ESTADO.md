@@ -19,6 +19,8 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
   Modo «solo estadio»: con la cámara adentro y abajo de la barda, al dibujar solo van lo que está en el estadio, luces, cielo y lo que se mueve cerca (stadSoloRender cambia scene.children solo durante el dibujo). Medido: 232 mil → 84 mil triángulos, 63 → 40 dibujos. Prueba test_v281_estadio.py.
 - Luz de estadio (stadLightTick, después de updateSky): de noche y con la cámara adentro sube la luz general, la luz de la luna baja casi derecho (sombra de verdad cortita) y cada peluche y lo de STAD.shadowExtra (el balón) lleva 4 sombritas suaves, una por torre, en un solo dibujo. Desde afuera el estadio brilla un poco.
 - Túnel: cortinas oscuras (S.curI donde empieza el techo, S.curO en la salida). El modo solo empieza al salir del túnel techado, así el cambio nunca se ve. El primer dibujo con modo solo es completo (SOLO.warm).
+- Parte 4 paso 1 hecho: balón (FB, fbTick en update) con física, red en caja, postes, gol cuenta en el marcador; botones en diamante #tball (Pase/Pase largo/Tiro/Correr; sin balón Presionar/Cambiar/Barrida/Correr; teclado J/U/K/Shift), regate con doble toque, cabezazo automático. Por ahora el balón es local (práctica libre). Prueba test_v281_futbol.py.
+- Decidido para el partido: 2 tiempos de 10 min, medio tiempo corto con cambio de lado, entrar/salir a media partida (CPU reemplaza), pausa solo vs CPU, botón «Tapar» (rojo, en tu área chica sin balón: deslizar desde el botón = lanzarse; tocar = agacharse).
 - Siguen: parte 4 fútbol 11 vs 11 con CPU (2 tiempos ~4 min), parte 5 con amigos y pruebas. Béisbol (3/6/9 entradas) en la 282.
 
 ## Lo que trajo la 280
