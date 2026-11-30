@@ -14596,7 +14596,7 @@ function makePlush(colorIdx){
 const SPL={G:new Map(), mat:null, eye:null, L:31, list:[]};
 const splWant=r=>!!(settings.simpleOthers || ULTRA);
 function splPieces(r){ const u=r.obj.userData, out=[]; const add=(m,kind)=>{ if(m && m.isMesh) out.push([m,kind]); };
-  add(u.body,'b'); (u.eyes||[]).forEach(e=>add(e,'e'));   /* (el cuerpo, con la forma ligera del peluche de lejos) */
+  add(u.body,'b'); add(u.crease,'m'); (u.eyes||[]).forEach(e=>add(e,'e'));   /* (el cuerpo, con la forma ligera del peluche de lejos) */
   (u.arms||[]).forEach(a=>{ add(a.children.find(c=>c.isMesh),'p'); add(a.userData.low,'p'); });
   (u.legs||[]).forEach(l=>{ add(l.children.find(c=>c.isMesh && c.material!==tagMat),'p'); add(l.userData.low,'p'); add(l.userData.foot,'p'); });
   return out; }
@@ -14606,21 +14606,21 @@ function splSet(r,on){ if(!!r.spl===on) return; r.spl=on;
   else { r.splP=null; applyOutfit(r.obj,r.ou||{}); splLayer(r,false); } }
 function splGroup(geo,kind){ const k=geo.uuid+kind; let G=SPL.G.get(k); if(G) return G;
   if(!SPL.mat){ SPL.mat=felt('#ffffff','rgba(40,40,20,.16)'); SPL.eye=new THREE.MeshStandardMaterial({color:0x111111, roughness:.6}); }
-  const cap=16, im=new THREE.InstancedMesh(geo,kind==='e'?SPL.eye:SPL.mat,cap); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.count=0; im.frustumCulled=false; im.castShadow=kind!=='e'; im.receiveShadow=true; im.userData.noBatch=true; im.userData.noCol=true;
-  if(kind!=='e') im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);
+  const cap=16, im=new THREE.InstancedMesh(geo,kind==='e'?SPL.eye:kind==='m'?FJ_CREASE_MAT:SPL.mat,cap); if(kind==='m') im.renderOrder=2; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.count=0; im.frustumCulled=false; im.castShadow=kind!=='e'&&kind!=='m'; im.receiveShadow=kind!=='m'; im.userData.noBatch=true; im.userData.noCol=true;
+  if(kind!=='e'&&kind!=='m') im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);
   scene.add(im); G={im,cap,n:0,kind}; SPL.G.set(k,G); return G; }
 function splGrow(G,n){ if(n<=G.cap) return; const cap=Math.max(n,G.cap*2), im=G.im; im.dispatchEvent({type:'dispose'});
   const a=new Float32Array(cap*16); a.set(im.instanceMatrix.array); im.instanceMatrix=new THREE.InstancedBufferAttribute(a,16); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   if(im.instanceColor){ const c=new Float32Array(cap*3); c.set(im.instanceColor.array); im.instanceColor=new THREE.InstancedBufferAttribute(c,3); } G.cap=cap; }
 const splShown=(m,root)=>{ for(let o=m;o;o=o.parent){ if(!o.visible) return false; if(o===root) return true; } return false; };
-const SPL_C=new THREE.Color();
+const SPL_C=new THREE.Color(), SPL_M=new THREE.Matrix4(), SPL_T=new THREE.Matrix4().makeTranslation(0,0,.012);   /* (la boquita, un poquito hacia afuera: el cuerpo ligero no tiene el hundidito) */
 function splTick(){ let any=false;
   for(const r of mp.remotes.values()){ const w=splWant(r); if(w!==!!r.spl) splSet(r,w); if(r.spl) any=true; }
   if(!any && !SPL.G.size) return;
   for(const G of SPL.G.values()) G.n=0;
   if(any) for(const r of mp.remotes.values()){ if(!r.spl || !r.splP) continue; const root=r.obj; if(!root.parent || !root.visible) continue; root.updateMatrixWorld(true);
     if(!r.splC) r.splC=(r.obj.userData.body && r.obj.userData.body.material && r.obj.userData.body.material.color) ? r.obj.userData.body.material.color.clone() : new THREE.Color(PLUSH_COLORS[r.color|0].hex);
-    for(const [m,kind] of r.splP){ if(!splShown(m,root)) continue; const G=splGroup(kind==='b'?fjBodyGeoLo():m.geometry,kind); splGrow(G,G.n+1); m.matrixWorld.toArray(G.im.instanceMatrix.array,G.n*16); if(G.im.instanceColor) r.splC.toArray(G.im.instanceColor.array,G.n*3); G.n++; } }
+    for(const [m,kind] of r.splP){ if(!splShown(m,root)) continue; const G=splGroup(kind==='b'?fjBodyGeoLo():m.geometry,kind); splGrow(G,G.n+1); if(kind==='m'){ SPL_M.copy(m.parent.matrixWorld).multiply(SPL_T).multiply(m.matrix).toArray(G.im.instanceMatrix.array,G.n*16); } else m.matrixWorld.toArray(G.im.instanceMatrix.array,G.n*16); if(G.im.instanceColor) r.splC.toArray(G.im.instanceColor.array,G.n*3); G.n++; } }
   for(const G of SPL.G.values()){ const im=G.im; im.count=G.n; im.visible=G.n>0; if(G.n){ im.instanceMatrix.updateRange.offset=0; im.instanceMatrix.updateRange.count=G.n*16; im.instanceMatrix.needsUpdate=true; if(im.instanceColor){ im.instanceColor.updateRange.offset=0; im.instanceColor.updateRange.count=G.n*3; im.instanceColor.needsUpdate=true; } } } }
 // Perfil del jugador (apodo y color), guardado en este navegador
 let profile={name:'', color:0};
