@@ -37239,12 +37239,13 @@ function stadClampCam(target,want){ const S=STAD; if(!S.ready) return; const ax=
 // ---- modo «solo estadio»: con la cámara adentro (y abajo de la barda) se dibuja solo lo que está en el estadio ----
 const SOLO={ep:0, src:null, n:-1, first:null, last:null, stat:[], groups:[], keep:[], t:0, R:0};
 function stadInside(){ const S=STAD, c=camera.position; if(!S.ready || state!=='play' || SP.on || settings.noSolo) return false;
+  if(Math.abs(c.x-S.x)<S.TW+.5 && (c.z-S.z)*S.TS>S.zI-.3 && c.y<S.h+S.TH+.3) return false;   // dentro del túnel techado todavía se ve la isla (el cambio pasa en lo oscuro)
   return Math.abs(c.x-S.x)<S.IX+S.WALL-.2 && Math.abs(c.z-S.z)<S.IZ+S.WALL-.2 && c.y<S.h+S.N*S.RS+S.RIMH-.3 && c.y>S.h-3; }
 const _soloS=new THREE.Sphere();
 function soloNear(o){ const S=STAD; let x, z, r;
   if(o.isGroup || o.type==='Object3D'){ x=o.position.x; z=o.position.z; r=0; }
   else { const g=o.geometry; if(!g) return true; if(o.isInstancedMesh && !o.frustumCulled) return false;   // (las de cosas regadas por toda la isla)
-    if(!g.boundingSphere) g.computeBoundingSphere(); _soloS.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); x=_soloS.center.x; z=_soloS.center.z; r=_soloS.radius; if(r>600) return o===skyDome; }   // (el mar y el suelo lejano no se ven desde adentro)
+    if(!g.boundingSphere) g.computeBoundingSphere(); if(o.matrixWorldNeedsUpdate) o.updateMatrixWorld(); _soloS.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); x=_soloS.center.x; z=_soloS.center.z; r=_soloS.radius; if(r>600) return o===skyDome; }   // (el mar y el suelo lejano no se ven desde adentro)
   const dx=Math.max(0,Math.abs(x-S.x)-S.OX-12), dz=Math.max(0,Math.abs(z-S.z)-S.OZ-12); return dx*dx+dz*dz<=r*r; }
 function stadSoloKeep(){ const ch=scene.children, n=performance.now();
   if(ch!==SOLO.src || ch.length!==SOLO.n || ch[0]!==SOLO.first || ch[ch.length-1]!==SOLO.last || n-SOLO.t>2500){
@@ -37253,7 +37254,8 @@ function stadSoloKeep(){ const ch=scene.children, n=performance.now();
       if(o.isGroup || o.type==='Object3D'){ SOLO.groups.push(o); continue; }
       const u=o.userData; if(u.__soE!==SOLO.ep){ u.__soE=SOLO.ep; u.__soK=soloNear(o); } if(u.__soK) SOLO.stat.push(o); } }
   const K=SOLO.keep; K.length=0; for(const o of SOLO.stat) K.push(o); for(const o of SOLO.groups) if(soloNear(o)) K.push(o); return K; }
-function stadSoloRender(fn){ if(!STAD.solo){ fn(); return; } const orig=scene.children; let keep; try{ keep=stadSoloKeep(); }catch(e){ fn(); return; }
+// (la primera vez se hace un dibujo completo: así todo queda acomodado)
+function stadSoloRender(fn){ if(!STAD.solo || !SOLO.warm){ SOLO.warm=true; fn(); return; } const orig=scene.children; let keep; try{ keep=stadSoloKeep(); }catch(e){ fn(); return; }
   scene.children=keep; try{ fn(); } finally { scene.children=orig; } }
 function stadSoloTick(){ const was=STAD.solo; STAD.solo=stadInside(); if(STAD.solo && !was){ SOLO.ep++; SOLO.src=null; } }
 // ---- el marcador (lo usa también el partido) ----
@@ -37347,6 +37349,11 @@ function stadBoard(){ const F=STAD_FX, g=F.cv&&F.cv.getContext('2d'); if(!g) ret
     box(A,x-.9,x+.2,y0,y1,-hz,hz,'#3a3f55'); qX(GL,x+.22,-hz+.4,hz-.4,y0+.4,y1-.4,'#ffffff',1,[[ .75,1-256/512],[0,1-256/512],[0,1],[.75,1]]); }
   // letrero de la entrada (arriba del túnel, por fuera)
   { const zz=TS*(OZ+.06), y0=h+TH+.5, y1=y0+3.4, hw=6.8; quad(GL,[[-hw,y0,zz],[hw,y0,zz],[hw,y1,zz],[-hw,y1,zz]],'#ffffff',[0,0,TS],TS>0?[[0,1-448/512],[.75,1-448/512],[.75,1-256/512],[0,1-256/512]]:[[.75,1-448/512],[0,1-448/512],[0,1-256/512],[.75,1-256/512]]); }
+  // ---- cortinas oscuras del túnel: I (donde empieza el techo, tapa la cancha vista desde afuera) y O (en la salida, tapa la isla vista desde adentro) ----
+  S.zI=IZ+KC+1; S.towers=[]; for(const sx of [-1,1]) for(const sz of [-1,1]) S.towers.push([sx*(OX-1.2), RIM+12.6, sz*(OZ-1.2)]);
+  { const cur=zs=>{ const g=new THREE.BufferGeometry(), P=[]; for(const z of zs){ const zz=TS*z; P.push(-TW,h,zz, TW,h,zz, TW,h+TH,zz, -TW,h,zz, TW,h+TH,zz, -TW,h+TH,zz); } g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.computeBoundingSphere();
+      const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#07080c', transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide, fog:false})); m.position.set(S.x,0,S.z); m.userData.noCol=true; m.userData.noBatch=true; m.userData.solo=true; m.renderOrder=3; m.visible=false; m.matrixAutoUpdate=false; m.updateMatrix(); scene.add(m); return m; };
+    S.curI=cur([S.zI+.3,S.zI+1.8,S.zI+3.3]); S.curO=cur([OZ-.3,OZ-1.8,OZ-3.3]); }
   // ---- texturas: butacas, red y el lienzo del marcador / letrero / focos ----
   const seatTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#d9d2c8'; g.fillRect(0,0,64,64);
     g.fillStyle='#ffffff'; g.beginPath(); g.roundRect?g.roundRect(5,26,54,34,9):g.rect(5,26,54,34); g.fill(); g.fillStyle='#f0f0f0'; g.beginPath(); g.roundRect?g.roundRect(7,3,50,18,7):g.rect(7,3,50,18); g.fill();
@@ -37360,12 +37367,55 @@ function stadBoard(){ const F=STAD_FX, g=F.cv&&F.cv.getContext('2d'); if(!g) ret
     sign(); relang(sign); stadBoard(); relang(stadBoard); STAD_FX.tex=new THREE.CanvasTexture(c); STAD_FX.tex.encoding=THREE.sRGBEncoding; STAD_FX.tex.anisotropy=4; }
   // ---- las 4 figuras ----
   const geo=B=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(B.P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(B.N,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(B.U,2)); g.setAttribute('color',new THREE.Float32BufferAttribute(B.C,3)); g.setIndex(B.I); g.computeBoundingSphere(); return g; };
-  const put=(B,mat,sh)=>{ const m=new THREE.Mesh(geo(B),mat); m.position.set(S.x,0,S.z); m.castShadow=sh; m.receiveShadow=sh; m.userData.noCol=true; m.userData.noBatch=true; m.userData.stad=true; m.matrixAutoUpdate=false; m.updateMatrix(); scene.add(m); return m; };
-  S.meshes=[ put(A,DES_FVC,true), put(SE,new THREE.MeshStandardMaterial({map:seatTex, vertexColors:true, roughness:.9}),true),
+  const put=(B,mat,sh)=>{ const m=new THREE.Mesh(geo(B),mat); m.position.set(S.x,0,S.z); m.castShadow=sh; m.receiveShadow=sh; m.userData.noCol=true; m.userData.noBatch=true; m.userData.stad=true; m.userData.solo=true; m.matrixAutoUpdate=false; m.updateMatrix(); scene.add(m); return m; };
+  S.felt=felt('#ffffff','rgba(0,0,0,.1)'); S.felt.vertexColors=true; S.felt.emissive=new THREE.Color('#fff4dc'); S.felt.emissiveIntensity=0; S.seatM=new THREE.MeshStandardMaterial({map:seatTex, vertexColors:true, roughness:.9, emissive:new THREE.Color('#fff4dc'), emissiveIntensity:0});
+  S.meshes=[ put(A,S.felt,true), put(SE,S.seatM,true),
     put(NT,new THREE.MeshLambertMaterial({map:netTex, color:'#ffffff', alphaTest:.5, side:THREE.DoubleSide}),false),
     put(GL,new THREE.MeshBasicMaterial({map:STAD_FX.tex, toneMapped:false}),false) ];
   S.tris=(A.I.length+SE.I.length+NT.I.length+GL.I.length)/3; S.ready=true; window.__stadMs=performance.now()-t0; })();
 TELEPORTS.push({id:'futbol', name:'Cancha de fútbol', x:STAD.x, z:STAD.z+STAD.TS*(STAD.OZ+9), noPortal:true});   // v281: afuera, frente al túnel
+// ---- v281: de noche se prenden los reflectores: adentro hay luz de estadio (la luz de siempre más fuerte y desde arriba: la sombra de verdad queda
+// bajo cada peluche) y cada peluche (y el balón: STAD.shadowExtra) tiene 4 sombritas suaves, una por torre, todas en un solo dibujo ----
+const SLT={k:0, on:0, im:null, cap:0, sa:null, M:new THREE.Matrix4(), Q:new THREE.Quaternion(), V:new THREE.Vector3(), Sc:new THREE.Vector3(), Y:new THREE.Vector3(0,1,0), C1:new THREE.Color(), C2:new THREE.Color()};
+STAD.shadowExtra=[];   // cosas redondas que también hacen sombra con los reflectores: {x,y,z,r} (el balón del partido)
+// qué tanto está la cámara «dentro de la luz» (1 en la cancha y las gradas, se va apagando a lo largo del túnel, 0 afuera)
+function stadLitWant(){ const S=STAD, c=camera.position, lx=c.x-S.x, lz=(c.z-S.z)*S.TS, ax=Math.abs(lx), az=Math.abs(c.z-S.z); if(SP.on || state!=='play') return 0;
+  if(ax<S.TW+.5 && lz>S.IZ && c.y<S.h+S.TH+.3) return 1-sm(S.zI-2,S.OZ+1,lz);
+  return ax<S.IX+S.WALL && az<S.IZ+S.WALL && c.y<S.h+S.N*S.RS+S.RIMH+18 ? 1 : 0; }
+function stadShadowGeo(){ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.55,'rgba(255,255,255,.55)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64);
+  const tex=new THREE.CanvasTexture(c), geo=new THREE.PlaneGeometry(1,1); geo.rotateX(-Math.PI/2);
+  const mat=new THREE.ShaderMaterial({uniforms:{map:{value:tex}, k:{value:1}}, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2,
+    vertexShader:'attribute float sa; varying vec2 vU; varying float vA; void main(){ vU=uv; vA=sa; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0); }',
+    fragmentShader:'uniform sampler2D map; uniform float k; varying vec2 vU; varying float vA; void main(){ float a=texture2D(map,vU).a*vA*k; if(a<.004) discard; gl_FragColor=vec4(.03,.04,.08,a); }'});
+  return {geo, mat}; }
+function stadShadowCap(n){ if(SLT.im && n<=SLT.cap) return; const cap=Math.max(64,n,SLT.cap*2); let geo, mat; if(SLT.im){ geo=SLT.im.geometry; mat=SLT.im.material; SLT.im.dispatchEvent({type:'dispose'}); scene.remove(SLT.im); } else ({geo,mat}=stadShadowGeo());
+  SLT.sa=new THREE.InstancedBufferAttribute(new Float32Array(cap),1); SLT.sa.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('sa',SLT.sa);
+  const im=new THREE.InstancedMesh(geo,mat,cap); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.count=0; im.frustumCulled=false; im.castShadow=false; im.receiveShadow=false; im.renderOrder=1; im.userData.noCol=true; im.userData.noBatch=true; im.userData.solo=true; scene.add(im); SLT.im=im; SLT.cap=cap; }
+// una sombrita por torre para algo que va de a0 a a1 metros sobre el suelo g, de ancho w
+function stadShadowPut(i,x,z,g,a0,a1,w,str){ const S=STAD; for(const T of S.towers){ const tx=S.x+T[0], tz=S.z+T[2], dx=x-tx, dz=z-tz, D=Math.hypot(dx,dz)||1, hL=T[1]-g;
+    const s0=a0*D/Math.max(.5,hL-a0), s1=a1*D/Math.max(.5,hL-a1), L=s1-s0+w, mid=(s0+s1)/2, ux=dx/D, uz=dz/D;
+    SLT.Q.setFromAxisAngle(SLT.Y,Math.atan2(ux,uz)); SLT.V.set(x+ux*mid,g+.05,z+uz*mid); SLT.Sc.set(w,1,L); SLT.M.compose(SLT.V,SLT.Q,SLT.Sc); SLT.im.setMatrixAt(i,SLT.M);
+    SLT.sa.array[i]=str*Math.min(1,62/D)/(1+a0*.7); i++; } return i; }
+function stadLightTick(dt){ const S=STAD; if(!S.ready) return; const night=1-(sky.dayK||0), on=sm(.25,.7,night);
+  SLT.k+=(stadLitWant()-SLT.k)*(1-Math.exp(-dt*2.5)); SLT.on=on; const k=SLT.k*on;
+  // el estadio brilla un poquito de noche (desde afuera se ve encendido)
+  const e=on*(.11-.07*SLT.k); if(Math.abs(S.felt.emissiveIntensity-e)>.002){ S.felt.emissiveIntensity=e; S.seatM.emissiveIntensity=e*.8; }
+  // cortinas del túnel
+  { const c=camera.position, lz=(c.z-S.z)*S.TS, aI=S.solo?0:(Math.abs(c.x-S.x)<40 ? sm(S.zI+2,S.zI+13,lz) : 1), aO=S.solo?1:0;
+    S.curI.material.opacity=.72*aI; S.curI.visible=aI>.01; S.curO.material.opacity=.72*aO; S.curO.visible=aO>.01; }
+  if(k>.002){ hemi.intensity+=(.5-hemi.intensity)*k; hemi.color.lerp(SLT.C1.set('#eef2ff'),k); hemi.groundColor.lerp(SLT.C2.set('#6f8f5a'),k*.7);
+    sun.intensity+=(.55-sun.intensity)*k; sun.color.lerp(SLT.C1.set('#f6f8ff'),k);
+    const fp=player.pos, ox=sun.position.x-fp.x, oy=sun.position.y-fp.y, oz=sun.position.z-fp.z, L=Math.hypot(ox,oy,oz)||60;   // la luz baja casi derecho (sombras cortitas)
+    sun.position.set(fp.x+(ox+(.12*L-ox)*k), fp.y+(oy+(.98*L-oy)*k), fp.z+(oz+(.15*L-oz)*k)); }
+  // las 4 sombritas
+  if(k<.02){ if(SLT.im) SLT.im.visible=false; return; }
+  const subj=[], inS=(x,z)=>Math.abs(x-S.x)<S.OX && Math.abs(z-S.z)<S.OZ;
+  if(plush.visible && !player.car && inS(player.pos.x,player.pos.z)) subj.push([player.pos.x,player.pos.y,player.pos.z,0,1.25,.85]);
+  for(const r of mp.remotes.values()){ if(!r.obj.visible || !inS(r.pos.x,r.pos.z)) continue; subj.push([r.pos.x,r.pos.y,r.pos.z,0,1.25,.85]); }
+  for(const b of S.shadowExtra){ if(inS(b.x,b.z)) subj.push([b.x,b.y-b.r,b.z,0,2*b.r,2*b.r*1.1]); }
+  stadShadowCap(subj.length*4); let i=0;
+  for(const [x,y,z,,hh,w] of subj){ const g=stadGround(x,z,y+.3) ?? terrainH(x,z), a0=Math.max(0,y-g); i=stadShadowPut(i,x,z,g,a0,a0+hh,w,.27); }
+  SLT.im.count=i; SLT.im.instanceMatrix.needsUpdate=true; SLT.sa.needsUpdate=true; SLT.im.material.uniforms.k.value=k; SLT.im.visible=i>0; }
 
 // ---------------- motos acuáticas ----------------
 // Tortu las vende (cada diseño se compra una vez). La tuya espera en el agua junto a su tienda, del lado contrario al barco:
@@ -40487,6 +40537,7 @@ function frame(){
   if(state!=='pause') update(dt,t);
   try{ arGuard(); }catch(e){}   // v181
   updateSky(dt);
+  try{ stadLightTick(dt); }catch(e){ if(!window.__sltE){ window.__sltE=1; console.warn('estadio luz',e); } }   // v281: los reflectores del estadio de noche
   updateRemotes(dt,t);
   try{ splTick(); }catch(e){ if(!window.__splE){ window.__splE=1; console.warn('sencillos',e); } }   // v281: otros jugadores sencillos
   petsUpdate(dt,t);

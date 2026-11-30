@@ -17,6 +17,8 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Parte 2 hecha: lugares. Fútbol en el prado al sur del Mirador (480,-1250); béisbol (282) en el bosque a la derecha del Mirador (-935,-1204), lejos para que sus botones no se encimen.
 - Parte 3 hecha: «Cancha de fútbol» (STAD): estadio 150×110, cancha 90×58 con líneas y porterías, 19 filas de gradas que se suben caminando (stadGround/stadCollide), barda, túnel del lado +z, marcador (stadBoard, para el partido), torres de luz, banderitas, botón en el mapa y dibujo en el mapa. 4 figuras, ~4400 triángulos.
   Modo «solo estadio»: con la cámara adentro y abajo de la barda, al dibujar solo van lo que está en el estadio, luces, cielo y lo que se mueve cerca (stadSoloRender cambia scene.children solo durante el dibujo). Medido: 232 mil → 84 mil triángulos, 63 → 40 dibujos. Prueba test_v281_estadio.py.
+- Luz de estadio (stadLightTick, después de updateSky): de noche y con la cámara adentro sube la luz general, la luz de la luna baja casi derecho (sombra de verdad cortita) y cada peluche y lo de STAD.shadowExtra (el balón) lleva 4 sombritas suaves, una por torre, en un solo dibujo. Desde afuera el estadio brilla un poco.
+- Túnel: cortinas oscuras (S.curI donde empieza el techo, S.curO en la salida). El modo solo empieza al salir del túnel techado, así el cambio nunca se ve. El primer dibujo con modo solo es completo (SOLO.warm).
 - Siguen: parte 4 fútbol 11 vs 11 con CPU (2 tiempos ~4 min), parte 5 con amigos y pruebas. Béisbol (3/6/9 entradas) en la 282.
 
 ## Lo que trajo la 280
