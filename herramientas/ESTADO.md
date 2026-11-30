@@ -12,6 +12,10 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción (~5 dic). Faltan enlaces de dos creadores.
 - Cuestionario de acceso a producción en Play (~5 dic).
 
+## En borrador (281, sin publicar) — fútbol por partes
+- Parte 1 hecha: «Otros jugadores sencillos» (Opciones; también con ultra ligero). Los demás = peluche base de su color dibujado como copias (SPL, splTick en frame()). 25 jugadores: 1219 → 32 dibujos. Prueba test_v281_sencillos.py.
+- Siguen: ubicar el estadio en el bosque del sur (foto del mapa), estadio con «solo estadio» adentro, fútbol 11 vs 11 (2 tiempos ~4 min), con amigos. Béisbol (3/6/9 entradas) en la 282.
+
 ## Lo que trajo la 280
 - Guía de bienvenida con manitas + 100 monedas (solo nuevos), línea guía a minijuegos, botón de jugar con control, minijuegos dicen qué hacer, papa caliente con vista libre, mapa más claro, misiones en la pausa, textos de logros, menos memoria (JS 391→343 MB).
 

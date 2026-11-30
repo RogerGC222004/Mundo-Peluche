@@ -1137,6 +1137,7 @@ input[type=range]{width:140px;accent-color:var(--felt-dk);}
         <div class="seg seg-wrap" id="optPxFilter"><button data-v="0">Natural</button><button data-v="1">Atardecer pastel</button><button data-v="2">16 bits</button><button data-v="3">Retro</button><button data-v="4">Otoño cálido</button><button data-v="5">Noche azul</button></div></div>
       <div class="opt opt-col" id="optCrRow"><label>Tipo de trazo</label>
         <div class="seg" id="optCrTrazo"><button data-v="0">Crayón suave</button><button data-v="1">Crayón fuerte</button><button data-v="2">Dibujo de niño</button></div></div>
+      <div class="opt"><label for="optSimple">Otros jugadores sencillos<small>Para salas con mucha gente: los demás se ven como peluches sencillos de su color (tú te ves igual). El juego va más fluido.</small></label><button class="switch" id="optSimple" role="switch" aria-checked="false" aria-label="Otros jugadores sencillos"></button></div>
       <div class="opt"><label for="optUltra">Modo ultra ligero<small>Para teléfonos lentos: más sencillo y sin adornos que se mueven de fondo. Al cambiarlo el juego se vuelve a abrir.</small></label><button class="switch" id="optUltra" role="switch" aria-checked="false" aria-label="Modo ultra ligero"></button></div>
       <div class="opt"><label for="optAutoRes">Resolución automática<small>Baja un poco la nitidez si hace falta para ir fluido</small></label><button class="switch" id="optAutoRes" role="switch" aria-checked="true" aria-label="Resolución automática"></button></div>
       <div class="opt opt-col"><label>Límite de FPS<small>Automático = el ritmo más suave que aguanta tu teléfono · Libre = al ritmo de tu pantalla</small><small id="optHz"></small></label>
@@ -1866,6 +1867,8 @@ I18N.add({
 "Pantalla":"Screen","Pantalla completa":"Fullscreen","También con la tecla F":"Also with the F key","Campo de visión":"Field of view","Calidad gráfica":"Graphics quality",
 "Baja va mejor en equipos lentos · Máxima es para equipos potentes":"Low runs better on slow devices · Max is for powerful devices",
 "Mínima":"Minimum","Baja":"Low","Media":"Medium","Alta":"High","Máxima":"Max","Modo ultra ligero":"Ultra light mode",
+"Otros jugadores sencillos": "Simple other players",
+"Para salas con mucha gente: los demás se ven como peluches sencillos de su color (tú te ves igual). El juego va más fluido.": "For busy rooms: other players look like simple plushies in their color (you look the same). The game runs smoother.",
 "Para teléfonos lentos: más sencillo y sin adornos que se mueven de fondo. Al cambiarlo el juego se vuelve a abrir.":"For slow phones: simpler and without moving background decorations. Changing it restarts the game.",
 "Resolución automática":"Automatic resolution","Baja un poco la nitidez si hace falta para ir fluido":"Lowers sharpness a little when needed to stay smooth","Límite de FPS":"FPS limit",
 "Libre = al ritmo de tu pantalla · 30 da un ritmo parejo en equipos lentos · 60 ahorra batería en pantallas rápidas":"Free = your screen's rate · 30 gives a steady pace on slow devices · 60 saves battery on fast screens",
@@ -14585,6 +14588,40 @@ function makePlush(colorIdx){
    root.updateMatrixWorld(true); root.traverse(o=>{ if(!o.isMesh || !o.castShadow) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<.09) o.castShadow=false; });
    return root;
 }
+// ---------- v281: otros jugadores sencillos ----------
+// Con la opción (o el Modo ultra ligero), los demás jugadores se ven como el peluche base de su color: sin ropa, accesorios ni detalles.
+// Siguen moviéndose igual (caminar, saltar, nadar, saludar…): sus piezas de siempre se mueven, pero no se dibujan; en su lugar,
+// todas las piezas iguales de todos los jugadores se dibujan juntas como "copias" (como los árboles): unos 7 dibujos para todos.
+// splWant(r) decide quién se ve sencillo (después: los jugadores de la CPU del fútbol que estén lejos).
+const SPL={G:new Map(), mat:null, eye:null, L:31, list:[]};
+const splWant=r=>!!(settings.simpleOthers || ULTRA);
+function splPieces(r){ const u=r.obj.userData, out=[]; const add=(m,kind)=>{ if(m && m.isMesh) out.push([m,kind]); };
+  add(u.body,'b'); (u.eyes||[]).forEach(e=>add(e,'e'));   /* (el cuerpo, con la forma ligera del peluche de lejos) */
+  (u.arms||[]).forEach(a=>{ add(a.children.find(c=>c.isMesh),'p'); add(a.userData.low,'p'); });
+  (u.legs||[]).forEach(l=>{ add(l.children.find(c=>c.isMesh && c.material!==tagMat),'p'); add(l.userData.low,'p'); add(l.userData.foot,'p'); });
+  return out; }
+function splLayer(r,on){ const skip=new Set([r.label,r.heldMap]); const walk=o=>{ if(skip.has(o)) return; if(o.isMesh||o.isSprite) on?o.layers.set(SPL.L):o.layers.set(0); o.children.forEach(walk); }; walk(r.obj); }
+function splSet(r,on){ if(!!r.spl===on) return; r.spl=on;
+  if(on){ applyOutfit(r.obj,{}); r.splP=splPieces(r); r.splC=null; splLayer(r,true); }
+  else { r.splP=null; applyOutfit(r.obj,r.ou||{}); splLayer(r,false); } }
+function splGroup(geo,kind){ const k=geo.uuid+kind; let G=SPL.G.get(k); if(G) return G;
+  if(!SPL.mat){ SPL.mat=felt('#ffffff','rgba(40,40,20,.16)'); SPL.eye=new THREE.MeshStandardMaterial({color:0x111111, roughness:.6}); }
+  const cap=16, im=new THREE.InstancedMesh(geo,kind==='e'?SPL.eye:SPL.mat,cap); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.count=0; im.frustumCulled=false; im.castShadow=kind!=='e'; im.receiveShadow=true; im.userData.noBatch=true; im.userData.noCol=true;
+  if(kind!=='e') im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);
+  scene.add(im); G={im,cap,n:0,kind}; SPL.G.set(k,G); return G; }
+function splGrow(G,n){ if(n<=G.cap) return; const cap=Math.max(n,G.cap*2), im=G.im; im.dispatchEvent({type:'dispose'});
+  const a=new Float32Array(cap*16); a.set(im.instanceMatrix.array); im.instanceMatrix=new THREE.InstancedBufferAttribute(a,16); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  if(im.instanceColor){ const c=new Float32Array(cap*3); c.set(im.instanceColor.array); im.instanceColor=new THREE.InstancedBufferAttribute(c,3); } G.cap=cap; }
+const splShown=(m,root)=>{ for(let o=m;o;o=o.parent){ if(!o.visible) return false; if(o===root) return true; } return false; };
+const SPL_C=new THREE.Color();
+function splTick(){ let any=false;
+  for(const r of mp.remotes.values()){ const w=splWant(r); if(w!==!!r.spl) splSet(r,w); if(r.spl) any=true; }
+  if(!any && !SPL.G.size) return;
+  for(const G of SPL.G.values()) G.n=0;
+  if(any) for(const r of mp.remotes.values()){ if(!r.spl || !r.splP) continue; const root=r.obj; if(!root.parent || !root.visible) continue; root.updateMatrixWorld(true);
+    if(!r.splC) r.splC=(r.obj.userData.body && r.obj.userData.body.material && r.obj.userData.body.material.color) ? r.obj.userData.body.material.color.clone() : new THREE.Color(PLUSH_COLORS[r.color|0].hex);
+    for(const [m,kind] of r.splP){ if(!splShown(m,root)) continue; const G=splGroup(kind==='b'?fjBodyGeoLo():m.geometry,kind); splGrow(G,G.n+1); m.matrixWorld.toArray(G.im.instanceMatrix.array,G.n*16); if(G.im.instanceColor) r.splC.toArray(G.im.instanceColor.array,G.n*3); G.n++; } }
+  for(const G of SPL.G.values()){ const im=G.im; im.count=G.n; im.visible=G.n>0; if(G.n){ im.instanceMatrix.updateRange.offset=0; im.instanceMatrix.updateRange.count=G.n*16; im.instanceMatrix.needsUpdate=true; if(im.instanceColor){ im.instanceColor.updateRange.offset=0; im.instanceColor.updateRange.count=G.n*3; im.instanceColor.needsUpdate=true; } } } }
 // Perfil del jugador (apodo y color), guardado en este navegador
 let profile={name:'', color:0};
 try{ const s=JSON.parse(localStorage.getItem('mundoPelucheJugador')||'null'); if(s){ profile.name=String(s.name||'').slice(0,16); profile.color=Number.isInteger(s.color)?s.color:0; } }catch(e){}
@@ -15031,10 +15068,11 @@ ui('optSens').oninput=e=>set('sens',+e.target.value);
 ui('optLang').querySelectorAll('button').forEach(b=>b.onclick=()=>{ I18N.set(b.dataset.v); syncOptionsUI(); });   // v255: idioma (cambia al momento)
 ui('optVStyle').querySelectorAll('button').forEach(b=>{ const go=b.onclick; b.onclick=()=>{ if(b.classList.contains('off')){ ui('optVNote').hidden=false; flashNote('Tu teléfono no puede mostrar este estilo'); return; } go(); }; });   // v262
 ui('resetOptions').onclick=()=>{ settings={...DEFAULTS}; saveSettings(); applySettings(); };
+ui('optSimple').onclick=()=>{ settings.simpleOthers=!settings.simpleOthers; saveSettings(); ui('optSimple').setAttribute('aria-checked',String(!!settings.simpleOthers||ULTRA)); };   // v281: otros jugadores sencillos
 ui('optUltra').onclick=()=>{ const on=!ULTRA; settings.ultra=on;
   if(on){ settings.quality='min'; settings.shadows=false; settings.weather=false; settings.fpsCap='30'; settings.autoRes=true; settings.draw=Math.min(settings.draw,80); }
   saveSettings(); ui('optUltra').setAttribute('aria-checked',String(on)); try{ sessionStorage.setItem('mundoPelucheAviso',on?'Modo ultra ligero activado':'Modo ultra ligero desactivado'); }catch(e){} setTimeout(()=>location.reload(),250); };
-function openOptions(){ optionsEl.hidden=false; ui('optVNote').hidden=true; syncOptionsUI(); ui('optUltra').setAttribute('aria-checked',String(ULTRA)); optionsEl.scrollTop=0; ui('closeOptions').focus({preventScroll:true}); }
+function openOptions(){ optionsEl.hidden=false; ui('optVNote').hidden=true; syncOptionsUI(); ui('optUltra').setAttribute('aria-checked',String(ULTRA)); ui('optSimple').setAttribute('aria-checked',String(!!settings.simpleOthers||ULTRA)); ui('optSimple').disabled=ULTRA; optionsEl.scrollTop=0; ui('closeOptions').focus({preventScroll:true}); }
 ui('optionsBtn').onclick=openOptions;
 ui('pauseOptionsBtn').onclick=openOptions;
 // v149: dónde estás (para mandarle a Claude una captura o el texto cuando algo falle)
@@ -16067,8 +16105,8 @@ function onPeers({peers}){
     // ¿es alguien que ya veíamos y solo se reconectó (llega con otra conexión)? se reusa su peluche en vez de duplicarlo
     if(!r && typeof pr.id==='string' && pr.id){ const uid=pr.id.slice(0,12); for(const [k2,r2] of mp.remotes) if(k2!==p.peer && r2.uid===uid && !curPeers.has(k2)){ mp.remotes.delete(k2); mp.remotes.set(p.peer,r2); r=r2; r.goneAt=0; break; } }
     if(!r){ r=makeRemote(color,name); r.pos.set(x,y,z); mp.remotes.set(p.peer,r); audio.join(); }
-    if(r.color!==color){ recolor(r.obj,color); r.color=color; }
-    { const ou=parseOutfit(pr.ou), k=JSON.stringify(ou); if(k!==r.ouKey){ r.ouKey=k; applyOutfit(r.obj,ou); } }   // su ropa y accesorios
+    if(r.color!==color){ recolor(r.obj,color); r.color=color; if(r.spl) r.splC=null; }
+    { const ou=parseOutfit(pr.ou), k=JSON.stringify(ou); if(k!==r.ouKey){ r.ouKey=k; r.ou=ou; if(!r.spl) applyOutfit(r.obj,ou); } }   // su ropa y accesorios (v281: si se ve sencillo, se guarda para después)
     r.rawName=rawName; if(r.name!==name) setLabel(r,name);
     r.target.set(x,y,z);
     r.facing=clampN(pr.f,-4,4,0); r.moving=clampN(pr.m,0,1,0); r.air=pr.a===true; r.swim=pr.s===true;
@@ -40273,6 +40311,7 @@ function frame(){
   try{ arGuard(); }catch(e){}   // v181
   updateSky(dt);
   updateRemotes(dt,t);
+  try{ splTick(); }catch(e){ if(!window.__splE){ window.__splE=1; console.warn('sencillos',e); } }   // v281: otros jugadores sencillos
   petsUpdate(dt,t);
   updateSpaceRemotes(dt,t);
   updateOutfitGlow();
