@@ -4,13 +4,28 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## Última versión publicada
-- **v280** (29 nov 2026): web, artifact (1795970729-88da) y app-v280 (.aab). Lista completa: 121 pruebas, todas bien.
-- En Play: Roger sube la 280 (notas incluidas en la conversación).
-- Siguiente número: **281**.
+- **v281** (30 nov 2026): Cancha de fútbol (estadio, partido 11 vs 11 contra la CPU) y «Otros jugadores sencillos». Web, artifact y app-v281 (.aab). Lista completa: 124 pruebas, todas bien (test_v212_objetos falló una vez al azar y repetida sale bien).
+- En Play: Roger sube la 281 (notas incluidas en la conversación).
+- Siguiente número: **282** (fútbol con amigos en línea + béisbol 3/6/9 entradas).
 
 ## Esperando a Roger
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción (~5 dic). Faltan enlaces de dos creadores.
 - Cuestionario de acceso a producción en Play (~5 dic).
+
+## En borrador (281, sin publicar) — fútbol por partes
+- Parte 1 hecha: «Otros jugadores sencillos» (Opciones; también con ultra ligero). Los demás = peluche base de su color dibujado como copias (SPL, splTick en frame()). 25 jugadores: 1219 → 32 dibujos. Prueba test_v281_sencillos.py.
+- Parte 2 hecha: lugares. Fútbol en el prado al sur del Mirador (480,-1250); béisbol (282) en el bosque a la derecha del Mirador (-935,-1204), lejos para que sus botones no se encimen.
+- Parte 3 hecha: «Cancha de fútbol» (STAD): estadio 150×110, cancha 90×58 con líneas y porterías, 19 filas de gradas que se suben caminando (stadGround/stadCollide), barda, túnel del lado +z, marcador (stadBoard, para el partido), torres de luz, banderitas, botón en el mapa y dibujo en el mapa. 4 figuras, ~4400 triángulos.
+  Modo «solo estadio»: con la cámara adentro y abajo de la barda, al dibujar solo van lo que está en el estadio, luces, cielo y lo que se mueve cerca (stadSoloRender cambia scene.children solo durante el dibujo). Medido: 232 mil → 84 mil triángulos, 63 → 40 dibujos. Prueba test_v281_estadio.py.
+- Luz de estadio (stadLightTick, después de updateSky): de noche y con la cámara adentro sube la luz general, la luz de la luna baja casi derecho (sombra de verdad cortita) y cada peluche y lo de STAD.shadowExtra (el balón) lleva 4 sombritas suaves, una por torre, en un solo dibujo. Desde afuera el estadio brilla un poco.
+- Túnel: cortinas oscuras (S.curI donde empieza el techo, S.curO en la salida). El modo solo empieza al salir del túnel techado, así el cambio nunca se ve. El primer dibujo con modo solo es completo (SOLO.warm).
+- Parte 4 paso 1 hecho: balón (FB, fbTick en update) con física, red en caja, postes, gol cuenta en el marcador; botones en diamante #tball (Pase/Pase largo/Tiro/Correr; sin balón Presionar/Cambiar/Barrida/Correr; teclado J/U/K/Shift), regate con doble toque, cabezazo automático. Por ahora el balón es local (práctica libre). Prueba test_v281_futbol.py.
+- Paso 2 hecho: porteros de la CPU (FB.keepers, fbKeeperTick: se acomodan, achican, predicen el tiro y se lanzan con retraso; atajan/desvían/a veces se les va; despejan; van por el balón suelto en su área). Medido: ~45 % de goles. «Tapar» (fbCanTapar/fbSave/fbMySave): en tu área chica el botón rojo; deslizar desde el botón = lanzarte, tocar = agacharte; teclado K + flechas.
+- Paso 3 hecho: portería 8.4×3 (FB.GW 4.2, GH 3). Partido 11 vs 11 (fbMatchStart/fbMatchEnd; FB.M.teams[].slots: h=uid de persona o e=jugador CPU; formación 4-4-2 FB_FORM). CPU dibujada con SPL (r.fbe) y de lejos con bolitas (splLoGeo): +~90 mil triángulos con sombras para 21. IA: formación que sigue al balón, uno presiona, el que lleva el balón avanza/pasa/tira (fbCarrier), robos. «Cambiar» = fbSwitch→fbClaim (líder; si está tomado, el siguiente libre) → fbSwapWithMe. Portero de relevo fbGkRelief. Aún sin placa para empezar (paso 5) ni reglas/tiempos (paso 4).
+- Paso 4 hecho: reglas y tiempos (fbRulesTick, FBR.HALF 600 s, BREAK 20, END 7): reloj en el marcador grande y en #fbHud (con ✕ para salir), medio tiempo con cambio de lado, final con resultado y monedas (40/20/10). Reinicios con fbSetPiece (kick/throw/corner/goal/free/pen): los cobra el más cercano (fbTaker); si eres tú, quedas en el balón y sacas con Pase/Pase largo/Tiro (8 s y sale solo); la CPU en 1.3 s. Último toque FB.lt. Falta = tu barrida al rival antes que al balón (en tu área, penal). Red de seguridad: balón quieto 5 s vuelve a la cancha.
+- Paso 5 hecho: placa dorada (FB.plate) en la orilla al salir del túnel; fbActions: «🤖 Jugar contra la CPU» → diálogo #fbOv (equipo fbOT y dificultad fbOD; se guarda en mpFutbol) → fbPlay; en partido «Salir del partido». FB_DIFF: robo contra ti, retraso del portero rival. Pausa detiene el reloj. fbAwayTick: 5 s lejos del estadio termina el partido. Saques: si nadie cobra en 4 s, sale igual. En sala: «Partidos con amigos: muy pronto» (falta la parte en línea).
+- Decidido para el partido: 2 tiempos de 10 min, medio tiempo corto con cambio de lado, entrar/salir a media partida (CPU reemplaza), pausa solo vs CPU, botón «Tapar» (rojo, en tu área chica sin balón: deslizar desde el botón = lanzarse; tocar = agacharse).
+- Siguen: parte 4 fútbol 11 vs 11 con CPU (2 tiempos ~4 min), parte 5 con amigos y pruebas. Béisbol (3/6/9 entradas) en la 282.
 
 ## Lo que trajo la 280
 - Guía de bienvenida con manitas + 100 monedas (solo nuevos), línea guía a minijuegos, botón de jugar con control, minijuegos dicen qué hacer, papa caliente con vista libre, mapa más claro, misiones en la pausa, textos de logros, menos memoria (JS 391→343 MB).
