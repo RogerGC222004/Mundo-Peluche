@@ -14614,7 +14614,7 @@ function makePlush(colorIdx){
 // todas las piezas iguales de todos los jugadores se dibujan juntas como "copias" (como los árboles): unos 7 dibujos para todos.
 // splWant(r) decide quién se ve sencillo (después: los jugadores de la CPU del fútbol que estén lejos).
 const SPL={G:new Map(), mat:null, eye:null, L:31, list:[]};
-const splWant=r=>!!(settings.simpleOthers || ULTRA);
+const splWant=r=>!!(r.fbe || settings.simpleOthers || ULTRA);   // (los jugadores de la CPU del fútbol, siempre sencillos)
 function splPieces(r){ const u=r.obj.userData, out=[]; const add=(m,kind)=>{ if(m && m.isMesh) out.push([m,kind]); };
   add(u.body,'b'); add(u.crease,'m'); (u.eyes||[]).forEach(e=>add(e,'e'));   /* (el cuerpo, con la forma ligera del peluche de lejos) */
   (u.arms||[]).forEach(a=>{ add(a.children.find(c=>c.isMesh),'p'); add(a.userData.low,'p'); });
@@ -14624,6 +14624,10 @@ function splLayer(r,on){ const skip=new Set([r.label,r.heldMap]); const walk=o=>
 function splSet(r,on){ if(!!r.spl===on) return; r.spl=on;
   if(on){ applyOutfit(r.obj,{}); r.splP=splPieces(r); r.splC=null; splLayer(r,true); }
   else { r.splP=null; applyOutfit(r.obj,r.ou||{}); splLayer(r,false); } }
+// v281: de lejos, los brazos y piernas de los jugadores de la CPU del fútbol son bolitas alargadas del mismo tamaño (≈60 triángulos en vez de ≈1300)
+const SPL_LO=new Map();
+function splLoGeo(geo,ws=7,hs=5){ let L=SPL_LO.get(geo.uuid); if(L) return L; if(!geo.boundingBox) geo.computeBoundingBox(); const b=geo.boundingBox, c=new THREE.Vector3(), z=new THREE.Vector3(); b.getCenter(c); b.getSize(z);
+  L=new THREE.SphereGeometry(.5,ws,hs); L.scale(Math.max(z.x,.01),Math.max(z.y,.01),Math.max(z.z,.01)); L.translate(c.x,c.y,c.z); SPL_LO.set(geo.uuid,L); return L; }
 function splGroup(geo,kind){ const k=geo.uuid+kind; let G=SPL.G.get(k); if(G) return G;
   if(!SPL.mat){ SPL.mat=felt('#ffffff','rgba(40,40,20,.16)'); SPL.eye=new THREE.MeshStandardMaterial({color:0x111111, roughness:.6}); }
   const cap=16, im=new THREE.InstancedMesh(geo,kind==='e'?SPL.eye:kind==='m'?FJ_CREASE_MAT:SPL.mat,cap); if(kind==='m') im.renderOrder=2; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.count=0; im.frustumCulled=false; im.castShadow=kind!=='e'&&kind!=='m'; im.receiveShadow=kind!=='m'; im.userData.noBatch=true; im.userData.noCol=true; im.userData.solo=true;
@@ -14634,14 +14638,14 @@ function splGrow(G,n){ if(n<=G.cap) return; const cap=Math.max(n,G.cap*2), im=G.
   if(im.instanceColor){ const c=new Float32Array(cap*3); c.set(im.instanceColor.array); im.instanceColor=new THREE.InstancedBufferAttribute(c,3); } G.cap=cap; }
 const splShown=(m,root)=>{ for(let o=m;o;o=o.parent){ if(!o.visible) return false; if(o===root) return true; } return false; };
 const SPL_C=new THREE.Color(), SPL_M=new THREE.Matrix4(), SPL_T=new THREE.Matrix4().makeTranslation(0,0,.012);   /* (la boquita, un poquito hacia afuera: el cuerpo ligero no tiene el hundidito) */
-function splTick(){ let any=false;
-  for(const r of mp.remotes.values()){ const w=splWant(r); if(w!==!!r.spl) splSet(r,w); if(r.spl) any=true; }
+function splTick(){ let any=false; const L=SPL.list; L.length=0; for(const r of mp.remotes.values()) L.push(r); if(typeof FB!=='undefined') for(const e of FB.ents) L.push(e.r);   // v281: y los del fútbol
+  for(const r of L){ const w=splWant(r); if(w!==!!r.spl) splSet(r,w); if(r.spl) any=true; }
   if(!any && !SPL.G.size) return;
   for(const G of SPL.G.values()) G.n=0;
-  if(any) for(const r of mp.remotes.values()){ if(!r.spl || !r.splP) continue; const root=r.obj; if(!root.parent || !root.visible) continue; root.updateMatrixWorld(true);
+  if(any) for(const r of L){ if(!r.spl || !r.splP) continue; const root=r.obj; if(!root.parent || !root.visible) continue; root.updateMatrixWorld(true);
     if(!r.splC) r.splC=(r.obj.userData.body && r.obj.userData.body.material && r.obj.userData.body.material.color) ? r.obj.userData.body.material.color.clone() : new THREE.Color(PLUSH_COLORS[r.color|0].hex);
     const near=root.position.distanceToSquared(camera.position)<225;   /* la boquita, solo de cerca (a menos de 15 m): de lejos no se ve y tiene muchos triangulitos */
-    for(const [m,kind] of r.splP){ if(kind==='m' && !near) continue; if(!splShown(m,root)) continue; const G=splGroup(kind==='b'?fjBodyGeoLo():m.geometry,kind); splGrow(G,G.n+1); if(kind==='m'){ SPL_M.copy(m.parent.matrixWorld).multiply(SPL_T).multiply(m.matrix).toArray(G.im.instanceMatrix.array,G.n*16); } else m.matrixWorld.toArray(G.im.instanceMatrix.array,G.n*16); if(G.im.instanceColor) r.splC.toArray(G.im.instanceColor.array,G.n*3); G.n++; } }
+    for(const [m,kind] of r.splP){ if(kind==='m' && !near) continue; if(!splShown(m,root)) continue; const lo=r.fbe && !near, G=splGroup(kind==='b'?(lo?splLoGeo(fjBodyGeoLo(),12,9):fjBodyGeoLo()):(lo && kind==='p')?splLoGeo(m.geometry):m.geometry,kind); splGrow(G,G.n+1); if(kind==='m'){ SPL_M.copy(m.parent.matrixWorld).multiply(SPL_T).multiply(m.matrix).toArray(G.im.instanceMatrix.array,G.n*16); } else m.matrixWorld.toArray(G.im.instanceMatrix.array,G.n*16); if(G.im.instanceColor) r.splC.toArray(G.im.instanceColor.array,G.n*3); G.n++; } }
   for(const G of SPL.G.values()){ const im=G.im; im.count=G.n; im.visible=G.n>0; if(G.n){ im.instanceMatrix.updateRange.offset=0; im.instanceMatrix.updateRange.count=G.n*16; im.instanceMatrix.needsUpdate=true; if(im.instanceColor){ im.instanceColor.updateRange.offset=0; im.instanceColor.updateRange.count=G.n*3; im.instanceColor.needsUpdate=true; } } } }
 // Perfil del jugador (apodo y color), guardado en este navegador
 let profile={name:'', color:0};
@@ -37344,7 +37348,7 @@ function stadBoard(){ const F=STAD_FX, g=F.cv&&F.cv.getContext('2d'); if(!g) ret
     // banderines de las esquinas
     for(const sx of [-1,1]) for(const sz of [-1,1]){ cyl(A,[sx*PX,h,sz*PZ],[sx*PX,h+1.5,sz*PZ],.035,'#ffffff',5); tri(A,[sx*PX,h+1.5,sz*PZ],[sx*PX,h+1.1,sz*PZ],[sx*PX-sx*.5,h+1.3,sz*PZ],'#ff6b6b',[0,0,1]); tri(A,[sx*PX,h+1.5,sz*PZ],[sx*PX,h+1.1,sz*PZ],[sx*PX-sx*.5,h+1.3,sz*PZ],'#ff6b6b',[0,0,-1]); } }
   // ---- 5) porterías (postes blancos y red) ----
-  { const GW=3.15, GH=2.1, GD=1.8, PX=S.PX, r=.09;
+  { const GW=4.2, GH=3.0, GD=2.0, PX=S.PX, r=.09;   // v281: portería grande (8.4 × 3 m): para los tiros altos hay que saltar
     for(const s of [-1,1]){ const x=s*PX, xb=s*(PX+GD);
       cyl(A,[x,h,-GW],[x,h+GH,-GW],r,'#ffffff'); cyl(A,[x,h,GW],[x,h+GH,GW],r,'#ffffff'); cyl(A,[x,h+GH,-GW-r],[x,h+GH,GW+r],r,'#ffffff');
       cyl(A,[xb,h+.05,-GW],[xb,h+.05,GW],.05,'#dddddd',5); cyl(A,[xb,h+GH,-GW],[xb,h+GH,GW],.05,'#dddddd',5); for(const z of [-GW,GW]){ cyl(A,[xb,h,z],[xb,h+GH,z],.05,'#dddddd',5); cyl(A,[x,h+GH,z],[xb,h+GH,z],.05,'#dddddd',5); cyl(A,[x,h+.05,z],[xb,h+.05,z],.05,'#dddddd',5); }   // (la red es una caja: techo y fondo derechos)
@@ -37426,6 +37430,7 @@ function stadLightTick(dt){ const S=STAD; if(!S.ready) return; const night=1-(sk
   const subj=[], inS=(x,z)=>Math.abs(x-S.x)<S.OX && Math.abs(z-S.z)<S.OZ;
   if(plush.visible && !player.car && inS(player.pos.x,player.pos.z)) subj.push([player.pos.x,player.pos.y,player.pos.z,0,1.25,.85]);
   for(const r of mp.remotes.values()){ if(!r.obj.visible || !inS(r.pos.x,r.pos.z)) continue; subj.push([r.pos.x,r.pos.y,r.pos.z,0,1.25,.85]); }
+  for(const e of FB.ents){ if(e.obj.visible && inS(e.pos.x,e.pos.z)) subj.push([e.pos.x,e.pos.y,e.pos.z,0,1.25,.85]); }
   for(const b of S.shadowExtra){ if(inS(b.x,b.z)) subj.push([b.x,b.y-b.r,b.z,0,2*b.r,2*b.r*1.1]); }
   stadShadowCap(subj.length*4); let i=0;
   for(const [x,y,z,,hh,w] of subj){ const g=stadGround(x,z,y+.3) ?? terrainH(x,z), a0=Math.max(0,y-g); i=stadShadowPut(i,x,z,g,a0,a0+hh,w,.27); }
@@ -37438,7 +37443,7 @@ function stadLightTick(dt){ const S=STAD; if(!S.ready) return; const night=1-(sk
 // Cabezazos automáticos. Por ahora el balón es de cada quien (en el partido se comparte).
 // ======================================================================================
 const FB={act:false, ball:null, p:new THREE.Vector3(), v:new THREE.Vector3(), r:.3, own:false, cd:0, hcd:0, press:false, sprint:false, st:1, charging:false, ch:0, dribT:0, slideT:0, goalT:0,
-  spdK:1, lastD:0, lbl:'', near:false, sh:{x:0,y:0,z:0,r:.3}, G:16, GW:3.15, GH:2.1, GD:1.8, mates:()=>[], hint:false};
+  spdK:1, lastD:0, lbl:'', near:false, sh:{x:0,y:0,z:0,r:.3}, G:16, GW:4.2, GH:3.0, GD:2.0, mates:()=>[], hint:false};
 const fbGround=()=>STAD.h+.08;
 const fbOn=()=>STAD.ready && state==='play' && !SP.on && !player.car && !player.ac && !player.pg && !player.mg && !player.swim && !(AR.me.a>=0) && !(FREE&&FREE.on);
 function fbInPitch(x,z){ const S=STAD; return Math.abs(x-S.x)<S.IX-.3 && Math.abs(z-S.z)<S.IZ-.3; }
@@ -37480,7 +37485,7 @@ function fbRegate(){ FB.dribT=.4; const [fx,fz]=fbFace(), sd=(stick.x||((keys.Ke
 // ---- botones ----
 function fbBtn(k,down){ if(!FB.act) return; const own=FB.own;
   if(k==='A'){ if(down){ if(own) fbPass(false); else FB.press=true; } else FB.press=false; }
-  else if(k==='B'){ if(down){ if(own) fbPass(true); else flashNote('Cambiar de jugador se usa en el partido'); } }
+  else if(k==='B'){ if(down){ if(own) fbPass(true); else fbSwitch(); } }
   else if(k==='C'){ if(fbCanTapar()){ FB.charging=false; } else if(down){ if(own || FB.p.distanceTo(player.pos)<1.6){ FB.charging=true; FB.ch=0; } else fbSlide(); } else if(FB.charging){ FB.charging=false; if(FB.own || Math.hypot(FB.p.x-player.pos.x,FB.p.z-player.pos.z)<1.6) fbShoot(Math.min(1,FB.ch)); FB.ch=0; } }
   else if(k==='D'){ if(down){ const n=performance.now(); if(own && n-FB.lastD<320) fbRegate(); FB.lastD=n; FB.sprint=true; } else FB.sprint=false; }
   fbLabels(true); }
@@ -37494,7 +37499,7 @@ function fbLabels(force){ const own=FB.own, near=!own && FB.p.distanceTo(player.
 function fbPressFS(){ const dx=FB.p.x-player.pos.x, dz=FB.p.z-player.pos.z, d=Math.hypot(dx,dz); if(d<.5) return null; const wx=dx/d, wz=dz/d, fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); return [wx*fx+wz*fz, wx*rx+wz*rz]; }
 // ---- cada cuadro ----
 function fbTick(dt){ const S=STAD; if(!S.ready || !FB.ball) return; const B=FB.ball, P=FB.p, V=FB.v, p=player.pos;
-  const far=Math.abs(p.x-S.x)>S.OX+200 || Math.abs(p.z-S.z)>S.OZ+200; B.visible=!far; for(const k of FB.keepers) k.obj.visible=!far; if(far){ FB.act=false; fbShowUI(false); return; }
+  const far=Math.abs(p.x-S.x)>S.OX+200 || Math.abs(p.z-S.z)>S.OZ+200; B.visible=!far; for(const k of FB.ents) k.obj.visible=!far; if(far){ FB.act=false; fbShowUI(false); return; }
   const act=fbOn() && fbInPitch(p.x,p.z); if(act!==FB.act){ FB.act=act; if(!act){ FB.own=false; FB.press=FB.sprint=FB.charging=false; } fbShowUI(act); if(act && !FB.hint && ui('touch').hidden){ FB.hint=true; flashNote('Pase J · Pase largo U · Tiro K (deja presionado) · Correr Shift'); } }
   FB.cd=Math.max(0,FB.cd-dt); FB.hcd=Math.max(0,FB.hcd-dt); FB.dribT=Math.max(0,FB.dribT-dt); FB.slideT=Math.max(0,FB.slideT-dt);
   // aguante para correr
@@ -37503,12 +37508,16 @@ function fbTick(dt){ const S=STAD; if(!S.ready || !FB.ball) return; const B=FB.b
   if(FB.charging){ FB.ch=Math.min(1.15,FB.ch+dt*1.05); }
   { const b=ui('fbC'), d=ui('fbD'); if(b) b.style.setProperty('--ch',FB.charging?Math.min(1,FB.ch).toFixed(2):'0'); if(d) d.style.setProperty('--st',FB.st.toFixed(2)); }
   const g=fbGround(), R=FB.r, [fx,fz]=fbFace();
-  if(FB.goalT>0){ FB.goalT-=dt; if(FB.goalT<=0){ P.set(S.x,g+R,S.z); V.set(0,0,0); FB.own=false; FB.kh=null; } }
+  if(FB.goalT>0){ FB.goalT-=dt; if(FB.goalT<=0){ P.set(S.x,g+R,S.z); V.set(0,0,0); FB.own=false; FB.kh=null; FB.car=null; if(FB.M) fbKickoff(); } }
   // ¿lo agarro?
   const hd=Math.hypot(P.x-p.x,P.z-p.z);
-  if(FB.act && !FB.own && !FB.kh && FB.cd<=0 && FB.goalT<=0 && hd<.85 && P.y<g+R+.4 && V.length()<14 && !player.dive){ FB.own=true; fbSound('soft'); }
+  if(FB.act && !FB.own && !FB.kh && !FB.car && FB.cd<=0 && FB.goalT<=0 && hd<.85 && P.y<g+R+.4 && V.length()<14 && !player.dive){ FB.own=true; fbSound('soft'); }
+  if(FB.act && FB.car && FB.me && FB.car.team!==FB.me.team && FB.goalT<=0 && FB.stealImm<=0 && hd<.85 && !player.dive && Math.random()<dt*2.5){ FB.car=null; FB.own=true; FB.stealImm=.8; fbSound('soft'); }   // le quitas el balón a uno de la CPU
+  if(FB.act && FB.car && FB.slideT>0 && FB.me && FB.car.team!==FB.me.team && hd<1.2){ FB.car=null; FB.cd=0; fbKick(fx*9,1.2,fz*9,'kick'); FB.slideT=0; }
   if(FB.own && (!FB.act || player.dive || hd>2.2)) FB.own=false;
   if(FB.own){ const off=.62+(spr?.32:0)+(FB.dribT>0?.25:0), tx=p.x+fx*off, tz=p.z+fz*off, k=1-Math.exp(-dt*16), ox=P.x, oz=P.z;
+    P.x+=(tx-P.x)*k; P.z+=(tz-P.z)*k; P.y=g+R; V.set((P.x-ox)/Math.max(dt,1e-3),0,(P.z-oz)/Math.max(dt,1e-3)); }
+  else if(FB.car){ const e=FB.car, tx=e.pos.x+Math.sin(e.facing)*.62, tz=e.pos.z+Math.cos(e.facing)*.62, k=1-Math.exp(-dt*16), ox=P.x, oz=P.z;   // lo lleva uno de la CPU
     P.x+=(tx-P.x)*k; P.z+=(tz-P.z)*k; P.y=g+R; V.set((P.x-ox)/Math.max(dt,1e-3),0,(P.z-oz)/Math.max(dt,1e-3)); }
   else if(!FB.kh){ // vuelo libre: gravedad, rebote, rodar con freno
     V.y-=FB.G*dt; P.addScaledVector(V,dt);
@@ -37521,9 +37530,9 @@ function fbTick(dt){ const S=STAD; if(!S.ready || !FB.ball) return; const B=FB.b
     const hy=P.y-p.y; if(FB.act && FB.hcd<=0 && FB.cd<=0 && hd<.8 && hy>.95 && hy<2.1 && V.length()>3){ FB.hcd=.5; const sp=9; fbKick(fx*sp,3,fz*sp,'head'); if(player.grounded){ player.vy=4.2; player.grounded=false; } }
     // si te pega en el cuerpo, rebota
     else if(FB.act && FB.cd<=0 && hd<.5 && hy>-.1 && hy<1.3){ const nx=(P.x-p.x)/(hd||1), nz=(P.z-p.z)/(hd||1), vn=V.x*nx+V.z*nz; if(vn<0){ V.x-=1.5*vn*nx; V.z-=1.5*vn*nz; P.x=p.x+nx*.5; P.z=p.z+nz*.5; fbSound('soft'); } } }
-  fbKeepersTick(dt); fbMySave(dt);   // los porteros (y tú, si te lanzaste)
+  fbEntsTick(dt); fbMySave(dt);   // los porteros y los jugadores de la CPU (y tú, si te lanzaste)
   // gol
-  if(FB.goalT<=0 && !FB.kh && Math.abs(P.x-S.x)>S.PX+R && Math.abs(P.z-S.z)<FB.GW && P.y<g+FB.GH){ FB.goalT=2.6; FB.own=false; const sd=P.x>S.x?0:1; STAD_FX.score[sd]++; stadBoard(); if(FB.act || hd<60){ bigText('¡Gol! ⚽',1600); fbSound('net'); try{ audio.coin&&audio.coin(); }catch(e){} } }
+  if(FB.goalT<=0 && !FB.kh && Math.abs(P.x-S.x)>S.PX+R && Math.abs(P.z-S.z)<FB.GW && P.y<g+FB.GH){ FB.goalT=2.6; FB.own=false; FB.car=null; const gs=P.x>S.x?1:-1, sd=FB.M?(FB.M.dir[0]===gs?0:1):(gs>0?0:1); STAD_FX.score[sd]++; stadBoard(); if(FB.act || hd<60){ bigText('¡Gol! ⚽',1600); fbSound('net'); try{ audio.coin&&audio.coin(); }catch(e){} } }
   // dibujo: posición y giro (rueda según la velocidad)
   const hs=Math.hypot(V.x,V.z); if(hs>.05){ const ax=V.z/hs, az=-V.x/hs; _fbQ.setFromAxisAngle(_fbA.set(ax,0,az),hs*dt/R); B.quaternion.premultiply(_fbQ); }
   B.position.copy(P); FB.sh.x=P.x; FB.sh.y=P.y; FB.sh.z=P.z;
@@ -37554,11 +37563,6 @@ function fbCollide(dt){ const S=STAD, P=FB.p, V=FB.v, R=FB.r, g=fbGround(), lx=P
 // Tú puedes tapar en el área chica: el botón rojo se vuelve «Tapar» (deslizar desde el botón = lanzarte hacia ese lado; tocar = agacharte).
 FB.keepers=[]; FB.kh=null; FB.kd=null; FB.tapHint=false;
 const FB_GA={d:4.7, w:7.8};   // área chica (fondo y medio ancho)
-function fbMakeKeeper(side,color){ const S=STAD, r=makeRemote(color,'Portero'); const k={side, r, obj:r.obj, pos:new THREE.Vector3(S.x+side*(S.PX-.9),fbGround(),S.z), vel:new THREE.Vector3(), facing:side>0?-Math.PI/2:Math.PI/2,
-    walk:0, mv:0, dive:null, dk:0, react:0, plan:null, hold:0, cool:0, rotY:0};
-  r.obj.userData.solo=true; r.obj.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); return k; }
-(function fbKeepersBuild(){ if(!STAD.ready || !FB.ball) return; FB.keepers=[fbMakeKeeper(1,4), fbMakeKeeper(-1,2)]; })();
-// ¿dónde cruzará el balón la línea de esta portería? (con su caída)
 function fbPredict(side){ const S=STAD, P=FB.p, V=FB.v, lineX=S.x+side*(S.PX-.4); if(V.x*side<=1) return null; const t=(lineX-P.x)/V.x; if(t<0 || t>1.6) return null;
   let y=P.y+V.y*t-.5*FB.G*t*t; const g=fbGround(); if(y<g+FB.r) y=g+FB.r+Math.min(1.2,Math.abs(V.y)*.1); return {t, z:P.z+V.z*t, y}; }
 function fbKeeperTick(k,dt){ const S=STAD, P=FB.p, V=FB.v, g=fbGround(), side=k.side, gx=S.x+side*S.PX, gz=S.z;
@@ -37572,20 +37576,20 @@ function fbKeeperTick(k,dt){ const S=STAD, P=FB.p, V=FB.v, g=fbGround(), side=k.
     else { // entre el balón y el centro de la portería; sale a achicar si el balón está cerca y suelto
       const dx=P.x-gx, dz=P.z-gz, d=Math.hypot(dx,dz)||1, out=Math.min(3.2,Math.max(.6,(30-d)*.12));
       tx=gx+dx/d*out; tz=gz+dz/d*out; tz=Math.max(gz-FB.GW+.5,Math.min(gz+FB.GW-.5,tz));
-      const inArea=Math.abs(P.x-gx)<FB_GA.d+1 && Math.abs(P.z-gz)<FB_GA.w && P.y<g+1.2; if(inArea && !FB.own && V.length()<9){ tx=P.x; tz=P.z; }   // balón suelto en su área: va por él
+      const inArea=Math.abs(P.x-gx)<FB_GA.d+1 && Math.abs(P.z-gz)<FB_GA.w && P.y<g+1.2, rival=(!FB.own || (FB.me && FB.me.team!==k.team)) && !(FB.car && FB.car.team===k.team); if(inArea && rival && V.length()<9){ tx=P.x; tz=P.z; }   // balón suelto en su área: va por él
       if((tx-S.x)*side>S.PX-.3) tx=S.x+side*(S.PX-.3); if((tx-S.x)*side<S.PX-(FB_GA.d+1.5)) tx=S.x+side*(S.PX-(FB_GA.d+1.5)); }
     const dx=tx-k.pos.x, dz=tz-k.pos.z, d=Math.hypot(dx,dz), sp=Math.min(5.6,d*4); k.vel.set(d>.05?dx/d*sp:0,0,d>.05?dz/d*sp:0); k.pos.x+=k.vel.x*dt; k.pos.z+=k.vel.z*dt; k.mv=Math.min(1,sp/5.6);
     k.facing=Math.atan2(P.x-k.pos.x,P.z-k.pos.z);
     // ¿viene un tiro? reacciona (un poquito tarde) y se lanza hacia donde cruzará
     if(!ballIn && FB.kh===null && k.cool<=0 && V.length()>7){ const pr=fbPredict(side);
-      if(pr && Math.abs(pr.z-gz)<FB.GW+.6 && pr.y<g+FB.GH+.4){ if(!k.plan) { k.plan=pr; k.react=.24+Math.random()*.24; } }
+      if(pr && Math.abs(pr.z-gz)<FB.GW+.6 && pr.y<g+FB.GH+.4){ if(!k.plan) { k.plan=pr; k.react=.22+Math.random()*.22; } }
       else k.plan=null; } else k.plan=null;
-    if(k.plan){ k.react-=dt; if(k.react<=0){ const pr=fbPredict(side)||k.plan, ez=pr.z-k.pos.z, ey=pr.y-g, reach=Math.min(Math.abs(ez),2.25)*Math.sign(ez);
-        if(Math.abs(ez)>.75 || ey>1.6){ const T=.42; k.dive={t:0, T, vx:0, vz:reach/T, vy:Math.min(7.5,Math.max(2.4,ey*3.2))}; k.facing=ez>=0?0:Math.PI; } k.plan=null; k.cool=1.1; } } }
+    if(k.plan){ k.react-=dt; if(k.react<=0){ const pr=fbPredict(side)||k.plan, ez=pr.z-k.pos.z, ey=pr.y-g, reach=Math.min(Math.abs(ez),3.1)*Math.sign(ez);
+        if(Math.abs(ez)>.75 || ey>1.6){ const T=.42; k.dive={t:0, T, vx:0, vz:reach/T, vy:Math.min(9.5,Math.max(2.4,ey*3.4))}; k.facing=ez>=0?0:Math.PI; } k.plan=null; k.cool=1.1; } } }
   // ¿la toca? (de pie: el cuerpo; lanzándose: el cuerpo estirado hacia ese lado)
-  if(FB.kh===null && FB.goalT<=0){ const hx=k.pos.x, hz=k.pos.z+(k.dive?Math.sign(k.dive.vz)*.55*k.dk:0), hy=k.pos.y+(k.dive?.55:.9), dx=P.x-hx, dz=P.z-hz, dy=P.y-hy;
-    const reach=k.dive?.85:.55, vert=k.dive?.8:.95;
-    if(Math.hypot(dx,dz)<reach && Math.abs(dy)<vert && !(k.miss>0)){ const s=V.length(); if(!FB.own && s>6 && Math.random()<.3){ k.miss=.6; } else {
+  if(FB.kh===null && FB.goalT<=0 && !(FB.car && FB.car.team===k.team) && !(FB.own && FB.me && FB.me.team===k.team)){ const hx=k.pos.x, hz=k.pos.z+(k.dive?Math.sign(k.dive.vz)*.55*k.dk:0), hy=k.pos.y+(k.dive?.55:.9), dx=P.x-hx, dz=P.z-hz, dy=P.y-hy;
+    const reach=k.dive?.9:.6, vert=k.dive?.9:.95;
+    if(Math.hypot(dx,dz)<reach && Math.abs(dy)<vert && !(k.miss>0)){ const s=V.length(); if(FB.car){ FB.car=null; FB.kh=k; k.hold=1.3; V.set(0,0,0); fbSound('soft'); } else if(!FB.own && s>6 && Math.random()<.2){ k.miss=.6; } else {
       if(FB.own){ if(Math.hypot(P.x-player.pos.x,P.z-player.pos.z)<1.2 && Math.abs(P.x-gx)<FB_GA.d+1){ FB.own=false; FB.kh=k; k.hold=1.3; fbSound('soft'); } }
       else if(s<16 && Math.random()<(s<11?.9:.45)){ FB.kh=k; k.hold=1.3; V.set(0,0,0); fbSound('soft'); }   // ¡atajada!
       else { V.x=-side*Math.abs(V.x)*.35-side*2; V.y=Math.abs(V.y)*.4+2.5; V.z+=(Math.random()-.5)*6+(dz>0?3:-3); FB.cd=.25; fbSound('head'); } } } }   // desvío (y a veces se le va: k.miss)
@@ -37596,8 +37600,6 @@ function fbKeeperPose(k,dt){ const o=k.obj, t=clock.elapsedTime; k.walk+=dt*(6+k
   let d=k.facing-k.rotY; d=Math.atan2(Math.sin(d),Math.cos(d)); k.rotY+=d*Math.min(1,dt*(k.dive?30:12)); o.rotation.y=k.rotY;
   const mv=k.mv*(1-k.dk), sw=Math.sin(k.walk)*.7*mv, hold=FB.kh===k; poseLimbs(o,t,dt,sw,!!k.dive && k.pos.y>fbGround()+.05,k.dk,hold,null,k.walk,mv,false);
   o.position.set(k.pos.x,k.pos.y+Math.abs(Math.sin(k.walk))*.06*mv+diveLift(k.dk*DIVE_FLAT),k.pos.z); o.rotation.x=k.dk*DIVE_FLAT; o.rotation.z=Math.sin(k.walk)*.08*mv; try{ plushLod(o); }catch(e){} }
-function fbKeepersTick(dt){ for(const k of FB.keepers){ fbKeeperTick(k,dt); fbKeeperPose(k,dt);
-    const dx=player.pos.x-k.pos.x, dz=player.pos.z-k.pos.z, d=Math.hypot(dx,dz); if(d<.8 && d>0 && !player.dive){ player.pos.x=k.pos.x+dx/d*.8; player.pos.z=k.pos.z+dz/d*.8; } } }   // no se atraviesan
 // ---- tú tapas: ¿estás en un área chica? (en la práctica, cualquiera; en el partido, la de tu equipo) ----
 function fbInMyArea(){ const S=STAD, p=player.pos, ax=Math.abs(p.x-S.x); if(ax<S.PX-FB_GA.d || ax>S.PX+.6 || Math.abs(p.z-S.z)>FB_GA.w) return false; const side=Math.sign(p.x-S.x); return !FB.mySide || FB.mySide===side; }
 const fbCanTapar=()=>FB.act && !FB.own && FB.kh===null && fbInMyArea() && FB.p.distanceTo(player.pos)>1.6;
@@ -37621,6 +37623,87 @@ function fbMySave(dt){ FB.block=Math.max(0,FB.block-dt); if(FB.block<=0 || FB.ow
   b.addEventListener('pointermove',e=>{ if(!st || st.done) return; const dx=e.clientX-st.x, dy=st.y-e.clientY, u=Math.max(30,b.offsetWidth*.45); if(Math.hypot(dx,dy)>u*.6){ st.done=true; fbSave(dx/u,dy/u); } });
   const end=()=>{ if(st && !st.done) fbSave(0,0); st=null; }; ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,end));
   addEventListener('keydown',e=>{ if(e.code!=='KeyK' || e.repeat || !fbCanTapar()) return; const sx=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0), sy=((keys.KeyW||keys.ArrowUp)?1:0); fbSave(sx,sy); },true); })();
+// ---- v281 · paso 3: los 22 jugadores (4-4-2), «Cambiar» y el portero de relevo ----
+// Los de la CPU se dibujan como peluches sencillos de su equipo (todas sus piezas juntas, como los «Otros jugadores sencillos»).
+// Cada lugar del equipo (slot) es de una persona (h: su uid) o de un jugador de la CPU (e). «Cambiar» intercambia tu lugar con el del
+// compañero de la CPU más cercano al balón (nunca con otra persona). El que reparte los lugares es el líder de la partida (contra la CPU, tú).
+FB.ents=[]; FB.car=null; FB.M=null; FB.me=null; FB.stealImm=0; FB.chaser=[null,null];
+const FB_TEAM=[{col:'#ff6b6b', gk:'#ffb347'},{col:'#5aa0ff', gk:'#8fdc6e'}];
+const FB_FORM=[['GK',-.93,0],['DF',-.62,-.62],['DF',-.67,-.22],['DF',-.67,.22],['DF',-.62,.62],['MF',-.27,-.66],['MF',-.32,-.22],['MF',-.32,.22],['MF',-.27,.66],['FW',-.02,-.22],['FW',-.02,.22]];
+function fbMakeEnt(team,role,home,side,hex,slot){ const S=STAD, r=makeRemote(0,''); r.fbe=true; r.label.visible=false; if(r.blob) r.blob.visible=false; r.obj.userData.solo=true;
+  const e={team, role, home, side, slot, hex, r, obj:r.obj, pos:new THREE.Vector3(S.x,fbGround(),S.z), vel:new THREE.Vector3(), facing:0, walk:Math.random()*6, mv:0, dive:null, dk:0, react:0, plan:null, hold:0, cool:0, miss:0, rotY:0, kcd:0, dec:0, ctl:null};
+  splSet(r,true); r.splC=new THREE.Color(hex); return e; }
+function fbDropEnt(e){ scene.remove(e.obj); if(e.r.blob) scene.remove(e.r.blob); try{ if(e.r.label.material.map) e.r.label.material.map.dispose(); e.r.label.material.dispose(); }catch(_){} }
+function fbClearEnts(){ for(const e of FB.ents) fbDropEnt(e); FB.ents=[]; FB.keepers=[]; FB.car=null; FB.kh=null; }
+function fbRoles(){ FB.keepers=FB.ents.filter(e=>e.role==='GK').sort((a,b)=>b.side-a.side); }
+const fbHomeXZ=(team,u,v)=>{ const S=STAD, d=FB.M?FB.M.dir[team]:1; return [S.x+d*u*S.PX, S.z+v*S.PZ]; };
+function fbPracticeEnts(){ fbClearEnts(); const S=STAD; for(const [side,hex] of [[1,'#c3a9ee'],[-1,'#f7d665']]){ const e=fbMakeEnt(-1,'GK',[-.93,0],side,hex,0); e.pos.set(S.x+side*(S.PX-.9),fbGround(),S.z); e.facing=side>0?-Math.PI/2:Math.PI/2; FB.ents.push(e); } fbRoles(); }
+// ---- empezar / terminar el partido (paso 5 pone la placa; aquí, lo de adentro) ----
+function fbMatchStart(o={}){ const S=STAD, my=o.team??0; fbClearEnts(); FB.M={on:true, dir:[1,-1], teams:[0,1].map(i=>({i, slots:FB_FORM.map(([role,u,v])=>({role,u,v,e:null,h:null}))}))};
+  FB.me={team:my, slot:9}; FB.M.teams[my].slots[9].h=myUid; FB.mySide=-FB.M.dir[my];
+  for(const T of FB.M.teams) T.slots.forEach((s,j)=>{ if(s.h) return; const e=fbMakeEnt(T.i,s.role,[s.u,s.v],-FB.M.dir[T.i],s.role==='GK'?FB_TEAM[T.i].gk:FB_TEAM[T.i].col,j); s.e=e; FB.ents.push(e); });
+  fbRoles(); STAD_FX.score=[0,0]; stadBoard(); fbKickoff(); fbMarkers(true); }
+function fbMatchEnd(){ FB.M=null; FB.me=null; FB.mySide=0; fbPracticeEnts(); fbMarkers(false); const S=STAD; FB.p.set(S.x,fbGround()+FB.r,S.z); FB.v.set(0,0,0); FB.own=false; }
+function fbKickoff(){ const S=STAD, g=fbGround(); FB.p.set(S.x,g+FB.r,S.z); FB.v.set(0,0,0); FB.own=false; FB.car=null; FB.kh=null; FB.cd=.6;
+  if(!FB.M) return; for(const e of FB.ents){ const u=Math.min(e.home[0],-.06), [x,z]=fbHomeXZ(e.team,u,e.home[1]); e.pos.set(x,g,z); e.vel.set(0,0,0); e.dive=null; e.dk=0; e.facing=FB.M.dir[e.team]>0?Math.PI/2:-Math.PI/2; }
+  if(FB.me){ const s=FB.M.teams[FB.me.team].slots[FB.me.slot], [x,z]=fbHomeXZ(FB.me.team,Math.min(s.u,-.06),s.v); player.pos.set(x,g,z); player.vel.set(0,0,0); player.facing=FB.M.dir[FB.me.team]>0?Math.PI/2:-Math.PI/2; } }
+// ---- «Cambiar»: pedir un compañero de la CPU (el líder lo entrega; si dos lo piden a la vez, el primero gana y el otro recibe el siguiente libre) ----
+function fbSwitchPick(team,exclude){ const P=FB.p; let best=null, bd=1e9; for(const e of FB.ents){ if(e.team!==team || e.ctl || (exclude&&exclude.has(e))) continue; const d=Math.hypot(e.pos.x-P.x,e.pos.z-P.z); if(d<bd){ bd=d; best=e; } } return best; }
+function fbSwitch(){ if(!FB.M || !FB.me){ flashNote('Cambiar de jugador se usa en el partido'); return; } const e=fbSwitchPick(FB.me.team); if(!e) return; fbClaim(myUid,e); }
+// (en el líder) entrega el jugador e a la persona uid: solo si está libre y es de su equipo; si no, el siguiente libre
+function fbClaim(uid,e){ if(!FB.M) return false; const me=uid===myUid?FB.me:null; if(!me) return false; let t=e; if(!t || t.team!==me.team || t.ctl) t=fbSwitchPick(me.team); if(!t) return false; fbSwapWithMe(t); return true; }
+function fbSwapWithMe(e){ const M=FB.M, T=M.teams[FB.me.team], ms=FB.me.slot, es=e.slot, g=fbGround(), px=player.pos.x, pz=player.pos.z, pf=player.facing;
+  player.pos.set(e.pos.x,g,e.pos.z); player.vel.set(0,0,0); player.facing=e.facing; e.pos.set(px,g,pz); e.facing=pf; e.vel.set(0,0,0); e.dive=null; e.dk=0;
+  T.slots[es].e=null; T.slots[es].h=myUid; T.slots[ms].h=null; T.slots[ms].e=e; e.slot=ms; e.role=T.slots[ms].role; e.home=[T.slots[ms].u,T.slots[ms].v]; e.side=-M.dir[e.team]; FB.me.slot=es;
+  e.r.splC=new THREE.Color(e.role==='GK'?FB_TEAM[e.team].gk:FB_TEAM[e.team].col); e.hex=e.r.splC.getStyle();
+  if(FB.car===e){ FB.car=null; FB.own=true; } if(FB.kh===e){ FB.kh=null; FB.own=true; } fbRoles(); fbSound('swish'); }
+// portero de relevo: si tú eres el portero y sales del área grande, el compañero de la CPU más cercano corre a la portería
+function fbGkRelief(){ if(!FB.M || !FB.me) return; const T=FB.M.teams[FB.me.team], s=T.slots[FB.me.slot]; if(s.role!=='GK') return;
+  const S=STAD, ox=S.x-FB.M.dir[FB.me.team]*S.PX, p=player.pos; if(Math.abs(p.x-ox)<15.2 && Math.abs(p.z-S.z)<18.3) return;
+  let best=null, bd=1e9; for(const e of FB.ents){ if(e.team!==FB.me.team || e.ctl) continue; const d=Math.hypot(e.pos.x-ox,e.pos.z-S.z); if(d<bd){ bd=d; best=e; } } if(!best) return;
+  const ms=FB.me.slot, es=best.slot; T.slots[es].e=null; T.slots[es].h=myUid; T.slots[ms].h=null; T.slots[ms].e=best; best.slot=ms; best.role='GK'; best.home=[s.u,s.v]; best.side=-FB.M.dir[best.team]; FB.me.slot=es;
+  best.r.splC=new THREE.Color(FB_TEAM[best.team].gk); fbRoles(); flashNote('Un compañero corre a la portería 🧤'); }
+// ---- los de campo ----
+const fbOppOf=team=>{ const out=[]; for(const e of FB.ents) if(e.team!==team) out.push(e.pos); if(FB.me && FB.me.team!==team) out.push(player.pos); return out; };
+function fbNearOpp(team,x,z){ let m=1e9; for(const q of fbOppOf(team)){ const d=Math.hypot(q.x-x,q.z-z); if(d<m) m=d; } return m; }
+function fbKickE(e,vx,vy,vz){ if(FB.car===e) FB.car=null; FB.cd=.22; e.kcd=.5; FB.v.set(vx,vy,vz); fbSound('kick'); }
+function fbCpuPassTarget(e){ const S=STAD, d0=FB.M.dir[e.team], P=FB.p; let best=null, bs=-1e9; const cand=FB.ents.filter(q=>q.team===e.team && q!==e && q.role!=='GK').map(q=>({x:q.pos.x,z:q.pos.z,vx:q.vel.x,vz:q.vel.z,h:false}));
+  if(FB.me && FB.me.team===e.team) cand.push({x:player.pos.x,z:player.pos.z,vx:player.vel.x,vz:player.vel.z,h:true});
+  for(const q of cand){ const dx=q.x-P.x, dz=q.z-P.z, d=Math.hypot(dx,dz); if(d<4 || d>36) continue; const open=Math.min(8,fbNearOpp(e.team,q.x,q.z)); const s=dx*d0*.07+open*.45-Math.abs(d-15)*.05+(q.h?1.2:0)+Math.random()*.6; if(s>bs){ bs=s; best=q; } } return best; }
+function fbCpuPass(e,q){ const P=FB.p, tx=q.x+(q.vx||0)*.6, tz=q.z+(q.vz||0)*.6, dx=tx-P.x, dz=tz-P.z, d=Math.hypot(dx,dz)||1;
+  if(d<22){ const sp=Math.min(19,8+d*.55); fbKickE(e,dx/d*sp,.5,dz/d*sp); } else { const T=Math.max(.8,d/17); fbKickE(e,dx/T,.5*FB.G*T*.9,dz/T); } }
+function fbCpuShoot(e){ const S=STAD, P=FB.p, gx=S.x+FB.M.dir[e.team]*S.PX, tz=S.z+(Math.random()<.35?(Math.random()*2-1)*1.4:(Math.random()*2-1)*(FB.GW-.6)), ty=fbGround()+.4+Math.random()*2.0, sp=14+Math.random()*7, dx=gx-P.x, dz=tz-P.z, d=Math.hypot(dx,dz)||1, T=d/sp; fbKickE(e,dx/T,Math.min(13,(ty-P.y)/T+.5*FB.G*T),dz/T); }
+function fbCarrier(e,dt){ e.dec-=dt; if(e.dec>0) return; e.dec=.3+Math.random()*.35; const S=STAD, P=FB.p, gx=S.x+FB.M.dir[e.team]*S.PX, gd=Math.hypot(gx-P.x,S.z-P.z), pr=fbNearOpp(e.team,P.x,P.z);
+  if(gd<19 || (gd<31 && Math.abs(P.z-S.z)<20 && Math.random()<.5)){ fbCpuShoot(e); return; }
+  if((pr<2.6 && Math.random()<.7) || Math.random()<.08){ const q=fbCpuPassTarget(e); if(q){ fbCpuPass(e,q); return; } } }
+function fbFieldTick(e,dt){ const S=STAD, M=FB.M, dir=M.dir[e.team], P=FB.p, g=fbGround(); let tx, tz, sp=5;
+  const mine=(FB.own && FB.me && FB.me.team===e.team) || (FB.car && FB.car.team===e.team) || (FB.kh && FB.kh.team===e.team), theirs=!mine && (FB.own || FB.car || FB.kh);
+  if(FB.car===e){ tx=S.x+dir*S.PX; tz=S.z+(P.z-S.z)*.55+Math.sin(clock.elapsedTime*1.1+e.slot)*4; sp=6.1; fbCarrier(e,dt); }
+  else if(FB.chaser[e.team]===e){ tx=P.x+FB.v.x*.25; tz=P.z+FB.v.z*.25; sp=6.6; }
+  else { const [hx,hz]=fbHomeXZ(e.team,e.home[0],e.home[1]); tx=hx+(P.x-S.x)*.5+(mine?dir*7:theirs?-dir*3:0); tz=hz+(P.z-S.z)*.3; sp=5.4; }
+  if(FB.car!==e && FB.chaser[e.team]!==e){ tx=Math.max(S.x-S.PX+1,Math.min(S.x+S.PX-1,tx)); tz=Math.max(S.z-S.PZ+.8,Math.min(S.z+S.PZ-.8,tz)); }   // (el que va por el balón sí sale de las líneas)
+  const dx=tx-e.pos.x, dz=tz-e.pos.z, d=Math.hypot(dx,dz), v=Math.min(sp,d*2.2), k=1-Math.exp(-dt*6); e.vel.x+=((d>.05?dx/d*v:0)-e.vel.x)*k; e.vel.z+=((d>.05?dz/d*v:0)-e.vel.z)*k;
+  e.pos.x+=e.vel.x*dt; e.pos.z+=e.vel.z*dt; e.pos.y=g; const hs=Math.hypot(e.vel.x,e.vel.z); e.mv=Math.min(1,hs/6.5);
+  e.facing = FB.car===e && hs>.3 ? Math.atan2(e.vel.x,e.vel.z) : Math.atan2(P.x-e.pos.x,P.z-e.pos.z);
+  // agarrar el balón suelto, robarlo
+  const bd=Math.hypot(P.x-e.pos.x,P.z-e.pos.z); if(bd>.85 || P.y>g+FB.r+.45 || FB.goalT>0) return;
+  if(!FB.own && !FB.kh && !FB.car){ if(e.kcd<=0 && FB.cd<=0 && FB.v.length()<15){ FB.car=e; e.dec=.2+Math.random()*.2; fbSound('soft'); } }
+  else if(FB.stealImm<=0 && ((FB.car && FB.car.team!==e.team && Math.random()<dt*.7) || (FB.own && FB.me && FB.me.team!==e.team && Math.random()<dt*.6))){ if(FB.own){ FB.own=false; FB.cd=.5; } FB.car=e; FB.stealImm=1.1; e.dec=.3; fbSound('soft'); } }
+// ---- marcas: tu aro del color del equipo y una flechita sobre el compañero al que te cambiarías ----
+function fbMarkers(on){ if(!FB.ring){ const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.72,24).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.85, depthWrite:false}));
+    const mk=new THREE.Mesh(new THREE.ConeGeometry(.22,.4,8).rotateX(Math.PI), new THREE.MeshBasicMaterial({color:'#ffffff'})); for(const m of [ring,mk]){ m.userData.solo=true; m.userData.noCol=true; m.userData.noBatch=true; m.visible=false; scene.add(m); } FB.ring=ring; FB.mk=mk; }
+  if(!on){ FB.ring.visible=FB.mk.visible=false; } else { const c=FB_TEAM[FB.me?FB.me.team:0].col; FB.ring.material.color.set(c); FB.mk.material.color.set(c); } }
+function fbEntsTick(dt){ const P=FB.p; FB.stealImm=Math.max(0,FB.stealImm-dt);
+  if(FB.M){ for(const t of [0,1]){ let best=null, bd=1e9; const has=(FB.car&&FB.car.team===t)||(FB.own&&FB.me&&FB.me.team===t)||(FB.kh&&FB.kh.team===t);
+      if(!has) for(const e of FB.ents){ if(e.team!==t || e.role==='GK') continue; const d=Math.hypot(e.pos.x-P.x,e.pos.z-P.z); if(d<bd){ bd=d; best=e; } }
+      if(best && FB.me && FB.me.team===t && Math.hypot(player.pos.x-P.x,player.pos.z-P.z)<bd) best=null; FB.chaser[t]=best; } }
+  for(const e of FB.ents){ e.kcd=Math.max(0,e.kcd-dt); if(e.role==='GK') fbKeeperTick(e,dt); else fbFieldTick(e,dt); }
+  // no se enciman (ni contigo)
+  const E=FB.ents; for(let i=0;i<E.length;i++){ const a=E[i].pos; for(let j=i+1;j<E.length;j++){ const b=E[j].pos, dx=b.x-a.x, dz=b.z-a.z, d2=dx*dx+dz*dz; if(d2<1.1 && d2>1e-6){ const d=Math.sqrt(d2), m=(1.05-d)*.5; a.x-=dx/d*m; a.z-=dz/d*m; b.x+=dx/d*m; b.z+=dz/d*m; } } }
+  for(const e of E){ fbKeeperPose(e,dt); const dx=player.pos.x-e.pos.x, dz=player.pos.z-e.pos.z, d=Math.hypot(dx,dz); if(d<.8 && d>0 && !player.dive){ player.pos.x=e.pos.x+dx/d*.8; player.pos.z=e.pos.z+dz/d*.8; } }
+  if(FB.M){ fbGkRelief(); const r=FB.ring, mk=FB.mk; r.visible=true; r.position.set(player.pos.x,fbGround()+.03,player.pos.z);
+    const c=!FB.own && FB.me ? fbSwitchPick(FB.me.team) : null; mk.visible=!!c; if(c){ mk.position.set(c.pos.x,c.pos.y+2.2+Math.sin(clock.elapsedTime*5)*.1,c.pos.z); } } }
+(function(){ if(STAD.ready && FB.ball) fbPracticeEnts(); })();
 function fbShowUI(on){ const t=ui('tball'), f=ui('tbtnsFoot'); if(!t) return; if(t.hidden===!on) return; t.hidden=!on; if(f) f.hidden=on; if(on) fbLabels(true); else { FB.charging=false; FB.press=false; FB.sprint=false; } }
 
 // ---------------- motos acuáticas ----------------

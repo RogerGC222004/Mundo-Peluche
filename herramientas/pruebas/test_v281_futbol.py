@@ -1,5 +1,6 @@
 # v281: fútbol paso 1: el balón (conducir, pase, pase largo, tiro con fuerza, gol en la red, poste, cabezazo automático, barrida) y sus botones
 # paso 2: porteros de la CPU (se lanzan, atajan o desvían, despejan, van por el balón suelto) y «Tapar» en tu área chica
+# paso 3: partido 11 contra 11 con la CPU (peluches sencillos), «Cambiar» solo a compañeros de la CPU (nunca uno ya tomado) y portero de relevo
 import asyncio, os, json
 from playwright.async_api import async_playwright
 REAL=open('threerepo/build/three.min.js').read()
@@ -26,7 +27,7 @@ async def m():
     r=json.loads(await ev("""(()=>{ const S=STAD; const r={}; for(const L of [false,true]){ player.pos.set(S.x-10,S.h+.08,S.z); player.facing=Math.PI/2; FB.goalT=0; FB.p.set(S.x-9.4,S.h+.08+FB.r,S.z); FB.v.set(0,0,0); FB.cd=0; __run(.2); fbBtn(L?'B':'A',true); fbBtn(L?'B':'A',false); let maxY=0; __run(3,i=>{ maxY=Math.max(maxY,FB.p.y-S.h); }); r[L?'largo':'pase']={x:+(FB.p.x-S.x).toFixed(1), maxY:+maxY.toFixed(1)}; } return JSON.stringify(r); })()"""))
     ok(r['pase']['maxY']<.6 and r['pase']['x']>5 and r['largo']['maxY']>1.5 and r['largo']['x']>r['pase']['x'], 'el pase va por el piso y el pase largo va por el aire y más lejos %s'%r)
     r=json.loads(await ev("""(()=>{ const S=STAD; player.pos.set(S.x,S.h+.08,S.z); player.facing=Math.PI/2; FB.own=false; FB.cd=0; FB.hcd=0; FB.p.set(S.x-2,S.h+2.5,S.z); FB.v.set(5,1,0); let hit=false; __run(1,i=>{ if(FB.hcd>0) hit=true; });
-      FB.own=false; player.pos.set(S.x,S.h+.08,S.z+20); FB.p.set(S.x+40,S.h+1,S.z+3.15); FB.v.set(20,0,0); FB.cd=1; __run(1.2); const poste=FB.v.x<0;
+      FB.own=false; player.pos.set(S.x,S.h+.08,S.z+20); FB.p.set(S.x+40,S.h+1,S.z+FB.GW); FB.v.set(20,0,0); FB.cd=1; for(const q of FB.keepers){ q.miss=99; q.cool=99; } __run(1.2); const poste=FB.v.x<0; for(const q of FB.keepers){ q.miss=0; q.cool=0; }
       player.pos.set(S.x-5,S.h+.08,S.z); player.facing=Math.PI/2; player.vel.set(0,0,0); FB.own=false; FB.p.set(S.x-2.2,S.h+.08+FB.r,S.z); FB.v.set(0,0,0); FB.cd=0; FB.lbl=''; __run(.05); const lab=ui('fbC').textContent.trim(); FB.cd=5; fbBtn('C',true); fbBtn('C',false); const dive=!!player.dive; FB.cd=0; __run(1);
       return JSON.stringify({cabezazo:hit, poste, lab, dive, bx:+(FB.p.x-S.x).toFixed(1)}); })()"""))
     ok(r['cabezazo'] and r['poste'] and r['lab']=='Barrida' and r['dive'] and r['bx']>-1, 'cabezazo automático, el poste rebota y la barrida le pega al balón %s'%r)
@@ -46,5 +47,24 @@ async def m():
       const fuera=(player.pos.set(S.x,S.h+.08,S.z), __run(.1), ui('fbC').textContent.trim());
       return JSON.stringify({lab, cls, dive:dv, dz:+dz.toFixed(2), tapo:STAD_FX.score[1]===sc, fuera}); })()"""))
     ok(r['lab']=='Tapar' and r['cls'] and r['dive'] and abs(r['dz'])>1.5 and r['tapo'] and r['fuera']!='Tapar', 'en tu área chica el botón rojo es «Tapar»: deslizar te lanza de lado, tocar te agacha y tapas el tiro; afuera vuelve a ser normal %s'%r)
+    r=json.loads(await ev("""(()=>{ fbMatchStart({team:0}); __run(.3); splTick(); const t0=FB.ents.filter(e=>e.team===0).length, t1=FB.ents.filter(e=>e.team===1).length;
+      return JSON.stringify({ents:FB.ents.length, t0, t1, porteros:FB.keepers.length, sencillos:FB.ents.every(e=>e.r.spl), yo:FB.M.teams[0].slots[FB.me.slot].h===myUid, porteria:[FB.GW*2,FB.GH]}); })()"""))
+    ok(r['ents']==21 and r['t0']==10 and r['t1']==11 and r['porteros']==2 and r['sencillos'] and r['yo'] and r['porteria']==[8.4,3], 'partido: 10 compañeros + tú contra 11 de la CPU, con sus porteros, todos sencillos; portería de 8.4 × 3 m %s'%r)
+    r=json.loads(await ev("""(()=>{ const S=STAD; player.pos.set(S.x,S.h+.08,S.z+S.OZ+30); let st=0, lp=FB.p.clone(), mx=0; const sc=STAD_FX.score.slice(); let t=clock.elapsedTime, tu=0, tiros=0, pases=0; const oS=fbCpuShoot, oP=fbCpuPass; fbCpuShoot=e=>{ tiros++; oS(e); }; fbCpuPass=(e,q)=>{ pases++; oP(e,q); };
+      for(let i=0;i<4800;i++){ clock.elapsedTime=(t+=.05); const a=performance.now(); update(.05,t); tu+=performance.now()-a; if(FB.p.distanceTo(lp)<.01) st++; else { mx=Math.max(mx,st); st=0; } lp.copy(FB.p); }
+      fbCpuShoot=oS; fbCpuPass=oP; return JSON.stringify({tiros, pases, goles:STAD_FX.score[0]+STAD_FX.score[1]-sc[0]-sc[1], quieto_max_s:+(Math.max(mx,st)*.05).toFixed(1), ms:+(tu/4800).toFixed(2)}); })()"""))
+    ok(r['quieto_max_s']<8 and r['tiros']>=2 and r['pases']>=10, 'la CPU juega sola 4 minutos: se pasan el balón y tiran a la portería; el balón nunca se queda atorado %s'%r)
+    r=json.loads(await ev("""(()=>{ const S=STAD; fbKickoff(); player.pos.set(S.x-3,S.h+.08,S.z+4); __run(.1); FB.own=false; FB.car=null; const p0=player.pos.clone(), c=fbSwitchPick(0), cp=c.pos.clone(), s0=FB.me.slot; fbSwitch();
+      const fue=player.pos.distanceTo(cp)<.5 && c.pos.distanceTo(p0)<.5 && FB.me.slot!==s0, soloMiEquipo=c.team===0;
+      const next=fbSwitchPick(0); next.ctl='otro'; const antes=FB.me.slot; fbClaim(myUid,next); const noTomado=FB.M.teams[0].slots[FB.me.slot].h===myUid && FB.me.slot!==next.slot && FB.me.slot!==antes; next.ctl=null;
+      const personas=FB.M.teams.flatMap(T=>T.slots.filter(q=>q.h)).length, dobles=FB.M.teams.flatMap(T=>T.slots.filter(q=>q.h&&q.e)).length;
+      return JSON.stringify({fue, soloMiEquipo, noTomado, personas, dobles, ents:FB.ents.length}); })()"""))
+    ok(r['fue'] and r['soloMiEquipo'] and r['noTomado'] and r['personas']==1 and r['dobles']==0 and r['ents']==21, '«Cambiar»: te pasas al compañero de la CPU más cercano al balón; si ese ya lo tomó alguien, te da el siguiente libre; nunca dos en el mismo %s'%r)
+    r=json.loads(await ev("""(()=>{ const S=STAD, T=FB.M.teams[0]; FB.own=false; FB.car=null; FB.kh=null; const gk=T.slots[0].e; gk.pos.set(S.x-S.PX+2.5,S.h+.08,S.z); FB.p.set(S.x-S.PX+3,S.h+.38,S.z); FB.v.set(0,0,0);
+      player.pos.set(S.x-S.PX+6,S.h+.08,S.z+2); fbClaim(myUid,gk); const soy=T.slots[FB.me.slot].role==='GK'; player.pos.set(S.x-S.PX+30,S.h+.08,S.z); __run(.1); const nuevo=T.slots[0].e;
+      return JSON.stringify({soy, relevo:!!nuevo && nuevo.role==='GK', miRol:T.slots[FB.me.slot].role, porteros:FB.keepers.length}); })()"""))
+    ok(r['soy'] and r['relevo'] and r['miRol']!='GK' and r['porteros']==2, 'si te cambias al portero y sales del área grande, un compañero de la CPU toma la portería %s'%r)
+    r=json.loads(await ev("""(()=>{ fbMatchEnd(); __run(.1); return JSON.stringify({ents:FB.ents.length, porteros:FB.keepers.length, partido:!!FB.M}); })()"""))
+    ok(r['ents']==2 and r['porteros']==2 and not r['partido'], 'al terminar el partido quedan solo los dos porteros de práctica %s'%r)
     ok(not errs, 'sin errores %s'%errs[:3]); await b.close()
 asyncio.run(m())
