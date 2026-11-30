@@ -1109,6 +1109,17 @@ input[type=range]{width:140px;accent-color:var(--felt-dk);}
     <div class="cpu-btns"><button class="btn" id="cpuCancel">Cancelar</button><button class="btn primary" id="cpuGo">¡A jugar!</button></div>
   </div>
 </div>
+<div class="overlay" id="fbOv" hidden style="background:rgba(207,231,242,.55)">
+  <div class="card cpu-card" role="dialog" aria-labelledby="fbTitle">
+    <h2 id="fbTitle">⚽ Partido de fútbol</h2>
+    <p class="cpu-game">11 contra 11 · dos tiempos de 10 minutos</p>
+    <h3>¿De qué equipo quieres ser?</h3>
+    <div class="seg" id="fbOT"><button data-v="0">🔴 Rojo</button><button data-v="1">🔵 Azul</button></div>
+    <h3>Dificultad</h3>
+    <div class="seg" id="fbOD"><button data-v="0">Fácil</button><button data-v="1">Normal</button><button data-v="2">Difícil</button></div>
+    <div class="cpu-btns"><button class="btn" id="fbCancel">Cancelar</button><button class="btn primary" id="fbGo">¡A jugar!</button></div>
+  </div>
+</div>
 <div class="overlay" id="inv" hidden style="background:rgba(207,231,242,.55)">
   <div class="card inv-card" role="dialog" aria-labelledby="invTitle">
     <div class="inv-head"><h2 id="invTitle">Inventario</h2><div class="inv-col" id="invCol"></div><button class="btn inv-x" id="invClose">Cerrar</button></div>
@@ -15185,7 +15196,7 @@ addEventListener('keydown',e=>{
   if((e.code==='KeyV' || e.code==='KeyC') && mzLocked()) flashNote('En el laberinto solo se juega en primera persona');
   else if(e.code==='KeyV' || e.code==='KeyC') setCam(camMode==='third'?'first':'third');
   if(e.code==='KeyQ' && !e.repeat) startDive();
-  if(e.code==='KeyP' || e.code==='Escape'){ if(e.code==='Escape' && (closeFishOv(false) || cfClose(false) || closeCpuOv(false) || closeInv(false) || closeMap(false) || (window.__bookReady && closeBook(false)))) return; if(document.pointerLockElement) document.exitPointerLock(); show('pause'); }
+  if(e.code==='KeyP' || e.code==='Escape'){ if(e.code==='Escape' && (closeFishOv(false) || cfClose(false) || closeCpuOv(false) || (typeof fbOvClose==='function' && fbOvClose(false)) || closeInv(false) || closeMap(false) || (window.__bookReady && closeBook(false)))) return; if(document.pointerLockElement) document.exitPointerLock(); show('pause'); }
   if(e.code.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
@@ -17629,6 +17640,7 @@ function scanActionsRaw(){
   { const qa=questActions(); if(qa){ setActions(qa[0],qa[1]); return; } }   // v250: cartel de misiones del día
   { const rv=reliefActions(); if(rv){ setActions(rv[0],rv[1]); return; } }
   { const dv=desActions(); if(dv){ setActions(dv[0],dv[1]); return; } }   // v273: el cofre de la pirámide
+  { const fa=fbActions(); if(fa){ setActions(fa[0],fa[1]); return; } }   // v281: la placa del partido de fútbol
   { const ha=houseActions(); if(ha){ setActions(ha[0],ha[1]); return; } }   // v165: placas de los terrenos
   { const dr=drActions(); if(dr){ setActions(dr[0],dr[1]); return; } }   // v262: recoger algo del piso
   { const se=seaActions(); if(se){ setActions(se[0],se[1]); return; } }   // v266: conchas, botellas, cofres
@@ -37500,6 +37512,7 @@ function fbLabels(force){ const own=FB.own, near=!own && FB.p.distanceTo(player.
 function fbPressFS(){ const dx=FB.p.x-player.pos.x, dz=FB.p.z-player.pos.z, d=Math.hypot(dx,dz); if(d<.5) return null; const wx=dx/d, wz=dz/d, fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw); return [wx*fx+wz*fz, wx*rx+wz*rz]; }
 // ---- cada cuadro ----
 function fbTick(dt){ const S=STAD; if(!S.ready || !FB.ball) return; const B=FB.ball, P=FB.p, V=FB.v, p=player.pos;
+  fbAwayTick(dt);
   const far=Math.abs(p.x-S.x)>S.OX+200 || Math.abs(p.z-S.z)>S.OZ+200; B.visible=!far; for(const k of FB.ents) k.obj.visible=!far; if(far){ FB.act=false; fbShowUI(false); return; }
   const act=fbOn() && fbInPitch(p.x,p.z); if(act!==FB.act){ FB.act=act; if(!act){ FB.own=false; FB.press=FB.sprint=FB.charging=false; } fbShowUI(act); if(act && !FB.hint && ui('touch').hidden){ FB.hint=true; flashNote('Pase J · Pase largo U · Tiro K (deja presionado) · Correr Shift'); } }
   FB.cd=Math.max(0,FB.cd-dt); FB.hcd=Math.max(0,FB.hcd-dt); FB.dribT=Math.max(0,FB.dribT-dt); FB.slideT=Math.max(0,FB.slideT-dt);
@@ -37584,7 +37597,7 @@ function fbKeeperTick(k,dt){ const S=STAD, P=FB.p, V=FB.v, g=fbGround(), side=k.
     k.facing=Math.atan2(P.x-k.pos.x,P.z-k.pos.z);
     // ¿viene un tiro? reacciona (un poquito tarde) y se lanza hacia donde cruzará
     if(!ballIn && FB.kh===null && k.cool<=0 && V.length()>7){ const pr=fbPredict(side);
-      if(pr && Math.abs(pr.z-gz)<FB.GW+.6 && pr.y<g+FB.GH+.4){ if(!k.plan) { k.plan=pr; k.react=.22+Math.random()*.22; } }
+      if(pr && Math.abs(pr.z-gz)<FB.GW+.6 && pr.y<g+FB.GH+.4){ if(!k.plan) { k.plan=pr; k.react=.22+Math.random()*.22+(FB.M && FB.me && k.team!==FB.me.team ? FB_DIFF[FB.diff].react : 0); } }
       else k.plan=null; } else k.plan=null;
     if(k.plan){ k.react-=dt; if(k.react<=0){ const pr=fbPredict(side)||k.plan, ez=pr.z-k.pos.z, ey=pr.y-g, reach=Math.min(Math.abs(ez),3.1)*Math.sign(ez);
         if(Math.abs(ez)>.75 || ey>1.6){ const T=.42; k.dive={t:0, T, vx:0, vz:reach/T, vy:Math.min(9.5,Math.max(2.4,ey*3.4))}; k.facing=ez>=0?0:Math.PI; } k.plan=null; k.cool=1.1; } } }
@@ -37648,7 +37661,7 @@ function fbMatchStart(o={}){ const S=STAD, my=o.team??0; fbClearEnts(); FB.M={on
 function fbMatchEnd(){ FB.M=null; STAD_FX.clock='00:00'; stadBoard(); { const h=ui('fbHud'); if(h) h.hidden=true; } FB.me=null; FB.mySide=0; fbPracticeEnts(); fbMarkers(false); const S=STAD; FB.p.set(S.x,fbGround()+FB.r,S.z); FB.v.set(0,0,0); FB.own=false; }
 function fbKickoff(){ const S=STAD, g=fbGround(); FB.p.set(S.x,g+FB.r,S.z); FB.v.set(0,0,0); FB.own=false; FB.car=null; FB.kh=null; FB.cd=.6;
   if(!FB.M) return; for(const e of FB.ents){ const u=Math.min(e.home[0],-.06), [x,z]=fbHomeXZ(e.team,u,e.home[1]); e.pos.set(x,g,z); e.vel.set(0,0,0); e.dive=null; e.dk=0; e.facing=FB.M.dir[e.team]>0?Math.PI/2:-Math.PI/2; }
-  if(FB.me && Math.abs(player.pos.x-STAD.x)<STAD.OX && Math.abs(player.pos.z-STAD.z)<STAD.OZ){ const s=FB.M.teams[FB.me.team].slots[FB.me.slot], [x,z]=fbHomeXZ(FB.me.team,Math.min(s.u,-.06),s.v); player.pos.set(x,g,z); player.vel.set(0,0,0); player.facing=FB.M.dir[FB.me.team]>0?Math.PI/2:-Math.PI/2; } }
+  if(FB.me && Math.abs(player.pos.x-STAD.x)<STAD.IX && Math.abs(player.pos.z-STAD.z)<STAD.IZ){ const s=FB.M.teams[FB.me.team].slots[FB.me.slot], [x,z]=fbHomeXZ(FB.me.team,Math.min(s.u,-.06),s.v); player.pos.set(x,g,z); player.vel.set(0,0,0); player.facing=FB.M.dir[FB.me.team]>0?Math.PI/2:-Math.PI/2; } }
 // ---- «Cambiar»: pedir un compañero de la CPU (el líder lo entrega; si dos lo piden a la vez, el primero gana y el otro recibe el siguiente libre) ----
 function fbSwitchPick(team,exclude){ const P=FB.p; let best=null, bd=1e9; for(const e of FB.ents){ if(e.team!==team || e.ctl || (exclude&&exclude.has(e))) continue; const d=Math.hypot(e.pos.x-P.x,e.pos.z-P.z); if(d<bd){ bd=d; best=e; } } return best; }
 function fbSwitch(){ if(!FB.M || !FB.me){ flashNote('Cambiar de jugador se usa en el partido'); return; } const e=fbSwitchPick(FB.me.team); if(!e) return; fbClaim(myUid,e); }
@@ -37691,7 +37704,7 @@ function fbFieldTick(e,dt){ const S=STAD, M=FB.M, dir=M.dir[e.team], P=FB.p, g=f
   const bd=Math.hypot(P.x-e.pos.x,P.z-e.pos.z); if(bd>.85 || P.y>g+FB.r+.45 || FB.goalT>0) return;
   if(M.ph!=='play') return;
   if(!FB.own && !FB.kh && !FB.car){ if(e.kcd<=0 && FB.cd<=0 && FB.v.length()<15){ FB.car=e; FB.lt=e.team; e.dec=.2+Math.random()*.2; fbSound('soft'); } }
-  else if(FB.stealImm<=0 && ((FB.car && FB.car.team!==e.team && Math.random()<dt*.7) || (FB.own && FB.me && FB.me.team!==e.team && Math.random()<dt*.6))){ if(FB.own){ FB.own=false; FB.cd=.5; } FB.car=e; FB.lt=e.team; FB.stealImm=1.1; e.dec=.3; fbSound('soft'); } }
+  else if(FB.stealImm<=0 && ((FB.car && FB.car.team!==e.team && Math.random()<dt*.7) || (FB.own && FB.me && FB.me.team!==e.team && Math.random()<dt*FB_DIFF[FB.diff].steal))){ if(FB.own){ FB.own=false; FB.cd=.5; } FB.car=e; FB.lt=e.team; FB.stealImm=1.1; e.dec=.3; fbSound('soft'); } }
 // ---- marcas: tu aro del color del equipo y una flechita sobre el compañero al que te cambiarías ----
 function fbMarkers(on){ if(!FB.ring){ const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.72,24).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.85, depthWrite:false}));
     const mk=new THREE.Mesh(new THREE.ConeGeometry(.22,.4,8).rotateX(Math.PI), new THREE.MeshBasicMaterial({color:'#ffffff'})); for(const m of [ring,mk]){ m.userData.solo=true; m.userData.noCol=true; m.userData.noBatch=true; m.visible=false; scene.add(m); } FB.ring=ring; FB.mk=mk; }
@@ -37760,7 +37773,8 @@ function fbRulesTick(dt){ const S=STAD, M=FB.M; if(!M) return; const P=FB.p, g=f
     if(sp.tk==='me'){ if(!FB.own && sp.t>.1){ M.ph='play'; M.sp=null; return; } const sx=sp.x-Math.sin(player.facing)*.75, sz=sp.z-Math.cos(player.facing)*.75; player.pos.x=sx; player.pos.z=sz; FB.p.set(sp.x,g+FB.r,sp.z);   // te quedas en el balón (puedes girar para apuntar)
       if(sp.t>8){ if(sp.kind==='pen') fbShoot(.5); else fbPass(false); M.ph='play'; M.sp=null; } }
     else { P.set(sp.x,g+FB.r,sp.z); FB.v.set(0,0,0); if(!sp.tk || !FB.ents.includes(sp.tk)){ sp.tk=fbTaker(sp.team,sp.x,sp.z,sp.kind==='goal'); if(sp.tk==='me'){ M.ph='play'; M.sp=null; return; } }
-      if(sp.t>(sp.kind==='pen'?2.2:1.3) && sp.tk){ fbCpuRestart(sp.tk); M.ph='play'; M.sp=null; } }
+      if(sp.t>(sp.kind==='pen'?2.2:1.3) && sp.tk){ fbCpuRestart(sp.tk); M.ph='play'; M.sp=null; }
+      else if(sp.t>4){ const e=FB.ents.find(q=>q.team===sp.team && q.role!=='GK') || FB.ents.find(q=>q.team===sp.team); if(e){ sp.tk=e; fbCpuRestart(e); } M.ph='play'; M.sp=null; } }   // (si nadie lo cobra en 4 s, sale igual: el partido nunca se atora)
     return; }
   if(M.ph!=='play' || FB.goalT>0 || FB.kh) return;
   // red de seguridad: si el balón se queda quieto sin que nadie lo tenga, vuelve a la cancha
@@ -37782,7 +37796,38 @@ function fbKeepAway(){ const M=FB.M; if(!M || M.ph!=='dead' || !M.sp) return; co
 (function fbHudUI(){ const b=ui('fbExit'); if(b) tap(b,()=>{ if(FB.M){ fbMatchEnd(); flashNote('Saliste del partido'); } });
   try{ I18N.add({'Saque de centro':'Kick-off','Saque de banda':'Throw-in','Tiro de esquina':'Corner kick','Saque de meta':'Goal kick','Tiro libre':'Free kick','¡Penal!':'Penalty!','Te toca: Pase, Pase largo o Tiro':'Your turn: Pass, Through or Shoot',
     '¡Medio tiempo!':'Half time!','Cambian de lado':'Teams switch sides','¡Segundo tiempo!':'Second half!','¡Ganaste! 🏆':'You won! 🏆','¡Empate!':'Draw!','¡Buen partido!':'Good game!','Medio tiempo':'Half time','Final':'Full time','1er tiempo':'1st half','2º tiempo':'2nd half',
-    'Barrida al rival en tu área: ¡penal!':'You tackled a rival in your box: penalty!','Barrida al rival: falta':'You tackled a rival: foul','Saliste del partido':'You left the match','sigue en':'starts in','Monedas por jugar el partido':'Coins for playing the match','Un compañero corre a la portería 🧤':'A teammate runs to the goal 🧤'}); }catch(e){} })();
+    'Barrida al rival en tu área: ¡penal!':'You tackled a rival in your box: penalty!','Barrida al rival: falta':'You tackled a rival: foul','Saliste del partido':'You left the match','Te fuiste del estadio: terminó el partido':'You left the stadium: the match ended','sigue en':'starts in','Monedas por jugar el partido':'Coins for playing the match','Un compañero corre a la portería 🧤':'A teammate runs to the goal 🧤'}); }catch(e){} })();
+// ---- v281 · paso 5: la placa para empezar el partido ----
+// Una placa redonda en la orilla de la cancha, justo al salir del túnel. Ahí: «Jugar contra la CPU» (escoges equipo y dificultad) o, si ya juegas, «Salir del partido».
+// Contra la CPU la pausa detiene el reloj. Si te vas del estadio, el partido termina solo.
+FB.diff=1; FB.awayT=0;
+const FB_DIFF=[{steal:.35, react:.1, shot:.85},{steal:.6, react:0, shot:1},{steal:.9, react:-.05, shot:1.1}];   // robo contra ti por segundo, retraso extra del portero rival, puntería
+(function fbPlateBuild(){ const S=STAD; if(!S.ready) return; const x=S.x, z=S.z+S.TS*(S.IZ-2.6), y=fbGround()+.02; FB.plate=[x,z];
+  const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='#ffd45a'; g.beginPath(); g.arc(128,128,126,0,7); g.fill(); g.lineWidth=12; g.strokeStyle='#e0a92a'; g.stroke();
+  g.fillStyle='#ffffff'; g.beginPath(); g.arc(128,128,72,0,7); g.fill(); g.lineWidth=6; g.strokeStyle='#3b2f2a'; g.stroke(); g.fillStyle='#3b2f2a';
+  const pent=(px,py,r,a0)=>{ g.beginPath(); for(let i=0;i<5;i++){ const a=a0+i*Math.PI*2/5; g.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r); } g.closePath(); g.fill(); };
+  pent(128,128,22,-Math.PI/2); for(let i=0;i<5;i++){ const a=-Math.PI/2+i*Math.PI*2/5+Math.PI/5; pent(128+Math.cos(a)*62,128+Math.sin(a)*62,14,a); }
+  const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding;
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.3,.14,28), [new THREE.MeshStandardMaterial({color:'#e0a92a', roughness:.8}), new THREE.MeshStandardMaterial({map:tex, roughness:.7}), new THREE.MeshStandardMaterial({color:'#e0a92a'})]);
+  m.position.set(x,y+.07,z); m.rotation.y=S.TS>0?Math.PI:0; m.receiveShadow=true; m.userData.noCol=true; m.userData.noBatch=true; m.userData.solo=true; scene.add(m); FB.plateMesh=m; })();
+function fbActions(){ if(!FB.plate || player.car||player.ac||player.pg||player.mg) return null; const [x,z]=FB.plate; if(Math.hypot(player.pos.x-x,player.pos.z-z)>1.6) return null;
+  if(FB.M) return [{label:'Salir del partido', run:()=>{ fbMatchEnd(); flashNote('Saliste del partido'); scanActions(); }}, null];
+  if(mp.room) return [{label:'Partidos con amigos: muy pronto', disabled:true, run:()=>{}}, {label:'🤖 Jugar contra la CPU', run:fbOvOpen}];
+  return [{label:'🤖 Jugar contra la CPU', run:fbOvOpen}, null]; }
+function fbOvOpen(){ if(state!=='play') return; const o=ui('fbOv'); let s=null; try{ s=JSON.parse(localStorage.getItem('mpFutbol')||'null'); }catch(e){}
+  FB.pick={t:s&&(s.t===0||s.t===1)?s.t:0, d:s&&s.d>=0&&s.d<=2?s.d:1}; cpuSeg('fbOT',FB.pick.t); cpuSeg('fbOD',FB.pick.d);
+  o.hidden=false; document.body.classList.add('fish-open'); touchEl.hidden=true; if(document.pointerLockElement) document.exitPointerLock(); try{ audio.ui(); }catch(e){} }
+function fbOvClose(relock){ const o=ui('fbOv'); if(o.hidden) return false; o.hidden=true; document.body.classList.remove('fish-open'); touchEl.hidden=!(state==='play' && isTouch); if(relock) lockPointer(); return true; }
+function fbPlay(team,diff){ FB.diff=diff; try{ localStorage.setItem('mpFutbol',JSON.stringify({t:team,d:diff})); }catch(e){} fbMatchStart({team}); FB.awayT=0; scanActions(); }
+(function fbOvUI(){ const o=ui('fbOv'); if(!o) return;
+  for(const id of ['fbOT','fbOD']) ui(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ const v=+b.dataset.v; if(id==='fbOT') FB.pick.t=v; else FB.pick.d=v; cpuSeg(id,v); try{ audio.ui(); }catch(e){} });
+  ui('fbCancel').onclick=()=>fbOvClose(true);
+  ui('fbGo').onclick=()=>{ const p=FB.pick||{t:0,d:1}; fbOvClose(true); fbPlay(p.t,p.d); };
+  try{ I18N.add({'⚽ Partido de fútbol':'⚽ Soccer match','¿De qué equipo quieres ser?':'Which team do you want?','🔴 Rojo':'🔴 Red','🔵 Azul':'🔵 Blue','11 contra 11 · dos tiempos de 10 minutos':'11 vs 11 · two 10-minute halves',
+    'Salir del partido':'Leave the match','Partidos con amigos: muy pronto':'Matches with friends: coming soon','🤖 Jugar contra la CPU':'🤖 Play against the CPU'}); }catch(e){} })();
+// si te vas lejos del estadio, el partido termina solo (5 s afuera)
+function fbAwayTick(dt){ if(!FB.M) return; const S=STAD, p=player.pos, out=Math.abs(p.x-S.x)>S.OX+25 || Math.abs(p.z-S.z)>S.OZ+25 || SP.on;
+  FB.awayT=out?FB.awayT+dt:0; if(FB.awayT>5){ fbMatchEnd(); flashNote('Te fuiste del estadio: terminó el partido'); } }
 function fbShowUI(on){ const t=ui('tball'), f=ui('tbtnsFoot'); if(!t) return; if(t.hidden===!on) return; t.hidden=!on; if(f) f.hidden=on; if(on) fbLabels(true); else { FB.charging=false; FB.press=false; FB.sprint=false; } }
 
 // ---------------- motos acuáticas ----------------
