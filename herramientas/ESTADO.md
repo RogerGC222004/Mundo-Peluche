@@ -4,9 +4,9 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## Última versión publicada
-- **v280** (29 nov 2026): web, artifact (1795970729-88da) y app-v280 (.aab). Lista completa: 121 pruebas, todas bien.
-- En Play: Roger sube la 280 (notas incluidas en la conversación).
-- Siguiente número: **281**.
+- **v281** (30 nov 2026): Cancha de fútbol (estadio, partido 11 vs 11 contra la CPU) y «Otros jugadores sencillos». Web, artifact y app-v281 (.aab). Lista completa: 124 pruebas, todas bien (test_v212_objetos falló una vez al azar y repetida sale bien).
+- En Play: Roger sube la 281 (notas incluidas en la conversación).
+- Siguiente número: **282** (fútbol con amigos en línea + béisbol 3/6/9 entradas).
 
 ## Esperando a Roger
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción (~5 dic). Faltan enlaces de dos creadores.
