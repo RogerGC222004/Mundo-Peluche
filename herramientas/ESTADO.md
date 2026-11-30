@@ -14,7 +14,10 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 
 ## En borrador (281, sin publicar) — fútbol por partes
 - Parte 1 hecha: «Otros jugadores sencillos» (Opciones; también con ultra ligero). Los demás = peluche base de su color dibujado como copias (SPL, splTick en frame()). 25 jugadores: 1219 → 32 dibujos. Prueba test_v281_sencillos.py.
-- Siguen: ubicar el estadio en el bosque del sur (foto del mapa), estadio con «solo estadio» adentro, fútbol 11 vs 11 (2 tiempos ~4 min), con amigos. Béisbol (3/6/9 entradas) en la 282.
+- Parte 2 hecha: lugares. Fútbol en el prado al sur del Mirador (480,-1250); béisbol (282) en el bosque a la derecha del Mirador (-935,-1204), lejos para que sus botones no se encimen.
+- Parte 3 hecha: «Cancha de fútbol» (STAD): estadio 150×110, cancha 90×58 con líneas y porterías, 19 filas de gradas que se suben caminando (stadGround/stadCollide), barda, túnel del lado +z, marcador (stadBoard, para el partido), torres de luz, banderitas, botón en el mapa y dibujo en el mapa. 4 figuras, ~4400 triángulos.
+  Modo «solo estadio»: con la cámara adentro y abajo de la barda, al dibujar solo van lo que está en el estadio, luces, cielo y lo que se mueve cerca (stadSoloRender cambia scene.children solo durante el dibujo). Medido: 232 mil → 84 mil triángulos, 63 → 40 dibujos. Prueba test_v281_estadio.py.
+- Siguen: parte 4 fútbol 11 vs 11 con CPU (2 tiempos ~4 min), parte 5 con amigos y pruebas. Béisbol (3/6/9 entradas) en la 282.
 
 ## Lo que trajo la 280
 - Guía de bienvenida con manitas + 100 monedas (solo nuevos), línea guía a minijuegos, botón de jugar con control, minijuegos dicen qué hacer, papa caliente con vista libre, mapa más claro, misiones en la pausa, textos de logros, menos memoria (JS 391→343 MB).
