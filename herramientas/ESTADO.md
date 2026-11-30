@@ -4,11 +4,15 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## Última versión publicada
+- **v282** (30 nov 2026): Fútbol con amigos en línea. Web, artifact y app-v282 (.aab). Lista completa: 125 pruebas, todas bien (103 min en total; las más lentas: test_fair 399 s, test_cuco_mp 157 s, test_v255_idioma 155 s).
 - **v281** (30 nov 2026): Cancha de fútbol (estadio, partido 11 vs 11 contra la CPU) y «Otros jugadores sencillos». Web, artifact y app-v281 (.aab). Lista completa: 124 pruebas, todas bien (test_v212_objetos falló una vez al azar y repetida sale bien).
 - En Play: Roger sube la 281 (notas incluidas en la conversación).
 - Siguiente número: **282** (fútbol con amigos en línea + béisbol 3/6/9 entradas).
 
-## v282 (en borrador)
+## v283 (en borrador)
+- Pendiente: béisbol (3/6/9 entradas) y limpieza de pruebas (juntar repetidas, borrar inútiles).
+
+## v282 (publicada)
 - Fútbol con amigos en línea (FB.N): todo por la presencia. El líder (quien empezó; si se va, el uid más chico) manda fbm (partido: fase, reloj, marcador, reinicio, balón, dueño, lugares hu, 21 de la CPU e, teletransportes tp). Los demás (espejo) mandan fbp: patada k, «lo tengo» c, Cambiar s, falta f, balón b. Cada jugada con seq; Cambiar al mismo tiempo: el primero gana (claimT 1.2 s) y el otro recibe el siguiente libre. fbm/fbp siempre van (null si no hay) porque la presencia se junta con la anterior. Con amigos la pausa no detiene el partido. Prueba test_v282_futbol_red.py (2 teléfonos).
 - Falta: béisbol (−935,−1204), 3/6/9 entradas.
 
