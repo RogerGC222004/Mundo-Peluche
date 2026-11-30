@@ -8,6 +8,10 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - En Play: Roger sube la 281 (notas incluidas en la conversación).
 - Siguiente número: **282** (fútbol con amigos en línea + béisbol 3/6/9 entradas).
 
+## v282 (en borrador)
+- Fútbol con amigos en línea (FB.N): todo por la presencia. El líder (quien empezó; si se va, el uid más chico) manda fbm (partido: fase, reloj, marcador, reinicio, balón, dueño, lugares hu, 21 de la CPU e, teletransportes tp). Los demás (espejo) mandan fbp: patada k, «lo tengo» c, Cambiar s, falta f, balón b. Cada jugada con seq; Cambiar al mismo tiempo: el primero gana (claimT 1.2 s) y el otro recibe el siguiente libre. fbm/fbp siempre van (null si no hay) porque la presencia se junta con la anterior. Con amigos la pausa no detiene el partido. Prueba test_v282_futbol_red.py (2 teléfonos).
+- Falta: béisbol (−935,−1204), 3/6/9 entradas.
+
 ## Esperando a Roger
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción (~5 dic). Faltan enlaces de dos creadores.
 - Cuestionario de acceso a producción en Play (~5 dic).
