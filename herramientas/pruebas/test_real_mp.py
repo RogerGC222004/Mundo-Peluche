@@ -1,6 +1,7 @@
 import asyncio
-src=open('test_dive.py').read()
-exec(src.split('async def m():')[0])
+import json, sys
+from playwright.async_api import async_playwright
+STUB2=open('threerepo/build/three.min.js').read()   # (antes venía de test_dive.py, que solo tenía esto)
 # Vestíbulo compartido entre ventanas (BroadcastChannel): cada ventana publica su presencia y recibe la de todas
 BUS = """
 (()=>{

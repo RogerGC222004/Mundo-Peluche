@@ -97,7 +97,7 @@ async def m():
       const go=(kind,run)=>{ clr(); const A=desAnimalSpawn(kind,player.pos.x+12,player.pos.z); A.cur=false; let minD=99, fled=0; keys['KeyW']=true; if(run) keys['ShiftLeft']=true; for(let i=0;i<50;i++){ face(A.x,A.z); __run(.1); minD=Math.min(minD,Math.hypot(A.x-player.pos.x,A.z-player.pos.z)); if(A.mode==='flee') fled=1; } keys['KeyW']=false; keys['ShiftLeft']=false; __run(2.6); return [+minD.toFixed(1),fled,A.mode||'-']; };
       const w=go('fenec',false), c=go('liebre',true), t=go('tortuga',true); clr(); return [w,c,t]; })()""")
     ok(r[0][0]<3 and not r[0][1], 'caminando, el fenec te deja acercarte y te mira %s'%r[0])
-    ok(r[1][1] and r[1][2]=='look', 'si llegas corriendo, la liebre huye poquito y luego se voltea a mirarte %s'%r[1])
+    ok(r[1][1] and r[1][2] in ('look','watch'), 'si llegas corriendo, la liebre huye poquito y luego se voltea a mirarte %s'%r[1])   # (look o watch: los dos te miran; cuánto dura cada uno es al azar)
     r2=await ev("""(()=>{ const face=(x,z)=>{ yaw=Math.atan2(-(x-player.pos.x),-(z-player.pos.z)); }; const T=FOR.th; let x=T.x+30, z=T.z+30; for(let i=0;i<30 && !forOkSpot(x,z);i++){ x+=5; } arWarp(x,terrainH(x,z)+.1,z,0); __run(1);
       const clr=()=>{ FORA.list.forEach(A=>scene.remove(A.g)); FORA.list.length=0; FORA.t=99; };
       const go=(kind,run)=>{ clr(); const A=forAnimalSpawn(kind,player.pos.x+11,player.pos.z); A.cur=false; let minD=99, fled=0, climb=0; keys['KeyW']=true; if(run) keys['ShiftLeft']=true; for(let i=0;i<45;i++){ face(A.x,A.z); __run(.1); minD=Math.min(minD,Math.hypot(A.x-player.pos.x,A.z-player.pos.z)); if(A.mode==='flee') fled=1; if(A.tree) climb=1; } keys['KeyW']=false; keys['ShiftLeft']=false; __run(.5); return [+minD.toFixed(1),fled,climb]; };

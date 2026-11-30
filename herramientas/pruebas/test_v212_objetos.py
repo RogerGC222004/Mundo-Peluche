@@ -61,8 +61,8 @@ async def m():
       useSlot(2); __run(.2); camera.position.set(X,Y+1.6,Z-3); camera.lookAt(X,Y+.4,Z+6); camera.updateMatrixWorld(); const cg=camera.getWorldDirection; camera.getWorldDirection=v=>v.set(0,-.2,1).normalize(); obDo('tira'); __run(.3); camera.getWorldDirection=cg; __run(2.5);
       const moved=ball.root.position.distanceTo(b0);
       FREE.dyn.slice().forEach(freeDrop); player.pos.set(X,Y+.05,Z); player.facing=0; const box=freeAddDyn('caja',X,Y+.05,Z+1.6,true); const C=crLoad()[0]; const cr=freeAddStatic({k:'c',a:C.id,b:0},X+.5,Y,Z+1.4,0,true); __run(.6);
-      const k0=box.root.position.clone(), c0=[cr.cr.x,cr.cr.z]; useSlot(3); __run(.2); const lab=obActions()[0].label; obDo('empuja'); __run(1.2);
-      const bm=box.root.position.distanceTo(k0), cm=Math.hypot(cr.cr.x-c0[0], cr.cr.z-c0[1]); ui('toMenuBtn').click(); return [+moved.toFixed(1), lab, +bm.toFixed(1), +cm.toFixed(1), OBH.oa[1]]; })()""")
+      const k0=box.root.position.clone(), c0=[cr.cr.x,cr.cr.z]; useSlot(3); __run(.2); const lab=obActions()[0].label; obDo('empuja'); let cm=0; __run(1.2,()=>{ cm=Math.max(cm,Math.hypot(cr.cr.x-c0[0], cr.cr.z-c0[1])); });   /* (lo más lejos que llegó: luego la criatura puede regresar caminando) */
+      const bm=box.root.position.distanceTo(k0); ui('toMenuBtn').click(); return [+moved.toFixed(1), lab, +bm.toFixed(1), +cm.toFixed(1), OBH.oa[1]]; })()""")
     ok(r[0]>.5 and r[1]=='Empujar' and r[2]>.8 and r[3]>.8 and r[4]==2, 'Modo libre: lo lanzado le pega a la pelota (%s m); «Empujar» mueve la caja (%s m) y a la criatura (%s m) %s'%(r[0],r[2],r[3],r))
     # 7. los demás: lo ven en tu mano, ven cuando lo lanzas, y si te empujan sales volando
     r=await ev("""(()=>{ ui('soloBtn').click(); return 1; })()"""); await pg.wait_for_timeout(1500)

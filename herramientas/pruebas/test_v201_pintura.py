@@ -1,6 +1,12 @@
 # v201 parte 6: globos de pintura: vuelan en arco, revientan en suelo/pared dejando su dibujo, en el agua no, máximo 16 manchas, y se ven en los demás.
 import asyncio, sys
 from playwright.async_api import async_playwright
+import os as _os
+from playwright.async_api import Page as _Pg
+if _os.environ.get('SHOTS')!='1':   # fotos solo si se piden (SHOTS=1): en SwiftShader cada foto tarda
+  async def _noshot(self,*a,**k): return b''
+  _Pg.screenshot=_noshot
+
 REAL=open('threerepo/build/three.min.js').read()
 html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+open('/home/claude/mundo-peluche.html').read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
 OUT=sys.argv[1] if len(sys.argv)>1 else '.'

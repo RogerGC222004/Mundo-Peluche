@@ -1,5 +1,5 @@
 import asyncio, re, sys, json
-exec(open('test_fair.py').read().split('which=sys.argv')[0])
+exec(open('mp_base.py').read())
 page_html=page_html.replace('  renderer.render(scene,camera);\n  fpsFrames++','  if(!window.__NOR) renderer.render(scene,camera);\n  fpsFrames++').replace('if(shopOpen()) renderStudio(dt); else renderer.render(scene,camera);','if(window.__NOR){} else if(shopOpen()) renderStudio(dt); else renderer.render(scene,camera);')
 page_html=page_html.replace("  if(shopOpen()) renderStudio(dt); else renderer.render(SP.on","  if(window.__NOR){} else if(shopOpen()) renderStudio(dt); else renderer.render(SP.on")
 REAL=open('threerepo/build/three.min.js').read()

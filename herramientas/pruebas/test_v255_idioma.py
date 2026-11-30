@@ -6,6 +6,12 @@
 #  E) lista de textos que siguen en español en las pantallas principales (para revisar a mano)
 import asyncio, json, re
 from playwright.async_api import async_playwright
+import os as _os
+from playwright.async_api import Page as _Pg
+if _os.environ.get('SHOTS')!='1':   # fotos solo si se piden (SHOTS=1): en SwiftShader cada foto tarda
+  async def _noshot(self,*a,**k): return b''
+  _Pg.screenshot=_noshot
+
 JUEGO='/home/claude/mundo-peluche.html'
 REAL=open('threerepo/build/three.min.js').read()
 SRC=open(JUEGO, encoding='utf-8').read(); VER=re.search(r"const GAME_VERSION='(\d+)'",SRC).group(1)

@@ -1,6 +1,9 @@
 import asyncio, re, sys, json
 exec(open('test_book_mp.py').read().split('async def m():')[0])
 page_html=page_html.replace("function pierFallback(){","window.__PI={hold:id=>{ invAdd('pz:'+id,1); const i=INV.findIndex(S=>S&&S.k==='pz:'+id); invMove(i,2); selectedSlot=2; holding=true; applyHeld(); }, PIER, pW, CU, P:()=>player, setDoor:pierDoor, takeBucket, startFishing, rem:()=>[...mp.remotes.values()].map(r=>[r.name, r.pz, !!(r.pzBucket&&r.pzBucket.visible), r.pzHand&&r.pzHand.id]), rodPos:i=>PIER.rods[i].pos.toArray().map(v=>+v.toFixed(1)), feedCuco}; function pierFallback(){",1)
+R=[]
+def ok(c,t,x=''):
+  R.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t, x, flush=True)
 async def m():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); ctx=await b.new_context(viewport={"width":500,"height":300}); await ctx.add_init_script("window.__NOR=true; localStorage.setItem('mundoPelucheEnLinea','{\"on\":true,\"tip\":true}'); ")
@@ -16,7 +19,12 @@ async def m():
     await A.evaluate("__PI.takeBucket(__PI.PIER.buckets[0])"); await A.evaluate("__PI.hold(5)")   # (v262: el pez de la mano sale de tu inventario)
     await A.evaluate("__PI.startFishing(__PI.PIER.rods[2])"); await A.evaluate("__PI.setDoor(true)")
     await B.wait_for_timeout(6000)
-    print('B ve', await B.evaluate("JSON.stringify(__PI.rem())"), 'puerta B', await B.evaluate("__PI.PIER.door.open"), 'corcho 2 en B', await B.evaluate("JSON.stringify(__PI.rodPos(2))"), 'en A', await A.evaluate("JSON.stringify(__PI.rodPos(2))"))
-    print('diag', await B.text_content('#roomDiag'))
-    print('errores', ea[:3], eb[:3]); await b.close()
+    v=json.loads(await B.evaluate("JSON.stringify(__PI.rem())")); z=v[0][1] if v else None
+    ok(z and z[0]==1 and v[0][2], 'Beto ve a Ana cargando el balde', v)
+    ok(z and z[2]==2 and z[3]>=1, 'Beto ve a Ana pescando en la caña 2', z)
+    ok(await B.evaluate("__PI.PIER.door.open"), 'Ana abre la puerta de Tortu y a Beto también se le abre', '')
+    cb,ca=json.loads(await B.evaluate("JSON.stringify(__PI.rodPos(2))")), json.loads(await A.evaluate("JSON.stringify(__PI.rodPos(2))"))
+    ok(((ca[0]-cb[0])**2+(ca[2]-cb[2])**2)**.5<1.5, 'el corcho de la caña 2 cae en el mismo lugar para los dos (de lado; la altura puede ir distinta mientras vuela)', [ca,cb])
+    ok(not ea and not eb, 'sin errores', [ea[:3], eb[:3]])
+    print('RESUMEN %d bien de %d'%(sum(R),len(R))); await b.close()
 asyncio.run(m())

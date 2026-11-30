@@ -10,7 +10,14 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Siguiente número: **282** (fútbol con amigos en línea + béisbol 3/6/9 entradas).
 
 ## v283 (en borrador)
-- Pendiente: béisbol (3/6/9 entradas) y limpieza de pruebas (juntar repetidas, borrar inútiles).
+- Pendiente: béisbol (3/6/9 entradas).
+- Error encontrado (sin arreglar, esperando OK de Roger): las banderas en planetas no les salen a los amigos: en la presencia llegan como [w,dx,dy,dz,c] sin nombre, y roomFlags() descarta las que no traen f.n (string). Lo marca test_book_mp.py (MAL).
+- Limpieza de pruebas (hecha, 30 nov): 124 pruebas, 96 min (antes 125 en 103 min).
+  - Las 18 viejas ahora dicen BIEN/MAL. 4 «no probaban nada» porque tocaban «Jugar» (desde v205 abre los modos): ahora usan «Un jugador» (soloBtn). test_feed pone el pez con el inventario (v262).
+  - test_fair rehecha: reloj de mentira paso a paso y un bot por minijuego (399 s → 34 s).
+  - test_dive.py borrada; lo único que tenía (STUB2) ahora está en test_real_mp.py. La base de las pruebas con 2 jugadores pasó de test_fair.py a mp_base.py (la usan test_book_mp y test_race_mp, y de ahí las demás _mp, v201_mp, v206_fila, v282_futbol_red).
+  - correr_lista.sh termina con «RESUMEN: X de N bien» y la lista de PROBLEMAS (MAL, sin ningún BIEN, error o se pasó del tiempo). Toda prueba nueva debe imprimir BIEN/MAL.
+  - Fotos solo con SHOTS=1. Inestables arregladas: miel (v238), liebre (v276), criatura empujada (v212), bloques en la miel y tiempo por cuadro con margen (v237_fisica).
 
 ## v282 (publicada)
 - Fútbol con amigos en línea (FB.N): todo por la presencia. El líder (quien empezó; si se va, el uid más chico) manda fbm (partido: fase, reloj, marcador, reinicio, balón, dueño, lugares hu, 21 de la CPU e, teletransportes tp). Los demás (espejo) mandan fbp: patada k, «lo tengo» c, Cambiar s, falta f, balón b. Cada jugada con seq; Cambiar al mismo tiempo: el primero gana (claimT 1.2 s) y el otro recibe el siguiente libre. fbm/fbp siempre van (null si no hay) porque la presencia se junta con la anterior. Con amigos la pausa no detiene el partido. Prueba test_v282_futbol_red.py (2 teléfonos).

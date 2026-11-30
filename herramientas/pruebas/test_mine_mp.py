@@ -1,6 +1,9 @@
 import asyncio, re, sys, json
 exec(open('test_book_mp.py').read().split('async def m():')[0])
 page_html=page_html.replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
+R=[]
+def ok(c,t,x=''):
+  R.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t, x, flush=True)
 async def m():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); ctx=await b.new_context(viewport={"width":500,"height":300}); await ctx.add_init_script("window.__NOR=true; localStorage.setItem('mundoPelucheEnLinea','{\"on\":true,\"tip\":true}'); ")
@@ -18,13 +21,15 @@ async def m():
     await B.wait_for_timeout(4000)
     await eb_("(()=>{ player.pos.set(CV_EXIT.x+CV_EXIT.fx*3, CV_EXIT.y+.3, CV_EXIT.z+CV_EXIT.fz*3); return 1; })()"); await B.wait_for_timeout(2000)
     seq0=await eb_("(()=>{ const r=[...mp.remotes.values()][0]; return JSON.stringify([r.pos.y.toFixed(1), r.mi, r.held, r.obj.userData.mg&&r.obj.userData.mg.helmet.visible, r.obj.userData.mg&&r.obj.userData.mg.pick&&r.obj.userData.mg.pick.userData.tier, r.obj.userData.mg&&r.obj.userData.mg.lamp.visible]); })()")
-    print('B ve a Ana en la mina', seq0)
-    print('A fps', await ea_("(()=>{ return new Promise(r=>{ let n=0; const t0=performance.now(); const f=()=>{ n++; if(performance.now()-t0<2000) requestAnimationFrame(f); else r(n/2); }; requestAnimationFrame(f); }); })()"))
+    q=json.loads(seq0); ok(float(q[0])<-280 and q[1] and q[2]=='lamp' and q[3] and q[4]==2 and q[5], 'Beto ve a Ana dentro de la mina con casco, pico y lámpara', q)
     for i in range(3):
-      print('  acc', await ea_("(()=>{ const a=mineActions(); const l=a&&a[0]?a[0].label:null; if(a&&a[0]&&!a[0].disabled) a[0].run(); return JSON.stringify([l, player.busy, MS.swingT.toFixed(2), player.pos.y.toFixed(1)]); })()")); await A.wait_for_timeout(1500)
-    print('B ve golpes', await eb_("(()=>{ const r=[...mp.remotes.values()][0]; return JSON.stringify([r.mi, r.miSwing<5]); })()"))
-    print('Ana minerales', await ea_("JSON.stringify(mine.ores)"), 'presencia bytes', await ea_("mp.presBytes"))
+      acc=json.loads(await ea_("(()=>{ const a=mineActions(); const l=a&&a[0]?a[0].label:null; if(a&&a[0]&&!a[0].disabled) a[0].run(); return JSON.stringify([l, player.busy, MS.swingT.toFixed(2), player.pos.y.toFixed(1)]); })()")); await A.wait_for_timeout(1500)
+      if i==0: ok(acc[0] and acc[0].startswith('Picar'), 'Ana pica la veta', acc)
+    g=json.loads(await eb_("(()=>{ const r=[...mp.remotes.values()][0]; return JSON.stringify([r.mi, r.miSwing<5]); })()"))
+    ok(g[1], 'Beto ve a Ana dar los golpes con el pico', g)
     await ea_("caveLeave()"); await A.wait_for_timeout(6000)
-    print('afuera', await eb_("(()=>{ const r=[...mp.remotes.values()][0]; return JSON.stringify([r.pos.y.toFixed(1), r.mi, r.obj.userData.mg.helmet.visible]); })()"))
-    print('errores', ea[:3], eb[:3]); await b.close()
+    f=json.loads(await eb_("(()=>{ const r=[...mp.remotes.values()][0]; return JSON.stringify([r.pos.y.toFixed(1), r.mi, r.obj.userData.mg.helmet.visible]); })()"))
+    ok(float(f[0])>0 and f[1] is None and not f[2], 'Ana sale: Beto la ve afuera y ya sin casco', f)
+    ok(not ea and not eb, 'sin errores', [ea[:3], eb[:3]])
+    print('RESUMEN %d bien de %d'%(sum(R),len(R))); await b.close()
 asyncio.run(m())
