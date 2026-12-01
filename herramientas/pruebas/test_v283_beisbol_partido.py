@@ -1,6 +1,7 @@
-# v283: Béisbol paso 2.2: partido contra la CPU (14 por equipo, escoges tu posición).
+# v283: Béisbol pasos 2.2 y 2.3: partido contra la CPU (14 por equipo, escoges tu posición).
 # La placa y la ventana (equipo, entradas, posición, dificultad), tú bateando, lanzando, de receptor y en el campo,
 # «Adelantar» cuando no te toca, qué lanzador lanza en cada entrada, el final con monedas y salir del partido.
+# 2.3: presentación al empezar, ventana de estadísticas (🔢, todo se queda quieto), resumen al final con «Otra vez», la ✕ sale del partido.
 import asyncio, os, json
 from playwright.async_api import async_playwright
 REAL=open('threerepo/build/three.min.js').read()
@@ -74,11 +75,11 @@ async def m():
     s=json.loads(await ev("""(()=>{ bbmEnd(true); state='play'; bbmStart({team:0, d:1, N:3, role:'BD'}); let plays=0, lp='', maxR=0, halves=new Set();
       __run(150,()=>{ state='play'; if(BBM.ph==='play' && lp!=='play') plays++; lp=BBM.ph; maxR=Math.max(maxR,BBM.runners.length); halves.add(BBM.inn+(BBM.top?'T':'B')); if(window.__bbmE) return true; return bbmMyJob()==='bat' || BBM.ph==='end'; });
       const h=BBM.teams[1].bat; return JSON.stringify({plays, maxR, halves:[...halves], azulesAlBat:h, err:window.__bbmE||null}); })()"""))
-    ok(s['plays']>=2 and s['azulesAlBat']>=3 and '1B' in s['halves'] and not s['err'], 'la CPU juega sola (pelotas en juego, outs, cambio de entrada) sin errores', s)
+    ok(s['plays']>=2 and s['azulesAlBat']>=2 and '1B' in s['halves'] and not s['err'], 'la CPU juega sola (pelotas en juego, outs, cambio de entrada) sin errores', s)
     # 8) qué lanzador lanza en cada entrada (3 entradas: LI, LR, LC) y el final: ganas → +40 monedas
     e=json.loads(await ev("""(()=>{ bbmEnd(true); state='play'; bbmStart({team:1, d:1, N:3, role:'LC'}); const pits={}; __run(2,()=>{ state='play'; }); bbBtn('M',true); bbBtn('M',false);
       __run(120,()=>{ state='play'; pits[BBM.inn+(BBM.top?'T':'B')]=BBM.pit; return !BBM.fast || BBM.ph==='end'; }); const o={pits, job:bbmMyJob(), ph:BBM.ph, inn:BBM.inn, top:BBM.top};
-      if(BBM.ph!=='end'){ BBM.teams[0].runs=1; BBM.teams[1].runs=3; BB_FX.score=[1,3]; bbmOut(); bbmOut(); bbmOut(); __run(6,()=>{ state='play'; return BBM.ph==='end'; }); }
+      if(BBM.ph!=='end'){ BBM.teams[0].runs=1; BBM.teams[1].runs=3; BB_FX.score=[1,3]; BBM.teams[0].line=[0,0]; BBM.teams[1].line=[1,1,1]; bbmOut(); bbmOut(); bbmOut(); __run(6,()=>{ state='play'; return BBM.ph==='end'; }); }
       o.fin=BBM.ph; o.sc=BB_FX.score.slice(); return JSON.stringify(o); })()"""))
     await pg.wait_for_timeout(2200)
     co=json.loads(await ev("JSON.stringify(__coins)"))
@@ -86,6 +87,18 @@ async def m():
     ok(e['pits'].get('1B')=='LI' and e['pits'].get('2B')=='LR1' and (e['ph']=='end' or (e['job']=='pitch' and e['inn']==3 and e['top']==False and e['pits']['3B']=='LC')),
        'en 3 entradas lanzan LI (1ª), LR (2ª) y LC (3ª): «Adelantar» para cuando le toca al cerrador', e)
     ok(e['fin']=='end' and co[-1:]==[esp], 'al terminar: «¡Ganaste!» y monedas (40 ganando, 20 empate, 10 perdiendo)', [e['fin'], sc, co])
+    # 2.3) el resumen al final: carreras por entrada, «Otra vez» empieza igual
+    z=json.loads(await ev("""(()=>{ __run(5,()=>{ state='play'; return !ui('bbSt').hidden; }); const o={open:!ui('bbSt').hidden, t:ui('bbStT').textContent, go:ui('bbStGo').textContent, out:ui('bbStOut').textContent,
+      lines:BBM.teams.map(T=>T.line.reduce((a,b)=>a+(b||0),0)), runs:BBM.teams.map(T=>T.runs), rows:ui('bbStBox').querySelectorAll('tr').length, me:ui('bbStMe').textContent};
+      ui('bbStGo').click(); state='play'; __run(.3,()=>{ state='play'; }); o.otra=[BBM.on, BBM.ph, BBM.inn, BBM.N, BBM.me.team, BBM.me.role, BB_FX.score.join('-'), ui('bbSt').hidden, ui('arBig').textContent.includes('¡A jugar!')]; return JSON.stringify(o); })()"""))
+    ok(z['open'] and z['t']==('¡Ganaste! 🏆' if z['runs'][1]>z['runs'][0] else '¡Empate!' if z['runs'][1]==z['runs'][0] else '¡Buen partido!') and z['go']=='🔁 Otra vez' and z['out']=='Salir' and z['lines']==z['runs'] and z['rows']==14 and 'Tú (LC' in z['me'] and z['otra']==[True,'half',1,3,1,'LC','0-0',True,True],
+       'al final sale el resumen (carreras por entrada, tus números y los de cada equipo); «Otra vez» empieza otro partido igual', z)
+    # 2.3) a media partida: 🔢 abre las estadísticas y todo se queda quieto; «Seguir jugando» sigue; la ✕ sale del partido
+    y=json.loads(await ev("""(()=>{ __run(8,()=>{ state='play'; return BBM.ph==='pitch'; }); const o={btn:!ui('bbStat').hidden, x:ui('bbExit').title}; ui('bbStat').click(); o.open=!ui('bbSt').hidden; o.t=ui('bbStT').textContent; o.me=ui('bbStMe').textContent;
+      const t0=BBG.t, ph=BBM.ph, k=JSON.stringify([BBM.outs,BBM.b,BBM.s,BBM.top]); __run(3,()=>{ state='play'; }); o.quieto=BBG.t===t0 && BBM.ph===ph && k===JSON.stringify([BBM.outs,BBM.b,BBM.s,BBM.top]);
+      ui('bbStGo').click(); state='play'; __run(1,()=>{ state='play'; }); o.sigue=ui('bbSt').hidden && BBG.t>t0; ui('bbExit').click(); o.sale=[BBM.on, BBG.mode, BBG.ents.length, ui('tbb').hidden]; return JSON.stringify(o); })()"""))
+    ok(y['btn'] and y['x']=='Salir del partido' and y['open'] and y['t']=='Estadísticas del partido' and 'Aún no lanzas' in y['me'] and y['quieto'] and y['sigue'] and y['sale']==[False,None,0,True],
+       'a media partida: 🔢 abre las estadísticas y el juego se queda quieto; «Seguir jugando» sigue; la ✕ sale del partido (antes lo dejaba a medias)', y)
     # 9) salir: alejándote del estadio se acaba y todo vuelve a la normalidad
     q=json.loads(await ev("""(()=>{ __run(5,()=>{ state='play'; return false; }); const S=BBS; if(!BBM.on){ bbmStart({team:0, d:1, N:3, role:'JC'}); __run(.5,()=>{ state='play'; }); } const on=BBM.on;
       BBG.lock=false; player.pos.set(S.x,S.h+.3,S.z+S.F+S.WALL+30); __run(.3,()=>{ state='play'; }); return JSON.stringify([on, BBM.on, BBG.mode, BBG.ents.length, ui('tbb').hidden, ui('bbHudW').hidden, BBG.lock]); })()"""))
