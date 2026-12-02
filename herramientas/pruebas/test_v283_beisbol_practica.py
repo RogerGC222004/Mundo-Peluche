@@ -1,4 +1,4 @@
-# (v286: el ampáyer «U» también sale en las prácticas de bateo y lanzamiento)
+# (v286: el ampáyer «U» también sale en las prácticas de bateo y lanzamiento; batear apuntando: el circulito azul BBG.cur abajo de la pelota = elevada, arriba = rodando)
 # v283: Béisbol paso 2.1: la pelota y los controles en las 3 prácticas del campo de béisbol:
 # bateo (la CPU lanza; batear a tiempo, elevada/rodando, foul, jonrón, correr las bases con Avanzar/Regresar), lanzamiento (medidor y apuntar; la CPU batea)
 # y fildeo (la CPU batea; el círculo marca dónde cae; atrapas sola y tiras a las bases).
@@ -29,11 +29,11 @@ async def m():
     # 2) bateo: entras, no te mueves, la CPU lanza
     s=json.loads(await ev("""(()=>{ const S=BBS; player.pos.set(S.x+1,S.h+.3,S.z-2); __run(.3); bbPracStart('bat'); __run(.3); const x0=player.pos.x, z0=player.pos.z; keys.KeyW=true; __run(.8); keys.KeyW=false;
       const out={mode:BBG.mode, ents:BBG.ents.map(e=>e.role).join(','), btn:__btns(), act:bbActions()[0].label, quieto:Math.hypot(player.pos.x-x0,player.pos.z-z0)<.05, hud:ui('bbHud').textContent, hudOn:!ui('bbHudW').hidden};
-      __run(6,()=>!!BBG.pitch && BBG.st==='pitch'); out.pitch=!!BBG.pitch && BBG.zoneRing.visible; return JSON.stringify(out); })()"""))
+      __run(6,()=>!!BBG.pitch && BBG.st==='pitch'); out.pitch=!!BBG.pitch && BBG.curRing.visible; return JSON.stringify(out); })()"""))
     ok(s['mode']=='bat' and s['ents']=='P,C,U' and s['btn']=='Batear||||Toque' and s['act']=='Dejar la práctica' and s['quieto'] and s['hudOn'] and 'Práctica de bateo' in s['hud'] and s['pitch'],
        'práctica de bateo: lanzador y receptor de la CPU, botón «Batear», te quedas en la caja y sale el circulito de dónde va a pasar la pelota', s)
     # 3) bateo perfecto hacia arriba: jonrón y das la vuelta a las bases
-    h=json.loads(await ev("""(()=>{ const p=BBG.pitch; p.tx=0; p.ty=.8; __run(3,()=>BBG.t>=p.t0+p.T*.5); p.t0=BBG.t+BB_CONTACT*BB_SW-p.T; keys.KeyW=true; bbSwing(); keys.KeyW=false; const hit=!!BBG.hitAt; let hr=false, bases=new Set(), btn='';
+    h=json.loads(await ev("""(()=>{ const p=BBG.pitch; p.tx=0; p.ty=.8; __run(3,()=>BBG.t>=p.t0+p.T*.5); p.t0=BBG.t+BB_CONTACT*BB_SW-p.T; BBG.cur={x:p.tx,y:p.ty-.13}; bbSwing(); const hit=!!BBG.hitAt; let hr=false, bases=new Set(), btn='';
       __run(30,i=>{ if(BBG.hr) hr=true; if(BBG.run) bases.add(BBG.run.to); if(BBG.run && !btn) btn=__btns(); return BBG.st==='none'; }); return JSON.stringify({hit, hr, bases:[...bases], res:BBG.res, btn, fin:[BBG.onBase, BBG.st]}); })()"""))
     ok(h['hit'] and h['hr'] and h['bases']==[1,2,3,4] and h['res']=='¡Carrera!' and h['fin']==[0,'none'], 'bateo a tiempo y elevado: ¡jonrón! y tu peluche da la vuelta a las bases', h)
     # 4) sin batear: strike si pasa por la zona, bola si no
@@ -43,7 +43,7 @@ async def m():
     e=json.loads(await ev("""(()=>{ __run(8,()=>!!BBG.pitch && BBG.st==='pitch'); const p=BBG.pitch; p.tx=0; p.ty=.8; const tS=p.t0+p.T-BB_CONTACT*BB_SW; __run(3,()=>BBG.t>=tS-.3); bbSwing(); __run(3,()=>BBG.st==='none'); return JSON.stringify([BBG.res, BBG.count.s]); })()"""))
     ok(e==['¡Muy pronto!',2], 'si bateas muy pronto, abanicas (strike)', e)
     # 6) rola: hit y corres a primera; los botones cambian a Avanzar/Regresar; Regresar te devuelve
-    g=json.loads(await ev("""(()=>{ BBG.count={b:0,s:0}; __run(8,()=>!!BBG.pitch && BBG.st==='pitch'); const p=BBG.pitch; p.tx=0; p.ty=.8; const tS=p.t0+p.T-BB_CONTACT*BB_SW; __run(3,()=>BBG.t>=tS-.005); keys.KeyS=true; bbSwing(); keys.KeyS=false;
+    g=json.loads(await ev("""(()=>{ BBG.count={b:0,s:0}; __run(8,()=>!!BBG.pitch && BBG.st==='pitch'); const p=BBG.pitch; p.tx=0; p.ty=.8; const tS=p.t0+p.T-BB_CONTACT*BB_SW; __run(3,()=>BBG.t>=tS-.005); BBG.cur={x:p.tx,y:p.ty+.18}; bbSwing();
       const out={}; __run(8,()=>BBG.st==='fly' && BBG.landed); out.v=+BBG.V.y.toFixed(1); out.fair=BBG.fair; __run(6,()=>BBG.onBase===1 || BBG.st==='none'); out.base=BBG.onBase; out.btn=__btns();
       bbBtn('T',true); __run(.6); out.va=BBG.run&&BBG.run.to; bbBtn('B',true); __run(.2); out.regresa=BBG.run&&BBG.run.to; __run(5,()=>!BBG.run); out.otra_vez=BBG.onBase; __run(14,()=>BBG.st==='none'); out.res=BBG.res; out.fin=BBG.onBase; return JSON.stringify(out); })()"""))
     ok(g['fair'] and g['base']==1 and g['btn']=='|Avanzar|||Regresar' and g['va']==2 and g['regresa']==1 and g['otra_vez']==1 and g['res']=='¡Sencillo!' and g['fin']==0,

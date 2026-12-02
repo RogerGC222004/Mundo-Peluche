@@ -61,7 +61,7 @@ async def m():
     await G(A,"(()=>{ BBM.pitWait=0; BBG.aim={x:0,y:.8}; bbBtn('L',true); return 1; })()")
     await G(A,"(()=>{ for(let i=0;i<60;i++){ if(Math.abs(bbMeterAt(BBG.t-BBG.charge.t0)-.55)<.03) break; const t=clock.elapsedTime+.02; clock.elapsedTime=t; update(.02,t); } bbBtn('L',false); return 1; })()")
     await corre(2.5, hasta=(B,"!!(BBG.pitch && BBG.pitch.loc)"))
-    v1=J(await G(B,"(()=>{ const p=BBG.pitch; const o={loc:!!(p&&p.loc), ring:BBG.zoneRing.visible, tx:p&&p.tx, ty:p&&p.ty}; if(p){ p.t0=BBG.t+BB_CONTACT*BB_SW-p.T; keys.KeyS=true; bbSwing(); keys.KeyS=false; o.hit=!!BBG.hitAt; } return o; })()"))
+    v1=J(await G(B,"(()=>{ const p=BBG.pitch; const o={loc:!!(p&&p.loc), ring:BBG.zoneRing.position.distanceTo(bbW(p?p.tx:0,p?p.ty:0,0))<.02, tx:p&&p.tx, ty:p&&p.ty}; if(p){ p.t0=BBG.t+BB_CONTACT*BB_SW-p.T; BBG.cur={x:p.tx,y:p.ty+.18}; bbSwing(); o.hit=!!BBG.hitAt; } return o; })()"))
     ln0=J(await G(A,"BBM.ln"))
     await corre(2.5, hasta=(A,"BBM.ln>%d"%ln0))
     v2=J(await G(A,"({ln:BBM.ln, st:BBG.st, ph:BBM.ph, run:BBM.runners.some(r=>r.pl.u && !r.pl.me)})"))
