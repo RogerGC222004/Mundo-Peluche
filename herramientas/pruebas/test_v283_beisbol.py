@@ -26,8 +26,8 @@ async def m():
     # 2) alturas: el campo, el montículo, las gradas, la terraza del jardín y el piso del túnel
     g=json.loads(await ev("""(()=>{ const S=BBS, G=(p,y)=>+((groundAt(p[0],p[1],y===undefined?99:y))-S.h).toFixed(2), F=S.F;
       return JSON.stringify({campo:G([S.x,S.z-40]), monticulo:G([S.x,S.z-S.MOUND]), grada:G(__Lp(1,30,F+5.5)), terraza:G(__Ap(0,2)), grada_jardin:G(__Ap(0,8.5)), arriba:G(__Lp(-1,30,F+S.WALL+.3)), tunel:G([S.x,S.z+F+10],S.h+.1)}); })()"""))
-    ok(abs(g['campo']-.08)<.02 and abs(g['monticulo']-.33)<.03 and abs(g['grada']-3)<.02 and abs(g['terraza']-2.4)<.02 and abs(g['grada_jardin']-4.5)<.02 and abs(g['arriba']-9.4)<.02 and abs(g['tunel']-.05)<.02,
-       'alturas: campo, montículo (25 cm), gradas de 50 cm, terraza del jardín a 2.4 m, barda de atrás y el piso del túnel', g)
+    ok(abs(g['campo']-.08)<.02 and abs(g['monticulo']-.33)<.03 and abs(g['grada']-4.5)<.02 and abs(g['terraza']-2.4)<.02 and abs(g['grada_jardin']-6.75)<.02 and abs(g['arriba']-14.1)<.02 and abs(g['tunel']-.05)<.02,
+       'alturas: campo, montículo (25 cm), gradas de 75 cm (v283b: más altas), terraza del jardín a 2.4 m, barda de atrás (14.1 m) y el piso del túnel', g)
     walk=lambda x,z,dx,dz,sec,y='99': ev(f"""(()=>{{ const S=BBS; player.pos.set({x},groundAt({x},{z},{y}),{z}); player.vy=0; player.grounded=true; S.lx=undefined; keys.KeyW=true; __run({sec}, i=>{{ yaw=Math.atan2(-({dx}),-({dz})); }}); keys.KeyW=false;
       const lx=player.pos.x-S.x, lz=player.pos.z-S.z; return JSON.stringify([+lx.toFixed(2), +(player.pos.y-S.h).toFixed(2), +lz.toFixed(2), +bbSP(lx,lz).s.toFixed(2)]); }})()""")
     # 3) se entra caminando por el túnel (detrás de home) hasta el campo
@@ -36,9 +36,12 @@ async def m():
     # 4) la barda del jardín no deja salir del campo
     a=json.loads(await walk('BBS.x','BBS.z-85',0,-1,5))
     ok(-.6<a[3]<0 and abs(a[1]-.08)<.05, 'la barda del jardín (2.4 m) no deja pasar', a)
-    # 5) las gradas de los lados se suben caminando hasta arriba y la barda de atrás no deja pasar
+    # 5) v283b: el barandal no deja subir a las gradas (solo se sale por el túnel)
     a=json.loads(await walk('__Lp(1,40,BBS.F-4)[0]','__Lp(1,40,BBS.F-4)[1]',.7071,.7071,14))
-    ok(abs(a[1]-7)<.05 and 13.5<a[3]<14.4, 'las gradas se suben caminando hasta la última fila y la barda de atrás no deja pasar', a)
+    ok(abs(a[1]-.08)<.05 and -.6<a[3]<0, 'el barandal no deja subir a las gradas (solo se sale por el túnel)', a)
+    # 5b) v283b: y por el túnel se sale caminando hasta la plaza
+    a=json.loads(await walk('BBS.x','BBS.z-3',0,1,9))
+    ok(a[3]>.5 and abs(a[1])<.4, 'por el túnel se sale caminando hasta afuera', a)
     # 6) por fuera, la barda de atrás no deja entrar
     a=json.loads(await walk('__Lp(-1,40,BBS.F+BBS.WALL+5)[0]','__Lp(-1,40,BBS.F+BBS.WALL+5)[1]',.7071,-.7071,4))
     ok(a[3]>15, 'por fuera, la barda de atrás no deja pasar', a)
@@ -56,8 +59,10 @@ async def m():
       STAD.solo=false; S.solo=false; renderer.render(scene,camera); const a=[renderer.info.render.calls, renderer.info.render.triangles];
       stadSoloTick(); stadSoloRender(()=>renderer.render(scene,camera)); stadSoloRender(()=>renderer.render(scene,camera)); const b=[renderer.info.render.calls, renderer.info.render.triangles], n=scene.children.length, adentro=S.solo, fut=STAD.solo;
       camera.position.set(S.x,S.h+40,S.z-40); camera.updateMatrixWorld(); stadSoloTick(); const alto=S.solo; camera.position.set(S.x,S.h+4,S.z+S.F+S.WALL+20); camera.updateMatrixWorld(); stadSoloTick(); const fuera=S.solo;
-      return JSON.stringify({sin:a, con:b, hijos_igual:n===scene.children.length, adentro, fut, alto, fuera}); })()"""))
-    ok(s['adentro'] and not s['fut'] and s['con'][0]<s['sin'][0] and s['con'][1]<s['sin'][1]*.6 and s['hijos_igual'] and not s['alto'] and not s['fuera'], 'adentro se dibuja solo el campo (menos dibujos y triángulos); desde arriba o desde fuera se ve todo', s)
+      camera.position.set(S.x+2,S.h+3.5,S.z+4); camera.updateMatrixWorld(); stadSoloTick(); const big=stadSoloKeep().filter(o=>!o.userData.solo && o.geometry && (o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere)).radius*o.matrixWorld.getMaxScaleOnAxis()>100 && o!==skyDome).length;
+      const W=new THREE.Vector3(S.x+5,S.h+40,S.z-30); bbClampCam(new THREE.Vector3(S.x,S.h+1.5,S.z-30),W);
+      return JSON.stringify({sin:a, con:b, hijos_igual:n===scene.children.length, adentro, fut, alto, fuera, big, camY:+(W.y-S.h).toFixed(1)}); })()"""))
+    ok(s['adentro'] and not s['fut'] and s['con'][0]<s['sin'][0] and s['con'][1]<s['sin'][1]*.6 and s['hijos_igual'] and not s['alto'] and not s['fuera'] and s['big']==0 and s['camY']<14.1, 'adentro se dibuja solo el campo (menos dibujos y triángulos; v283b: sin el suelo de la isla ni los grupos de árboles, y la cámara no pasa arriba de la barda); desde arriba o desde fuera se ve todo', s)
     # 10) de noche: luz de estadio y una sombrita por torre; de día o desde afuera, la luz de siempre
     L=json.loads(await ev("""(()=>{ const S=BBS, L=DAY_LEN, T0=Date.now; const at=f=>{ const T=(Math.floor(1764400000/L)*L+L*f)*1000; Date.now=()=>T; for(let i=0;i<4;i++) updateSky(.5); }; weatherOfSlot=k=>'clear';
       const R=makeRemote(2,'Amiga'); R.pos.set(S.x+3,S.h+.08,S.z-12); R.target.copy(R.pos); R.obj.position.copy(R.pos); R.uid='tt'; mp.remotes.set('tt',R);
