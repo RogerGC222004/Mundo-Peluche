@@ -36,7 +36,8 @@ async def m():
     await corre(1.5)
     r=J(await G(A,"({net:BBM.net, lead:BBN.lead, on:BBM.on, bytes:mp.presBytes, ents:BBG.ents.length})"))
     ok(a0=='⚾ Empezar partido' and r['net'] and r['lead'] and r['on'] and r['bytes']<3400, 'en la sala, la placa dice «Empezar partido» y Ana lleva la cuenta del partido (presencia %s bytes)'%r['bytes'], [a0,r])
-    await corre(9, hasta=(B,"!!bbnFind()"))
+    vio=await corre(9, hasta=(B,"!!bbnFind()"))
+    if not vio: print('   (Beto aún no ve el partido de Ana)', await G(B,"(()=>{ const o=[]; for(const r of mp.remotes.values()) o.push({u:uidOf(r), bbm:!!r.bbm, age:Math.round(performance.now()-(r.bbmT||0)), ph:r.bbm&&r.bbm.ph, bbp:!!r.bbp}); return o; })()"), await G(A,"({on:BBM.on, lead:BBN.lead, bytes:mp.presBytes, sent:!!(bbnPresence().bbm)})"))
     # 2) Beto se une: en la ventana no puede escoger el lugar de Ana; escoge campocorto de los azules (el 1º al bat)
     rb=J(await G(B,"""(()=>{ const a=bbActions(); const lab=a&&a[0].label; a[0].run(); BBM.pick.t=0; bbmOvRender(); const li=ui('bbOP').querySelector('[data-v="LI"]'); const o={lab, title:ui('bbTitle').textContent, innHidden:ui('bbON').hidden, liDis:li.disabled, liTxt:li.querySelector('small').textContent};
       BBM.pick.t=1; BBM.pick.r='CC'; bbmOvRender(); ui('bbGo').click(); state='play'; return o; })()"""))
