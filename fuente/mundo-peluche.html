@@ -38435,19 +38435,107 @@ function bbThrowPose(o,k,kick){ const L=(a,b,u)=>a+(b-a)*u, K=[[-.15,.95,.28],[-
   if(kick){ const lift=Math.max(0,Math.sin(Math.min(1,k/.6)*Math.PI)); legsOf(o).forEach(l=>{ if(l.userData.side>0){ l.rotation.x=-1.1*lift; l.userData.joint.rotation.x=1.2*lift; } }); } }
 function bbCatchPose(o,low){ handLocal(o,1,.12,low?.45:1.0,.5,.5,-1,0,true); handLocal(o,-1,-.12,low?.45:1.0,.48,-.5,-1,0,true); }
 function bbCrouchPose(o){ legsOf(o).forEach(l=>{ const sd=l.userData.side; l.rotation.set(-1.25,0,sd*.35); l.userData.joint.rotation.x=2.1; }); handLocal(o,1,.1,.72,.42,.5,-1,0,true); handLocal(o,-1,-.18,.55,.15,-.5,-1,0,true); }
+// ======================================================================================
+// ---------- v286: animaciones del béisbol (ronda 1) ----------
+// Lanzador de perfil (diestro o zurdo): levanta la pierna de adelante, da el paso largo hacia el home, suelta y termina inclinado.
+// Fildeadores: listos (agachaditos) antes del lanzamiento; con la pelota cerca voltean y estiran el guante (brincan si va alta, se agachan si va rodando).
+// Corredores: inclinados, con pasos largos y brazos; en una jugada cerrada se barren (2ª, 3ª y home).
+// ======================================================================================
+const BB_FOLLOW=.9, _bbEu=new THREE.Euler(0,0,0,'YXZ');
+const bbSm=k=>{ k=Math.max(0,Math.min(1,k)); return k*k*(3-2*k); }, bbL=(a,b,u)=>a+(b-a)*u;
+// girar el cuerpo e inclinarlo hacia donde mira (lean>0: hacia adelante; <0: hacia atrás)
+function bbTilt(o,yawA,lean){ _bbEu.set(lean,yawA,0,'YXZ'); o.quaternion.setFromEuler(_bbEu); }
+function bbLegSet(l,rx,rz,knee){ l.rotation.set(rx,0,rz); l.userData.joint.rotation.x=knee; }
+// el lanzamiento en una sola línea de tiempo s: 0 parado de perfil · .5 la pierna arriba · .75 brazo atrás · 1 suelta · 1.4 inclinado · 2 de vuelta
+const BBPK=[0,.5,.75,1,1.4,2];
+function bbKey(s,v){ let i=0; while(i<BBPK.length-2 && s>BBPK[i+1]) i++; return v[i]+(v[i+1]-v[i])*bbSm((s-BBPK[i])/(BBPK[i+1]-BBPK[i])); }
+const BBP_TH=[1,1,1.16,0,-.19,0], BBP_LEAN=[0,-.08,-.1,.24,.36,0], BBP_FW=[0,0,0,.35,.5,0], BBP_DN=[0,.06,.04,-.13,-.09,0];
+// mano que lanza (x, y, z) y guante, en coordenadas del peluche para un diestro (el zurdo es el espejo)
+const BBP_T=[[-.05,-.05,-.6,-.15,.3,-.15],[1.05,1.25,1.3,1.65,.62,.95],[.32,.28,-.1,.45,.42,.28]], BBP_G=[[.08,.05,.5,.25,.3,.14],[1.05,1.25,1.3,1.05,.95,.95],[.34,.3,.25,.3,.12,.3]];
+function bbPitchPose(o,facing,s,m){ s=Math.max(0,Math.min(2,s)); m=m||1;
+  // de perfil: el hombro del guante apunta al home (diestro: el izquierdo)
+  const th=-Math.PI/2*m*bbKey(s,BBP_TH), lean=bbKey(s,BBP_LEAN), fw=bbKey(s,BBP_FW), dn=bbKey(s,BBP_DN);
+  bbTilt(o,facing+th,lean); o.position.x+=Math.sin(facing)*fw; o.position.z+=Math.cos(facing)*fw; o.position.y+=dn;
+  // hacia el home en coordenadas del peluche (cambia mientras gira)
+  const dx=Math.sin(-th), dz=Math.cos(-th);
+  legsOf(o).forEach(l=>{ const sd=l.userData.side, front=sd===m;
+    if(front){
+      if(s<=.75){ const k=bbSm(s/.5); bbLegSet(l,-1.8*k,sd*.12*(1-k),2.1*k); }
+      else if(s<=1){ const k=bbSm((s-.75)/.25); bbLegSet(l,bbL(-1.8,-.72*dz,k),bbL(0,.72*dx,k),bbL(2.1,.3,k)); }
+      else { const k=bbSm((s-1)/1), a=bbL(.72,.1,k); bbLegSet(l,bbL(-a*dz,0,k),bbL(a*dx,sd*.12,k),bbL(.3,.1,k)); } }
+    else {
+      if(s<=.75) bbLegSet(l,0,sd*.12,.12);
+      else if(s<=1){ const k=bbSm((s-.75)/.25); bbLegSet(l,bbL(0,.42*dz,k),bbL(sd*.12,-.42*dx,k),bbL(.12,.35,k)); }
+      else if(s<=1.4){ const k=bbSm((s-1)/.4), a=bbL(.42,.95,k); bbLegSet(l,a*dz,-a*dx,bbL(.35,1.2,k)); }
+      else { const k=bbSm((s-1.4)/.6), a=.95*(1-k); bbLegSet(l,a*dz,bbL(-a*dx,sd*.12,k),bbL(1.2,.12,k)); } } });
+  handLocal(o,-m,m*bbKey(s,BBP_T[0]),bbKey(s,BBP_T[1]),bbKey(s,BBP_T[2]),-.5*m,-1,0,true);
+  handLocal(o,m,m*bbKey(s,BBP_G[0]),bbKey(s,BBP_G[1]),bbKey(s,BBP_G[2]),.5*m,-1,0,true); }
+// tú lanzando: dejar presionado sube la pierna (y la deja arriba); al soltar da el paso y suelta justo cuando sale la pelota (.72 s)
+const bbMeFollow=()=>BBG.pRel!==undefined && BBG.t>=BBG.pRel && BBG.t-BBG.pRel<BB_FOLLOW;
+function bbMePitchS(){ const T=BBG.myThrow; if(T){ BBG.pRel=T.t+.72; return .5+.5*Math.min(1,(BBG.t-T.t)/.72); }
+  if(BBG.charge) return .5*Math.min(1,(BBG.t-BBG.charge.t0)/.4); if(bbMeFollow()) return 1+(BBG.t-BBG.pRel)/BB_FOLLOW; return 0; }
+// ---- fildear: ¿la pelota viene hacia mí? (peso 0..1; guarda hacia dónde está) ----
+function bbBallNear(st,pos,dt,pitchToo){ const P=BBG.P, V=BBG.V;
+  const act=BBG.ball.visible && !BBG.holder && (BBG.st==='fly' || BBG.st==='throw' || (pitchToo && BBG.st==='pitch'));
+  const dx=P.x-pos.x, dy=P.y-pos.y, dz=P.z-pos.z, d=Math.hypot(dx,dz), app=(V.x*dx+V.z*dz)<0 || d<1.4, want=act && d<5 && app && dy<3.4;
+  st.rw=(st.rw||0)+((want?1:0)-(st.rw||0))*Math.min(1,dt*(want?9:5));
+  if(want){ st.ry=Math.atan2(dx,dz); st.bx=dx; st.by=dy; st.bz=dz; st.bd=d; } return st.rw; }
+// listo (rd), voltear y estirar el guante hacia la pelota; brincar si va alta y agacharse si va rodando. Guante en la izquierda (diestros).
+function bbFieldPose(o,st,pos,facing,dt,ready,moving){ const w=bbBallNear(st,pos,dt,false);
+  st.rd=(st.rd||0)+((ready?1:0)-(st.rd||0))*Math.min(1,dt*5); const rd=moving?0:st.rd;
+  if(moving && w<.02) return;
+  let Y=facing; if(w>.01 && st.ry!==undefined){ let a=st.ry-facing; a=Math.atan2(Math.sin(a),Math.cos(a)); Y=facing+a*Math.min(1,w*1.2)*.85; }
+  const gb=[bbL(.12,.24,rd),bbL(1.0,.72,rd),bbL(.5,.45,rd)]; let G=gb.slice(), H=[-gb[0],gb[1],gb[2]-.02], jump=0, low=0;
+  if(w>.01 && st.bx!==undefined){ const c=Math.cos(Y), s=Math.sin(Y), lx=st.bx*c-st.bz*s, lz=st.bx*s+st.bz*c;
+    if(st.by>1.9 && st.bd<2.4) jump=Math.min(.55,(st.by-1.85)*.6)*w; if(st.by<.6 && st.bd<3.5) low=(1-Math.max(0,st.by)/.6)*w;
+    const ly=st.by-jump+.3*low, sx=.2, sy=1.15, sz=.05, vx=lx-sx, vy=ly-sy, vz=lz-sz, L=Math.hypot(vx,vy,vz)||1, R=Math.min(L,.72)/L;
+    const tx=sx+vx*R, ty=sy+vy*R, tz=Math.max(.15,sz+vz*R);
+    G=[bbL(gb[0],tx,w),bbL(gb[1],ty,w),bbL(gb[2],tz,w)]; H=[bbL(H[0],tx-.17,w),bbL(H[1],ty+.03,w),bbL(H[2],tz-.04,w)]; }
+  const c=low, lean=moving?.12*w:.22*rd*(1-c)+.3*c;
+  bbTilt(o,Y,lean); o.position.y+=jump-.14*rd*(1-c)-.3*c;
+  if(!moving) legsOf(o).forEach(l=>{ const sd=l.userData.side; bbLegSet(l,-.45*rd*(1-c)-.8*c-.3*(jump>0?1:0),sd*(.12+.18*rd),.8*rd*(1-c)+1.4*c+(jump>0?.7:0)); });
+  handLocal(o,1,G[0],G[1],G[2],.5,-1,0,true); handLocal(o,-1,H[0],H[1],H[2],-.5,-1,0,true); }
+// el catcher agachado: el guante va hacia donde viene el lanzamiento
+function bbCatcherReach(o,st,pos,facing,dt){ const w=bbBallNear(st,pos,dt,true); if(w<.02 || st.bx===undefined) return;
+  const c=Math.cos(facing), s=Math.sin(facing), lx=st.bx*c-st.bz*s, lz=st.bx*s+st.bz*c, ly=st.by+.33, sx=.2, sy=.8, sz=.1, vx=lx-sx, vy=ly-sy, vz=lz-sz, L=Math.hypot(vx,vy,vz)||1, R=Math.min(L,.7)/L;
+  handLocal(o,1,bbL(.1,sx+vx*R,w),bbL(.72,sy+vy*R,w),bbL(.42,Math.max(.2,sz+vz*R),w),.5,-1,0,true); }
+// ---- correr de verdad: pasos largos, brazos doblados e inclinado hacia adelante ----
+function bbRunPose(o,t,dt,ph,facing){ poseLimbs(o,t,dt,Math.sin(ph)*.95,false,0,false,null,ph,1.35); o.position.y+=Math.abs(Math.sin(ph))*.05; bbTilt(o,facing,.2);
+  // los brazos doblados van y vienen al revés de las piernas
+  const L=legsOf(o), s0=L[0]?L[0].userData.side:1, sw=Math.sin(ph)*.3;
+  handLocal(o,s0,s0*.24,1.0+Math.abs(sw)*.2,.1+sw,s0*.4,-.6,-1,true); handLocal(o,-s0,-s0*.24,1.0+Math.abs(sw)*.2,.1-sw,-s0*.4,-.6,-1,true); }
+// ---- barrerse: si en la base a la que llegas hay jugada (tiran ahí o alguien la tiene cerca) ----
+function bbCloseAt(base){ if(BBG.st==='throw') return !BBM.thr || BBM.thr.to===base; const h=BBG.holder; if(!h) return false; let x, z;
+  if(h==='me'){ x=player.pos.x; z=player.pos.z; } else if(h.pos){ x=h.pos.x; z=h.pos.z; } else { const rr=fbRemoteByUid(h.u||h); if(!rr || !rr.pos) return false; x=rr.pos.x; z=rr.pos.z; }
+  const b=bbmBaseW(base); return Math.hypot(x-BBS.x-b[0],z-BBS.z-b[1])<9; }
+function bbSlideAge(r,st){ if(r && r.moving && r.to>=2 && r.to>r.from && st.sl===undefined){ const a=bbmBaseW(r.from), b=bbmBaseW(r.to), left=(1-r.u)*bbmDist(a,b); if(left<2.4 && bbCloseAt(r.to)) st.sl=BBG.t; }
+  if(st.sl!==undefined && (BBG.t<st.sl || BBG.t-st.sl>1.15)) st.sl=undefined; return st.sl===undefined?-1:BBG.t-st.sl; }
+function bbSlidePose(o,facing,a){ const g=bbSm(a/.15)*(1-bbSm((a-.8)/.35)); if(g<=0) return;
+  // acostado hacia atrás, los pies primero hacia la base
+  bbTilt(o,facing,-1.15*g); o.position.y-=.2*g;
+  legsOf(o).forEach(l=>{ const sd=l.userData.side; if(sd>0) bbLegSet(l,-1.3*g,sd*.1,.1*g); else bbLegSet(l,-.75*g,sd*.2,1.3*g); });
+  if(g>.3){ handLocal(o,1,.32,1.5,-.1,.5,-1,0,true); handLocal(o,-1,-.32,1.5,-.1,-.5,-1,0,true); } }
 // ---- jugadores de la CPU (con el mismo dibujo sencillo de los del fútbol) ----
 function bbMakeEnt(role,lx,lz,facing,hex){ const r=makeRemote(0,''); r.fbe=true; r.label.visible=false; if(r.blob) r.blob.visible=false; r.obj.userData.solo=true;
-  const e={role, r, obj:r.obj, pos:bbW(lx,bbGy(lx,lz),lz), facing, k:-1, bat:null, walk:0}; splSet(r,true); r.splC=new THREE.Color(hex||'#5aa0ff'); r.obj.position.copy(e.pos); r.obj.rotation.y=facing; BBG.ents.push(e); return e; }
+  const e={role, r, obj:r.obj, pos:bbW(lx,bbGy(lx,lz),lz), facing, k:-1, bat:null, walk:0, lefty:role==='P' && Math.random()<.3}; splSet(r,true); r.splC=new THREE.Color(hex||'#5aa0ff'); r.obj.position.copy(e.pos); r.obj.rotation.y=facing; BBG.ents.push(e); return e; }
 function bbClearEnts(){ for(const e of BBG.ents){ scene.remove(e.obj); if(e.r.blob) scene.remove(e.r.blob); try{ if(e.r.label.material.map) e.r.label.material.map.dispose(); e.r.label.material.dispose(); }catch(_){} } BBG.ents=[]; }
 const bbEnt=role=>BBG.ents.find(e=>e.role===role);
-function bbEntsPose(dt){ const t=clock.elapsedTime;
-  for(const e of BBG.ents){ const o=e.obj; if(!o.visible) continue; const mv=e.mv||0, walking=mv>.3; if(walking) e.walk=(e.walk||0)+dt*(6+mv*1.1);
+function bbEntsPose(dt){ const t=clock.elapsedTime, inM=BBG.mode==='match';
+  for(const e of BBG.ents){ const o=e.obj; if(!o.visible) continue; const mv=e.mv||0, walking=mv>.3, running=mv>3.2; if(walking) e.walk=(e.walk||0)+dt*(6+mv*1.1);
     poseLimbs(o,t,dt,walking?Math.sin(e.walk)*.7:0,false,0,false,null,e.walk||0,walking?1:0); o.position.copy(e.pos); if(walking) o.position.y+=Math.abs(Math.sin(e.walk))*.06; o.rotation.set(0,e.facing,0);
     const kind=e.pose||({C:'crouch',Bt:'bat',F:'bat',P:'pitch'}[e.role])||'field';
-    if(kind==='crouch' && !walking){ bbCrouchPose(o); o.position.y-=.33; }
+    // v286: corriendo de verdad (los que corren las bases y los que van por la pelota)
+    if(running && kind!=='bat') bbRunPose(o,t,dt,e.walk,e.facing);
+    if(kind==='run'){ const r=inM && BBM.runners.find(q=>q.ent===e), a=bbSlideAge(r,e); if(a>=0) bbSlidePose(o,e.facing,a); }
+    else if(kind==='crouch' && !walking){ bbCrouchPose(o); o.position.y-=.33; bbCatcherReach(o,e,e.pos,e.facing,dt); }
     else if(kind==='bat'){ if(!e.bat) e.bat=bbMakeBat(); bbBatterPose(o,e.bat,e.k>=0?BBG.t-e.k:-1,t,e.facing); }
-    else if(kind==='pitch' && !walking){ if(e.k>=0) bbThrowPose(o,Math.min(1,(BBG.t-e.k)/1.0),true); else bbThrowPose(o,0,false); }
-    else if(kind==='field' || kind==='crouch' || kind==='pitch'){ const wd=kind==='pitch' && BBG.mode==='match'?BB_WIND+.15:.6; if(e.k>=0 && BBG.t-e.k<wd) bbThrowPose(o,Math.min(1,(BBG.t-e.k)/wd),kind==='pitch' && BBG.mode==='match'); else if(!walking) bbCatchPose(o,false); }
+    else { let s=-1;
+      // el lanzador: de perfil, la pierna arriba, el paso y la inclinada (solo cuando le toca lanzar)
+      if(kind==='pitch'){ const W=inM?BB_WIND:.72, ctx=!inM || BBM.ph==='pitch';
+        if(e.k>=0 && ctx){ s=Math.min(1,(BBG.t-e.k)/W); e.pRel=e.k+W; } else if(e.pRel!==undefined && BBG.t>=e.pRel && BBG.t-e.pRel<BB_FOLLOW) s=1+(BBG.t-e.pRel)/BB_FOLLOW; else if(ctx && !walking) s=0; }
+      if(s>=0) bbPitchPose(o,e.facing,s,e.lefty?-1:1);
+      else if(e.k>=0 && BBG.t-e.k<.6) bbThrowPose(o,Math.min(1,(BBG.t-e.k)/.6),false);
+      else bbFieldPose(o,e,e.pos,e.facing,dt,inM && BBM.ph==='pitch' && kind==='field',walking); }
     if(kind!=='bat' && e.bat) e.bat.visible=false;
     try{ plushLod(o); }catch(_){} } }
 // ---- la pelota ----
@@ -38617,7 +38705,7 @@ function bbTick(dt){ const S=BBS; if(!S.ready || !BBG.ball) return; const p=play
   if(m==='bat'){ const Pi=bbEnt('P');
     if(!BBG.run && BBG.onBase===0 && BBG.st==='none'){ bbPlace(.95,.1,-Math.PI/2); BBG.next-=dt; if(BBG.next<=0 && Pi){ if(Pi.k<0) Pi.k=BBG.t; if(BBG.t-Pi.k>=.72){ Pi.k=-1; const ty=Math.random(), inz=Math.random()<.72;
       const tx=inz?(Math.random()*2-1)*BB_ZONE.x*.9:(Math.random()<.5?-1:1)*(BB_ZONE.x+.15+Math.random()*.3), y=inz?BB_ZONE.y0+(BB_ZONE.y1-BB_ZONE.y0)*ty:(Math.random()<.5?BB_ZONE.y0-.2:BB_ZONE.y1+.2);
-      bbPitch(['r','c','l'][Math.random()*3|0],tx,y,[-.15,1.6,-S.MOUND+.9]); BBG.zoneRing.position.copy(bbW(tx,y,0)); BBG.zoneRing.visible=true; } } }
+      bbPitch(['r','c','l'][Math.random()*3|0],tx,y,[Pi.lefty?.15:-.15,1.6,-S.MOUND+.9]); BBG.zoneRing.position.copy(bbW(tx,y,0)); BBG.zoneRing.visible=true; } } }
     if(BBG.st==='pitch'){ const pt=BBG.pitch, u=(BBG.t-pt.t0)/pt.T;
       if(BBG.hitAt && BBG.t>=BBG.hitAt.t){ bbContact(BBG.hitAt); BBG.hitAt=null; BBG.zoneRing.visible=false; }
       else { bbPitchPos(pt,u,P); if(u>=1 && !pt.done){ pt.done=true; BBG.zoneRing.visible=false; if(pt.miss) { bbSay(pt.miss,900); bbCountAdd('s'); } else if(!pt.swung){ const k=bbInZone(pt.tx,pt.ty)?'s':'b'; if(!bbCountAdd(k)) bbSay(k==='s'?'¡Strike!':'Bola',800); } else { if(!bbCountAdd('s')) bbSay('¡Abanicaste!',800); } }
@@ -38698,7 +38786,7 @@ function bbfAuto(dt){ if(!mp.room){ if(BBG.mode==='free') bbPracEnd(); return; }
   if(BBG.mode==='free'){ if(!inF || BBF.frT>3 || bbnFind()) bbPracEnd(); return; }
   if(ok){ const had=!!BBG.mode; bbfStart(); if(had) flashNote('Llegó un amigo: ¡juego libre!'); } }
 // lo que les mandas: tu pose y, si la pelota es tuya, cómo va
-function bbfMyPose(){ if(BBG.myThrow) return [2,Math.round(Math.min(1,(BBG.t-BBG.myThrow.t)/1.0)*100)]; if(BBG.charge) return [2,Math.round(25*Math.min(1,(BBG.t-BBG.charge.t0)*3))];
+function bbfMyPose(){ if(BBG.myThrow || BBG.charge || bbMeFollow() || bbfCanPitch()) return [4,Math.round(bbMePitchS()*100)];
   if(BBG.holder!=='me' && bbfInBox(player.pos.x,player.pos.z)) return [1,Math.round(BBG.swingT*10)]; return 0; }
 function bbfPack(){ if(BBG.mode!=='free') return null; const o={ps:bbfMyPose()}; if(BBF.u!==myUid) return o;
   const S=BBS, P=BBG.P, V=BBG.V, pt=BBG.pitch; o.n=BBF.n; o.s=BBG.st==='held'?'h':(BBG.st==='pitch' && pt)?'p':'f';
@@ -38747,9 +38835,10 @@ function bbfLabels(L){ if(bbfCanPitch() || BBG.charge || BBG.myThrow){ L.L='Ráp
   if(BBG.holder==='me' && BBG.st==='held'){ L.M='Tirar'; return ''; }
   if(bbfInBox(player.pos.x,player.pos.z)) L.M='Batear'; return ''; }
 function bbfPoseMe(o,t,dt){ if(BBG.holder!=='me' && bbfInBox(player.pos.x,player.pos.z)){ bbBatterPose(o,BBG.myBat,BBG.t-BBG.swingT,t,player.facing); return; }
-  BBG.myBat.visible=false; const T=BBG.myThrow;
-  if(T){ bbThrowPose(o,Math.min(1,(BBG.t-T.t)/1.0),true); return; } if(BBG.charge){ bbThrowPose(o,.25*Math.min(1,(BBG.t-BBG.charge.t0)*3),true); return; }
-  if(BBG.t-BBG.throwT<.5) bbThrowPose(o,.45+.55*Math.min(1,(BBG.t-BBG.throwT)/.5),false); else if(BBG.holder==='me') bbThrowPose(o,0,false); }
+  BBG.myBat.visible=false; const moving=Math.hypot(player.vel.x,player.vel.z)>.6;
+  if(BBG.myThrow || BBG.charge || bbMeFollow() || (bbfCanPitch() && !moving)){ bbPitchPose(o,player.facing,bbMePitchS(),1); return; }
+  if(BBG.t-BBG.throwT<.5) bbThrowPose(o,.45+.55*Math.min(1,(BBG.t-BBG.throwT)/.5),false); else if(BBG.holder==='me') bbThrowPose(o,0,false);
+  else bbFieldPose(o,BBG.meF||(BBG.meF={}),player.pos,player.facing,dt,false,moving); }
 // ---- cada cuadro del juego libre ----
 function bbfTick(dt){ const S=BBS, P=BBG.P, V=BBG.V, B=BBG.ball, p=player.pos; let vis=true;
   _bbfQ.copy(P); bbfPre();
@@ -38828,16 +38917,20 @@ function bbPose(t,dt){ if(!BBG.mode || !BBS.ready) return; const o=plush, m=BBG.
   if(!BBG.myBat) BBG.myBat=bbMakeBat();
   if(m==='free'){ bbfPoseMe(o,t,dt); return; }
   if(m==='match'){ const job=bbmMyJob(); if(job==='bat'){ bbBatterPose(o,BBG.myBat,BBG.t-BBG.swingT,t,player.facing); return; } BBG.myBat.visible=false;
-    if(job==='run'){ const r=BBM.runners.find(q=>q.pl.me), mv=r&&r.moving?1:0; poseLimbs(o,t,dt,Math.sin(BBG.walk)*.7*mv,false,0,false,null,BBG.walk,mv); o.rotation.y=player.facing; return; }
-    if(job==='pitch' && BBM.ph==='pitch'){ const T=BBG.myThrow; if(T) bbThrowPose(o,Math.min(1,(BBG.t-T.t)/1.0),true); else if(BBG.charge) bbThrowPose(o,.25*Math.min(1,(BBG.t-BBG.charge.t0)*3),true); else bbThrowPose(o,0,false); return; }
+    const meF=BBG.meF||(BBG.meF={}), moving=Math.hypot(player.vel.x,player.vel.z)>.6;
+    if(job==='run'){ const r=BBM.runners.find(q=>q.pl.me), mv=r&&r.moving?1:0; if(mv) bbRunPose(o,t,dt,BBG.walk,player.facing); else { poseLimbs(o,t,dt,0,false,0,false,null,BBG.walk,0); o.rotation.y=player.facing; }
+      const a=bbSlideAge(r,meF); if(a>=0) bbSlidePose(o,player.facing,a); return; }
+    if(job==='pitch' && (BBM.ph==='pitch' || bbMeFollow())){ bbPitchPose(o,player.facing,bbMePitchS(),1); return; }
     if(BBG.walkBack){ poseLimbs(o,t,dt,Math.sin(BBG.walk)*.7,false,0,false,null,BBG.walk,1); o.rotation.y=player.facing; return; }
     if(job==='catch' && BBM.ph!=='play'){ bbCrouchPose(o); o.position.y-=.33; return; }
-    if(BBG.st==='throw' && BBG.t-BBG.throwT<.5) bbThrowPose(o,.45+.55*Math.min(1,(BBG.t-BBG.throwT)/.5),false); else if(BBG.holder==='me') bbThrowPose(o,0,false); return; }
-  if(BBG.run || (m==='bat' && BBG.onBase>0)){ BBG.myBat.visible=false; const mv=BBG.run?1:0; poseLimbs(o,t,dt,Math.sin(BBG.walk)*.7*mv,false,0,false,null,BBG.walk,mv); o.rotation.y=player.facing; return; }
+    if(BBG.st==='throw' && BBG.t-BBG.throwT<.5) bbThrowPose(o,.45+.55*Math.min(1,(BBG.t-BBG.throwT)/.5),false); else if(BBG.holder==='me') bbThrowPose(o,0,false);
+    else if(job==='field' || job==='catch') bbFieldPose(o,meF,player.pos,player.facing,dt,BBM.ph==='pitch' && job==='field',moving); return; }
+  if(BBG.run || (m==='bat' && BBG.onBase>0)){ BBG.myBat.visible=false; if(BBG.run) bbRunPose(o,t,dt,BBG.walk,player.facing); else { poseLimbs(o,t,dt,0,false,0,false,null,BBG.walk,0); o.rotation.y=player.facing; } return; }
   if(m==='bat'){ bbBatterPose(o,BBG.myBat,BBG.t-BBG.swingT,t,player.facing); return; }
   BBG.myBat.visible=false;
-  if(m==='pitch'){ const T=BBG.myThrow; if(T) bbThrowPose(o,Math.min(1,(BBG.t-T.t)/1.0),true); else if(BBG.charge) bbThrowPose(o,.25*Math.min(1,(BBG.t-BBG.charge.t0)*3),true); else bbThrowPose(o,0,false); return; }
-  if(m==='field'){ if(BBG.st==='throw' && BBG.t-BBG.throwT<.5) bbThrowPose(o,.45+.55*Math.min(1,(BBG.t-BBG.throwT)/.5),false); else if(BBG.holder==='me') bbThrowPose(o,0,false); } }
+  if(m==='pitch'){ bbPitchPose(o,player.facing,bbMePitchS(),1); return; }
+  if(m==='field'){ if(BBG.st==='throw' && BBG.t-BBG.throwT<.5) bbThrowPose(o,.45+.55*Math.min(1,(BBG.t-BBG.throwT)/.5),false); else if(BBG.holder==='me') bbThrowPose(o,0,false);
+    else bbFieldPose(o,BBG.meF||(BBG.meF={}),player.pos,player.facing,dt,false,Math.hypot(player.vel.x,player.vel.z)>.6); } }
 // ======================================================================================
 // ---------- v283: Béisbol · paso 2.2: el partido contra la CPU ----------
 // 14 por equipo (escoges tu posición): 8 en el campo + BD + 5 lanzadores (LI y relevistas según las entradas). Rojos = local (batea abajo).
@@ -38869,6 +38962,7 @@ function bbmStart(o){ if(!BBS.ready) return; bbPracEnd(true); bbmClear(); const 
   bbShowUI(true); bbmHalfStart(); try{ scanActions(); }catch(e){} }
 function bbmClear(){ bbClearEnts(); BBM.ents={}; if(BBM.teams) for(const T of BBM.teams) for(const r of BBM_ROLES) T.pl[r].ent=null; BBM.runners=[]; }
 function bbmEntOf(pl,pose,lx,lz,face){ if(pl.human) return null; let e=pl.ent; if(!e){ e=bbMakeEnt('M',lx,lz,face||0,BBM_TEAM[pl.t].col); pl.ent=e; e.pl=pl; }
+  e.lefty=/^L/.test(pl.role) && ((pl.t*5+pl.role.charCodeAt(pl.role.length-1))%3===0);
   e.pose=pose; e.pos.copy(bbW(lx,bbGy(lx,lz),lz)); e.tgt=null; e.mv=0; e.k=-1; if(face!==undefined) e.facing=face; e.obj.visible=true; return e; }
 function bbmDropEnt(pl){ const e=pl&&pl.ent; if(!e) return; scene.remove(e.obj); if(e.r.blob) scene.remove(e.r.blob); const i=BBG.ents.indexOf(e); if(i>=0) BBG.ents.splice(i,1); pl.ent=null; }
 const bbmDugout=t=>{ const sd=t===0?1:-1, s2=BB_S2, o=BBS.F-2.2, tt=15; return [sd*s2*(tt+o), s2*(o-tt)]; };
@@ -39019,7 +39113,7 @@ function bbmEnd(quiet){ if(!BBM.on) return; bbmStatClose(false); { const b=ui('b
 // ---- lanzar (CPU o tú) y batear (CPU o tú) ----
 function bbmCpuPitch(call){ const D=BBM_DIFF[BBM.diff], myBat=BBM.bat&&BBM.bat.human, meBat=BBM.bat&&BBM.bat.me, inz=Math.random()<(myBat?D.zone:.7); let type=['r','c','l'][Math.random()*3|0], tx, ty;
   if(call){ type=call.type; tx=call.x; ty=call.y; } else if(inz){ tx=(Math.random()*2-1)*BB_ZONE.x*.9; ty=BB_ZONE.y0+(BB_ZONE.y1-BB_ZONE.y0)*Math.random(); } else { tx=(Math.random()<.5?-1:1)*(BB_ZONE.x+.15+Math.random()*.3); ty=Math.random()<.5?BB_ZONE.y0-.2:BB_ZONE.y1+.2; }
-  bbPitch(type,tx,ty,[-.15,1.6,-BBS.MOUND+.9]); if(myBat){ const p=BBG.pitch; p.T/=D.spd; if(meBat){ BBG.zoneRing.position.copy(bbW(tx,ty,0)); BBG.zoneRing.visible=true; } } bbmPl(bbmFldT(),BBM.pit).st.np++; }
+  { const pe=bbmPl(bbmFldT(),BBM.pit).ent; bbPitch(type,tx,ty,[pe && pe.lefty?.15:-.15,1.6,-BBS.MOUND+.9]); } if(myBat){ const p=BBG.pitch; p.T/=D.spd; if(meBat){ BBG.zoneRing.position.copy(bbW(tx,ty,0)); BBG.zoneRing.visible=true; } } bbmPl(bbmFldT(),BBM.pit).st.np++; }
 // pausa entre lanzamientos: la CPU se toma su tiempo (así se ve qué pasa); una persona lanza cuando quiere
 const BB_WIND=1.0, bbmPitPause=()=>bbmPl(bbmFldT(),BBM.pit).human?.9:1.6;
 function bbmPitchTick(dt){ const F=bbmFldT(), Pi=bbmPl(F,BBM.pit), job=bbmMyJob(), B=BBM.bat, D=BBM_DIFF[BBM.diff];
@@ -39429,14 +39523,17 @@ function bbnMirrorTick(dt){ const now=performance.now(), S=BBS, L=fbRemoteByUid(
 // cómo te ven los demás: con el bate (y cuándo bateaste), lanzando o agachado de receptor
 function bbnMyPose(){ const job=bbmMyJob();
   if(job==='bat' && BBM.ph!=='play') return [1,Math.round(BBG.swingT*10)];
-  if(job==='pitch' && BBM.ph==='pitch'){ const T=BBG.myThrow; return [2,T?Math.round(Math.min(1,(BBG.t-T.t)/1.0)*100):BBG.charge?Math.round(25*Math.min(1,(BBG.t-BBG.charge.t0)*3)):0]; }
+  if(job==='pitch' && (BBM.ph==='pitch' || bbMeFollow())) return [4,Math.round(bbMePitchS()*100)];
+  if(job==='run' && BBG.meF && BBG.meF.sl!==undefined) return [5,Math.round((BBG.t-BBG.meF.sl)*10)];
   if(job==='catch' && BBM.ph!=='play') return [3,0]; return 0; }
 function bbnRemPose(r,t){ const src=r.bbp || r.bbf, ps=src && Array.isArray(src.ps) && src.ps.every(Number.isFinite)?src.ps:null, o=r.obj;
   if(!ps || ps[0]!==1){ if(r.bbBat) r.bbBat.visible=false; }
   if(!ps) return;
   if(ps[0]===1){ if(!r.bbBat) r.bbBat=bbMakeBat(); const now=performance.now(); if(r.bbSwN===undefined) r.bbSwN=ps[1]; if(ps[1]!==r.bbSwN){ r.bbSwN=ps[1]; r.bbSwT=now; } const age=r.bbSwT?(now-r.bbSwT)/1000:-1; bbBatterPose(o,r.bbBat,age>3?-1:age,t,r.rotY!==undefined?r.rotY:o.rotation.y); }
   else if(ps[0]===2) bbThrowPose(o,bbnClamp(ps[1]/100,0,1),ps[1]>0);
-  else if(ps[0]===3){ bbCrouchPose(o); o.position.y-=.33; } }
+  else if(ps[0]===3){ bbCrouchPose(o); o.position.y-=.33; }
+  else if(ps[0]===4) bbPitchPose(o,r.facing!==undefined?r.facing:o.rotation.y,ps[1]/100,1);
+  else if(ps[0]===5) bbSlidePose(o,r.facing!==undefined?r.facing:o.rotation.y,ps[1]/10); }
 const bbnCanPitch=()=>BBN.ptPn!==BBN.pn || BBG.t-BBN.ptT>6;
 // botones en el espejo: lo que haces se lo mandas al líder
 function bbnBtn(k,down){ const job=bbmMyJob();
