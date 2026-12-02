@@ -1,6 +1,7 @@
 # v283: Béisbol pasos 2.2 y 2.3: partido contra la CPU (14 por equipo, escoges tu posición).
 # La placa y la ventana (equipo, entradas, posición, dificultad), tú bateando, lanzando, de receptor y en el campo,
 # «Adelantar» cuando no te toca, qué lanzador lanza en cada entrada, el final con monedas y salir del partido.
+# v283b (pulido): cámara de la tele y que sigue la jugada, pelota con estela/sombra/círculo, la CPU lanza con calma, no caminar libre, letrero de la jugada.
 # 2.3: presentación al empezar, ventana de estadísticas (🔢, todo se queda quieto), resumen al final con «Otra vez», la ✕ sale del partido.
 import asyncio, os, json
 from playwright.async_api import async_playwright
@@ -73,7 +74,7 @@ async def m():
     ok(g['elev']['got'] and g['elev']['res']=='¡Atrapada! ¡Out!' and g['elev']['outs']==2, 'en el campo: elevado → lo atrapas → ¡Out!', g['elev'])
     # 7) la CPU sola un rato: hay hits, outs, corredores y cambia de entrada sin errores
     s=json.loads(await ev("""(()=>{ bbmEnd(true); state='play'; bbmStart({team:0, d:1, N:3, role:'BD'}); let plays=0, lp='', maxR=0, halves=new Set();
-      __run(150,()=>{ state='play'; if(BBM.ph==='play' && lp!=='play') plays++; lp=BBM.ph; maxR=Math.max(maxR,BBM.runners.length); halves.add(BBM.inn+(BBM.top?'T':'B')); if(window.__bbmE) return true; return bbmMyJob()==='bat' || BBM.ph==='end'; });
+      __run(320,()=>{ state='play'; if(BBM.ph==='play' && lp!=='play') plays++; lp=BBM.ph; maxR=Math.max(maxR,BBM.runners.length); halves.add(BBM.inn+(BBM.top?'T':'B')); if(window.__bbmE) return true; return bbmMyJob()==='bat' || BBM.ph==='end'; });
       const h=BBM.teams[1].bat; return JSON.stringify({plays, maxR, halves:[...halves], azulesAlBat:h, err:window.__bbmE||null}); })()"""))
     ok(s['plays']>=2 and s['azulesAlBat']>=2 and '1B' in s['halves'] and not s['err'], 'la CPU juega sola (pelotas en juego, outs, cambio de entrada) sin errores', s)
     # 8) qué lanzador lanza en cada entrada (3 entradas: LI, LR, LC) y el final: ganas → +40 monedas
@@ -99,12 +100,28 @@ async def m():
       ui('bbStGo').click(); state='play'; __run(1,()=>{ state='play'; }); o.sigue=ui('bbSt').hidden && BBG.t>t0; ui('bbExit').click(); o.sale=[BBM.on, BBG.mode, BBG.ents.length, ui('tbb').hidden]; return JSON.stringify(o); })()"""))
     ok(y['btn'] and y['x']=='Salir del partido' and y['open'] and y['t']=='Estadísticas del partido' and 'Aún no lanzas' in y['me'] and y['quieto'] and y['sigue'] and y['sale']==[False,None,0,True],
        'a media partida: 🔢 abre las estadísticas y el juego se queda quieto; «Seguir jugando» sigue; la ✕ sale del partido (antes lo dejaba a medias)', y)
+    # v283b) en la banca: cámara de la tele, quieto, letrero «Al bat»; la CPU lanza con calma; un elevado: la cámara lo sigue, estela, sombrita y círculo
+    w=json.loads(await ev("""(()=>{ bbmEnd(true); state='play'; bbmStart({team:0, d:1, N:3, role:'BD'}); __run(8,()=>{ state='play'; return BBM.ph==='pitch'; }); const o={cam:BBC.mode, lock:BBG.lock, job:bbmMyJob()}; __run(.2,()=>{ state='play'; });
+      ui('arBig').hidden=true; BBM.pbpT=0; bbmPbpTick(0); o.pbp=ui('bbPbp').textContent; const R0=Math.random; Math.random=()=>.995; const ts=[]; let last=-1;
+      __run(14,()=>{ state='play'; const n=BBM.pn; if(n!==last && BBG.st==='pitch'){ last=n; ts.push(BBG.t); } return ts.length>=3; }); Math.random=R0; o.gaps=ts.slice(1).map((t,i)=>+(t-ts[i]).toFixed(2));
+      __run(6,()=>{ state='play'; return BBM.ph==='pitch' && BBG.st==='none'; }); BBG.P.copy(bbW(0,.8,0)); BBG.ball.visible=true; BBM.bat=bbmBatter(); bbLaunch(-.35,.6,27); bbmInPlay(); __run(.8,()=>{ state='play'; });
+      o.play={cam:BBC.mode, trail:BBG.trail.count, dot:BBG.dot.visible, ring:BBG.landRing.visible, pbp:ui('bbPbp').textContent, fov:Math.round(BBC.fov), sc:+BBG.ball.scale.x.toFixed(2)}; return JSON.stringify(o); })()"""))
+    ok(w['cam']=='tv' and w['lock'] and w['job']=='idle' and w['pbp'].startswith('⚾ Al bat: Azules') and len(w['gaps'])==2 and min(w['gaps'])>=2.6 and w['play']['cam']=='follow' and w['play']['trail']>3 and w['play']['dot'] and w['play']['ring'] and w['play']['pbp'].startswith('Elevado al jardín izquierdo') and w['play']['sc']>=1.6,
+       'en la banca: cámara de la tele y no caminas; la CPU lanza con calma (~3 s entre lanzamientos); un elevado: la cámara lo sigue, la pelota con estela, sombrita y el círculo de dónde cae, y el letrero dice qué pasa', w)
+    # v283b) en el campo: quieto en tu lugar hasta que le pegan; si viene hacia ti, tu cámara; al terminar regresas caminando
+    x=json.loads(await ev("""(()=>{ bbmEnd(true); state='play'; bbmStart({team:0, d:1, N:3, role:'CC'}); __run(30,()=>{ state='play'; return BBM.ph==='pitch' && BBG.st==='none'; }); const o={lock:BBG.lock}; const p0=player.pos.clone();
+      keys.KeyW=true; __run(.5,()=>{ state='play'; }); keys.KeyW=false; o.quieto=player.pos.distanceTo(p0)<.05;
+      BBG.P.copy(bbW(0,.8,0)); BBG.ball.visible=true; BBM.bat=bbmBatter(); bbLaunch(-.25,-.05,22); bbmInPlay(); __run(.4,()=>{ state='play'; }); ui('arBig').hidden=true; bbmPbpTick(0); o.play={lock:BBG.lock, cam:BBC.mode, own:BBC.own, pbp:ui('bbPbp').textContent};
+      const p1=player.pos.clone(); keys.KeyW=true; __run(.4,()=>{ state='play'; }); keys.KeyW=false; o.mueve=player.pos.distanceTo(p1)>.5;
+      __run(8,()=>{ state='play'; return BBM.ph==='after'; }); __run(.2,()=>{ state='play'; }); o.after={lock:BBG.lock, wb:BBG.walkBack}; __run(5,()=>{ state='play'; return BBM.ph==='pitch'; }); const xz=BBM_DEF.CC, l=bbLoc(player.pos); o.casa=Math.hypot(l[0]-xz[0],l[2]-xz[1])<.3; return JSON.stringify(o); })()"""))
+    ok(x['lock'] and x['quieto'] and not x['play']['lock'] and x['play']['cam'] is None and x['play']['own'] and x['play']['pbp'].startswith('Rola hacia el campocorto') and x['mueve'] and x['after']['lock'] and x['casa'],
+       'en el campo: quieto en tu lugar hasta que le pegan; la rola viene hacia ti: tu cámara y ya te mueves; al terminar regresas a tu lugar', x)
     # 9) salir: alejándote del estadio se acaba y todo vuelve a la normalidad
     q=json.loads(await ev("""(()=>{ __run(5,()=>{ state='play'; return false; }); const S=BBS; if(!BBM.on){ bbmStart({team:0, d:1, N:3, role:'JC'}); __run(.5,()=>{ state='play'; }); } const on=BBM.on;
       BBG.lock=false; player.pos.set(S.x,S.h+.3,S.z+S.F+S.WALL+30); __run(.3,()=>{ state='play'; }); return JSON.stringify([on, BBM.on, BBG.mode, BBG.ents.length, ui('tbb').hidden, ui('bbHudW').hidden, BBG.lock]); })()"""))
     ok(q==[True,False,None,0,True,True,False], 'al salirte del estadio se acaba el partido y todo vuelve a la normalidad', q)
-    en=await ev("(()=>{ I18N.set('en'); const t=[I18N.t('Adelantar'),I18N.t('¡Out en la base!'),I18N.t('⚾ Partido de béisbol'),I18N.t('Campocorto')]; I18N.set('es'); return JSON.stringify(t); })()")
-    ok(json.loads(en)==['Skip ahead','Out at the base!','⚾ Baseball game','Shortstop'], 'en inglés', en)
+    en=await ev("(()=>{ I18N.set('en'); const t=[I18N.t('Adelantar'),I18N.t('¡Out en la base!'),I18N.t('⚾ Partido de béisbol'),I18N.t('Campocorto'),I18N.t('Al bat')]; I18N.set('es'); return JSON.stringify(t); })()")
+    ok(json.loads(en)==['Skip ahead','Out at the base!','⚾ Baseball game','Shortstop','At bat'], 'en inglés', en)
     ok(not errs and not await ev("window.__bbmE||window.__bbE||null"), 'sin errores', errs[:3])
     print('RESUMEN %d bien de %d'%(sum(R),len(R))); await b.close()
 asyncio.run(m())
