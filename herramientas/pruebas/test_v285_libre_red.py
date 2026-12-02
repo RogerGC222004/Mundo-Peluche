@@ -55,6 +55,8 @@ async def m():
     b3=J(await G(B,"({lab:ui('bbM').hidden?'':ui('bbM').textContent, box:BBG.zoneBox.visible})"))
     await G(A,"(()=>{ bbBtn('L',true); BBG.charge.t0=BBG.t-.605; bbBtn('L',false); return 1; })()")
     await corre(4, hasta=(B,"BBG.st==='pitch' && !!BBG.pitch && !!BBG.pitch.rem"))
+    # (Ana se hace a un lado para no atrapar el batazo ella misma: la pelota puede ir directo al montículo)
+    await pon(A,25,-40)
     a4=J(await G(A,"({st:BBG.st, type:BBG.pitch&&BBG.pitch.type, n:BBF.n})"))
     b4=J(await G(B,"({st:BBG.st, type:BBG.pitch&&BBG.pitch.type, tx:BBG.pitch&&+BBG.pitch.tx.toFixed(2), ty:BBG.pitch&&+BBG.pitch.ty.toFixed(2), n:BBF.n})"))
     ok(a3['can'] and a3['btn']=='|Curva|Rápida|Lenta|' and b3['lab']=='Batear' and b3['box'] and a4['type']=='r' and b4['st']=='pitch' and b4['type']=='r' and abs(b4['tx'])<.05 and abs(b4['ty']-.8)<.05,

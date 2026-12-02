@@ -1,3 +1,4 @@
+# (v286: el ampáyer «U» también sale en las prácticas de bateo y lanzamiento)
 # v283: Béisbol paso 2.1: la pelota y los controles en las 3 prácticas del campo de béisbol:
 # bateo (la CPU lanza; batear a tiempo, elevada/rodando, foul, jonrón, correr las bases con Avanzar/Regresar), lanzamiento (medidor y apuntar; la CPU batea)
 # y fildeo (la CPU batea; el círculo marca dónde cae; atrapas sola y tiras a las bases).
@@ -29,7 +30,7 @@ async def m():
     s=json.loads(await ev("""(()=>{ const S=BBS; player.pos.set(S.x+1,S.h+.3,S.z-2); __run(.3); bbPracStart('bat'); __run(.3); const x0=player.pos.x, z0=player.pos.z; keys.KeyW=true; __run(.8); keys.KeyW=false;
       const out={mode:BBG.mode, ents:BBG.ents.map(e=>e.role).join(','), btn:__btns(), act:bbActions()[0].label, quieto:Math.hypot(player.pos.x-x0,player.pos.z-z0)<.05, hud:ui('bbHud').textContent, hudOn:!ui('bbHudW').hidden};
       __run(6,()=>!!BBG.pitch && BBG.st==='pitch'); out.pitch=!!BBG.pitch && BBG.zoneRing.visible; return JSON.stringify(out); })()"""))
-    ok(s['mode']=='bat' and s['ents']=='P,C' and s['btn']=='Batear||||' and s['act']=='Dejar la práctica' and s['quieto'] and s['hudOn'] and 'Práctica de bateo' in s['hud'] and s['pitch'],
+    ok(s['mode']=='bat' and s['ents']=='P,C,U' and s['btn']=='Batear||||' and s['act']=='Dejar la práctica' and s['quieto'] and s['hudOn'] and 'Práctica de bateo' in s['hud'] and s['pitch'],
        'práctica de bateo: lanzador y receptor de la CPU, botón «Batear», te quedas en la caja y sale el circulito de dónde va a pasar la pelota', s)
     # 3) bateo perfecto hacia arriba: jonrón y das la vuelta a las bases
     h=json.loads(await ev("""(()=>{ const p=BBG.pitch; p.tx=0; p.ty=.8; __run(3,()=>BBG.t>=p.t0+p.T*.5); p.t0=BBG.t+BB_CONTACT*BB_SW-p.T; keys.KeyW=true; bbSwing(); keys.KeyW=false; const hit=!!BBG.hitAt; let hr=false, bases=new Set(), btn='';
@@ -53,7 +54,7 @@ async def m():
       for(let k=0;k<3;k++){ __run(4,()=>BBG.st==='none' && BBG.next<=0 && !BBG.myThrow); BBG.aim={x:0,y:.8}; bbBtn('L',true); const t0=BBG.t; __run(.5); out.meter=!ui('bbMeter').hidden; __run(1,()=>Math.abs(bbMeterAt(BBG.t-BBG.charge.t0)-.55)<.03); bbBtn('L',false);
         const mt=BBG.myThrow; res.push([mt.perfect, +mt.tx.toFixed(2), +mt.ty.toFixed(2)]); __run(6,()=>BBG.st==='none' && !BBG.myThrow && BBG.t-t0>1.5); res.push(BBG.res); }
       Math.random=R0; out.res=res; __run(4,()=>BBG.st==='none' && BBG.next<=0 && !BBG.myThrow); bbBtn('R',true); __run(.1); bbBtn('R',false); const bad=BBG.myThrow; out.bad=bad?[bad.perfect, +Math.hypot(bad.tx-BBG.aim.x,bad.ty-BBG.aim.y).toFixed(2)]:null; return JSON.stringify(out); })()"""))
-    ok(t['btn']=='|Curva|Rápida|Lenta|' and t['ents']=='C,Bt' and t['meter'] and t['res'][0]==[True,0,.8] and t['res'][1]=='¡Strike!' and t['res'][5]=='¡Ponche! 🔥' and t['bad'][0]==False and t['bad'][1]>.3,
+    ok(t['btn']=='|Curva|Rápida|Lenta|' and t['ents']=='C,Bt,U' and t['meter'] and t['res'][0]==[True,0,.8] and t['res'][1]=='¡Strike!' and t['res'][5]=='¡Ponche! 🔥' and t['bad'][0]==False and t['bad'][1]>.3,
        'práctica de lanzamiento: Rápida/Curva/Lenta; soltando en lo verde va justo a donde apuntas; 3 strikes = ponche; soltando fuera de lo verde se desvía', t)
     # 8) práctica de fildeo: elevado → el círculo, la atrapas (out) y tiras a primera; rola → la agarras
     f=json.loads(await ev("""(()=>{ bbPracEnd(); const S=BBS; player.pos.set(S.x+5,S.h+.3,S.z-50); __run(.3); bbPracStart('field'); const out={ents:BBG.ents.map(e=>e.role).join(','), r:[]};
