@@ -9,6 +9,8 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - En Play: Roger sube la 281 (notas incluidas en la conversación).
 - Siguiente número: **282** (fútbol con amigos en línea + béisbol 3/6/9 entradas).
 
+## v284 (publicada 1 dic): pulido del béisbol (v283b abajo) + bbnFind espera 6 s (en pruebas la presencia llegaba a tardar >3 s)
+
 ## v283 (publicada 1 dic)
 - Béisbol parte 1 HECHA (en borrador): el estadio. BBS en (-935,-1160), home ahí y el campo abre hacia −z. Abanico convexo: banda de foul F=14 y barda del jardín 88 m (líneas) / 100 m (centro), 2.4 m de alto con terraza; 14 filas de gradas, túnel detrás de home (+z), 2 dugouts (1B rojo, 3B azul), 2 bullpens, postes de foul, 6 torres de luz, marcador en el jardín central (BB_FX/bbBoard), letrero, plaza de entrada, en el mapa. bbGround/bbCollide/bbClampCam/bbInside; el modo solo y la luz de noche ahora sirven para los dos estadios (SOLO.box, SLT.S). Prueba: test_v283_beisbol.py (17).
 - Arreglado: las banderas de los amigos en los planetas (roomFlags les pone el nombre con planetByKey).
