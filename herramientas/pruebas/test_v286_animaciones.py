@@ -60,6 +60,15 @@ async def m():
     e=json.loads(await ev("""(()=>{ const out={}; BBG.mode='free'; BBG.charge={type:'r',t0:BBG.t-.2}; out.f=bbfMyPose(); BBG.charge=null; BBG.mode=null;
       const o=plush, r={facing:0, obj:o, rotY:0, bbp:{ps:[4,50]}}; o.quaternion.identity(); bbnRemPose(r,1); out.rem=__yaw(o)[0]; r.bbp={ps:[5,4]}; o.quaternion.identity(); bbnRemPose(r,1); out.sl=__yaw(o)[1]; return JSON.stringify(out); })()"""))
     ok(e['f'][0]==4 and 20<=e['f'][1]<=30 and abs(e['rem']+1.57)<.1 and e['sl']<-.5, 'tus amigos te ven lanzar de perfil ([4]) y barrerte ([5])', e)
+    # 6) batear: carga con el pie de adelante, gira la cadera hasta quedar de frente y suelta el bate al correr
+    g=json.loads(await ev("""(()=>{ const S=BBS, o=plush, out={}; if(!BBG.myBat) BBG.myBat=bbMakeBat(); const legF=legsOf(o).find(l=>l.userData.side===-1);
+      const pose=()=>{ BBG._blT=-1; o.position.set(S.x+.95,S.h,S.z+.1); o.quaternion.identity(); poseLimbs(o,1,1,0,false,0,false,null,0,0); };
+      BBG.st='none'; BBG.pitch=null; BBG.charge=null; BBG.myThrow=null; pose(); bbBatterPose(o,BBG.myBat,-1,1,-Math.PI/2); out.y0=__yaw(o)[0]; out.k0=+legF.userData.joint.rotation.x.toFixed(2);
+      BBG.myThrow={t:BBG.t}; pose(); bbBatterPose(o,BBG.myBat,-1,1,-Math.PI/2); out.kLoad=+legF.userData.joint.rotation.x.toFixed(2); BBG.myThrow=null;
+      pose(); bbBatterPose(o,BBG.myBat,BB_SW+.1,1,-Math.PI/2); out.y1=__yaw(o)[0];
+      BBG.myBat.visible=true; bbDropBat(BBG.myBat); out.drop=!!BBD.m && BBD.m.visible; BBG.mode=BBG.mode||'bat'; BBG.t+=.6; bbDropTick(); out.dy=+(BBD.m.position.y-S.h).toFixed(2); BBD.m.visible=false; BBG.myBat.visible=false;
+      return JSON.stringify(out); })()"""))
+    ok(g['kLoad']>g['k0']+.3 and abs(g['y1']-g['y0'])>.9 and g['drop'] and g['dy']<.3, 'batear: carga levantando el pie de adelante, la cadera gira hasta quedar de frente y el bate cae al suelo al correr', g)
     ok(not errs, 'sin errores', errs[:3])
     print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
 asyncio.run(m())
