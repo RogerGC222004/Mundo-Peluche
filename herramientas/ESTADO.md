@@ -78,3 +78,4 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - v278: sombras solo de lo cercano, bolas de nieve arregladas, sin cuadro alrededor del avatar con nieve o lluvia, arco del Cubito.
 - Se agregaron `herramientas/pruebas/lista_completa.txt` y `correr_lista.sh` (lista completa de 120 pruebas, una por una).
 - v286 (borrador): al dejar presionado Rápida/Curva/Lenta la cámara se acerca a la zona de strike (bbPitchCam, después de la cadena de cámaras; práctica, partido y juego libre) y al soltar vuelve detrás del lanzador en ~0.4 s. Prueba: test_v286_lanzar_camara.py.
+- v286 (borrador): el home del béisbol: la placa (pentágono) tenía la cara hacia abajo y no se veía; las líneas de foul ya no cruzan las cajas de bateo (empiezan en (±1,-1)); nueva caja del catcher (x ±.55, z 1.2 a 2.9).
