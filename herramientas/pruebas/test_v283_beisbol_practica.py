@@ -30,7 +30,7 @@ async def m():
     s=json.loads(await ev("""(()=>{ const S=BBS; player.pos.set(S.x+1,S.h+.3,S.z-2); __run(.3); bbPracStart('bat'); __run(.3); const x0=player.pos.x, z0=player.pos.z; keys.KeyW=true; __run(.8); keys.KeyW=false;
       const out={mode:BBG.mode, ents:BBG.ents.map(e=>e.role).join(','), btn:__btns(), act:bbActions()[0].label, quieto:Math.hypot(player.pos.x-x0,player.pos.z-z0)<.05, hud:ui('bbHud').textContent, hudOn:!ui('bbHudW').hidden};
       __run(6,()=>!!BBG.pitch && BBG.st==='pitch'); out.pitch=!!BBG.pitch && BBG.zoneRing.visible; return JSON.stringify(out); })()"""))
-    ok(s['mode']=='bat' and s['ents']=='P,C,U' and s['btn']=='Batear||||' and s['act']=='Dejar la práctica' and s['quieto'] and s['hudOn'] and 'Práctica de bateo' in s['hud'] and s['pitch'],
+    ok(s['mode']=='bat' and s['ents']=='P,C,U' and s['btn']=='Batear||||Toque' and s['act']=='Dejar la práctica' and s['quieto'] and s['hudOn'] and 'Práctica de bateo' in s['hud'] and s['pitch'],
        'práctica de bateo: lanzador y receptor de la CPU, botón «Batear», te quedas en la caja y sale el circulito de dónde va a pasar la pelota', s)
     # 3) bateo perfecto hacia arriba: jonrón y das la vuelta a las bases
     h=json.loads(await ev("""(()=>{ const p=BBG.pitch; p.tx=0; p.ty=.8; __run(3,()=>BBG.t>=p.t0+p.T*.5); p.t0=BBG.t+BB_CONTACT*BB_SW-p.T; keys.KeyW=true; bbSwing(); keys.KeyW=false; const hit=!!BBG.hitAt; let hr=false, bases=new Set(), btn='';

@@ -38466,6 +38466,17 @@ function bbBatterPose(o,bat,age,t,facing,bs){ bs=bs===-1?-1:1; const s=bbSwingAt
     else bbLegSet(l,.28*q2,.24*bs,.3+.45*Math.min(1,q*1.6));
     // los pies se quedan en su lugar mientras gira la cadera (el de atrás gira un poco: el talón arriba)
     l.rotation.y=-bs*(D-.15)*(side<0?1:.5); }); }
+// ---- v286: el toque: de frente al lanzador, el bate acostado frente al pecho por encima del home ----
+const _bbTD=new THREE.Vector3();
+function bbBuntPose(o,bat,facing,bs){ bs=bs===-1?-1:1; bbTilt(o,facing-bs*Math.PI/2,.12);
+  if(bat.parent!==o) o.add(bat); bat.visible=true; _bbTD.set(bs,.12,.18).normalize(); _bbG.set(-.12*bs,1.02,.38);
+  bat.position.copy(_bbG); bat.quaternion.setFromUnitVectors(_bbZ,_bbTD);
+  _bbH.copy(_bbG).addScaledVector(_bbTD,.05); handLocal(o,-bs,_bbH.x,_bbH.y,_bbH.z,-.5*bs,-1,.1,true);
+  _bbH.copy(_bbG).addScaledVector(_bbTD,.42); handLocal(o,bs,_bbH.x,_bbH.y,_bbH.z,.5*bs,-1,-.2,true);
+  legsOf(o).forEach(l=>{ const sd=l.userData.side; bbLegSet(l,-.15,sd*.2,.45); }); o.position.y-=.05; }
+// ¿sale el toque? (si la pelota pasa a tu alcance casi siempre; rueda suave, a veces foul)
+function bbBuntTry(p){ const reach=Math.abs(p.tx)<.62 && p.ty>.22 && p.ty<1.45; if(!reach || Math.random()>.86) return null; return {phi:(Math.random()-.5)*2, sp:6.5+Math.random()*4}; }
+function bbBuntLaunch(b){ BBG.P.copy(bbPitchPos(BBG.pitch,1,_bbH)); bbLaunch(b.phi,-.04,b.sp); bbSound('pop'); bbSay('¡Toque!',800); }
 // ---- v286: al arrancar a correr deja caer el bate (uno solo para todos, se queda en el suelo hasta el siguiente lanzamiento) ----
 const BBD={m:null, t:-9, p0:new THREE.Vector3(), p1:new THREE.Vector3(), q0:new THREE.Quaternion(), q1:new THREE.Quaternion()};
 function bbDropBat(bat){ if(!bat || !bat.visible || !bat.parent || !BBS.ready) return; if(!BBD.m){ BBD.m=bbMakeBat(); BBD.m.userData.solo=true; scene.add(BBD.m); }
@@ -38555,7 +38566,7 @@ function bbRunPose(o,t,dt,ph,facing){ poseLimbs(o,t,dt,Math.sin(ph)*.95,false,0,
   const L=legsOf(o), s0=L[0]?L[0].userData.side:1, sw=Math.sin(ph)*.3;
   handLocal(o,s0,s0*.24,1.0+Math.abs(sw)*.2,.1+sw,s0*.4,-.6,-1,true); handLocal(o,-s0,-s0*.24,1.0+Math.abs(sw)*.2,.1-sw,-s0*.4,-.6,-1,true); }
 // ---- barrerse: si en la base a la que llegas hay jugada (tiran ahí o alguien la tiene cerca) ----
-function bbCloseAt(base){ if(BBG.st==='throw') return !BBM.thr || BBM.thr.to===base; const h=BBG.holder; if(!h) return false; let x, z;
+function bbCloseAt(base){ if(typeof BBM!=='undefined' && BBM.stealRes && BBM.stealRes.to===base) return true; if(BBG.st==='throw') return !BBM.thr || BBM.thr.to===base; const h=BBG.holder; if(!h) return false; let x, z;
   if(h==='me'){ x=player.pos.x; z=player.pos.z; } else if(h.pos){ x=h.pos.x; z=h.pos.z; } else { const rr=fbRemoteByUid(h.u||h); if(!rr || !rr.pos) return false; x=rr.pos.x; z=rr.pos.z; }
   const b=bbmBaseW(base); return Math.hypot(x-BBS.x-b[0],z-BBS.z-b[1])<9; }
 function bbSlideAge(r,st){ if(r && r.moving && r.to>=2 && r.to>r.from && st.sl===undefined){ const a=bbmBaseW(r.from), b=bbmBaseW(r.to), left=(1-r.u)*bbmDist(a,b); if(left<2.4 && bbCloseAt(r.to)) st.sl=BBG.t; }
@@ -38572,11 +38583,12 @@ function bbSadPose(o,facing){ bbTilt(o,facing,.45); o.position.y-=.06; handLocal
 // el puño arriba (corriendo las bases después de un jonrón)
 function bbFistPose(o,m){ m=m===-1?-1:1; handLocal(o,-m,-.22*m,1.82,.12,-.5*m,-1,0,true); }
 // la pelota de regreso: al terminar el lanzamiento (sin batazo) el catcher se para y se la devuelve al lanzador
-const BBRB={m:null, t:-99};
-function bbReturnBall(){ if(!BBS.ready || !BBG.ball) return; if(!BBRB.m){ const m=new THREE.Mesh(BBG.ball.geometry,BBG.ball.material); m.scale.copy(BBG.ball.scale); m.userData.noCol=true; m.userData.noBatch=true; m.userData.solo=true; m.visible=false; scene.add(m); BBRB.m=m; } BBRB.t=BBG.t; }
-const bbRetAge=()=>(BBG.t>=BBRB.t && BBG.t-BBRB.t<1.3)?BBG.t-BBRB.t:-1;
-function bbRetTick(){ const m=BBRB.m; if(!m) return; const a=bbRetAge(), k=(a-.68)/.5; if(a<0 || k<0 || k>1 || !BBG.mode){ m.visible=false; return; }
-  const S=BBS, M=S.MOUND; m.visible=true; m.position.set(S.x+.15,S.h+bbL(1.5,1.3,k)+Math.sin(k*Math.PI)*1.1,S.z+bbL(1.1,-M+.5,k)); }
+const BBRB={m:null, t:-99, to:null, T:.5};
+// to: [x,z] del campo (sin to: al lanzador); T: cuánto vuela
+function bbReturnBall(to,T){ BBRB.to=to||null; BBRB.T=T||.5; if(!BBS.ready || !BBG.ball) return; if(!BBRB.m){ const m=new THREE.Mesh(BBG.ball.geometry,BBG.ball.material); m.scale.copy(BBG.ball.scale); m.userData.noCol=true; m.userData.noBatch=true; m.userData.solo=true; m.visible=false; scene.add(m); BBRB.m=m; } BBRB.t=BBG.t; }
+const bbRetAge=()=>(BBG.t>=BBRB.t && BBG.t-BBRB.t<.8+BBRB.T)?BBG.t-BBRB.t:-1;
+function bbRetTick(){ const m=BBRB.m; if(!m) return; const a=bbRetAge(), k=(a-.68)/BBRB.T; if(a<0 || k<0 || k>1 || !BBG.mode){ m.visible=false; return; }
+  const S=BBS, M=S.MOUND, to=BBRB.to, tx=to?to[0]:.15, tz=to?to[1]:-M+.5, ty=to?1.1:1.3; m.visible=true; m.position.set(S.x+bbL(.15,tx,k),S.h+bbL(1.5,ty,k)+Math.sin(k*Math.PI)*(to?.7:1.1),S.z+bbL(1.1,tz,k)); }
 // el catcher: se para y tira (suelta en a=.68)
 function bbRetPose(o,a,m){ if(a<.25){ bbCatchPose(o,false); return; } bbThrowPose(o,Math.min(1,(a-.25)/.6),false,m); }
 // el ampáyer: detrás del catcher; agachado mientras lanzan; marca strike (puñetazo de lado), out (puño arriba) y safe (brazos abiertos)
@@ -38617,6 +38629,7 @@ function bbEntsPose(dt){ const t=clock.elapsedTime, inM=BBG.mode==='match';
     if(running && kind!=='bat') bbRunPose(o,t,dt,e.walk,e.facing);
     if(kind==='run'){ const r=inM && BBM.runners.find(q=>q.ent===e), a=bbSlideAge(r,e); if(a>=0) bbSlidePose(o,e.facing,a); else if(inM && BBM.play && BBM.play.hr && e.pl && e.pl===BBM.play.batter) bbFistPose(o); }
     else if(kind==='crouch' && !walking){ const ra=bbRetAge(); if(ra>=0 && ra<.9) bbRetPose(o,ra,1); else { bbCrouchPose(o); o.position.y-=.33; bbCatcherReach(o,e,e.pos,e.facing,dt); } }
+    else if(kind==='bunt'){ if(!e.bat) e.bat=bbMakeBat(); bbBuntPose(o,e.bat,e.facing,e.pl?bbmBs(e.pl):(e.bs||1)); }
     else if(kind==='bat'){ if(!e.bat) e.bat=bbMakeBat(); bbBatterPose(o,e.bat,e.k>=0?BBG.t-e.k:-1,t,e.facing,e.pl?bbmBs(e.pl):(e.bs||1)); }
     else { let s=-1;
       // el lanzador: de perfil, la pierna arriba, el paso y la inclinada (solo cuando le toca lanzar)
@@ -38627,7 +38640,7 @@ function bbEntsPose(dt){ const t=clock.elapsedTime, inM=BBG.mode==='match';
       // el lanzador al que le dieron jonrón agacha la cabeza
       else if(kind==='pitch' && inM && BBM.play && BBM.play.hr && !walking) bbSadPose(o,e.facing);
       else bbFieldPose(o,e,e.pos,e.facing,dt,inM && BBM.ph==='pitch' && kind==='field',walking,e.lefty?-1:1); }
-    if(kind!=='bat' && e.bat && e.bat.visible){ if(kind==='run' && BBG.st==='fly') bbDropBat(e.bat); e.bat.visible=false; }
+    if(kind!=='bat' && kind!=='bunt' && e.bat && e.bat.visible){ if(kind==='run' && BBG.st==='fly') bbDropBat(e.bat); e.bat.visible=false; }
     try{ plushLod(o); }catch(_){} }
   if(gone) for(const e of gone){ scene.remove(e.obj); if(e.r.blob) scene.remove(e.r.blob); const i=BBG.ents.indexOf(e); if(i>=0) BBG.ents.splice(i,1); } }
 // ---- la pelota ----
@@ -38708,6 +38721,7 @@ function bbRunTick(dt){ const R=BBG.run; if(!R) return; const a=bbBaseXZ(R.from)
 // ---- entrar y salir de las prácticas ----
 function bbPracStart(mode){ if(!BBS.ready) return; bbPracEnd(true); BBG.mode=mode; BBG.count={b:0,s:0}; BBG.next=1.6; BBG.st='none'; BBG.ball.visible=false; BBG.run=null; BBG.onBase=0; BBG.thr=null; BBG.charge=null; BBG.res=''; BBG.fungo=0;
   const B=BBS.bases, M=BBS.MOUND;
+  BBG.bunt=false;
   if(mode==='bat'){ bbMakeEnt('P',0,-M,0); bbMakeEnt('C',0,1.3,Math.PI); const bs=bbMyBs(); bbPlace(.95*bs,.1,-Math.PI/2*bs); yaw=.45*bs; BBG.lock=true; }   // (la cámara, por detrás de tu hombro: el receptor no tapa)
   else if(mode==='pitch'){ bbMakeEnt('C',0,1.3,Math.PI); { const bs=Math.random()<.35?1:-1, b=bbMakeEnt('Bt',.95*bs,.1,-Math.PI/2*bs); b.bs=bs; } bbPlace(0,-M,0); yaw=Math.PI+.3; BBG.lock=true; BBG.aim={x:0,y:.8}; }
   else if(mode==='field'){ bbMakeEnt('F',.95,.1,-Math.PI/2); const c=bbMakeEnt('C',0,1.1,Math.PI); c.role='C'; for(const i of [1,2,3]){ const e=bbMakeEnt('B'+i,B[i][0]*(i===2?1:1.0)+(i===1?-1.2:i===3?1.2:0),B[i][1]+(i===2?1.2:0),0); e.facing=Math.atan2(-e.pos.x+BBS.x,-e.pos.z+BBS.z); } BBG.lock=false; BBG.next=2.2; }
@@ -38735,12 +38749,12 @@ function bbActions(){ if(!BBS.ready || player.car||player.ac||player.pg||player.
 function bbBtn(k,down){ if(!BBG.mode) return; const m=BBG.mode; if(m==='match'){ bbmBtn(k,down); bbLabels(true); return; }
   if(m==='free'){ bbfBtn(k,down); bbLabels(true); return; }
   if(BBG.run || (BBG.onBase>0 && m==='bat')){ if(down){ if(k==='T') bbRunTo((BBG.run?BBG.run.to:BBG.onBase)+1); else if(k==='B') bbRunTo((BBG.run?BBG.run.from:BBG.onBase)-1); } bbLabels(true); return; }
-  if(m==='bat'){ if(down && k==='M') bbSwing(); }
+  if(m==='bat'){ if(down && k==='M'){ BBG.bunt=false; bbSwing(); } else if(down && k==='B' && BBG.st!=='fly') BBG.bunt=!BBG.bunt; }
   else if(m==='pitch'){ const ty={L:'r', T:'c', R:'l'}[k]; if(!ty) return; if(down){ if(BBG.st==='none' && !BBG.charge && BBG.next<=0) BBG.charge={type:ty, t0:BBG.t}; } else if(BBG.charge && BBG.charge.type===ty) bbRelease(); }
   else if(m==='field'){ if(down && BBG.holder==='me'){ const to={R:1, T:2, L:3, B:0}[k]; if(to!==undefined) bbThrow(to); } }
   bbLabels(true); }
 function bbLabels(force){ const m=BBG.mode, run=!!BBG.run || (m==='bat' && BBG.onBase>0), L={M:'',T:'',L:'',R:'',B:''}; let cls='';
-  if(m==='match'){ cls=bbmLabels(L); } else if(m==='free'){ cls=bbfLabels(L); } else if(run){ L.T='Avanzar'; L.B='Regresar'; } else if(m==='bat') L.M='Batear'; else if(m==='pitch'){ L.L='Rápida'; L.T='Curva'; L.R='Lenta'; } else if(m==='field' && BBG.holder==='me'){ L.R='1ª'; L.T='2ª'; L.L='3ª'; L.B='Home'; }
+  if(m==='match'){ cls=bbmLabels(L); } else if(m==='free'){ cls=bbfLabels(L); } else if(run){ L.T='Avanzar'; L.B='Regresar'; } else if(m==='bat'){ L.M='Batear'; L.B=BBG.bunt?'Quitar toque':'Toque'; } else if(m==='pitch'){ L.L='Rápida'; L.T='Curva'; L.R='Lenta'; } else if(m==='field' && BBG.holder==='me'){ L.R='1ª'; L.T='2ª'; L.L='3ª'; L.B='Home'; }
   if(m==='pitch' && !run) cls='p'; else if(m==='field' && !run) cls='th';
   const key=m+'|'+L.M+L.T+L.L+L.R+L.B+cls; if(!force && key===BBG.ui) return; BBG.ui=key;
   for(const k of ['M','T','L','R','B']){ const b=ui('bb'+k); if(!b) continue; b.hidden=!L[k]; if(L[k] && b.__t!==L[k]){ b.__t=L[k]; centerText(b,I18N.t(L[k])); } b.className='tbtn'+(cls==='p'?' p'+k:'')+(cls==='th'?' th':''); } }
@@ -38749,10 +38763,10 @@ function bbShowUI(on){ const t=ui('tbb'), f=ui('tbtnsFoot'); if(!t) return; t.hi
   { const x=ui('bbExit'); if(x) x.addEventListener('click',()=>{ if(BBG.mode==='match') bbmEnd(); else bbPracEnd(); }); }
   const map=e=>{ const m=BBG.mode; if(!m) return null; const c=e.code;
     if(m==='match'){ const job=bbmMyJob(); if(job==='run') return c==='KeyI'?'T':c==='KeyK'?'B':null; if(BBG.holder==='me') return c==='KeyL'?'R':c==='KeyI'?'T':c==='KeyJ'?'L':c==='KeyK'?'B':null;
-      if(job==='pitch'||job==='catch') return c==='KeyJ'?'L':c==='KeyI'?'T':c==='KeyL'?'R':null; return (c==='KeyJ'||(c==='Space'&&job==='bat'))?'M':null; }
+      if(job==='pitch'||job==='catch') return c==='KeyJ'?'L':c==='KeyI'?'T':c==='KeyL'?'R':null; if(job==='bat' && c==='KeyK') return 'B'; return (c==='KeyJ'||(c==='Space'&&job==='bat'))?'M':null; }
     if(m==='free'){ if(bbfCanPitch() || BBG.charge) return c==='KeyJ'?'L':c==='KeyI'?'T':c==='KeyL'?'R':null; if(c==='KeyJ') return 'M'; return (c==='Space' && (BBG.holder==='me' || bbfInBox(player.pos.x,player.pos.z)))?'M':null; }
     if(BBG.run || (m==='bat' && BBG.onBase>0)) return c==='KeyI'?'T':c==='KeyK'?'B':null;
-    if(m==='bat') return (c==='KeyJ'||c==='Space')?'M':null; if(m==='pitch') return c==='KeyJ'?'L':c==='KeyI'?'T':c==='KeyL'?'R':null; return c==='KeyL'?'R':c==='KeyI'?'T':c==='KeyJ'?'L':c==='KeyK'?'B':null; };
+    if(m==='bat') return (c==='KeyJ'||c==='Space')?'M':c==='KeyK'?'B':null; if(m==='pitch') return c==='KeyJ'?'L':c==='KeyI'?'T':c==='KeyL'?'R':null; return c==='KeyL'?'R':c==='KeyI'?'T':c==='KeyJ'?'L':c==='KeyK'?'B':null; };
   addEventListener('keydown',e=>{ if(e.repeat || e.target instanceof HTMLInputElement) return; const k=map(e); if(k){ bbBtn(k,true); if(e.code==='Space') e.preventDefault(); } });
   addEventListener('keyup',e=>{ const k=map(e); if(k) bbBtn(k,false); }); })();
 // ---- batear (tú) ----
@@ -38801,7 +38815,10 @@ function bbTick(dt){ const S=BBS; if(!S.ready || !BBG.ball) return; const p=play
       bbPitch(['r','c','l'][Math.random()*3|0],tx,y,[Pi.lefty?.15:-.15,1.6,-S.MOUND+.9]); BBG.zoneRing.position.copy(bbW(tx,y,0)); BBG.zoneRing.visible=true; } } }
     if(BBG.st==='pitch'){ const pt=BBG.pitch, u=(BBG.t-pt.t0)/pt.T;
       if(BBG.hitAt && BBG.t>=BBG.hitAt.t){ bbContact(BBG.hitAt); BBG.hitAt=null; BBG.zoneRing.visible=false; }
-      else { bbPitchPos(pt,u,P); if(u>=1 && !pt.done){ pt.done=true; BBG.zoneRing.visible=false; if(pt.miss) { bbSay(pt.miss,900); bbCountAdd('s'); } else if(!pt.swung){ const k=bbInZone(pt.tx,pt.ty)?'s':'b'; if(!bbCountAdd(k)) bbSay(k==='s'?'¡Strike!':'Bola',800); } else { if(!bbCountAdd('s')) bbSay('¡Abanicaste!',800); } }
+      else { bbPitchPos(pt,u,P);
+        // el toque
+        if(BBG.bunt && u>=1 && !pt.done && !pt.swung){ BBG.bunt=false; const b=bbBuntTry(pt); if(b){ pt.done=true; BBG.zoneRing.visible=false; bbBuntLaunch(b); } else { pt.swung=true; pt.miss='¡Falló el toque!'; } }
+        if(u>=1 && !pt.done){ pt.done=true; BBG.zoneRing.visible=false; if(pt.miss) { bbSay(pt.miss,900); bbCountAdd('s'); } else if(!pt.swung){ const k=bbInZone(pt.tx,pt.ty)?'s':'b'; if(!bbCountAdd(k)) bbSay(k==='s'?'¡Strike!':'Bola',800); } else { if(!bbCountAdd('s')) bbSay('¡Abanicaste!',800); } }
         if(u>=1.18){ BBG.st='none'; B.visible=false; BBG.next=1.5; bbSound('pop'); bbReturnBall(); } } }
     else if(BBG.st==='fly'){ bbFlyTick(dt); BBG.playT+=dt;
       if(BBG.fair===false && BBG.playT>.2 && !BBG.said){ BBG.said=true; bbCountAdd('f'); bbSay('¡Foul!',900); BBG.endT=BBG.t+1.6; }
@@ -38866,7 +38883,7 @@ function bbfBusy(){ let fr=0, n=1; for(const r of mp.remotes.values()){ if(!r.po
 function bbfTouch(){ BBF.n++; BBF.u=myUid; BBF.raw=null; }
 function bbfSpawn(){ const M=BBS.MOUND; BBG.st='fly'; BBG.holder=null; BBG.pitch=null; BBG.hitAt=null; bbW(0,bbGy(0,-M+1.2)+BBG.r,-M+1.2,BBG.P); BBG.V.set(0,0,0);
   BBG.landed=true; BBG.fair=true; BBG.hr=false; BBG.fence=false; BBF.restT=0; BBF.outT=0; BBF.hit=false; if(BBG.landRing) BBG.landRing.visible=false; }
-function bbfStart(){ bbPracEnd(true); BBG.mode='free'; BBG.lock=false; BBG.run=null; BBG.onBase=0; BBG.res=''; BBG.charge=null; BBG.myThrow=null; BBF.frT=0; BBF.stance=''; BBF.raw=null;
+function bbfStart(){ BBG.bunt=false; bbPracEnd(true); BBG.mode='free'; BBG.lock=false; BBG.run=null; BBG.onBase=0; BBG.res=''; BBG.charge=null; BBG.myThrow=null; BBF.frT=0; BBF.stance=''; BBF.raw=null;
   if(BBF.u===myUid) BBF.u=null; bbfSpawn(); BBG.ball.visible=true;
   if(!BBG.hint.free){ BBG.hint.free=true; flashNote('Juego libre: batea en el home, lanza desde el montículo o tírasela a un amigo'); }
   bbShowUI(true); { const x=ui('bbExit'); if(x) x.hidden=true; } try{ scanActions(); }catch(e){} }
@@ -38974,6 +38991,8 @@ function bbfTick(dt){ const S=BBS, P=BBG.P, V=BBG.V, B=BBG.ball, p=player.pos; l
     const mt=ui('bbMeter'); if(mt){ const on=!!BBG.charge; mt.hidden=!on; if(on) mt.style.setProperty('--n',bbMeterAt(BBG.t-BBG.charge.t0).toFixed(3)); }
     const am=ui('bbAim'); if(am && !am.hidden) am.hidden=true; }
   bbLabels(false); }
+try{ I18N.add({'Toque':'Bunt','Quitar toque':'Cancel bunt','¡Toque!':'Bunt!','¡Falló el toque!':'Missed the bunt!','Robar':'Steal','Robando…':'Stealing…','¡Out robando!':'Caught stealing!','¡Se robó la base!':'Stolen base!',
+  '«Toque»: pones el bate quieto y la pelota sale rodando cerca del home':'«Bunt»: you hold the bat still and the ball rolls out near home plate','«Robar»: sales corriendo a la siguiente base cuando lancen':'«Steal»: you run to the next base when the pitch is thrown'}); }catch(e){}
 try{ I18N.add({'¿Con qué mano juegas?':'Which hand do you play with?','Diestro':'Right-handed','Zurdo':'Left-handed','Béisbol: juegas zurdo':'Baseball: play left-handed','Béisbol: ampáyer':'Baseball: umpire',
   'Bateas del lado de primera base y lanzas con la mano izquierda (también se escoge en la ventana del partido).':'You bat on the first-base side and throw with your left hand (you can also pick it in the game window).',
   'Un ampáyer detrás del catcher marca strike, out y safe. Quítalo si tu teléfono va lento.':'An umpire behind the catcher calls strikes, outs and safes. Turn it off if your phone is slow.'}); }catch(e){}
@@ -39012,7 +39031,7 @@ function libJoin(){ const m=LIBG.m, kind=LIBG.kind; if(!m) return; libHide(); LI
 function bbPose(t,dt){ if(!BBG.mode || !BBS.ready) return; const o=plush, m=BBG.mode;
   if(!BBG.myBat) BBG.myBat=bbMakeBat();
   if(m==='free'){ bbfPoseMe(o,t,dt); return; }
-  if(m==='match'){ const job=bbmMyJob(); if(job==='bat'){ bbBatterPose(o,BBG.myBat,BBG.t-BBG.swingT,t,player.facing,bbMyBs()); return; } if(job==='run' && BBG.myBat.visible && BBG.st==='fly') bbDropBat(BBG.myBat); BBG.myBat.visible=false;
+  if(m==='match'){ const job=bbmMyJob(); if(job==='bat'){ if(BBG.bunt && BBM.ph==='pitch') bbBuntPose(o,BBG.myBat,player.facing,bbMyBs()); else bbBatterPose(o,BBG.myBat,BBG.t-BBG.swingT,t,player.facing,bbMyBs()); return; } if(job==='run' && BBG.myBat.visible && BBG.st==='fly') bbDropBat(BBG.myBat); BBG.myBat.visible=false;
     // festejo (anotaste) o cabeza agachada (te poncharon)
     { const R=BBG.meReact, ra=R?BBG.t-R.t:-1; if(ra>=0 && ra<1.4 && job!=='pitch'){ if(R.k==='happy') bbHappyPose(o,ra); else bbSadPose(o,player.facing); return; } }
     const meF=BBG.meF||(BBG.meF={}), moving=Math.hypot(player.vel.x,player.vel.z)>.6;
@@ -39024,7 +39043,7 @@ function bbPose(t,dt){ if(!BBG.mode || !BBS.ready) return; const o=plush, m=BBG.
     if(BBG.st==='throw' && BBG.t-BBG.throwT<.5) bbThrowPose(o,.45+.55*Math.min(1,(BBG.t-BBG.throwT)/.5),false,bbMyPm()); else if(BBG.holder==='me') bbThrowPose(o,0,false,bbMyPm());
     else if(job==='field' || job==='catch') bbFieldPose(o,meF,player.pos,player.facing,dt,BBM.ph==='pitch' && job==='field',moving,bbMyPm()); return; }
   if(BBG.run || (m==='bat' && BBG.onBase>0)){ if(BBG.run && BBG.myBat.visible && BBG.st==='fly') bbDropBat(BBG.myBat); BBG.myBat.visible=false; if(BBG.run){ bbRunPose(o,t,dt,BBG.walk,player.facing); if(BBG.hr) bbFistPose(o,bbMyPm()); } else { poseLimbs(o,t,dt,0,false,0,false,null,BBG.walk,0); o.rotation.y=player.facing; } return; }
-  if(m==='bat'){ const R=BBG.meReact, ra=R?BBG.t-R.t:-1; if(ra>=0 && ra<1.4 && R.k==='sad' && BBG.t-BBG.swingT>.9){ BBG.myBat.visible=false; bbSadPose(o,player.facing); return; } bbBatterPose(o,BBG.myBat,BBG.t-BBG.swingT,t,player.facing,bbMyBs()); return; }
+  if(m==='bat'){ const R=BBG.meReact, ra=R?BBG.t-R.t:-1; if(ra>=0 && ra<1.4 && R.k==='sad' && BBG.t-BBG.swingT>.9){ BBG.myBat.visible=false; bbSadPose(o,player.facing); return; } if(BBG.bunt && BBG.st!=='fly'){ bbBuntPose(o,BBG.myBat,player.facing,bbMyBs()); return; } bbBatterPose(o,BBG.myBat,BBG.t-BBG.swingT,t,player.facing,bbMyBs()); return; }
   BBG.myBat.visible=false;
   if(m==='pitch'){ bbPitchPose(o,player.facing,bbMePitchS(),bbMyPm()); return; }
   if(m==='field'){ if(BBG.st==='throw' && BBG.t-BBG.throwT<.5) bbThrowPose(o,.45+.55*Math.min(1,(BBG.t-BBG.throwT)/.5),false,bbMyPm()); else if(BBG.holder==='me') bbThrowPose(o,0,false,bbMyPm());
@@ -39055,7 +39074,7 @@ function bbmStart(o){ if(!BBS.ready) return; bbPracEnd(true); bbmClear(); const 
   Object.assign(BBM,{on:true, N, inn:1, top:true, outs:0, b:0, s:0, diff:[0,1,2].includes(o.d)?o.d:1, runners:[], fast:false, chaser:null, play:null, pit:null, log:[], intro:true, sum:false, coins:0, opts:{team:o.team, d:o.d, N, role:o.role}, net:!!o.net, pn:0, ln:0, sy:null, syN:0, rd:null, rdN:0, remPitch:null, remSwing:null, callWait:0, pbp:'', pbpT:0, pbpPlay:false, pbpBase:'', hints:{}, chip:null});
   bbmStatClose(false); BBM.teams=[0,1].map(t=>({t, runs:0, hits:0, bat:0, line:[], pl:Object.fromEntries(BBM_ROLES.map(r=>[r,{role:r, t, human:false, st:bbmNewStats(), ent:null}]))}));
   BBM.me={team:o.team===1?1:0, role:BBM_ROLES.includes(o.role)?o.role:'CC'}; Object.assign(bbmPl(BBM.me.team,BBM.me.role),{human:true, me:true, u:myUid}); if(BBM.net) bbnLeadStart();
-  BBG.mode='match'; BBG.st='none'; BBG.ball.visible=false; BBG.count={b:0,s:0}; BBG.t=0; BBG.swingT=-9; BBG.throwT=-9; BBG.endT=-9; BBG.hitAt=null; BBG.charge=null; BBG.myThrow=null; BBG.holder=null;
+  BBG.bunt=false; BBG.mode='match'; BBG.st='none'; BBG.ball.visible=false; BBG.count={b:0,s:0}; BBG.t=0; BBG.swingT=-9; BBG.throwT=-9; BBG.endT=-9; BBG.hitAt=null; BBG.charge=null; BBG.myThrow=null; BBG.holder=null;
   BB_FX.score=[0,0]; BB_FX.inn=1; BB_FX.top=true; BB_FX.outs=0; BB_FX.balls=0; BB_FX.strikes=0; bbBoard();
   bbShowUI(true); bbmHalfStart(); try{ scanActions(); }catch(e){} }
 function bbmClear(){ bbClearEnts(); BBM.ents={}; if(BBM.teams) for(const T of BBM.teams) for(const r of BBM_ROLES) T.pl[r].ent=null; BBM.runners=[]; }
@@ -39120,14 +39139,35 @@ function bbmGo(r,dest){ dest=Math.max(r.base>=1||r.moving?1:0,Math.min(4,dest));
   if(dest===r.base) return; r.dest=dest; r.from=r.base; r.to=r.base+(dest>r.base?1:-1); r.u=0; r.moving=true; }
 function bbmRunnersTick(dt){ const D=BBM_DIFF[BBM.diff], P=BBG.P;
   for(const r of BBM.runners.slice()){ if(!r.moving){ const xz=bbmBaseW(r.base); if(r.ent){ r.ent.pos.copy(bbW(xz[0],.08,xz[1])); r.ent.mv=0; } else if(r.pl.me){ bbPlace(xz[0],xz[1],player.facing); } continue; }
-    const a=bbmBaseW(r.from), b=bbmBaseW(r.to), L=bbmDist(a,b)||1, sp=r.pl.human?6.8:D.run; r.u=Math.min(1,r.u+dt*sp/L);
+    const a=bbmBaseW(r.from), b=bbmBaseW(r.to), L=bbmDist(a,b)||1, sp=r.stealSp || (r.pl.human?6.8:D.run); r.u=Math.min(1,r.u+dt*sp/L);
     const x=a[0]+(b[0]-a[0])*r.u, z=a[1]+(b[1]-a[1])*r.u, f=Math.atan2(b[0]-a[0],b[1]-a[1]);
     if(r.ent){ r.ent.pos.copy(bbW(x,bbGy(x,z),z)); r.ent.facing=f; r.ent.mv=sp; } else if(r.pl.me){ player.pos.set(BBS.x+x,BBS.h+bbGy(x,z),BBS.z+z); player.vel.set(0,0,0); player.facing=f; BBG.walk+=dt*12; }
-    if(r.u>=1){ { const sl=r.ent?r.ent.sl:(r.pl.me && BBG.meF?BBG.meF.sl:undefined); if(sl!==undefined) bbUmpCall('safe'); } r.base=r.to; r.forced=false; if(r.base<4 && r.base!==r.dest){ r.from=r.base; r.to=r.base+(r.dest>r.base?1:-1); r.u=0; continue; } r.moving=false; r.from=r.to; if(r.ent) r.ent.mv=0;
+    if(r.u>=1){ r.steal=false; r.stealSp=0; { const sl=r.ent?r.ent.sl:(r.pl.me && BBG.meF?BBG.meF.sl:undefined); if(sl!==undefined) bbUmpCall('safe'); } r.base=r.to; r.forced=false; if(r.base<4 && r.base!==r.dest){ r.from=r.base; r.to=r.base+(r.dest>r.base?1:-1); r.u=0; continue; } r.moving=false; r.from=r.to; if(r.ent) r.ent.mv=0;
       if(r.base>=4){ BBM.runners.splice(BBM.runners.indexOf(r),1); if(BBM.outs<3) bbmRun(r); if(r.ent){ bbmDropEnt(r.pl,'run'); } else if(r.pl.me){ BBM.meScored=true; BBG.meReact={k:'happy', t:BBG.t}; } continue; }
       // ¿sigue corriendo? (la CPU: si la pelota anda lejos y nadie la tiene)
       if(!r.pl.human && BBM.play && !BBM.play.dead){ const nx=bbmBaseW(r.base+1), far=Math.hypot(P.x-BBS.x-nx[0],P.z-BBS.z-nx[1]), free=!BBM.runners.some(q=>q!==r && (q.base===r.base+1 || q.to===r.base+1));
         if(BBM.play.hr || (free && !BBG.holder && BBG.st!=='throw' && far>26 && r.base<4)) bbmGo(r,r.base+1); } } } }
+// ---------- v286: robar base ----------
+// el corredor de 1ª o 2ª (con la siguiente libre) puede robar: sale cuando lanzan; si no le pegan, el catcher tira a la base
+function bbmCanSteal(r){ return !!r && BBM.ph==='pitch' && !r.moving && !r.steal && (r.base===1 || r.base===2) && !BBM.stealRes
+  && !BBM.runners.some(q=>q!==r && (q.base===r.base+1 || (q.moving && q.to===r.base+1))); }
+function bbmStealReq(r){ if(!bbmCanSteal(r)) return false; r.stealReq=true; const p=BBG.pitch; if(BBG.st==='pitch' && p && (BBG.t-p.t0)/p.T<.85) bbmStealGo(r); bbLabels(true); return true; }
+function bbmStealGo(r){ if(!bbmCanSteal(r) && !r.stealReq) return; r.stealReq=false; r.steal=true; bbmGo(r,r.base+1); r.u=.12;
+  // el que cubre la base va hacia ella
+  const role=bbmCover(r.base+1), f=bbmPl(bbmFldT(),role); if(f && f.ent){ const xz=bbmBaseW(r.base+1); f.ent.tgt=[xz[0],xz[1]]; f.ent.spd=6.4; f.ent.face=undefined; } }
+function bbmCpuSteal(){ for(const r of BBM.runners) if(!r.pl.human && BBM.outs<2 && bbmCanSteal(r) && Math.random()<(r.base===1?.1:.05)) bbmStealGo(r); }
+// el lanzamiento terminó y alguien va robando: el catcher tira (¿out o safe?)
+function bbmStealThrow(){ const r=BBM.runners.filter(q=>q.steal && q.moving).sort((a,b)=>b.to-a.to)[0]; if(!r) return false;
+  const tb=bbmBaseW(r.to), T=Math.max(.45,Math.hypot(tb[0],tb[1]-1.3)/26), tt=.68+T, me=r.pl.human;
+  const pOut=(me?[.2,.3,.4]:[.5,.4,.3])[BBM.diff]+(r.to===3?.1:0), out=Math.random()<pOut;
+  // el corredor llega justo después (out) o justo antes (safe) de la pelota
+  const a=bbmBaseW(r.from), L=bbmDist(a,tb)||1, left=(1-r.u)*L; r.stealSp=Math.max(3,Math.min(12,left/Math.max(.3,tt+(out?.45:-.3))));
+  BBM.stealRes={r, out, t:BBG.t+tt, to:r.to, role:bbmCover(r.to)}; bbReturnBall([tb[0],tb[1]],T); BBM.pitWait=Math.max(BBM.pitWait||0,tt+1.1); return true; }
+function bbmStealEnd(){ const R=BBM.stealRes; BBM.stealRes=null; if(!R) return; const r=R.r;
+  if(BBM.runners.includes(r) && r.steal){ if(R.out){ r.steal=false; r.stealSp=0; bbmRunnerOut(r,'¡Out robando!'); } else bbSay('¡Se robó la base!',1100); }
+  // el que cubrió la base regresa a su lugar
+  const f=bbmPl(bbmFldT(),R.role); if(f && f.ent && BBM_DEF[R.role]){ const xz=BBM_DEF[R.role]; f.ent.tgt=xz.slice(); f.ent.face=Math.atan2(-xz[0],-xz[1]); } }
+function bbmStealTick(dt){ bbmRunnersTick(BBM.runners.some(r=>r.moving)?dt:0); if(BBM.stealRes && BBG.t>=BBM.stealRes.t) bbmStealEnd(); }
 // ---- jugadores del campo: quién va por la pelota, quién cubre cada base ----
 function bbmFielders(){ const F=bbmFldT(), out=[]; for(const role of [...Object.keys(BBM_DEF),'P']){ const pl=bbmPl(F,role==='P'?BBM.pit:role); out.push({role, pl, e:pl.ent, human:pl.human, me:!!pl.me, u:pl.u}); } return out; }
 function bbmRemXZ(u){ const r=fbRemoteByUid(u); return r?[r.pos.x-BBS.x,r.pos.z-BBS.z]:null; }
@@ -39180,7 +39220,7 @@ function bbmThrow(from,to){ const P=BBG.P, tb=bbmBaseW(to), tx=BBS.x+tb[0], tz=B
   BBG.V.set(dx/T,(ty-P.y)/T+.5*BBG.G*T,dz/T); BBG.st='throw'; BBG.holder=null; BBM.thr={to, t:BBG.t, T}; bbSound('swish');
   if(from==='me'){ player.facing=Math.atan2(dx,dz); BBG.throwT=BBG.t; bbLabels(true); } else if(bbmIsEnt(from)){ from.k=BBG.t; from.facing=Math.atan2(dx,dz); } }
 // ---- contacto: empieza la jugada ----
-function bbmInPlay(){ const B=BBM.bat; BBM.play={batter:B, caught:false, fielded:false, dead:false, hr:false, done:false, t:0, runsBefore:BBM.teams[bbmBatT()].runs, outsBefore:BBM.outs};
+function bbmInPlay(){ const B=BBM.bat; BBM.stealRes=null; for(const r of BBM.runners){ r.steal=false; r.stealSp=0; r.stealReq=false; } BBM.play={batter:B, caught:false, fielded:false, dead:false, hr:false, done:false, t:0, runsBefore:BBM.teams[bbmBatT()].runs, outsBefore:BBM.outs};
   const fly=BBG.V.y>2.2; bbmSetForced(); const br=bbmRunnerFor(B,0); BBM.runners.push(br); br.forced=true; bbmGo(br,1); if(br.ent){ br.ent.pose='run'; if(br.ent.bat && br.ent.bat.visible){ bbDropBat(br.ent.bat); br.ent.bat.visible=false; } }
   for(const r of BBM.runners){ if(r===br) continue; if(r.forced || (!fly && BBM.outs===2) || (!fly && r.base===3 && false)){ if(!fly || BBM.outs===2) bbmGo(r,r.base+1); } }
   BBM.flyHold=fly; bbmPlanChase(); BBM.ph='play'; }
@@ -39229,24 +39269,31 @@ function bbmPitchTick(dt){ const F=bbmFldT(), Pi=bbmPl(F,BBM.pit), job=bbmMyJob(
     if(job==='catch' && !BBM.call){ bbmAim(dt); return; }
     const e=Pi.ent; if(e){ if(e.k<0) e.k=BBG.t; if(BBG.t-e.k>=BB_WIND){ e.k=-1; bbmCpuPitch(BBM.call); BBM.call=null; BBM.callWait=0; BBG.aimRing.visible=false; bbmBatDecide(); } } return; }
   if(BBG.st==='pitch'){ const pt=BBG.pitch, u=(BBG.t-pt.t0)/pt.T;
-    if(B.human && !B.me && !pt.rep){ const q=BBM.remSwing; if(q && q.n===BBM.pn){ BBM.remSwing=null; pt.rep=q; if(q.c){ pt.cpu={err:q.c[0], el:q.c[1]}; pt.swung=true; } else if(q.m){ pt.swung=true; pt.miss=q.m; } }
+    if(B.human && !B.me && !pt.rep){ const q=BBM.remSwing; if(q && q.n===BBM.pn){ BBM.remSwing=null; pt.rep=q; if(q.c){ pt.cpu={err:q.c[0], el:q.c[1]}; pt.swung=true; } else if(q.b){ pt.bunt=q.b; pt.swung=true; } else if(q.m){ pt.swung=true; pt.miss=q.m; } }
       else if(u<1+1.6/pt.T){ bbPitchPos(pt,Math.min(u,1.15),BBG.P); return; } else pt.rep={take:1}; }
+    // v286: los que roban salen cuando lanzan (y a veces los de la CPU)
+    if(!pt.stl){ pt.stl=1; for(const r of BBM.runners) if(r.stealReq) bbmStealGo(r); bbmCpuSteal(); }
+    // el toque (tuyo)
+    if(B.me && BBG.bunt && u>=1 && !pt.done && !pt.swung){ BBG.bunt=false; const b=bbBuntTry(pt); if(b){ pt.done=true; BBG.zoneRing.visible=false; bbBuntLaunch(b); bbmInPlay(); return; } pt.swung=true; pt.miss='¡Falló el toque!'; }
+    // el toque (de un amigo o de la CPU)
+    if(pt.bunt && u>=1){ BBG.zoneRing.visible=false; if(B.ent && B.ent.pose==='bunt') B.ent.pose='bat'; bbBuntLaunch(pt.bunt); bbmInPlay(); return; }
     if(B.me && BBG.hitAt && BBG.t>=BBG.hitAt.t){ bbContact(BBG.hitAt); BBG.hitAt=null; BBG.zoneRing.visible=false; bbmInPlay(); return; }
     if(pt.cpu && !pt.cpu.miss && u>=1){ BBG.P.copy(bbPitchPos(pt,1,_bbH)); const q=1-Math.abs(pt.cpu.err)/.12; bbLaunch(bbCurBs()*Math.max(-.85,Math.min(.85,-pt.cpu.err/.12*.78)),pt.cpu.el==='up'?.5:pt.cpu.el==='down'?-.06:.22,16+17*Math.max(0,q)); bbmInPlay(); return; }
     bbPitchPos(pt,u,BBG.P);
-    if(u>=1 && !pt.done){ pt.done=true; BBG.zoneRing.visible=false; let k; if(B.human){ k=pt.miss||pt.swung?'s':(bbInZone(pt.tx,pt.ty)?'s':'b'); if(pt.miss) bbSay(pt.miss,800); } else k=(pt.cpu&&pt.cpu.miss)?'s':(bbInZone(pt.tx,pt.ty)?'s':'b'); bbmCount(k); }
-    if(u>=1.18 && BBM.ph==='pitch'){ BBG.st='none'; BBG.ball.visible=false; BBM.pitWait=bbmPitPause(); bbReturnBall(); } } }
+    if(u>=1 && !pt.done){ pt.done=true; BBG.zoneRing.visible=false; if(B.ent && B.ent.pose==='bunt') B.ent.pose='bat'; let k; if(B.human){ k=pt.miss||pt.swung?'s':(bbInZone(pt.tx,pt.ty)?'s':'b'); if(pt.miss) bbSay(pt.miss,800); } else k=(pt.cpu&&pt.cpu.miss)?'s':(bbInZone(pt.tx,pt.ty)?'s':'b'); bbmCount(k); }
+    if(u>=1.18 && BBM.ph==='pitch'){ BBG.st='none'; BBG.ball.visible=false; BBM.pitWait=bbmPitPause(); BBG.bunt=false; if(!bbmStealThrow()) bbReturnBall(); } } }
 function bbmAim(dt){ const ax=stick.x+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0), ay=-stick.y+((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0), job=bbmMyJob(), sx=job==='catch'?1:-1;
   BBG.aim.x=Math.max(-.9,Math.min(.9,BBG.aim.x+sx*ax*dt*.9)); BBG.aim.y=Math.max(.15,Math.min(1.6,BBG.aim.y+ay*dt*.9)); BBG.aimRing.position.copy(bbW(BBG.aim.x,BBG.aim.y,0)); BBG.aimRing.visible=true; BBG.zoneBox.visible=true; }
 function bbmBatDecide(){ const B=BBM.bat, p=BBG.pitch; if(!p || B.human) return; const D=BBM_DIFF[BBM.diff], myP=bbmPl(bbmFldT(),BBM.pit).human || bbmPl(bbmFldT(),'R').human;
   const zone=bbInZone(p.tx,p.ty), edge=zone?Math.min(BB_ZONE.x-Math.abs(p.tx),p.ty-BB_ZONE.y0,BB_ZONE.y1-p.ty):0; let c=null;
+  if(zone && BBM.outs<2 && BBM.s<2 && BBM.runners.some(r=>!r.moving && (r.base===1 || r.base===2)) && Math.random()<.1){ const b=bbBuntTry(p); if(b) p.bunt=b; else p.cpu={miss:true}; if(B.ent) B.ent.pose='bunt'; return; }
   if(Math.random()<(zone?{r:.78,c:.66,l:.82}[p.type]:{r:.22,c:.38,l:.28}[p.type])){ const hit=Math.random()<Math.min(.95,(zone?{r:.74,c:.66,l:.82}[p.type]*(edge<.08?.8:1):.3)*(myP?D.cpuHit:1)); c=hit?{err:(Math.random()-.5)*.2, el:['up','mid','mid','down'][Math.random()*4|0]}:{miss:true}; }
   p.cpu=c; const e=B.ent; if(c && e) e.k=p.t0+p.T-BB_CONTACT*BB_SW; }
 function bbmCount(k){ const B=BBM.bat, P=bbmPl(bbmFldT(),BBM.pit);
   if(k==='s'){ BBM.s++; bbUmpCall('strike'); if(BBM.s>=3){ B.st.k++; B.st.ab++; P.st.pk++; BB_FX.strikes=3; bbBoard(); BBM.kOut=true; if(B.me) BBG.meReact={k:'sad', t:BBG.t}; bbmOut('¡Ponche! 🔥'); bbmNextBatter(); return; } bbSay('¡Strike!',700); }
   else { BBM.b++; if(BBM.b>=4){ B.st.bb++; bbSay('Base por bolas',1200); bbmWalk(B); bbmNextBatter(); return; } bbSay('Bola',700); }
   BB_FX.balls=BBM.b; BB_FX.strikes=BBM.s; bbBoard(); }
-function bbmWalk(B){ bbmSetForced(); for(const r of BBM.runners.slice().sort((a,b)=>b.base-a.base)) if(r.forced){ r.base++; r.from=r.to=r.dest=r.base; if(r.base>=4){ BBM.runners.splice(BBM.runners.indexOf(r),1); if(r.ent) bbmDropEnt(r.pl); bbmRun(r); } }
+function bbmWalk(B){ for(const r of BBM.runners){ if(r.steal && r.moving){ r.base=r.to; r.from=r.to=r.dest=r.base; r.moving=false; } r.steal=false; r.stealSp=0; r.stealReq=false; } BBM.stealRes=null; bbmSetForced(); for(const r of BBM.runners.slice().sort((a,b)=>b.base-a.base)) if(r.forced){ r.base++; r.from=r.to=r.dest=r.base; if(r.base>=4){ BBM.runners.splice(BBM.runners.indexOf(r),1); if(r.ent) bbmDropEnt(r.pl); bbmRun(r); } }
   if(B.ent) bbmDropEnt(B); BBM.runners.push(bbmRunnerFor(B,1)); }
 // ---- «Adelantar»: la CPU juega rápido (sin dibujar la jugada) ----
 function bbmCanFast(){ return BBM.on && !bbmBusy() && !BBM.rd && !BBM.fast && !bbmBatter().human && ['pa','pitch','after','half'].includes(BBM.ph) && !BBG.holder && BBG.st!=='fly' && BBG.st!=='throw'; }
@@ -39266,15 +39313,15 @@ function bbmFastTick(dt){ BBM.fastT-=dt; if(BBM.fastT>0) return; BBM.fastT=.12;
 function bbmStartFast(){ BBM.fast=true; BBM.fastT=0; BBG.st='none'; BBG.ball.visible=false; for(const r of BBM.runners){ if(r.ent) r.ent.obj.visible=false; } if(BBM.bat && BBM.bat.ent && !BBM.runners.some(q=>q.pl===BBM.bat)) bbmDropEnt(BBM.bat); bbSay('Adelantando…',900); }
 function bbmBtn(k,down){ if(bbnMirror()){ bbnBtn(k,down); return; } const job=bbmMyJob();
   if(job==='idle'){ if(down && k==='M' && bbmCanFast()) bbmStartFast(); bbLabels(true); return; }
-  if(job==='run'){ const r=BBM.runners.find(q=>q.pl.me); if(down && r && BBM.ph==='play'){ if(k==='T') bbmGo(r,(r.moving?Math.max(r.dest,r.to):r.base)+1); else if(k==='B') bbmGo(r,r.moving?Math.min(r.from,r.to):r.base-1); } bbLabels(true); return; }
-  if(job==='bat'){ if(down && k==='M' && BBM.ph==='pitch') bbSwing(); return; }
+  if(job==='run'){ const r=BBM.runners.find(q=>q.pl.me); if(down && r && BBM.ph==='pitch' && k==='T') bbmStealReq(r); if(down && r && BBM.ph==='play'){ if(k==='T') bbmGo(r,(r.moving?Math.max(r.dest,r.to):r.base)+1); else if(k==='B') bbmGo(r,r.moving?Math.min(r.from,r.to):r.base-1); } bbLabels(true); return; }
+  if(job==='bat'){ if(down && k==='M' && BBM.ph==='pitch'){ BBG.bunt=false; bbSwing(); } else if(down && k==='B' && BBM.ph==='pitch' && BBG.st!=='fly') BBG.bunt=!BBG.bunt; bbLabels(true); return; }
   if((job==='field' || job==='pitch' || job==='catch') && BBG.holder==='me'){ if(down){ const to={R:1, T:2, L:3, B:0}[k]; if(to!==undefined) bbmThrow('me',to); } return; }
   if(job==='pitch' && BBM.ph==='pitch'){ const ty={L:'r', T:'c', R:'l'}[k]; if(!ty) return; if(down){ if(BBG.st==='none' && !BBG.charge && !BBG.myThrow && !(BBM.pitWait>0)) BBG.charge={type:ty, t0:BBG.t}; } else if(BBG.charge && BBG.charge.type===ty) bbRelease(); return; }
   if(job==='catch' && BBM.ph==='pitch'){ const ty={L:'r', T:'c', R:'l'}[k]; if(ty && down && BBG.st==='none' && !BBM.call){ BBM.call={type:ty, x:BBG.aim.x, y:BBG.aim.y}; bbmChip(ty); } return; } }
 function bbmLabels(L){ const job=bbmMyJob();
   if(job==='idle'){ L.M=BBM.fast?'':(bbmCanFast()?'Adelantar':''); }
-  else if(job==='run'){ if(BBM.ph==='play'){ L.T='Avanzar'; L.B='Regresar'; } }
-  else if(job==='bat'){ L.M='Batear'; }
+  else if(job==='run'){ if(BBM.ph==='play'){ L.T='Avanzar'; L.B='Regresar'; } else if(BBM.ph==='pitch'){ const r=BBM.runners.find(q=>q.pl.me); if(r && (r.stealReq || r.steal || (bbnMirror() && BBN.stlPn===BBN.pn))) L.T='Robando…'; else if(bbmCanSteal(r)) L.T='Robar'; } }
+  else if(job==='bat'){ L.M='Batear'; if(BBM.ph==='pitch') L.B=BBG.bunt?'Quitar toque':'Toque'; }
   else if(BBG.holder==='me'){ L.R='1ª'; L.T='2ª'; L.L='3ª'; L.B='Home'; return 'th'; }
   else if((job==='pitch' || job==='catch') && BBM.ph==='pitch'){ L.L='Rápida'; L.T='Curva'; L.R='Lenta'; return 'p'; }
   return ''; }
@@ -39292,8 +39339,8 @@ function bbmTick(dt){ if(!BBM.on) return; const p=player.pos, [lx,,lz]=bbLoc(p);
   if(so && !BBM.net) return;
   if(BBM.fast){ bbmFastTick(dt); }
   else if(BBM.ph==='half'){ BBM.ph_t-=dt; if(BBM.ph_t<=0) bbmPAStart(); }
-  else if(BBM.ph==='pa'){ BBM.ph_t-=dt; if(BBM.ph_t<=0 && bbnReadyOk(dt)){ BBM.ph='pitch'; BBM.pitWait=bbmPl(bbmFldT(),BBM.pit).human?.4:1.1; BBM.call=null; bbmPlaceMe(true); } bbmFieldTick(dt); }
-  else if(BBM.ph==='pitch'){ bbmPitchTick(dt); bbmFieldTick(dt); bbmRunnersTick(0); }
+  else if(BBM.ph==='pa'){ bbmStealTick(dt); BBM.ph_t-=dt; if(BBM.ph_t<=0 && bbnReadyOk(dt)){ BBM.ph='pitch'; BBM.pitWait=bbmPl(bbmFldT(),BBM.pit).human?.4:1.1; BBM.call=null; bbmPlaceMe(true); } bbmFieldTick(dt); }
+  else if(BBM.ph==='pitch'){ bbmPitchTick(dt); bbmFieldTick(dt); bbmStealTick(dt); }
   else if(BBM.ph==='play'){ bbmPlayTick(dt); }
   else if(BBM.ph==='after'){ BBM.ph_t-=dt; bbmRunnersTick(dt); if(BBM.ph_t<=0){ if(BBM.endHalf || BBM.outs>=3) bbmHalfEnd(); else bbmPAStart(); } }
   if(BBM.on) bbmMeTick(dt); }
@@ -39301,11 +39348,12 @@ function bbmTick(dt){ if(!BBM.on) return; const p=player.pos, [lx,,lz]=bbLoc(p);
 // v283b: la primera vez que te toca algo en el partido, un aviso de qué hacer
 function bbmChip(ty){ BBM.chip={t:'🧤 '+I18N.t(ty==='r'?'Rápida':ty==='c'?'Curva':'Lenta'), until:BBG.t+1.8}; }
 function bbmHints(job){ if(!BBM.on || BBM.fast) return; const H=BBM.hints||(BBM.hints={}), ph=BBM.ph; let k=null;
-  if(job==='bat' && ph==='pitch') k='bat'; else if(job==='pitch' && ph==='pitch') k='pitch'; else if(job==='catch' && ph==='pitch') k='catch'; else if(job==='field' && ph==='pitch') k='field'; else if(job==='run' && ph==='play') k='run';
+  if(job==='bat' && ph==='pitch') k=H.bat && !H.bunt?'bunt':'bat'; else if(job==='run' && ph==='pitch' && bbmCanSteal(BBM.runners.find(q=>q.pl.me))) k='steal'; else if(job==='pitch' && ph==='pitch') k='pitch'; else if(job==='catch' && ph==='pitch') k='catch'; else if(job==='field' && ph==='pitch') k='field'; else if(job==='run' && ph==='play') k='run';
   if(!k || H[k]) return; H[k]=1; const T=isTouch;
   flashNote({bat:T?'Toca «Batear» cuando la pelota llegue al circulito · la palanca arriba o abajo: elevada o rodando':'Batear: J o Espacio cuando la pelota llegue al circulito · arriba/abajo: elevada o rodando',
     pitch:'Deja presionado un lanzamiento y suéltalo en lo verde · la palanca apunta', catch:'Escoge el lanzamiento (Rápida, Curva o Lenta) · la palanca apunta a dónde',
-    field:'Cuando le peguen, corre al círculo amarillo y atrápala · luego tira a una base', run:'«Avanzar»: a la siguiente base · «Regresar»: a la anterior'}[k]); }
+    field:'Cuando le peguen, corre al círculo amarillo y atrápala · luego tira a una base', run:'«Avanzar»: a la siguiente base · «Regresar»: a la anterior',
+    bunt:'«Toque»: pones el bate quieto y la pelota sale rodando cerca del home', steal:'«Robar»: sales corriendo a la siguiente base cuando lancen'}[k]); }
 function bbmWalkTo(xz,f,dt){ const [lx,,lz]=bbLoc(player.pos), dx=xz[0]-lx, dz=xz[1]-lz, d=Math.hypot(dx,dz);
   if(d<.15 || d>60){ bbPlace(xz[0],xz[1],f); return true; } const st=Math.min(d,dt*6.5), x=lx+dx/d*st, z=lz+dz/d*st; player.pos.set(BBS.x+x,BBS.h+bbGy(x,z),BBS.z+z); player.vel.set(0,0,0); player.facing=Math.atan2(dx,dz); BBG.walk+=dt*11; return false; }
 function bbmMeTick(dt){
@@ -39323,7 +39371,7 @@ function bbmMeTick(dt){
   { const hw=ui('bbHudW'); if(hw && hw.hidden){ hw.hidden=false; ui('bbStat').hidden=false; ui('bbExit').title=ui('bbExit').ariaLabel=I18N.t('Salir del partido'); } const h=ui('bbHud'); if(h){ const s=BB_FX.score, t=(BBM.top?'▲':'▼')+BBM.inn+'/'+BBM.N+' · 🔴 '+s[0]+' – '+s[1]+' 🔵 · '+I18N.t('Outs')+' '+BBM.outs+' · B'+BBM.b+' S'+BBM.s+' · '+I18N.t('Tú')+': '+bbmRoleTxt(BBM.me.role);
     if(h.__t!==t){ h.__t=t; h.textContent=t; } } }
   { const mt=ui('bbMeter'); if(mt){ const on=!!BBG.charge; mt.hidden=!on; if(on) mt.style.setProperty('--n',bbMeterAt(BBG.t-BBG.charge.t0).toFixed(3)); } const am=ui('bbAim'); if(am){ let t='';
-    if(job==='bat' && BBM.ph==='pitch'){ const el=bbAimEl(); t=(el==='up'?'⬆ ':el==='down'?'⬇ ':'➡ ')+I18N.t(el==='up'?'Elevada':el==='down'?'Rodando':'Línea'); }
+    if(job==='bat' && BBM.ph==='pitch'){ if(BBG.bunt) t=I18N.t('Toque'); else { const el=bbAimEl(); t=(el==='up'?'⬆ ':el==='down'?'⬇ ':'➡ ')+I18N.t(el==='up'?'Elevada':el==='down'?'Rodando':'Línea'); } }
     else if(job==='run'){ const R=BBM.runners.find(q=>q.pl.me); if(R){ const B=b=>b>=4?I18N.t('Home'):I18N.t(b+'ª'); t='🏃 '+(R.moving?I18N.t('Corriendo a')+' '+B(R.to):I18N.t('Estás en')+' '+B(R.base)); } }
     else if(BBM.chip && BBG.t<BBM.chip.until) t=BBM.chip.t;
     const on=!!t; am.hidden=!on; if(on && am.__t!==t){ am.__t=t; am.textContent=t; } } }
@@ -39495,7 +39543,7 @@ function bbmStatClose(relock){ const o=ui('bbSt'); if(!o || o.hidden) return fal
 // y le mandan lo que hacen con su peluche: lanzar, pedir lanzamiento (receptor), su batazo, atrapar, tirar, correr, «Adelantar» y «Listo».
 // Todo va en la presencia de la sala: bbm (el partido, solo el líder) y bbp (cada persona). Cada acción lleva un número que sube.
 const BBN={lead:false, gid:null, lu:null, join:null, joinT:0, seen:new Map(), leadSeen:0, mT0:0, first:false, s:{pt:0,cl:0,sw:0,gr:0,th:0,rn:0,ad:0,rd:0}, q:{}, ents:new Map(), bt:null, myRd:0, lastJob:'', paKey:'', grT:-9, pn:0, ln:0, syN:0, callPn:-1, ptPn:-1, ptT:0, run:null, rdShown:0};
-const BBN_ACT=['pt','cl','sw','gr','th','rn','ad','rd'], BBN_POSE=['field','crouch','bat','pitch','run'], BBN_ST=['none','pitch','fly','held','throw'], BBN_MISS=['¡Muy pronto!','¡Muy tarde!','¡Abanicaste!'];
+const BBN_ACT=['pt','cl','sw','gr','th','rn','ad','rd'], BBN_POSE=['field','crouch','bat','pitch','run','bunt'], BBN_ST=['none','pitch','fly','held','throw'], BBN_MISS=['¡Muy pronto!','¡Muy tarde!','¡Abanicaste!','¡Falló el toque!'];
 const BBN_NOSAY=new Set(['Rápida','Curva','Lenta','Adelantando…']);
 const BBN_SK=['ab','h','hr','rbi','k','bb','r','po','pk','pr','np'];
 const bbnMirror=()=>!!(BBM.on && BBM.net && !BBN.lead);
@@ -39607,6 +39655,7 @@ function bbnMirrorTick(dt){ const now=performance.now(), S=BBS, L=fbRemoteByUid(
   const pt=BBG.pitch, P=BBG.P, B=BBN.bt;
   if(pt && pt.loc){ const u=(BBG.t-pt.t0)/pt.T;
     if(job==='bat'){ if(BBG.hitAt && BBG.t>=BBG.hitAt.t && !pt.rep){ pt.rep=1; bbnQ('sw',[pt.n,2,Math.round(BBG.hitAt.err*1000),Math.max(0,['up','mid','down'].indexOf(BBG.hitAt.el))]); BBG.hitAt=null; BBG.zoneRing.visible=false; }
+      if(BBG.bunt && u>=1 && !pt.rep && !pt.swung){ BBG.bunt=false; pt.rep=1; pt.done=true; BBG.zoneRing.visible=false; const b=bbBuntTry(pt); if(b) bbnQ('sw',[pt.n,3,Math.round(b.phi*1000),Math.round(b.sp*10)]); else { bbSay('¡Falló el toque!',800); bbnQ('sw',[pt.n,1,BBN_MISS.indexOf('¡Falló el toque!'),0]); } }
       if(u>=1 && !pt.done){ pt.done=true; BBG.zoneRing.visible=false; if(!pt.rep){ pt.rep=1; if(pt.miss) bbnQ('sw',[pt.n,1,Math.max(0,BBN_MISS.indexOf(pt.miss)),0]); else bbnQ('sw',[pt.n,0,0,0]); } } }
     bbPitchPos(pt,Math.min(u,1.18),P); BBG.ball.visible=true; BBG.st='pitch';
     if(u>=1.18 || (B && B.st!=='pitch' && u>=1)){ if(u>=1.18 && (!B || B.st==='pitch' || B.st==='none')) bbReturnBall(); pt.loc=false; BBG.pitch=null; BBG.zoneRing.visible=false; } }
@@ -39627,25 +39676,26 @@ function bbnMirrorTick(dt){ const now=performance.now(), S=BBS, L=fbRemoteByUid(
   bbmMeTick(dt); }
 // cómo te ven los demás: con el bate (y cuándo bateaste), lanzando o agachado de receptor
 function bbnMyPose(){ const job=bbmMyJob();
-  if(job==='bat' && BBM.ph!=='play') return [1,Math.round(BBG.swingT*10),bbMyBs()];
+  if(job==='bat' && BBM.ph!=='play') return BBG.bunt?[7,bbMyBs()]:[1,Math.round(BBG.swingT*10),bbMyBs()];
   if(job==='pitch' && (BBM.ph==='pitch' || bbMeFollow())) return [4,Math.round(bbMePitchS()*100),bbMyPm()];
   if(job==='run' && BBG.meF && BBG.meF.sl!==undefined) return [5,Math.round((BBG.t-BBG.meF.sl)*10)];
   if(job==='catch' && BBM.ph!=='play'){ const ra=bbRetAge(); return ra>=0 && ra<.9?[6,Math.round(ra*100),bbMyPm()]:[3,0]; } return 0; }
 function bbnRemPose(r,t){ const src=r.bbp || r.bbf, ps=src && Array.isArray(src.ps) && src.ps.every(Number.isFinite)?src.ps:null, o=r.obj;
-  if(!ps || ps[0]!==1){ if(r.bbBat && r.bbBat.visible){ if(r.bbp && BBG.st==='fly') bbDropBat(r.bbBat); r.bbBat.visible=false; } }
+  if(!ps || (ps[0]!==1 && ps[0]!==7)){ if(r.bbBat && r.bbBat.visible){ if(r.bbp && BBG.st==='fly') bbDropBat(r.bbBat); r.bbBat.visible=false; } }
   if(!ps) return;
   if(ps[0]===1){ if(!r.bbBat) r.bbBat=bbMakeBat(); const now=performance.now(); if(r.bbSwN===undefined) r.bbSwN=ps[1]; if(ps[1]!==r.bbSwN){ r.bbSwN=ps[1]; r.bbSwT=now; } const age=r.bbSwT?(now-r.bbSwT)/1000:-1; bbBatterPose(o,r.bbBat,age>3?-1:age,t,r.facing!==undefined?r.facing:o.rotation.y,ps[2]===-1?-1:1); }
   else if(ps[0]===2) bbThrowPose(o,bbnClamp(ps[1]/100,0,1),ps[1]>0);
   else if(ps[0]===3){ bbCrouchPose(o); o.position.y-=.33; }
   else if(ps[0]===4) bbPitchPose(o,r.facing!==undefined?r.facing:o.rotation.y,ps[1]/100,ps[2]===-1?-1:1);
   else if(ps[0]===6) bbRetPose(o,ps[1]/100,ps[2]===-1?-1:1);
+  else if(ps[0]===7){ if(!r.bbBat) r.bbBat=bbMakeBat(); bbBuntPose(o,r.bbBat,r.facing!==undefined?r.facing:o.rotation.y,ps[1]===-1?-1:1); }
   else if(ps[0]===5) bbSlidePose(o,r.facing!==undefined?r.facing:o.rotation.y,ps[1]/10); }
 const bbnCanPitch=()=>BBN.ptPn!==BBN.pn || BBG.t-BBN.ptT>6;
 // botones en el espejo: lo que haces se lo mandas al líder
 function bbnBtn(k,down){ const job=bbmMyJob();
   if(job==='idle'){ if(down && k==='M' && bbmCanFast()){ bbnQ('ad',[]); bbSay('Adelantando…',900); } return; }
-  if(job==='run'){ if(down && BBM.ph==='play' && (k==='T' || k==='B')) bbnQ('rn',[k==='T'?1:-1]); return; }
-  if(job==='bat'){ if(down && k==='M' && BBG.pitch && BBG.pitch.loc) bbSwing(); return; }
+  if(job==='run'){ if(down && BBM.ph==='play' && (k==='T' || k==='B')) bbnQ('rn',[k==='T'?1:-1]); if(down && BBM.ph==='pitch' && k==='T' && BBN.stlPn!==BBN.pn){ BBN.stlPn=BBN.pn; bbnQ('rn',[2]); } bbLabels(true); return; }
+  if(job==='bat'){ if(down && k==='M' && BBG.pitch && BBG.pitch.loc){ BBG.bunt=false; bbSwing(); } else if(down && k==='B' && BBM.ph==='pitch') BBG.bunt=!BBG.bunt; bbLabels(true); return; }
   if(BBG.holder==='me'){ if(down){ const to={R:1, T:2, L:3, B:0}[k]; if(to!==undefined){ bbnQ('th',[to]); BBG.throwT=BBG.t; const tb=bbmBaseW(to); player.facing=Math.atan2(BBS.x+tb[0]-player.pos.x,BBS.z+tb[1]-player.pos.z); } } return; }
   if(job==='pitch' && BBM.ph==='pitch'){ const ty={L:'r', T:'c', R:'l'}[k]; if(!ty) return; if(down){ if(BBG.st==='none' && !BBG.charge && !BBG.myThrow && bbnCanPitch()) BBG.charge={type:ty, t0:BBG.t}; } else if(BBG.charge && BBG.charge.type===ty) bbRelease(); return; }
   if(job==='catch' && BBM.ph==='pitch'){ const ty={L:'r', T:'c', R:'l'}[k]; if(ty && down && BBG.st==='none' && BBN.callPn!==BBN.pn){ BBN.callPn=BBN.pn; bbnQ('cl',[['r','c','l'].indexOf(ty),Math.round(BBG.aim.x*100),Math.round(BBG.aim.y*100)]); BBG.aimRing.visible=false; bbmChip(ty); } } }
@@ -39687,10 +39737,11 @@ function bbnLeadTick(dt){ const now=performance.now();
     let a;
     if((a=fresh('pt')) && a.length===4 && BBM.ph==='pitch' && pl.t===F && pl.role===BBM.pit && BBG.st==='none') BBM.remPitch={type:['r','c','l'][a[1]]||'r', tx:bbnClamp(a[2]/100,-1.4,1.4), ty:bbnClamp(a[3]/100,.1,1.9)};
     if((a=fresh('cl')) && a.length===4 && BBM.ph==='pitch' && pl.t===F && pl.role==='R' && !BBM.call && BBG.st==='none') BBM.call={type:['r','c','l'][a[1]]||'r', x:bbnClamp(a[2]/100,-.9,.9), y:bbnClamp(a[3]/100,.15,1.6)};
-    if((a=fresh('sw')) && a.length===5 && BBM.bat===pl) BBM.remSwing=a[2]===2?{n:a[1], c:[bbnClamp(a[3]/1000,-.12,.12),['up','mid','down'][a[4]]||'mid']}:a[2]===1?{n:a[1], m:BBN_MISS[a[3]]||'¡Abanicaste!'}:{n:a[1], take:1};
+    if((a=fresh('sw')) && a.length===5 && BBM.bat===pl) BBM.remSwing=a[2]===3?{n:a[1], b:{phi:bbnClamp(a[3]/1000,-1.2,1.2), sp:bbnClamp(a[4]/10,4,12)}}:a[2]===2?{n:a[1], c:[bbnClamp(a[3]/1000,-.12,.12),['up','mid','down'][a[4]]||'mid']}:a[2]===1?{n:a[1], m:BBN_MISS[a[3]]||'¡Abanicaste!'}:{n:a[1], take:1};
     if((a=fresh('gr')) && a.length===2 && BBM.ph==='play' && pl.t===F && !BBG.holder && BBG.st==='fly'){ const P=BBG.P, d=Math.hypot(P.x-r.pos.x,P.z-r.pos.z); if(d<3.2 && P.y-r.pos.y<3.2) bbmGrab({rem:u},!BBG.landed); }
     if((a=fresh('th')) && a.length===2 && BBG.holder && BBG.holder.rem===u && [0,1,2,3].includes(a[1])) bbmThrow(BBG.holder,a[1]);
-    if((a=fresh('rn')) && a.length===2 && BBM.ph==='play'){ const R=BBM.runners.find(q=>q.pl===pl); if(R){ if(a[1]>0) bbmGo(R,(R.moving?Math.max(R.dest,R.to):R.base)+1); else bbmGo(R,R.moving?Math.min(R.from,R.to):R.base-1); } }
+    if((a=fresh('rn')) && a.length===2 && a[1]===2 && BBM.ph==='pitch'){ const R=BBM.runners.find(q=>q.pl===pl); if(R) bbmStealReq(R); }
+    else if(a && a.length===2 && BBM.ph==='play'){ const R=BBM.runners.find(q=>q.pl===pl); if(R){ if(a[1]>0) bbmGo(R,(R.moving?Math.max(R.dest,R.to):R.base)+1); else bbmGo(R,R.moving?Math.min(R.from,R.to):R.base-1); } }
     if((a=fresh('ad')) && bbmCanFast()) bbmStartFast();
     if((a=fresh('rd')) && a.length===2 && BBM.rd && a[1]===BBM.rd.n){ if(BBM.bat===pl || bbmBatter()===pl) BBM.rd.b=true; if(pl.t===F && pl.role===BBM.pit) BBM.rd.p=true; } }
   // los que se fueron: su lugar vuelve a la CPU
