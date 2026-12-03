@@ -1182,7 +1182,7 @@ input[type=range]{width:140px;accent-color:var(--felt-dk);}
     <div class="seg" id="fbOT"><button data-v="0">🔴 Rojo</button><button data-v="1">🔵 Azul</button></div>
     <h3>Dificultad</h3>
     <div class="seg" id="fbOD"><button data-v="0">Fácil</button><button data-v="1">Normal</button><button data-v="2">Difícil</button></div>
-    <div class="cpu-btns"><button class="btn" id="fbCancel">Cancelar</button><button class="btn primary" id="fbGo">¡A jugar!</button></div>
+    <div class="cpu-btns"><button class="btn" id="fbMyBtn">📊 Mis estadísticas</button><button class="btn" id="fbCancel">Cancelar</button><button class="btn primary" id="fbGo">¡A jugar!</button></div>
   </div>
 </div>
 <div class="overlay" id="bbOv" hidden style="background:rgba(207,231,242,.55)">
@@ -1242,10 +1242,12 @@ input[type=range]{width:140px;accent-color:var(--felt-dk);}
 </div>
 <div class="overlay" id="bbMy" hidden style="background:rgba(207,231,242,.55)">
   <div class="card cpu-card bb-card bb-my" role="dialog" aria-labelledby="bbMyT">
-    <h2 id="bbMyT">📊 Mis estadísticas de béisbol</h2>
-    <div class="bb-my-g"><div class="bb-my-col" id="bbMyBat"></div><div class="bb-my-col" id="bbMyPit"></div></div>
+    <h2 id="bbMyT">📊 Mis estadísticas</h2>
+    <div class="seg" id="bbMyTab"><button data-v="b">⚾ Béisbol</button><button data-v="f">⚽ Fútbol</button></div>
+    <div id="bbMyB"><div class="bb-my-g"><div class="bb-my-col" id="bbMyBat"></div><div class="bb-my-col" id="bbMyPit"></div></div>
     <div id="bbMyCar"></div>
-    <p class="bb-my-tip">🏋️ Para subirlas, entrena en el estadio: en el home (al bat), en el montículo (lanzando) o en los jardines (defensiva).</p>
+    <p class="bb-my-tip">🏋️ Para subirlas, entrena en el estadio: en el home (al bat), en el montículo (lanzando) o en los jardines (defensiva).</p></div>
+    <div id="bbMyF" hidden><div class="bb-my-col" id="bbMyFut"></div><div id="bbMyFCar"></div></div>
     <div class="cpu-btns"><button class="btn primary" id="bbMyX">Cerrar</button></div>
   </div>
 </div>
@@ -2034,6 +2036,8 @@ I18N.add({
 "Diestro": "Right-handed",
 "📊 Mis estadísticas": "📊 My stats",
 "📊 Mis estadísticas de béisbol": "📊 My baseball stats",
+"⚾ Béisbol": "⚾ Baseball",
+"⚽ Fútbol": "⚽ Soccer",
 "Bateador y lanzador": "Batter and pitcher",
 "🏋️ Entrenar": "🏋️ Train",
 "▶ Ver un video para ×2": "▶ Watch a video for ×2",
@@ -37915,27 +37919,49 @@ function fbSound(k){ try{ const R=audio.raw(); if(!R) return; const t=R.ctx.curr
 // ---- patadas ----
 function fbKick(vx,vy,vz,snd){ FB.own=false; FB.cd=.32; FB.lt=fbMyTeam(); FB.v.set(vx,vy,vz); fbSound(snd||'kick'); fbNetTouch(); }
 const fbFace=()=>[Math.sin(player.facing),Math.cos(player.facing)];
+// ---------- v286: estadísticas de fútbol (del 1 al 99) ----------
+// Tuyas (mundoPelucheFut, empiezan en 50): Velocidad (correr), Tiro (más fuerte y preciso), Pase (más preciso), Regate (cuesta más quitarte el balón),
+// Defensa (quitas el balón y te barres mejor) y Reflejos (de portero: atajas mejor). Cada jugador de la CPU tiene las suyas según su puesto.
+const FBK=['fvel','tiro','pase','regate','defensa','reflejos'];
+const FBK_NAME={fvel:'Velocidad',tiro:'Tiro',pase:'Pase',regate:'Regate',defensa:'Defensa',reflejos:'Reflejos'}, FBK_EN={fvel:'Speed',tiro:'Shooting',pase:'Passing',regate:'Dribbling',defensa:'Defense',reflejos:'Reflexes'};
+const fbkName=k=>I18N.lang==='en'?FBK_EN[k]:FBK_NAME[k];   // (Tiro, Pase y Defensa ya se traducen distinto en otros lados)
+const FBK_TIP={fvel:'Corres más rápido',tiro:'Tus tiros salen más fuertes y precisos',pase:'Tus pases llegan mejor',regate:'Cuesta más quitarte el balón',defensa:'Quitas el balón y te barres mejor',reflejos:'De portero, atajas mejor'};
+const FBST=(()=>{ let o=null; try{ o=JSON.parse(localStorage.getItem('mundoPelucheFut')||'null'); }catch(e){} if(!o || typeof o!=='object') o={};
+  const s={}; for(const k of FBK){ const v=o.s && +o.s[k]; s[k]=Number.isFinite(v)?Math.max(1,Math.min(99,Math.round(v))):50; }
+  const c={}; for(const k of ['g','w','gol']){ const v=o.c && +o.c[k]; c[k]=Number.isFinite(v)?Math.max(0,Math.floor(v)):0; } return {s,c}; })();
+function fbstSave(){ try{ localStorage.setItem('mundoPelucheFut', JSON.stringify(FBST)); }catch(e){} }
+const fbF=v=>Math.max(-1,Math.min(1,((v||50)-50)/49));
+const fbMy=k=>fbF(FBST.s[k]);
+const FBK_FLV={GK:{reflejos:26,fvel:-10,tiro:-14},DF:{defensa:14,regate:-6},MF:{pase:14,regate:4},FW:{tiro:14,fvel:6,defensa:-10}};
+function fbCpuStats(team,slot,role){ const f=FBK_FLV[role]||{}, o={}; FBK.forEach((k,j)=>{ const h=(Math.imul((team*97+slot*41+j*13+5)|0,2654435761)>>>0)%25; o[k]=Math.max(25,Math.min(90,(role!=='GK' && k==='reflejos'?32:52)+h-12+(f[k]||0))); }); return o; }
+function fbEntSt(e){ if(!e) return FBST.s; const key=e.team+'|'+e.slot+'|'+e.role; if(e.fsK!==key){ e.fsK=key; e.fs=fbCpuStats(Math.max(0,e.team),e.slot|0,e.role); } return e.fs; }
+const fbEF=(e,k)=>fbF(fbEntSt(e)[k]);
+// las de un amigo (las manda en su presencia, fbp.fk)
+function fbRemF(u,k){ const r=fbRemoteByUid(u), a=r && r.fbp && r.fbp.fk; const i=FBK.indexOf(k); return Array.isArray(a) && a.length===FBK.length?fbF(+a[i]):0; }
 // a quién se le pasa: el compañero más cercano hacia donde apuntas (si no hay, hacia adelante)
 function fbPassTarget(fx,fz){ let best=null, bs=-1e9; for(const q of FB.mates()){ const dx=q.x-player.pos.x, dz=q.z-player.pos.z, d=Math.hypot(dx,dz); if(d<2||d>45) continue; const c=(dx*fx+dz*fz)/d; if(c<.45) continue; const s=c*2-d/30; if(s>bs){ bs=s; best=q; } } return best; }
-function fbPass(long){ const [fx,fz]=fbFace(), T=fbPassTarget(fx,fz);
-  if(!long){ let dx=fx, dz=fz, d=14; if(T){ dx=T.x-FB.p.x; dz=T.z-FB.p.z; d=Math.hypot(dx,dz)||1; dx/=d; dz/=d; } const sp=Math.min(19,8+d*.55); fbKick(dx*sp,.6,dz*sp); return; }
+function fbPass(long){ const [fx,fz]=fbFace(), T=fbPassTarget(fx,fz); FB.myKickT=performance.now();
+  // v286: tu Pase: con poco se desvía un poquito; con mucho llega más rápido y derecho
+  const fp=fbMy('pase'), ea=(Math.random()-.5)*.3*Math.max(0,-fp), ca=Math.cos(ea), sa=Math.sin(ea);
+  if(!long){ let dx=fx, dz=fz, d=14; if(T){ dx=T.x-FB.p.x; dz=T.z-FB.p.z; d=Math.hypot(dx,dz)||1; dx/=d; dz/=d; } const sp=Math.min(19,8+d*.55)*(1+.08*fp), rx=dx*ca-dz*sa, rz=dx*sa+dz*ca; fbKick(rx*sp,.6,rz*sp); return; }
   // pase largo: al espacio, delante del compañero (o 22 m adelante), por el aire
   let tx=FB.p.x+fx*22, tz=FB.p.z+fz*22; if(T){ const lead=T.vx!==undefined?T:{vx:0,vz:0}; tx=T.x+(lead.vx||0)*1.2+fx*4; tz=T.z+(lead.vz||0)*1.2+fz*4; }
+  tx+=(Math.random()-.5)*5*Math.max(0,-fp); tz+=(Math.random()-.5)*5*Math.max(0,-fp);
   const dx=tx-FB.p.x, dz=tz-FB.p.z, d=Math.hypot(dx,dz)||1, Tt=Math.max(.7,d/17), vy=.5*FB.G*Tt*.9; fbKick(dx/Tt,vy,dz/Tt); }
 // tiro: a la portería que tienes enfrente; la palanca apunta (lados y altura); si cargas de más, se va alto
 function fbShoot(k){ const S=STAD, [fx,fz]=fbFace(); let side=Math.sign(fx)||1; const gx=S.x+side*S.PX;
   let ax=0, ay=0; { const fs=-stick.y+((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0), ss=stick.x+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0); ax=Math.max(-1,Math.min(1,ss)); ay=Math.max(-1,Math.min(1,fs)); }
-  const sp=15+15*k;
+  FB.myKickT=performance.now(); const ft=fbMy('tiro'), sp=(15+15*k)*(1+.12*ft), err=(Math.random()-.5)*2.6*Math.max(0,-ft);   // v286: tu Tiro: más fuerte; con poco, menos preciso
   if(Math.abs(fx)<.35){ fbKick(fx*sp,2+4*k,fz*sp); return; }   // de lado: tiro derecho hacia donde miras
   const dist=Math.abs(gx-FB.p.x)||1, zRay=FB.p.z+fz/Math.abs(fx)*dist;   // (la palanca a los lados: según la derecha de la cámara)
-  let tz=Math.max(S.z-FB.GW+.45,Math.min(S.z+FB.GW-.45,zRay+ax*-Math.sin(yaw)*1.8)), ty=fbGround()+.45+k*.9+Math.max(0,ay)*1.0+(k>.9?2.4:0);
+  let tz=Math.max(S.z-FB.GW+.45,Math.min(S.z+FB.GW-.45,zRay+ax*-Math.sin(yaw)*1.8))+err, ty=fbGround()+.45+k*.9+Math.max(0,ay)*1.0+(k>.9?2.4:0);
   const dx=gx-FB.p.x, dz=tz-FB.p.z, d=Math.hypot(dx,dz)||1, T=d/sp, vy=(ty-FB.p.y)/T+.5*FB.G*T; fbKick(dx/T,Math.min(vy,14),dz/T); }
 // v286: barrida de verdad: acostado hacia atrás, los pies primero, resbalando por el pasto (antes era «Tirarse» de panza)
 function fbSlide(){ if(player.dive || player.fbsl || player.swim || player.car || player.ac || player.pg || player.mg || player.busy || !player.grounded) return;
   const dx=Math.sin(player.facing), dz=Math.cos(player.facing), sp=Math.max(6.5,Math.hypot(player.vel.x,player.vel.z)*1.25);
   player.vel.set(dx*sp,0,dz*sp); player.fbsl={t:0}; FB.slideT=.6; fbSound('swish'); try{ audio.slide(); }catch(e){} }
 function fbRegate(){ FB.dribT=.4; const [fx,fz]=fbFace(), sd=(stick.x||((keys.KeyD?1:0)-(keys.KeyA?1:0))||(Math.random()<.5?-1:1))>0?1:-1, px=-fz*sd, pz=fx*sd;
-  player.vel.x+=px*3.2; player.vel.z+=pz*3.2; FB.p.x+=px*.35; FB.p.z+=pz*.35; fbSound('swish'); }
+  const rg=1+.3*fbMy('regate'); player.vel.x+=px*3.2*rg; player.vel.z+=pz*3.2*rg; FB.p.x+=px*.35*rg; FB.p.z+=pz*.35*rg; fbSound('swish'); }
 // ---- botones ----
 function fbBtn(k,down){ if(!FB.act) return; const own=FB.own;
   if(k==='A'){ if(down){ if(own) fbPass(false); else FB.press=true; } else FB.press=false; }
@@ -37959,7 +37985,7 @@ function fbTick(dt){ const S=STAD; if(!S.ready || !FB.ball) return; const B=FB.b
   FB.cd=Math.max(0,FB.cd-dt); FB.hcd=Math.max(0,FB.hcd-dt); FB.dribT=Math.max(0,FB.dribT-dt); FB.slideT=Math.max(0,FB.slideT-dt);
   // aguante para correr
   if(FB.act && FB.sprint && FB.st>0) FB.st=Math.max(0,FB.st-dt*.22); else FB.st=Math.min(1,FB.st+dt*.16);
-  const spr=FB.act && FB.sprint && FB.st>.02; FB.spdK=!FB.act?1:(FB.dribT>0?1.5:spr?1.28:FB.own?.94:1);
+  const spr=FB.act && FB.sprint && FB.st>.02; FB.spdK=!FB.act?1:(FB.dribT>0?1.5:spr?1.28:FB.own?.94:1)*(1+.1*fbMy('fvel'));
   if(FB.charging){ FB.ch=Math.min(1.15,FB.ch+dt*1.05); }
   { const b=ui('fbC'), d=ui('fbD'); if(b) b.style.setProperty('--ch',FB.charging?Math.min(1,FB.ch).toFixed(2):'0'); if(d) d.style.setProperty('--st',FB.st.toFixed(2)); }
   const g=fbGround(), R=FB.r, [fx,fz]=fbFace();
@@ -37968,9 +37994,9 @@ function fbTick(dt){ const S=STAD; if(!S.ready || !FB.ball) return; const B=FB.b
   // ¿lo agarro?
   const hd=Math.hypot(P.x-p.x,P.z-p.z);
   if(FB.act && !FB.own && !FB.kh && !FB.car && !FB.ownU && FB.cd<=0 && FB.goalT<=0 && hd<.85 && P.y<g+R+.4 && V.length()<14 && !player.dive && !(FB.M && FB.M.ph!=='play') && performance.now()>FB.N.noGrab){ FB.own=true; FB.lt=fbMyTeam(); fbSound('soft'); fbfTouch(); if(fbMirror()){ FB.N.cs++; FB.N.claimT=performance.now(); } }
-  if(FB.act && FB.ownU && FB.me && fbHumanTeam(FB.ownU)!==FB.me.team && FB.goalT<=0 && FB.stealImm<=0 && hd<.85 && !player.dive && FB.M.ph==='play' && Math.random()<dt*2.5){ FB.ownU=null; FB.own=true; FB.lt=FB.me.team; FB.stealImm=.8; fbSound('soft'); if(fbMirror()){ FB.N.cs++; FB.N.claimT=performance.now(); } }   // le quitas el balón a un amigo del otro equipo
-  if(FB.act && FB.car && FB.me && FB.car.team!==FB.me.team && FB.goalT<=0 && FB.stealImm<=0 && hd<.85 && !player.dive && FB.M.ph==='play' && Math.random()<dt*2.5){ FB.car=null; FB.own=true; FB.lt=FB.me.team; FB.stealImm=.8; fbSound('soft'); if(fbMirror()){ FB.N.cs++; FB.N.claimT=performance.now(); } }   // le quitas el balón a uno de la CPU
-  if(FB.act && FB.car && FB.slideT>0 && FB.me && FB.car.team!==FB.me.team && hd<1.2){ FB.car=null; FB.cd=0; fbKick(fx*9,1.2,fz*9,'kick'); FB.slideT=0; }
+  if(FB.act && FB.ownU && FB.me && fbHumanTeam(FB.ownU)!==FB.me.team && FB.goalT<=0 && FB.stealImm<=0 && hd<.85 && !player.dive && FB.M.ph==='play' && Math.random()<dt*2.5*(1+.35*fbMy('defensa'))*(1-.35*fbRemF(FB.ownU,'regate'))){ FB.ownU=null; FB.own=true; FB.lt=FB.me.team; FB.stealImm=.8; fbSound('soft'); if(fbMirror()){ FB.N.cs++; FB.N.claimT=performance.now(); } }   // le quitas el balón a un amigo del otro equipo
+  if(FB.act && FB.car && FB.me && FB.car.team!==FB.me.team && FB.goalT<=0 && FB.stealImm<=0 && hd<.85 && !player.dive && FB.M.ph==='play' && Math.random()<dt*2.5*(1+.35*fbMy('defensa'))*(1-.35*fbEF(FB.car,'regate'))){ FB.car=null; FB.own=true; FB.lt=FB.me.team; FB.stealImm=.8; fbSound('soft'); if(fbMirror()){ FB.N.cs++; FB.N.claimT=performance.now(); } }   // le quitas el balón a uno de la CPU
+  if(FB.act && FB.car && FB.slideT>0 && FB.me && FB.car.team!==FB.me.team && hd<1.2*(1+.15*fbMy('defensa'))){ FB.car=null; FB.cd=0; fbKick(fx*9,1.2,fz*9,'kick'); FB.slideT=0; }
   if(FB.act && FB.ownU && !FB.M && FB.goalT<=0 && hd<.85 && !player.dive && Math.random()<dt*2.5){ FB.ownU=null; FB.own=true; fbSound('soft'); fbfTouch(); }   // v285: juego libre: le quitas el balón a un amigo
   if(FB.own && (!FB.act || player.dive || hd>2.2)) FB.own=false;
   if(FB.own){ const off=.62+(spr?.32:0)+(FB.dribT>0?.25:0), tx=p.x+fx*off, tz=p.z+fz*off, k=1-Math.exp(-dt*16), ox=P.x, oz=P.z;
@@ -37983,7 +38009,7 @@ function fbTick(dt){ const S=STAD; if(!S.ready || !FB.ball) return; const B=FB.b
     if(P.y<=g+R+.01){ const hs=Math.hypot(V.x,V.z); if(hs>0){ const n=Math.max(0,hs-dt*(2.2+hs*.25)); V.x*=n/hs; V.z*=n/hs; } } else { V.x*=1-dt*.04; V.z*=1-dt*.04; }
     fbCollide(dt);
     // la barrida le pega al balón
-    if(FB.slideT>0 && hd<1.2 && P.y<g+R+.5){ fbKick(fx*9,1.2,fz*9,'kick'); FB.slideT=0; }
+    if(FB.slideT>0 && hd<1.2*(1+.15*fbMy('defensa')) && P.y<g+R+.5){ fbKick(fx*9,1.2,fz*9,'kick'); FB.slideT=0; }
     // cabezazo automático
     const hy=P.y-p.y; if(FB.act && FB.hcd<=0 && FB.cd<=0 && hd<.8 && hy>.95 && hy<2.1 && V.length()>3){ FB.hcd=.5; const sp=9; fbKick(fx*sp,3,fz*sp,'head'); if(player.grounded){ player.vy=4.2; player.grounded=false; } }
     // si te pega en el cuerpo, rebota
@@ -37996,7 +38022,11 @@ function fbTick(dt){ const S=STAD; if(!S.ready || !FB.ball) return; const B=FB.b
   // dibujo: posición y giro (rueda según la velocidad)
   const hs=Math.hypot(V.x,V.z); if(hs>.05){ const ax=V.z/hs, az=-V.x/hs; _fbQ.setFromAxisAngle(_fbA.set(ax,0,az),hs*dt/R); B.quaternion.premultiply(_fbQ); }
   B.position.copy(P); FB.sh.x=P.x; FB.sh.y=P.y; FB.sh.z=P.z;
+  fbGoalWatch();
   if(FB.act) fbLabels(false); }
+// v286: ¿el gol fue tuyo? (tu equipo anotó y tú pateaste en los últimos 4 s) → a tu historial
+function fbGoalWatch(){ const s=STAD_FX.score, k=s[0]+','+s[1]; if(FB.scK===k) return; const prev=FB.scK; FB.scK=k; if(!prev || !FB.M || !FB.me) return; const p=prev.split(',').map(Number), t=FB.me.team;
+  if(s[t]===p[t]+1 && performance.now()-(FB.myKickT||0)<4000){ FBST.c.gol++; fbstSave(); setTimeout(()=>{ try{ flashNote(I18N.t('¡Gol tuyo! ⚽')+' ('+FBST.c.gol+' '+I18N.t('en total')+')'); }catch(e){} },1700); } }
 const _fbQ=new THREE.Quaternion(), _fbA=new THREE.Vector3();
 // choques: postes y travesaño, redes (por dentro y por fuera) y el frente de las gradas
 function fbCollide(dt){ const S=STAD, P=FB.p, V=FB.v, R=FB.r, g=fbGround(), lx=P.x-S.x, lz=P.z-S.z, ax=Math.abs(lx), sx=Math.sign(lx)||1;
@@ -38042,7 +38072,7 @@ function fbKeeperTick(k,dt){ const S=STAD, P=FB.p, V=FB.v, g=fbGround(), side=k.
     k.facing=Math.atan2(P.x-k.pos.x,P.z-k.pos.z);
     // ¿viene un tiro? reacciona (un poquito tarde) y se lanza hacia donde cruzará
     if(!ballIn && FB.kh===null && k.cool<=0 && V.length()>7){ const pr=fbPredict(side);
-      if(pr && Math.abs(pr.z-gz)<FB.GW+.6 && pr.y<g+FB.GH+.4){ if(!k.plan) { k.plan=pr; k.react=.22+Math.random()*.22+(FB.M && FB.me && k.team!==FB.me.team ? FB_DIFF[FB.diff].react : 0); } }
+      if(pr && Math.abs(pr.z-gz)<FB.GW+.6 && pr.y<g+FB.GH+.4){ if(!k.plan) { k.plan=pr; k.react=Math.max(.08,.22+Math.random()*.22+(FB.M && FB.me && k.team!==FB.me.team ? FB_DIFF[FB.diff].react : 0)-.1*fbEF(k,'reflejos')); } }
       else k.plan=null; } else k.plan=null;
     if(k.plan){ k.react-=dt; if(k.react<=0){ const pr=fbPredict(side)||k.plan, ez=pr.z-k.pos.z, ey=pr.y-g, reach=Math.min(Math.abs(ez),3.1)*Math.sign(ez);
         if(Math.abs(ez)>.75 || ey>1.6){ const T=.42; k.dive={t:0, T, vx:0, vz:reach/T, vy:Math.min(9.5,Math.max(2.4,ey*3.4))}; k.facing=ez>=0?0:Math.PI; } k.plan=null; k.cool=1.1; } } }
@@ -38051,7 +38081,7 @@ function fbKeeperTick(k,dt){ const S=STAD, P=FB.p, V=FB.v, g=fbGround(), side=k.
     const reach=k.dive?.9:.6, vert=k.dive?.9:.95;
     if(Math.hypot(dx,dz)<reach && Math.abs(dy)<vert && !(k.miss>0)){ const s=V.length(); FB.lt=k.team; if(FB.car || FB.ownU){ FB.car=null; FB.ownU=null; FB.kh=k; k.hold=1.3; V.set(0,0,0); fbSound('soft'); } else if(!FB.own && s>6 && Math.random()<.2){ k.miss=.6; } else {
       if(FB.own){ if(Math.hypot(P.x-player.pos.x,P.z-player.pos.z)<1.2 && Math.abs(P.x-gx)<FB_GA.d+1){ FB.own=false; FB.kh=k; k.hold=1.3; fbSound('soft'); } }
-      else if(s<16 && Math.random()<(s<11?.9:.45)){ FB.kh=k; k.hold=1.3; V.set(0,0,0); fbSound('soft'); }   // ¡atajada!
+      else if(s<16 && Math.random()<(s<11?.9:.45)+.12*fbEF(k,'reflejos')){ FB.kh=k; k.hold=1.3; V.set(0,0,0); fbSound('soft'); }   // ¡atajada!
       else { V.x=-side*Math.abs(V.x)*.35-side*2; V.y=Math.abs(V.y)*.4+2.5; V.z+=(Math.random()-.5)*6+(dz>0?3:-3); FB.cd=.25; fbSound('head'); } } } }   // desvío (y a veces se le va: k.miss)
   // la tiene: la lleva en las manos y despeja hacia el campo
   if(FB.kh===k){ k.hold-=dt; P.set(k.pos.x-side*.35,k.pos.y+1.0,k.pos.z); V.set(0,0,0);
@@ -38068,13 +38098,13 @@ function fbSave(sx,sy){ if(player.dive || !player.grounded) return; const rx=Mat
   if(L<.25){ FB.block=.6; player.squash=1; fbSound('soft'); return; }   // tocar: se agacha y bloquea
   const lat=sx/L, up=Math.max(0,sy/L);
   if(Math.abs(lat)<.3){ player.vy=7.6; player.grounded=false; FB.block=.8; fbSound('swish'); return; }   // derecho hacia arriba
-  player.facing=Math.atan2(rx*Math.sign(lat),rz*Math.sign(lat)); const hs=4.6+Math.min(1,L)*2.2; player.vel.set(Math.sin(player.facing)*hs,0,Math.cos(player.facing)*hs);
+  player.facing=Math.atan2(rx*Math.sign(lat),rz*Math.sign(lat)); const hs=(4.6+Math.min(1,L)*2.2)*(1+.1*fbMy('reflejos')); player.vel.set(Math.sin(player.facing)*hs,0,Math.cos(player.facing)*hs);
   startDive(); if(player.dive){ player.vy=3.4+up*4.2; FB.slideT=0; FB.block=.9; } }
 FB.block=0;
 // al lanzarte o agacharte, si el balón te pega lo detienes (o lo desvías si viene muy fuerte)
 function fbMySave(dt){ FB.block=Math.max(0,FB.block-dt); if(FB.block<=0 || FB.own || FB.kh) return; const P=FB.p, V=FB.v, p=player.pos;
   const cx=p.x+(player.dive?Math.sin(player.facing)*.5:0), cz=p.z+(player.dive?Math.cos(player.facing)*.5:0), cy=p.y+(player.dive?.5:.8);
-  if(Math.hypot(P.x-cx,P.z-cz)<1.0 && Math.abs(P.y-cy)<1.0){ const s=V.length(); if(s<3) return;
+  const rf=1+.15*fbMy('reflejos'); if(Math.hypot(P.x-cx,P.z-cz)<1.0*rf && Math.abs(P.y-cy)<1.0*rf){ const s=V.length(); if(s<3) return;
     if(s<15){ V.multiplyScalar(.12); V.y=Math.max(V.y,1); FB.cd=.15; } else { V.x*=-.35; V.z=V.z*.4+(Math.random()-.5)*5; V.y=Math.abs(V.y)*.4+2; FB.cd=.25; }
     fbSound('head'); FB.block=0; fbNetTouch(); if(!FB.saveMsgT || performance.now()-FB.saveMsgT>2500){ FB.saveMsgT=performance.now(); bigText('¡Atajada! 🧤',1100); } } }
 // el botón rojo como «Tapar»: deslizar desde el botón hacia afuera
@@ -38135,9 +38165,9 @@ function fbKickE(e,vx,vy,vz){ if(FB.car===e) FB.car=null; FB.lt=e.team; FB.cd=.2
 function fbCpuPassTarget(e){ const S=STAD, d0=FB.M.dir[e.team], P=FB.p; let best=null, bs=-1e9; const cand=FB.ents.filter(q=>q.team===e.team && q!==e && q.role!=='GK').map(q=>({x:q.pos.x,z:q.pos.z,vx:q.vel.x,vz:q.vel.z,h:false}));
   for(const h of fbHumans()) if(h.team===e.team) cand.push({x:h.pos.x,z:h.pos.z,vx:h.me?player.vel.x:0,vz:h.me?player.vel.z:0,h:true});
   for(const q of cand){ const dx=q.x-P.x, dz=q.z-P.z, d=Math.hypot(dx,dz); if(d<4 || d>36) continue; const open=Math.min(8,fbNearOpp(e.team,q.x,q.z)); const s=dx*d0*.07+open*.45-Math.abs(d-15)*.05+(q.h?1.2:0)+Math.random()*.6; if(s>bs){ bs=s; best=q; } } return best; }
-function fbCpuPass(e,q){ const P=FB.p, tx=q.x+(q.vx||0)*.6, tz=q.z+(q.vz||0)*.6, dx=tx-P.x, dz=tz-P.z, d=Math.hypot(dx,dz)||1;
+function fbCpuPass(e,q){ const P=FB.p, fp=fbEF(e,'pase'), tx=q.x+(q.vx||0)*.6+(Math.random()-.5)*3*Math.max(0,-fp), tz=q.z+(q.vz||0)*.6+(Math.random()-.5)*3*Math.max(0,-fp), dx=tx-P.x, dz=tz-P.z, d=Math.hypot(dx,dz)||1;
   if(d<22){ const sp=Math.min(19,8+d*.55); fbKickE(e,dx/d*sp,.5,dz/d*sp); } else { const T=Math.max(.8,d/17); fbKickE(e,dx/T,.5*FB.G*T*.9,dz/T); } }
-function fbCpuShoot(e){ const S=STAD, P=FB.p, gx=S.x+FB.M.dir[e.team]*S.PX, tz=S.z+(Math.random()<.35?(Math.random()*2-1)*1.4:(Math.random()*2-1)*(FB.GW-.6)), ty=fbGround()+.4+Math.random()*2.0, sp=14+Math.random()*7, dx=gx-P.x, dz=tz-P.z, d=Math.hypot(dx,dz)||1, T=d/sp; fbKickE(e,dx/T,Math.min(13,(ty-P.y)/T+.5*FB.G*T),dz/T); }
+function fbCpuShoot(e){ const S=STAD, P=FB.p, ft=fbEF(e,'tiro'), gx=S.x+FB.M.dir[e.team]*S.PX, tz=S.z+(Math.random()<.35*(1-.5*ft)?(Math.random()*2-1)*1.4:(Math.random()*2-1)*(FB.GW-.6)), ty=fbGround()+.4+Math.random()*2.0, sp=(14+Math.random()*7)*(1+.12*ft), dx=gx-P.x, dz=tz-P.z, d=Math.hypot(dx,dz)||1, T=d/sp; fbKickE(e,dx/T,Math.min(13,(ty-P.y)/T+.5*FB.G*T),dz/T); }
 function fbCarrier(e,dt){ e.dec-=dt; if(e.dec>0) return; e.dec=.3+Math.random()*.35; const S=STAD, P=FB.p, gx=S.x+FB.M.dir[e.team]*S.PX, gd=Math.hypot(gx-P.x,S.z-P.z), pr=fbNearOpp(e.team,P.x,P.z);
   if(gd<19 || (gd<31 && Math.abs(P.z-S.z)<20 && Math.random()<.5)){ fbCpuShoot(e); return; }
   if((pr<2.6 && Math.random()<.7) || Math.random()<.08){ const q=fbCpuPassTarget(e); if(q){ fbCpuPass(e,q); return; } } }
@@ -38147,6 +38177,7 @@ function fbFieldTick(e,dt){ const S=STAD, M=FB.M, dir=M.dir[e.team], P=FB.p, g=f
   else if(FB.chaser[e.team]===e){ tx=P.x+FB.v.x*.25; tz=P.z+FB.v.z*.25; sp=6.6; }
   else { const [hx,hz]=fbHomeXZ(e.team,e.home[0],e.home[1]); tx=hx+(P.x-S.x)*.5+(mine?dir*7:theirs?-dir*3:0); tz=hz+(P.z-S.z)*.3; sp=5.4; }
   if(FB.car!==e && FB.chaser[e.team]!==e){ tx=Math.max(S.x-S.PX+1,Math.min(S.x+S.PX-1,tx)); tz=Math.max(S.z-S.PZ+.8,Math.min(S.z+S.PZ-.8,tz)); }   // (el que va por el balón sí sale de las líneas)
+  sp*=1+.1*fbEF(e,'fvel');
   const dx=tx-e.pos.x, dz=tz-e.pos.z, d=Math.hypot(dx,dz), v=Math.min(sp,d*2.2), k=1-Math.exp(-dt*6); e.vel.x+=((d>.05?dx/d*v:0)-e.vel.x)*k; e.vel.z+=((d>.05?dz/d*v:0)-e.vel.z)*k;
   e.pos.x+=e.vel.x*dt; e.pos.z+=e.vel.z*dt; e.pos.y=g; const hs=Math.hypot(e.vel.x,e.vel.z); e.mv=Math.min(1,hs/6.5);
   e.facing = FB.car===e && hs>.3 ? Math.atan2(e.vel.x,e.vel.z) : Math.atan2(P.x-e.pos.x,P.z-e.pos.z);
@@ -38154,7 +38185,7 @@ function fbFieldTick(e,dt){ const S=STAD, M=FB.M, dir=M.dir[e.team], P=FB.p, g=f
   const bd=Math.hypot(P.x-e.pos.x,P.z-e.pos.z); if(bd>.85 || P.y>g+FB.r+.45 || FB.goalT>0) return;
   if(M.ph!=='play') return;
   if(!FB.own && !FB.kh && !FB.car && !FB.ownU){ if(e.kcd<=0 && FB.cd<=0 && FB.v.length()<15){ FB.car=e; FB.lt=e.team; e.dec=.2+Math.random()*.2; fbSound('soft'); } }
-  else if(FB.stealImm<=0 && ((FB.car && FB.car.team!==e.team && Math.random()<dt*.7) || (FB.own && FB.me && FB.me.team!==e.team && Math.random()<dt*FB_DIFF[FB.diff].steal) || (FB.ownU && ouT!==e.team && Math.random()<dt*FB_DIFF[FB.diff].steal))){ if(FB.own){ FB.own=false; FB.cd=.5; } FB.ownU=null; FB.car=e; FB.lt=e.team; FB.stealImm=1.1; e.dec=.3; fbSound('soft'); } }
+  else if(FB.stealImm<=0 && ((FB.car && FB.car.team!==e.team && Math.random()<dt*.7*(1+.35*fbEF(e,'defensa'))*(1-.35*fbEF(FB.car,'regate'))) || (FB.own && FB.me && FB.me.team!==e.team && Math.random()<dt*FB_DIFF[FB.diff].steal*(1+.35*fbEF(e,'defensa'))*(1-.35*fbMy('regate'))) || (FB.ownU && ouT!==e.team && Math.random()<dt*FB_DIFF[FB.diff].steal*(1+.35*fbEF(e,'defensa'))*(1-.35*fbRemF(FB.ownU,'regate'))))){ if(FB.own){ FB.own=false; FB.cd=.5; } FB.ownU=null; FB.car=e; FB.lt=e.team; FB.stealImm=1.1; e.dec=.3; fbSound('soft'); } }
 // ---- marcas: tu aro del color del equipo y una flechita sobre el compañero al que te cambiarías ----
 function fbMarkers(on){ if(!FB.ring){ const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.72,24).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:'#ffffff', transparent:true, opacity:.85, depthWrite:false}));
     const mk=new THREE.Mesh(new THREE.ConeGeometry(.22,.4,8).rotateX(Math.PI), new THREE.MeshBasicMaterial({color:'#ffffff'})); for(const m of [ring,mk]){ m.userData.solo=true; m.userData.noCol=true; m.userData.noBatch=true; m.visible=false; scene.add(m); } FB.ring=ring; FB.mk=mk; }
@@ -38307,7 +38338,7 @@ function fbNetTouch(){ fbfTouch(); if(!fbMirror()) return; const S=STAD, P=FB.p,
 function fbPresence(){ const N=FB.N; if(!STAD.ready) return {};   // (siempre con fbm/fbp, aunque sea null: la presencia se junta con la anterior)
   if(!FB.M) return N.join?{fbm:null, fbp:{g:N.join.g, j:N.join.team, w:1}, ffb:null}:{fbm:null, fbp:null, ffb:fbfPack()};
   if(!FB.M.net) return {fbm:null, fbp:null, ffb:null};
-  const S=STAD, p={g:N.gid, j:FB.me?FB.me.team:0, w:1}; if(N.kq) p.k=N.kq; if(N.cs) p.c=N.cs; if(N.sw) p.s=N.sw; if(N.fo) p.f=N.fo;
+  const S=STAD, p={g:N.gid, j:FB.me?FB.me.team:0, w:1, fk:FBK.map(k=>FBST.s[k])}; if(N.kq) p.k=N.kq; if(N.cs) p.c=N.cs; if(N.sw) p.s=N.sw; if(N.fo) p.f=N.fo;
   if(FB.own) p.b=[q100(FB.p.x-S.x),q100(FB.p.y-S.h),q100(FB.p.z-S.z)];
   return {fbp:p, fbm:N.lead?fbPack():null, ffb:null}; }
 function fbPack(){ const S=STAD, M=FB.M, sp=M.sp, N=FB.N;
@@ -38409,7 +38440,7 @@ function fbApply(m){ const S=STAD, M=FB.M, N=FB.N, g=fbGround(), now=performance
   if(ph0!==M.ph && !N.first){ if(M.ph==='half'){ fbSound2('pito3'); bigText('¡Medio tiempo!',2200,'Cambian de lado'); } else if(M.ph==='end') fbEndResult(); else if(ph0==='half') bigText('¡Segundo tiempo!',1400); }
   // te mandaron a otro lugar (cambio de jugador, saques)
   for(const t of (m.tp||[])){ if(!Array.isArray(t) || t[0]!==myUid || !((t[3]|0)>N.tpS)) continue; N.tpS=t[3]|0; player.pos.set(S.x+t[1]/10,g,S.z+t[2]/10); player.vel.set(0,0,0); } }
-function fbEndResult(){ const t=fbMyTeam(), s=STAD_FX.score, w=t<0?-1:s[t]>s[1-t]?1:s[t]<s[1-t]?0:2, n=w===1?40:w===2?20:10; fbSound2('pito3');
+function fbEndResult(){ const t=fbMyTeam(), s=STAD_FX.score, w=t<0?-1:s[t]>s[1-t]?1:s[t]<s[1-t]?0:2, n=w===1?40:w===2?20:10; fbSound2('pito3'); if(t>=0){ FBST.c.g++; if(w===1) FBST.c.w++; fbstSave(); }
   bigText(w===1?'¡Ganaste! 🏆':w===2?'¡Empate!':'¡Buen partido!',3200,'🔴 '+s[0]+' – '+s[1]+' 🔵'); if(t>=0) setTimeout(()=>{ try{ addCoins(n); flashNote(I18N.t('Monedas por jugar el partido')+': +'+n); }catch(e){} },1500); }
 // cada cuadro en el espejo: seguir al líder (o tomar su lugar si se fue), mover a los de la CPU y el balón
 function fbMirrorTick(dt){ const N=FB.N, M=FB.M, S=STAD, now=performance.now(), g=fbGround();
@@ -39672,7 +39703,11 @@ function bbmDuelTick(dt){ if(BBM.fast || BBM.ph==='end'){ if(BBM.duelT>0) bbmDue
   if(k!==BBM.duelK && (BBM.ph==='pa' || BBM.ph==='pitch')){ BBM.duelK=k; if(!(BBM.net && BBM.rd)) bbmDuelShow(3.4); }
   if(BBM.duelT>0){ BBM.duelT-=dt; if(BBM.duelT<=0 || (BBM.net && BBM.rd)) bbmDuelHide(); } }
 // ---------- v286: tus estadísticas (ventana) ----------
-function bbMyRender(){ const st=BBST.s, c=BBST.c, L=I18N.lang==='en';
+function bbMyRender(){ const st=BBST.s, c=BBST.c, L=I18N.lang==='en', tab=BBG.myTab==='f'?'f':'b'; cpuSeg('bbMyTab',tab); ui('bbMyB').hidden=tab!=='b'; ui('bbMyF').hidden=tab!=='f';
+  // v286: fútbol
+  { const fs=FBST.s, fc=FBST.c, ov=Math.round(['fvel','tiro','pase','regate','defensa'].reduce((a,k)=>a+fs[k],0)/5); let h='<h3><span class="bbd-pic t-'+bbmTier(ov)+'"><b style="position:static">'+ov+'</b></span>'+I18N.t('⚽ Fútbol')+'</h3>';
+    for(const k of FBK){ const v=fs[k]; h+='<div class="bb-my-r"><span>'+fbkName(k)+'</span><div class="bbd-bar"><i style="width:'+v+'%"></i></div><b>'+v+'</b><small>'+I18N.t(FBK_TIP[k])+'</small></div>'; }
+    ui('bbMyFut').innerHTML=h; ui('bbMyFCar').innerHTML='<table class="bb-tab"><tr><th></th><th>'+I18N.t('Partidos')+'</th><th>'+I18N.t('Ganados')+'</th><th>'+I18N.t('Goles')+'</th></tr><tr><td>'+I18N.t('Total')+'</td><td>'+fc.g+'</td><td>'+fc.w+'</td><td>'+fc.gol+'</td></tr></table>'; }
   const col=(pit)=>{ const ks=pit?BBK_PIT:BBK_BAT, ov=bbmOvr(st,pit); let h='<h3><span class="bbd-pic t-'+bbmTier(ov)+'"><b style="position:static">'+ov+'</b></span>'+I18N.t(pit?'Lanzando':'Al bat')+'</h3>';
     for(const k of ks){ const v=st[k]; h+='<div class="bb-my-r"><span>'+I18N.t(BBK_NAME[k])+'</span><div class="bbd-bar"><i style="width:'+v+'%"></i></div><b>'+v+'</b><small>'+I18N.t(BBK_TIP[k])+'</small></div>'; } return h; };
   ui('bbMyBat').innerHTML=col(false); ui('bbMyPit').innerHTML=col(true);
@@ -39683,14 +39718,16 @@ function bbMyRender(){ const st=BBST.s, c=BBST.c, L=I18N.lang==='en';
     +'<tr><td>'+I18N.t('Total')+'</td><td>'+c.pg+'</td><td>'+bbIP(c.po)+'</td><td>'+c.pk+'</td><td>'+c.pr+'</td><td>'+c.np+'</td></tr></table>'; }
 const BBK_TIP={poder:'Qué tan lejos sale la pelota',contacto:'Tu circulito azul más grande',vista:'Mueves el circulito más rápido',velocidad:'Corres las bases y robas mejor',defensiva:'Atrapas y tiras mejor',
   pvel:'Tus lanzamientos llegan más rápido',control:'Lo verde del medidor más ancho',movimiento:'La curva quiebra más',resistencia:'Tardas más en cansarte'};
-function bbMyOpen(){ const o=ui('bbMy'); if(!o || state!=='play') return; bbMyRender(); o.hidden=false; o.querySelector('.card').scrollTop=0; document.body.classList.add('fish-open'); touchEl.hidden=true; if(document.pointerLockElement) document.exitPointerLock(); try{ audio.ui(); }catch(e){} }
-function bbMyClose(){ const o=ui('bbMy'); if(!o || o.hidden) return false; o.hidden=true; if(ui('bbSt').hidden && ui('bbOv').hidden && ui('bbRd').hidden){ document.body.classList.remove('fish-open'); touchEl.hidden=!(state==='play' && isTouch); lockPointer(); } return true; }
+function bbMyOpen(tab){ const o=ui('bbMy'); if(!o || state!=='play') return; BBG.myTab=tab==='f'?'f':'b'; bbMyRender(); o.hidden=false; o.querySelector('.card').scrollTop=0; document.body.classList.add('fish-open'); touchEl.hidden=true; if(document.pointerLockElement) document.exitPointerLock(); try{ audio.ui(); }catch(e){} }
+function bbMyClose(){ const o=ui('bbMy'); if(!o || o.hidden) return false; o.hidden=true; if(ui('bbSt').hidden && ui('bbOv').hidden && ui('bbRd').hidden && ui('fbOv').hidden){ document.body.classList.remove('fish-open'); touchEl.hidden=!(state==='play' && isTouch); lockPointer(); } return true; }
 (function bbCardUI(){ const i=ui('bbInfo'); if(!i) return;
   i.addEventListener('click',()=>{ if(!BBM.on) return; if(BBM.duelT>0) bbmDuelHide(); else bbmDuelShow(6); try{ audio.ui(); }catch(e){} });
-  for(const id of ['bbMyBtn','bbStMy']) ui(id).addEventListener('click',bbMyOpen);
+  ui('bbMyBtn').addEventListener('click',()=>bbMyOpen('b')); ui('bbStMy').addEventListener('click',()=>bbMyOpen('b')); ui('fbMyBtn').addEventListener('click',()=>bbMyOpen('f'));
+  ui('bbMyTab').querySelectorAll('button').forEach(b=>b.onclick=()=>{ BBG.myTab=b.dataset.v; bbMyRender(); try{ audio.ui(); }catch(e){} });
   ui('bbMyX').addEventListener('click',()=>{ bbMyClose(); try{ audio.ui(); }catch(e){} });
   try{ I18N.add({'Hoy':'Today','ent':'inn','lanz':'pitches','Total':'Career','C':'R','CI':'RBI','BR':'SB','PRO':'AVG','POD':'POW','CON':'CON','VIS':'EYE','VEL':'SPD','DEF':'DEF','CTL':'CTL','MOV':'MOV','RES':'STA',
-    'Poder':'Power','Contacto':'Contact','Vista':'Eye','Velocidad':'Speed','Defensiva':'Defense','Control':'Control','Movimiento':'Movement','Resistencia':'Stamina','Al bat':'Batting','Lanzando':'Pitching','Juegos':'Games',
+    'Poder':'Power','Contacto':'Contact','Vista':'Eye','Velocidad':'Speed','Defensiva':'Defense','Control':'Control','Movimiento':'Movement','Resistencia':'Stamina','Al bat':'Batting','Lanzando':'Pitching','Juegos':'Games','Partidos':'Games','Ganados':'Won','Goles':'Goals','¡Gol tuyo! ⚽':'Your goal! ⚽','en total':'in total',
+    'Corres más rápido':'You run faster','Tus tiros salen más fuertes y precisos':'Your shots are stronger and more accurate','Tus pases llegan mejor':'Your passes are more accurate','Cuesta más quitarte el balón':'It is harder to take the ball from you','Quitas el balón y te barres mejor':'Better at winning the ball and sliding','De portero, atajas mejor':'As goalkeeper, you save more',
     'Qué tan lejos sale la pelota':'How far the ball goes','Tu circulito azul más grande':'A bigger blue circle','Mueves el circulito más rápido':'You move the circle faster','Corres las bases y robas mejor':'Faster on the bases and stealing','Atrapas y tiras mejor':'Better catching and throwing',
     'Tus lanzamientos llegan más rápido':'Your pitches arrive faster','Lo verde del medidor más ancho':'A wider green zone on the meter','La curva quiebra más':'Your curveball breaks more','Tardas más en cansarte':'You take longer to get tired'}); }catch(e){} })();
 // ---- v283b: la cámara del partido ----
@@ -41620,7 +41657,7 @@ function tutTick(){ const T=TUT; if(!T.on) return; const E=T.el, S=T.steps&&T.st
   const [dir,ax,ay]=pick;
   E.arrow.hidden=false; E.arrow.className=dir; E.arrow.style.left=Math.max(2,Math.min(innerWidth-42,ax))+'px'; E.arrow.style.top=Math.max(2,Math.min(innerHeight-50,ay))+'px'; }
 
-const SAVE_KEYS=['Beis','Monedas','Ropa','Banderas','Especies','Planetas','Jugador','MejorVuelta','Opciones','Peces','Mascotas','Mina','Huerto','Casa','Islas','Baldes','Vehiculo','Tutorial','Surf','Libre','Mapas','MapFav','Criaturas','Objetos','Barra','Id','Logros','Inv','Cofres'];   // v262: + el inventario y los cofres   // v214: + tus creaciones (Modo libre, mapas, favoritas, criaturas, objetos y la barra)   // v188: + tutoriales vistos   // v182: + islas y baldes   // v166: + tu casita   // v125: + mascotas, mina y huerto
+const SAVE_KEYS=['Fut','Beis','Monedas','Ropa','Banderas','Especies','Planetas','Jugador','MejorVuelta','Opciones','Peces','Mascotas','Mina','Huerto','Casa','Islas','Baldes','Vehiculo','Tutorial','Surf','Libre','Mapas','MapFav','Criaturas','Objetos','Barra','Id','Logros','Inv','Cofres'];   // v262: + el inventario y los cofres   // v214: + tus creaciones (Modo libre, mapas, favoritas, criaturas, objetos y la barra)   // v188: + tutoriales vistos   // v182: + islas y baldes   // v166: + tu casita   // v125: + mascotas, mina y huerto
 function saveSnapshot(){ const o={v:1, e:124}; /* e: versión de la economía (v124: precios ×5) */ for(const k of SAVE_KEYS){ try{ const v=localStorage.getItem('mundoPeluche'+k); if(v!=null) o[k]=v; }catch(e){} } return o; }
 const jparse=(s,d)=>{ try{ const v=JSON.parse(s); return v==null?d:v; }catch(e){ return d; } };
 function saveSummary(o){ const own=(jparse(o.Ropa,{}).own||[]).length, pl=Object.keys(jparse(o.Planetas,{})).length, sp=(jparse(o.Especies,[])||[]).length, pe=(jparse(o.Mascotas,{}).own||[]).length;
