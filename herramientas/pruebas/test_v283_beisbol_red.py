@@ -51,13 +51,13 @@ async def m():
     # 3) «Listo» antes del turno lanzador (Ana) contra bateador (Beto)
     await corre(6, hasta=(A,"!!BBM.rd"))
     await corre(.8)
-    s1=J(await G(A,"({rd:BBM.rd, ov:!ui('bbRd').hidden, ph:BBM.ph})")); s2=J(await G(B,"({rd:BBM.rd, ov:!ui('bbRd').hidden, txt:ui('bbRdP').textContent})"))
+    s1=J(await G(A,"({rd:BBM.rd, ov:!ui('bbRd').hidden, ph:BBM.ph})")); s2=J(await G(B,"({rd:BBM.rd, ov:!ui('bbRd').hidden, txt:ui('bbRdBar').querySelectorAll('.dz-pic').length, hid:document.body.classList.contains('fish-open')})"))
     await G(A,"(()=>{ ui('bbRdGo').click(); return 1; })()"); await corre(1)
-    s3=J(await G(A,"({w:ui('bbRdW').textContent, ph:BBM.ph})")); s4=J(await G(B,"({rd:BBM.rd, ov:!ui('bbRd').hidden})"))
+    s3=J(await G(A,"({w:ui('bbRdW').textContent, ph:BBM.ph, go:ui('bbRdGo').hidden, hid:document.body.classList.contains('fish-open')})")); s4=J(await G(B,"({rd:BBM.rd, ov:!ui('bbRd').hidden})"))
     await G(B,"(()=>{ ui('bbRdGo').click(); return 1; })()"); await corre(1.5)
     s5=J(await G(A,"({rd:BBM.rd, ph:BBM.ph, ov:!ui('bbRd').hidden})")); s6=J(await G(B,"({ov:!ui('bbRd').hidden, job:bbmMyJob()})"))
-    ok(s1['ov'] and s1['ph']=='pa' and s2['ov'] and 'Ana' in s2['txt'] and s3['w']=='Esperando al bateador…' and s3['ph']=='pa' and s4['rd']['p'] and not s4['rd']['b'] and s4['ov'] and s5['rd'] is None and s5['ph']=='pitch' and not s5['ov'] and not s6['ov'] and s6['job']=='bat',
-       'antes del turno salen las estadísticas a los dos; Ana toca «Listo» y ve «Esperando al bateador…»; cuando Beto también, empieza', [s1,s2,s3,s4,s5,s6])
+    ok(s1['ov'] and s1['ph']=='pa' and s2['ov'] and s2['txt']==2 and s2['hid'] and s3['w']=='Esperando al bateador…' and s3['ph']=='pa' and s3['go'] and s3['hid'] and s4['rd']['p'] and not s4['rd']['b'] and s4['ov'] and s5['rd'] is None and s5['ph']=='pitch' and not s5['ov'] and not s6['ov'] and s6['job']=='bat',
+       'antes del turno: pantalla de descanso con la barra del duelo y «Listo» en medio (sin los botones del juego); Ana toca «Listo» y ve «Esperando al bateador…»; cuando Beto también, empieza', [s1,s2,s3,s4,s5,s6])
     # 4) Ana lanza (medidor) y Beto ve llegar el lanzamiento; Beto batea a tiempo y su batazo llega a Ana
     await G(A,"(()=>{ BBM.pitWait=0; BBG.aim={x:0,y:.8}; bbBtn('L',true); return 1; })()")
     await G(A,"(()=>{ for(let i=0;i<60;i++){ if(Math.abs(bbMeterAt(BBG.t-BBG.charge.t0)-.55)<.03) break; const t=clock.elapsedTime+.02; clock.elapsedTime=t; update(.02,t); } bbBtn('L',false); return 1; })()")

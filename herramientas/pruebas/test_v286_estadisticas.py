@@ -1,6 +1,6 @@
 # v286: estadísticas de béisbol del 1 al 99: las tuyas (empiezan en 50, se guardan con tu progreso) y las de cada jugador de la CPU;
 # se notan en el juego (Contacto, Control, Velocidad del lanzamiento, Poder, Velocidad al correr, Defensiva); en el partido, tu posición usa las tuyas;
-# el marcador como en la tele, las tarjetas del duelo al empezar cada turno al bat (ℹ️ las vuelve a mostrar), la ventana «Mis estadísticas» y tu historial.
+# el marcador como en la tele, la barra del duelo (v287: como en la tele, con la placa de cada quien) al empezar cada turno al bat (ℹ️ las vuelve a mostrar), la ventana «Mis estadísticas» y tu historial.
 import asyncio, os, json
 from playwright.async_api import async_playwright
 REAL=open('threerepo/build/three.min.js').read()
@@ -51,7 +51,7 @@ async def m():
     mt=json.loads(await ev("""(()=>{ const o={}, S=BBS; player.pos.set(S.x,S.h+.3,S.z+9); __run(.5); BBST.s.velocidad=90; bbmStart({team:1, d:1, N:3, role:'CC'});
       __run(6,()=>BBM.ph==='pa'); __run(.2); const me=bbmPl(1,'CC'), cpu=bbmPl(0,'CC'); o.mineUsed=bbmSt(me,'velocidad')===90 && bbmSt(cpu,'velocidad')===bbmCpuStats(0,'CC').velocidad;
       o.sb=!ui('bbSb').hidden && ui('bbHud').hidden; o.at=ui('bbSb1').classList.contains('at') && !ui('bbSb0').classList.contains('at'); o.inn=ui('bbSbN').textContent;
-      o.duel=!ui('bbDuel').hidden; o.pName=ui('bbDuP').querySelector('.bbd-n').textContent; o.bName=ui('bbDuB').querySelector('.bbd-n').textContent; o.chipsP=ui('bbDuP').querySelectorAll('.bbd-s span').length; o.chipsB=ui('bbDuB').querySelectorAll('.bbd-s span').length; o.bar=!!ui('bbDuP').querySelector('.bbd-bar');
+      o.duel=!ui('bbDuel').hidden; const H=ui('bbDuel').querySelectorAll('.dz-h'), Pc=ui('bbDuel').querySelectorAll('.dz-pic img'); o.pName=Pc.length===2 && /^data:image/.test(Pc[0].src); o.bName=/^data:image/.test(Pc[1].src); o.chipsP=H[0].querySelectorAll('.dz-s span').length; o.chipsB=H[1].querySelectorAll('.dz-s span').length; o.bar=!!H[0].querySelector('.dz-bar');
       __run(4); o.gone=ui('bbDuel').hidden; ui('bbInfo').click(); o.back=!ui('bbDuel').hidden; ui('bbInfo').click(); o.hide2=ui('bbDuel').hidden;
       BBM.b=2; BBM.s=1; BBM.outs=1; bbSbTick(); o.dots=['b','s','o'].map(c=>ui('bbSb').querySelectorAll('.'+c+' i.on').length); return JSON.stringify(o); })()"""))
     ok(mt['mineUsed'], 'en el partido tu posición usa tus estadísticas (y la CPU las suyas)', mt)
@@ -66,7 +66,7 @@ async def m():
     h=json.loads(await ev("""(()=>{ const o={}, me=bbmPl(1,'CC'); Object.assign(me.st,{ab:4,h:2,hr:1,rbi:3,sb:1,r:1}); bbmEnd(true); o.c=BBST.c; o.ls=JSON.parse(localStorage.getItem('mundoPelucheBeis')).c.h;
       BBM.on=true; BBM.net=true; BBM.me={team:0, role:'CC'}; BBN.gid='t'; const pr=bbnPresence0(); o.sk=pr.bbp && pr.bbp.sk; BBM.on=false; BBM.net=false;
       const fake={uid:'zz1', bbp:{sk:[70,71,72,73,74,75,76,77,78]}, pos:new THREE.Vector3()}; mp.remotes.set('fake',fake); const st=bbmStats({human:true, u:'zz1', t:0, role:'1B'}); mp.remotes.delete('fake'); o.rem=[st.poder,st.resistencia];
-      bbMyOpen(); o.car=ui('bbMyCar').textContent.includes('.500'); bbMyClose(); return JSON.stringify(o); })()"""))
+      state='play'; bbMyOpen(); o.car=ui('bbMyCar').textContent.includes('.500'); o.carT=ui('bbMyCar').textContent.slice(0,120); o.st=state; bbMyClose(); return JSON.stringify(o); })()"""))
     ok(h['c']['g']==1 and h['c']['h']==2 and h['c']['hr']==1 and h['c']['sb']==1 and h['ls']==2 and h['car'], 'al terminar el partido lo que hiciste se suma a tu historial (y se guarda)', h)
     ok(isinstance(h['sk'],list) and len(h['sk'])==9 and h['sk'][3]==90 and h['rem']==[70,78], 'con amigos: mandas tus estadísticas y se usan las de cada quien', h)
     ok(not errs, 'sin errores', errs[:3])
