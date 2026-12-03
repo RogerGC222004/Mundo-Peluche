@@ -28,11 +28,21 @@ async def m():
     await ev("profile.name='Roger'; coins=5000; openShop(); shopCat='placa'; renderShop(); 1"); await W(600)
     b2=json.loads(await ev("""(()=>{ const o={}; o.row=!ui('shopPlRow').hidden; o.img=/^data:image/.test(ui('shopPlImg').src);
       shopPick(SHOP_BY['pl_fr_dorado']); o.tryOnly=!wardrobe.placa.fr && plStyle(shopTry).fr==='dorado'; ui('shopBuyBtn').click(); o.fr=wardrobe.placa.fr; o.coins=coins;
-      shopPick(SHOP_BY['pl_sk_corazon']); ui('shopBuyBtn').click(); shopPick(SHOP_BY['pl_st_negra']); ui('shopBuyBtn').click(); shopPick(SHOP_BY['pl_st_crema']); o.st=wardrobe.placa.st;
+      shopPick(SHOP_BY['pl_sk_corazon']); ui('shopBuyBtn').click(); shopPick(SHOP_BY['pl_sk_corazon']); ui('shopBuyBtn').click(); o.stk=wardrobe.stk.corazon; o.card=shopCards.find(c=>c.it.id==='pl_sk_corazon').st.textContent; o.ninguno=!shopCards.some(c=>c.it.id==='pl_sk_ninguno'); shopPick(SHOP_BY['pl_st_negra']); ui('shopBuyBtn').click(); shopPick(SHOP_BY['pl_st_crema']); o.st=wardrobe.placa.st;
       o.saved=JSON.parse(localStorage.getItem('mundoPelucheRopa')).placa; o.own=wardrobe.own.filter(x=>/^pl_/.test(x)); o.pres=plPres(); o.on=shopCards.find(c=>c.it.id==='pl_fr_dorado').b.className.includes(' on'); return JSON.stringify(o); })()"""))
-    ok(b2['row'] and b2['img'] and b2['tryOnly'] and b2['fr']=='dorado' and b2['coins']==5000-300 and len(b2['own'])==3 and b2['st']=='crema' and b2['saved']['fr']=='dorado' and b2['saved']['sk']=='corazon' and b2['on'],
-       'te pruebas un marco (vista previa arriba), lo compras y queda puesto; se guarda; puedes regresar a lo gratis', b2)
-    ok(b2['pres']==[8,0,0,2], 'tus amigos lo ven: tu placa viaja como 4 numeritos en tu presencia', b2)
+    ok(b2['row'] and b2['img'] and b2['tryOnly'] and b2['fr']=='dorado' and b2['coins']==5000-300 and len(b2['own'])==2 and b2['st']=='crema' and b2['saved']['fr']=='dorado' and b2['stk']==2 and 'Tienes 2' in b2['card'] and b2['ninguno'] and b2['on'],
+       'te pruebas un marco (vista previa arriba), lo compras y queda puesto; se guarda; puedes regresar a lo gratis; los stickers se compran por pieza («Tienes 2»)', b2)
+    ok(b2['pres']==[8,0,0,0], 'tus amigos lo ven: tu placa viaja como 4 numeritos en tu presencia', b2)
+    await ev("ui('shopPlStk').click(); 1"); await W(300)
+    e=json.loads(await ev("""(()=>{ const o={}; o.open=!ui('plStk').hidden; o.btns=ui('plStkL').querySelectorAll('button').length; const b=ui('plStkL').querySelector('[data-i=corazon]'); b.click(); b.click(); o.third=ui('plStkL').querySelector('[data-i=corazon]').disabled;
+      const C=ui('plStkC'), r=C.getBoundingClientRect(), q=PLS.L[1], k=r.width/C.width, px=r.left+(PLS.x0+q.u)*k, py=r.top+q.v*k, pe=(t,x,y)=>C.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:1,bubbles:true}));
+      pe('pointerdown',px,py); pe('pointermove',px+60*k,py+10*k); pe('pointerup',px+60*k,py+10*k); o.moved=Math.round(PLS.L[1].u-q.u+60);
+      ui('plStkSz').value='30'; ui('plStkSz').dispatchEvent(new Event('input')); ui('plStkRo').value='45'; ui('plStkRo').dispatchEvent(new Event('input')); o.sz=PLS.L[1].s; o.ro=+PLS.L[1].r.toFixed(2);
+      ui('plStkOk').click(); o.saved=JSON.parse(localStorage.getItem('mundoPelucheRopa')).stp; o.ps=plPresS(); o.closed=ui('plStk').hidden; return JSON.stringify(o); })()"""))
+    ok(e['open'] and e['btns']==1 and e['third'] and len(e['saved'])==2 and e['saved'][1]['s']==30 and abs(e['saved'][1]['r']-.79)<.01 and e['closed'] and len(e['ps'])==10,
+       '«✏️ Acomodar stickers»: pegas los que compraste (no más de los que tienes), los arrastras, cambias tamaño y giro, y se guardan', e)
+    f=json.loads(await ev("""(()=>{ const o={}; const r=makeRemote(3,'Leo'); r.uid='y1'; plParse(r,{pz:[0,0,0,0], ps:[2,80,10,20,50, 7,10,60,12,0]}); o.stp=r.plS && r.plS.stp; o.many=(()=>{ const r2=makeRemote(3,'Lu'); plParse(r2,{ps:Array(60).fill(2)}); return r2.plS||null; })(); scene.remove(r.obj); return JSON.stringify(o); })()"""))
+    ok(f['stp'] and len(f['stp'])==2 and f['stp'][0]['i']=='corazon' and f['stp'][0]['r']==.5 and f['many'] is None, 'tus amigos ven tus stickers donde los pusiste (y no aceptamos más de 10)', f)
     await ev("ui('shopPlFoto').click(); 1"); await W(400)
     c=json.loads(await ev("""(()=>{ const o={}; o.open=!ui('plFoto').hidden; o.img0=ui('plFotoImg').src.length; const V=ui('plFotoV'), r=V.getBoundingClientRect(), ev=(t,x,y)=>V.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:1,bubbles:true}));
       ev('pointerdown',r.x+50,r.y+50); ev('pointermove',r.x+130,r.y+80); ev('pointerup',r.x+130,r.y+80); ui('plFotoZ').value='65'; ui('plFotoZ').dispatchEvent(new Event('input'));
