@@ -11,7 +11,7 @@ def ok(c,t,x=''):
 async def m():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":960,"height":440}, locale='es-MX'); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.add_init_script("localStorage.clear(); localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
+    await pg.add_init_script("localStorage.clear(); window.__autoListo=1; localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
     async def route(r):
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
       elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
@@ -51,13 +51,13 @@ async def m():
     mt=json.loads(await ev("""(()=>{ const o={}, S=BBS; player.pos.set(S.x,S.h+.3,S.z+9); __run(.5); BBST.s.velocidad=90; bbmStart({team:1, d:1, N:3, role:'CC'});
       __run(6,()=>BBM.ph==='pa'); __run(.2); const me=bbmPl(1,'CC'), cpu=bbmPl(0,'CC'); o.mineUsed=bbmSt(me,'velocidad')===90 && bbmSt(cpu,'velocidad')===bbmCpuStats(0,'CC').velocidad;
       o.sb=!ui('bbSb').hidden && ui('bbHud').hidden; o.at=ui('bbSb1').classList.contains('at') && !ui('bbSb0').classList.contains('at'); o.inn=ui('bbSbN').textContent;
-      o.duel=!ui('bbDuel').hidden; const H=ui('bbDuel').querySelectorAll('.dz-h'), Pc=ui('bbDuel').querySelectorAll('.dz-pic img'); o.pName=Pc.length===2 && /^data:image/.test(Pc[0].src); o.bName=/^data:image/.test(Pc[1].src); o.chipsP=H[0].querySelectorAll('.dz-s span').length; o.chipsB=H[1].querySelectorAll('.dz-s span').length; o.bar=!!H[0].querySelector('.dz-bar');
-      __run(4); o.gone=ui('bbDuel').hidden; ui('bbInfo').click(); o.back=!ui('bbDuel').hidden; ui('bbInfo').click(); o.hide2=ui('bbDuel').hidden;
+      o.alone=ui('bbDuel').hidden; ui('bbInfo').click(); o.duel=!ui('bbDuel').hidden; const H=ui('bbDuel').querySelectorAll('.dz-h'), Pc=ui('bbDuel').querySelectorAll('.dz-pic img'); o.pName=Pc.length===2 && /^data:image/.test(Pc[0].src); o.bName=/^data:image/.test(Pc[1].src); o.chipsP=H[0].querySelectorAll('.dz-s span').length; o.chipsB=H[1].querySelectorAll('.dz-s span').length; o.bar=!!H[0].querySelector('.dz-bar');
+      __run(7); o.gone=ui('bbDuel').hidden; ui('bbInfo').click(); o.back=!ui('bbDuel').hidden; ui('bbInfo').click(); o.hide2=ui('bbDuel').hidden;
       BBM.b=2; BBM.s=1; BBM.outs=1; bbSbTick(); o.dots=['b','s','o'].map(c=>ui('bbSb').querySelectorAll('.'+c+' i.on').length); return JSON.stringify(o); })()"""))
     ok(mt['mineUsed'], 'en el partido tu posición usa tus estadísticas (y la CPU las suyas)', mt)
     ok(mt['sb'] and mt['at'] and mt['inn']=='1' and mt['dots']==[2,1,1], 'el marcador de arriba: equipos, carreras, quién batea, entrada, bases y B-S-O', mt)
-    ok(mt['duel'] and mt['pName'] and mt['bName'] and mt['chipsP']==4 and mt['chipsB']==5 and mt['bar'] and mt['gone'] and mt['back'] and mt['hide2'],
-       'al empezar el turno salen las tarjetas (lanzador con su resistencia, bateador) y se esconden solas; ℹ️ las vuelve a mostrar', mt)
+    ok(mt['alone'] and mt['duel'] and mt['pName'] and mt['bName'] and mt['chipsP']==4 and mt['chipsB']==5 and mt['bar'] and mt['gone'] and mt['back'] and mt['hide2'],
+       'la barra del duelo (lanzador con su resistencia, bateador) ya no sale sola: con ℹ️ sale y se esconde sola', mt)
     # 4) la ventana de estadísticas del partido (toca un renglón: su tarjeta) y «Mis estadísticas»
     w=json.loads(await ev("""(()=>{ const o={}; bbmStatOpen(); o.star=ui('bbStBox').querySelectorAll('tr.pk').length; ui('bbStBox').querySelector('tr.pk').click(); o.card=!ui('bbStCard').hidden && !!ui('bbStCard').querySelector('.bbd-n');
       ui('bbStMy').click(); o.my=!ui('bbMy').hidden; o.rows=[ui('bbMyBat').querySelectorAll('.bb-my-r').length, ui('bbMyPit').querySelectorAll('.bb-my-r').length]; ui('bbMyX').click(); o.myX=ui('bbMy').hidden && !ui('bbSt').hidden; bbmStatClose(false); return JSON.stringify(o); })()"""))
@@ -69,6 +69,13 @@ async def m():
       state='play'; bbMyOpen(); o.car=ui('bbMyCar').textContent.includes('.500'); o.carT=ui('bbMyCar').textContent.slice(0,120); o.st=state; bbMyClose(); return JSON.stringify(o); })()"""))
     ok(h['c']['g']==1 and h['c']['h']==2 and h['c']['hr']==1 and h['c']['sb']==1 and h['ls']==2 and h['car'], 'al terminar el partido lo que hiciste se suma a tu historial (y se guarda)', h)
     ok(isinstance(h['sk'],list) and len(h['sk'])==9 and h['sk'][3]==90 and h['rem']==[70,78], 'con amigos: mandas tus estadísticas y se usan las de cada quien', h)
+    # v287: contra la CPU, cuando tú bateas sale la pantalla de descanso y el juego espera a que toques «Listo»
+    await ev("state='play'; window.__autoListo=0; 1")
+    rd=json.loads(await ev("""(()=>{ const o={}, S=BBS; player.pos.set(S.x,S.h+.3,S.z+9); __run(.5); bbmStart({team:1, d:1, N:3, role:'CC'}); BBM.teams.forEach(T=>T.order=BBM_ORDER.slice());
+      __run(8,()=>{ state='play'; return !!BBM.rd; }); o.rd=!!BBM.rd; o.ov=!ui('bbRd').hidden; o.hid=document.body.classList.contains('fish-open'); o.bar=ui('bbRdBar').querySelectorAll('.dz-pic').length;
+      __run(4,()=>{ state='play'; }); o.waits=BBM.ph==='pa'; ui('bbRdGo').click(); __run(4,()=>{ state='play'; return BBM.ph==='pitch'; }); o.go=BBM.ph==='pitch' && !BBM.rd && ui('bbRd').hidden; o.duel=ui('bbDuel').hidden; bbmEnd(true); state='play'; return JSON.stringify(o); })()"""))
+    await ev("window.__autoListo=1; 1")
+    ok(rd['rd'] and rd['ov'] and rd['hid'] and rd['bar']==2 and rd['waits'] and rd['go'] and rd['duel'], 'contra la CPU: cuando bateas sale la pantalla de descanso (barra del duelo, sin botones); el juego espera tu «Listo»', rd)
     ok(not errs, 'sin errores', errs[:3])
     print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
 asyncio.run(m())

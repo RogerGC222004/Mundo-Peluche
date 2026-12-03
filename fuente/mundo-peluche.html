@@ -40085,8 +40085,9 @@ function bbmDuelShow(sec){ const o=ui('bbDuel'); if(!o || !BBM.on || !BBM.teams)
 function bbmDuelHide(){ const o=ui('bbDuel'); if(o) o.hidden=true; if(BBM) BBM.duelT=0; }
 function bbmDuelTick(dt){ if(BBM.fast || BBM.ph==='end'){ if(BBM.duelT>0) bbmDuelHide(); return; }
   const T=BBM.teams[bbmBatT()], k=BBM.inn+(BBM.top?'a':'b')+T.bat;
-  if(k!==BBM.duelK && (BBM.ph==='pa' || BBM.ph==='pitch')){ BBM.duelK=k; if(!(BBM.net && BBM.rd)) bbmDuelShow(3.4); }
-  if(BBM.duelT>0){ BBM.duelT-=dt; if(BBM.duelT<=0 || (BBM.net && BBM.rd)) bbmDuelHide(); } }
+  // v287: ya no sale sola (cuando tú bateas o lanzas está la pantalla de descanso; si no te toca, con «ℹ️»)
+  if(k!==BBM.duelK && (BBM.ph==='pa' || BBM.ph==='pitch')) BBM.duelK=k;
+  if(BBM.duelT>0){ BBM.duelT-=dt; if(BBM.duelT<=0 || BBM.rd) bbmDuelHide(); } }
 // ---------- v286: tus estadísticas (ventana) ----------
 function bbMyRender(){ const st=BBST.s, c=BBST.c, L=I18N.lang==='en', tab=BBG.myTab==='f'?'f':'b'; cpuSeg('bbMyTab',tab); ui('bbMyB').hidden=tab!=='b'; ui('bbMyF').hidden=tab!=='f';
   // v286: fútbol
@@ -40492,14 +40493,19 @@ function bbnLeadTick(dt){ const now=performance.now();
   for(const pl of bbmHumans()){ if(pl.me) continue; const r=fbRemoteByUid(pl.u), sn=BBN.seen.get(pl.u); if(r && r.bbp && r.bbp.g===BBN.gid) continue; if(!sn){ BBN.seen.set(pl.u,{here:now}); continue; } if(now-sn.here>2500){ BBN.seen.delete(pl.u); bbnFree(pl); } }
   return true; }
 // ---- antes de cada turno entre dos personas (lanzador y bateador): las estadísticas y «Listo» ----
-function bbnReadyOk(dt){ if(!BBM.net){ BBM.rd=null; return true; } const B=bbmBatter(), P=bbmPl(bbmFldT(),BBM.pit); if(!(B.human && P.human)){ BBM.rd=null; return true; }
+function bbnReadyOk(dt){ const B=bbmBatter(), P=bbmPl(bbmFldT(),BBM.pit);
+  // v287: contra la CPU también hay pantalla de descanso cuando tú bateas o tú lanzas (espera a que toques «Listo»)
+  // (window.__autoListo: las pruebas automáticas lo usan para no tener que tocar «Listo» en cada turno)
+  if(!BBM.net){ if(!(B.me || P.me) || BBM.fast){ BBM.rd=null; return true; } if(!BBM.rd) BBM.rd={n:++BBM.rdN, b:!B.me, p:!P.me, t:0, solo:1}; const R=BBM.rd; if(BBN.myRd===R.n || window.__autoListo){ R.b=R.p=true; } if(R.b && R.p){ BBM.rd=null; return true; } return false; }
+  if(!(B.human && P.human)){ BBM.rd=null; return true; }
   if(!BBM.rd) BBM.rd={n:++BBM.rdN, b:false, p:false, t:0}; const R=BBM.rd; R.t=(R.t||0)+dt;
   if(BBN.myRd===R.n){ if(B.me) R.b=true; if(P.me) R.p=true; }
   if(R.t>45){ R.b=R.p=true; }   // (si alguien no contesta, se sigue)
   if(R.b && R.p){ BBM.rd=null; return true; } return false; }
 function bbnReadyHide(){ const o=ui('bbRd'); if(o && !o.hidden){ o.hidden=true; if(ui('bbSt').hidden && ui('bbOv').hidden) document.body.classList.remove('fish-open'); touchEl.hidden=!(state==='play' && isTouch); } BBN.rdShown=0; }
-function bbnReadyUI(){ const o=ui('bbRd'); if(!o) return; const rd=BBM.on && BBM.net && BBM.rd, B=rd&&bbmBatter(), P=rd&&bbmPl(bbmFldT(),BBM.pit), mine=rd && ((B && B.me) || (P && P.me));
+function bbnReadyUI(){ const o=ui('bbRd'); if(!o) return; const rd=BBM.on && BBM.rd, B=rd&&bbmBatter(), P=rd&&bbmPl(bbmFldT(),BBM.pit), mine=rd && ((B && B.me) || (P && P.me));
   if(!mine || state!=='play' || !ui('bbSt').hidden){ bbnReadyHide(); return; }
+  if(!o.hidden && !document.body.classList.contains('fish-open')){ document.body.classList.add('fish-open'); touchEl.hidden=true; }   // (v287: mientras esperas, sin los botones del juego aunque otra ventana se haya cerrado)
   if(BBN.rdShown!==rd.n){ BBN.rdShown=rd.n; const S=BBM, bases=[1,2,3].filter(b=>BBM.runners.some(r=>r.base===b && !r.moving)).map(b=>b+'ª');
     ui('bbRdSit').textContent=(S.top?'▲ ':'▼ ')+I18N.t('Entrada')+' '+S.inn+'/'+S.N+' · 🔴 '+BB_FX.score[0]+' – '+BB_FX.score[1]+' 🔵 · '+I18N.t('Outs')+' '+S.outs+' · '+I18N.t('Bases')+': '+(bases.length?bases.join(', '):I18N.t('vacías'));
     const who=pl=>'<b>'+bbnEsc(pl.me?I18N.t('Tú'):bbnName(pl.u))+'</b>'+bbmRoleTxt(pl.role)+' · '+I18N.t(BBM_NAME[pl.role])+'<br>';
