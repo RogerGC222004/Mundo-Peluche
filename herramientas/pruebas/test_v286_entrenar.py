@@ -1,5 +1,5 @@
 # v286: ENTRENAR en el estadio: un ejercicio por estadística (al bat, lanzando y defensiva); según cómo te vaya sube (+0 a +3, menos si ya la tienes alta);
-# el botón del video ×2 solo sale si hay anuncios.
+# el botón del video ×2 sale como los demás botones ▶ (v287: también en la web con el «ratito de juego»; con los anuncios apagados en la app, no).
 import asyncio, os, json
 from playwright.async_api import async_playwright
 REAL=open('threerepo/build/three.min.js').read()
@@ -29,8 +29,8 @@ async def m():
     # Contacto: 10 swings al centro
     c=json.loads(await ev("""(()=>{ const o={hits:0}; for(let i=0;i<10;i++){ __run(10,()=>BBG.st==='pitch'); const q=BBG.pitch; if(!q) break; q.tx=0; q.ty=.8; __run(3,()=>BBG.t>=q.t0+q.T*.5); q.t0=BBG.t+BB_CONTACT*BB_SW-q.T; BBG.cur={x:0,y:.8}; bbSwing();
         __run(10,()=>BBG.st==='none' || (BBG.tr && BBG.tr.end)); if(BBG.tr.end) break; }
-      __run(4,()=>BBG.tr.end); o.i=BBG.tr.i; o.ok=BBG.tr.ok; o.res=!ui('bbTr').hidden; o.txt=ui('bbTrR').textContent; o.v=BBST.s.contacto; o.ad=ui('bbTrAd').hidden; o.run=BBG.onBase; return JSON.stringify(o); })()"""))
-    ok(c['i']==10 and c['ok']>=8 and c['res'] and c['v']>=52 and c['ad'] and c['run']==0, 'Contacto: 10 lanzamientos, cuenta cada hit bueno; al final sube y se ve el resultado (sin anuncios no sale el botón del video)', c)
+      __run(4,()=>BBG.tr.end); o.i=BBG.tr.i; o.ok=BBG.tr.ok; o.res=!ui('bbTr').hidden; o.txt=ui('bbTrR').textContent; o.v=BBST.s.contacto; o.ad=ui('bbTrAd').hidden===!ADS.ok(); o.adsOk=ADS.ok(); o.run=BBG.onBase; return JSON.stringify(o); })()"""))
+    ok(c['i']==10 and c['ok']>=8 and c['res'] and c['v']>=52 and c['ad'] and c['run']==0, 'Contacto: 10 lanzamientos, cuenta cada hit bueno; al final sube y se ve el resultado (el botón del video sale como los demás ▶: en la web con el «ratito de juego»)', c)
     # Vista: no batear nunca: bien solo las bolas
     v=json.loads(await ev("""(()=>{ const o={balls:0}; ui('bbTrX').click(); state='play'; bbTrStart('vista'); for(let i=0;i<10;i++){ __run(10,()=>BBG.st==='pitch'); if(BBG.tr.zone===false) o.balls++; __run(10,()=>BBG.st==='none' || BBG.tr.end); if(BBG.tr.end) break; }
       __run(4,()=>BBG.tr.end); o.i=BBG.tr.i; o.ok=BBG.tr.ok; return JSON.stringify(o); })()"""))
