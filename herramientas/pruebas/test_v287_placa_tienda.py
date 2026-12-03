@@ -1,0 +1,51 @@
+# v287: la tienda de la placa (Personalizar → Placa): marcos, tipos de letra, color de la franja y stickers; se compran y se ponen; los demás los ven;
+# «📸 Tomar foto»: escoges el ángulo de tu foto (girar, subir/bajar, acercar) y los demás ven tu foto con ese ángulo.
+import asyncio, os, json
+from playwright.async_api import async_playwright
+REAL=open('threerepo/build/three.min.js').read()
+html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+open(os.environ.get('JUEGO','/home/claude/mundo-peluche.html')).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
+RES=[]
+def ok(c,t,x=''):
+  RES.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t, x, flush=True)
+async def m():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":960,"height":440}, locale='es-MX'); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    await pg.add_init_script("localStorage.clear(); localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
+    async def route(r):
+      if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
+      elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
+      else: await r.abort()
+    await pg.route("https://**/*", route); await pg.goto("https://test.local/"); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(800)
+    ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
+    await ev("startGame(); 1"); await pg.wait_for_timeout(1500)
+    await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } }; return 1; })()""")
+    W=lambda ms: pg.wait_for_timeout(ms)
+    a=json.loads(await ev("""(()=>{ const o={}, L=SHOP.filter(it=>it.cat==='placa'); o.n=L.length; o.kinds=['fr','ft','st','sk'].map(k=>L.filter(it=>it.pl.k===k).length); o.free=L.filter(it=>it.free).map(it=>it.id);
+      o.p=[SHOP_BY['pl_fr_rojo'].price, SHOP_BY['pl_fr_arcoiris'].price, SHOP_BY['pl_sk_estrella'].price, SHOP_BY['pl_ft_brillos'].price]; o.cat=!!SHOP_CATS.find(c=>c.id==='placa');
+      o.th=L.every(it=>/^data:image/.test(plThumb(it.pl.k,it.pl.v))); o.pres=plPres(); return JSON.stringify(o); })()"""))
+    ok(a['cat'] and a['n']==33 and a['kinds']==[12,6,7,8] and len(a['free'])==4 and a['p']==[100,600,50,500] and a['th'] and a.get('pres') is None,
+       'Personalizar tiene la sección «Placa»: 12 marcos, 6 letras, 7 franjas y 8 stickers (precios de 50 a 600; los de siempre gratis)', a)
+    await ev("profile.name='Roger'; coins=5000; openShop(); shopCat='placa'; renderShop(); 1"); await W(600)
+    b2=json.loads(await ev("""(()=>{ const o={}; o.row=!ui('shopPlRow').hidden; o.img=/^data:image/.test(ui('shopPlImg').src);
+      shopPick(SHOP_BY['pl_fr_dorado']); o.tryOnly=!wardrobe.placa.fr && plStyle(shopTry).fr==='dorado'; ui('shopBuyBtn').click(); o.fr=wardrobe.placa.fr; o.coins=coins;
+      shopPick(SHOP_BY['pl_sk_corazon']); ui('shopBuyBtn').click(); shopPick(SHOP_BY['pl_st_negra']); ui('shopBuyBtn').click(); shopPick(SHOP_BY['pl_st_crema']); o.st=wardrobe.placa.st;
+      o.saved=JSON.parse(localStorage.getItem('mundoPelucheRopa')).placa; o.own=wardrobe.own.filter(x=>/^pl_/.test(x)); o.pres=plPres(); o.on=shopCards.find(c=>c.it.id==='pl_fr_dorado').b.className.includes(' on'); return JSON.stringify(o); })()"""))
+    ok(b2['row'] and b2['img'] and b2['tryOnly'] and b2['fr']=='dorado' and b2['coins']==5000-300 and len(b2['own'])==3 and b2['st']=='crema' and b2['saved']['fr']=='dorado' and b2['saved']['sk']=='corazon' and b2['on'],
+       'te pruebas un marco (vista previa arriba), lo compras y queda puesto; se guarda; puedes regresar a lo gratis', b2)
+    ok(b2['pres']==[8,0,0,2], 'tus amigos lo ven: tu placa viaja como 4 numeritos en tu presencia', b2)
+    await ev("ui('shopPlFoto').click(); 1"); await W(400)
+    c=json.loads(await ev("""(()=>{ const o={}; o.open=!ui('plFoto').hidden; o.img0=ui('plFotoImg').src.length; const V=ui('plFotoV'), r=V.getBoundingClientRect(), ev=(t,x,y)=>V.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:1,bubbles:true}));
+      ev('pointerdown',r.x+50,r.y+50); ev('pointermove',r.x+130,r.y+80); ev('pointerup',r.x+130,r.y+80); ui('plFotoZ').value='65'; ui('plFotoZ').dispatchEvent(new Event('input'));
+      o.ang=PLF.ang; window.__u0=PLATE.me.url; return JSON.stringify(o); })()"""))
+    await W(500)
+    c.update(json.loads(await ev("""(()=>{ const o={}; o.img1=ui('plFotoImg').src.length; ui('plFotoOk').click(); o.closed=ui('plFoto').hidden; o.foto=wardrobe.foto; o.newUrl=PLATE.me.url!==__u0;
+      o.saved=JSON.parse(localStorage.getItem('mundoPelucheRopa')).foto; return JSON.stringify(o); })()""")))
+    ok(c['open'] and c['img0']>100 and c['ang']['y']>1.3 and abs(c['ang']['z']-.35)<.01 and c['closed'] and c['foto'] and c['newUrl'] and c['saved'] and abs(c['saved']['z']-.35)<.01,
+       '«📸 Tomar foto»: arrastras para girar, la barrita acerca y «Usar esta foto» la guarda para tu placa', c)
+    d=json.loads(await ev("""(()=>{ const o={}; closeShop&&closeShop(); state='play'; const r=makeRemote(2,'Ana'); r.uid='x1'; r.pos.copy(player.pos); r.pos.x+=2; r.target.copy(r.pos); mp.remotes.set('x1',r);
+      plParse(r,{pz:[11,5,6,7], pf:[-120,30,40]}); o.st=r.plS; o.pf=r.pf; o.me=[Math.round(wardrobe.foto.y*100),Math.round(wardrobe.foto.p*100),Math.round(wardrobe.foto.z*100)];
+      let shot=null; const P0=plushPhoto; plushPhoto=(obj,ang)=>{ if(obj===r.obj) shot=ang; return P0(obj,ang); }; __run(1); plushPhoto=P0; o.shot=shot; mp.remotes.delete('x1'); scene.remove(r.obj); return JSON.stringify(o); })()"""))
+    ok(d['st']=={'fr':'arcoiris','ft':'brillos','st':'negra','sk':'corona'} and d['pf']['y']==-1.2 and d['shot'] and d['shot']['z']==.4, 'la placa de tus amigos sale con su marco, su letra, su franja, su sticker y su foto con el ángulo que escogieron', d)
+    ok(not errs, 'sin errores', errs[:3])
+    print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
+asyncio.run(m())
