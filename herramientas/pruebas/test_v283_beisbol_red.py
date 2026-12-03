@@ -2,6 +2,7 @@
 # (escoge equipo y posición; los lugares de otros no se pueden), antes de cada turno lanzador contra bateador sale «Listo» con
 # «Esperando al bateador/lanzador…», el lanzamiento de Ana llega a Beto y su batazo llega a Ana, Beto en el campo agarra y tira,
 # «Adelantar» no se puede si alguien juega, si Beto se va su lugar vuelve a la CPU, y si Ana se va Beto toma el partido.
+# (v286: la alineación ahora se arma sola con las estadísticas; aquí se usa la de siempre, BBM_ORDER, para que los turnos caigan igual)
 import asyncio, re, sys, json, os
 exec(open('test_book_mp.py').read().split('async def m():')[0])
 page_html=page_html.replace("function wiMapDraw(g){","window.__G=s=>eval(s); function wiMapDraw(g){",1)
@@ -32,7 +33,7 @@ async def m():
     await corre(1.2)
     # 1) Ana empieza en la sala (es la que lleva la cuenta)
     a0=J(await G(A,"(()=>{ const a=bbActions(); return a&&a[0].label; })()"))
-    await G(A,"(()=>{ bbmOvOpen(); BBM.pick={t:0,d:1,n:3,r:'LI'}; bbmOvRender(); const t=ui('bbTitle').textContent; ui('bbGo').click(); state='play'; return t; })()")
+    await G(A,"(()=>{ bbmOvOpen(); BBM.pick={t:0,d:1,n:3,r:'LI'}; bbmOvRender(); const t=ui('bbTitle').textContent; ui('bbGo').click(); BBM.teams.forEach(T=>T.order=BBM_ORDER.slice()); state='play'; return t; })()")
     await corre(1.5)
     r=J(await G(A,"({net:BBM.net, lead:BBN.lead, on:BBM.on, bytes:mp.presBytes, ents:BBG.ents.length})"))
     ok(a0=='⚾ Empezar partido' and r['net'] and r['lead'] and r['on'] and r['bytes']<3400, 'en la sala, la placa dice «Empezar partido» y Ana lleva la cuenta del partido (presencia %s bytes)'%r['bytes'], [a0,r])

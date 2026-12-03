@@ -39287,6 +39287,11 @@ function bbPose(t,dt){ if(!BBG.mode || !BBS.ready) return; const o=plush, m=BBG.
 // ======================================================================================
 const BBM_ROLES=['1B','2B','3B','CC','R','JD','JC','JI','BD','LI','LR1','LR2','LR3','LC'];
 const BBM_ORDER=['CC','2B','JC','1B','BD','3B','JD','R','JI'];
+// v286: la alineación de cada equipo se arma sola con las estadísticas: 4º bat el de más poder; 1º a 3º los tres más rápidos de los demás; 5º a 9º por poder
+function bbmLineup(T){ const st=r=>bbmStats(T.pl[r]), L=BBM_ORDER.slice(), by=(k)=>(a,b)=>(st(b)[k]-st(a)[k]) || (BBM_ORDER.indexOf(a)-BBM_ORDER.indexOf(b));
+  const cleanup=L.slice().sort(by('poder'))[0], rest=L.filter(r=>r!==cleanup), top=rest.slice().sort(by('velocidad')).slice(0,3), low=rest.filter(r=>!top.includes(r)).sort(by('poder'));
+  return [...top, cleanup, ...low]; }
+const bbmOrder=t=>(BBM.teams && BBM.teams[t] && BBM.teams[t].order) || BBM_ORDER;
 const BBM_DEF={'1B':[19,-21], '2B':[8,-31], 'CC':[-8,-31], '3B':[-19,-21], 'JI':[-36,-62], 'JC':[0,-76], 'JD':[36,-62], 'R':[0,1.3]};
 const BBM_NAME={'1B':'Primera base','2B':'Segunda base','3B':'Tercera base','CC':'Campocorto','R':'Receptor','JD':'Jardinero derecho','JC':'Jardinero central','JI':'Jardinero izquierdo','BD':'Bateador designado','LI':'Lanzador inicialista','LR1':'Relevista','LR2':'Relevista','LR3':'Relevista','LC':'Cerrador'};
 const BBM_TEAM=[{n:'Rojos', col:'#ff6b6b'},{n:'Azules', col:'#5aa0ff'}];
@@ -39303,7 +39308,7 @@ function bbmNewStats(){ return {ab:0,h:0,hr:0,rbi:0,k:0,bb:0,r:0, po:0,pk:0,pr:0
 function bbmStart(o){ if(!BBS.ready) return; bbPracEnd(true); bbmClear(); const N=[3,6,9].includes(o.N)?o.N:9;
   Object.assign(BBM,{on:true, N, inn:1, top:true, outs:0, b:0, s:0, diff:[0,1,2].includes(o.d)?o.d:1, runners:[], fast:false, chaser:null, play:null, pit:null, log:[], intro:true, sum:false, coins:0, opts:{team:o.team, d:o.d, N, role:o.role}, net:!!o.net, pn:0, ln:0, sy:null, syN:0, rd:null, rdN:0, remPitch:null, remSwing:null, callWait:0, pbp:'', pbpT:0, pbpPlay:false, pbpBase:'', hints:{}, chip:null, carDone:false, duelK:''});
   bbmStatClose(false); BBM.teams=[0,1].map(t=>({t, runs:0, hits:0, bat:0, line:[], pl:Object.fromEntries(BBM_ROLES.map(r=>[r,{role:r, t, human:false, st:bbmNewStats(), ent:null}]))}));
-  BBM.me={team:o.team===1?1:0, role:BBM_ROLES.includes(o.role)?o.role:'CC'}; Object.assign(bbmPl(BBM.me.team,BBM.me.role),{human:true, me:true, u:myUid}); if(BBM.net) bbnLeadStart();
+  BBM.me={team:o.team===1?1:0, role:BBM_ROLES.includes(o.role)?o.role:'CC'}; Object.assign(bbmPl(BBM.me.team,BBM.me.role),{human:true, me:true, u:myUid}); for(const T of BBM.teams) T.order=bbmLineup(T); if(BBM.net) bbnLeadStart();
   BBG.bunt=false; BBG.mode='match'; BBG.st='none'; BBG.ball.visible=false; BBG.count={b:0,s:0}; BBG.t=0; BBG.swingT=-9; BBG.throwT=-9; BBG.endT=-9; BBG.hitAt=null; BBG.charge=null; BBG.myThrow=null; BBG.holder=null;
   BB_FX.score=[0,0]; BB_FX.inn=1; BB_FX.top=true; BB_FX.outs=0; BB_FX.balls=0; BB_FX.strikes=0; bbBoard();
   bbShowUI(true); bbmHalfStart(); try{ scanActions(); }catch(e){} }
@@ -39333,7 +39338,7 @@ function bbmHalfStart(){ for(const T of BBM.teams) for(const r of BBM_ROLES) bbm
 // dónde te pones tú (según te toque)
 function bbmJobOf(team,role){ const F=bbmFldT(); if(!BBM.on || !BBM.teams) return 'none';
   if(team===F){ if(BBM_DEF[role]) return role==='R'?'catch':'field'; if(role===BBM.pit) return 'pitch'; return 'idle'; }
-  const pl=bbmPl(team,role); if(BBM.runners.some(r=>r.pl===pl)) return 'run'; const T=BBM.teams[team]; if(BBM_ORDER[T.bat%9]===role && (BBM.ph==='pa'||BBM.ph==='pitch')) return 'bat'; return 'idle'; }
+  const pl=bbmPl(team,role); if(BBM.runners.some(r=>r.pl===pl)) return 'run'; const T=BBM.teams[team]; if(bbmOrder(team)[T.bat%9]===role && (BBM.ph==='pa'||BBM.ph==='pitch')) return 'bat'; return 'idle'; }
 function bbmMyJob(){ return BBM.on && BBM.me ? bbmJobOf(BBM.me.team,BBM.me.role) : 'none'; }
 // las personas del partido (tú y los de otros teléfonos)
 function bbmHumans(){ const out=[]; if(!BBM.teams) return out; for(const T of BBM.teams) for(const r of BBM_ROLES){ const pl=T.pl[r]; if(pl.human) out.push(pl); } return out; }
@@ -39347,7 +39352,7 @@ function bbmPlaceMe(force){ const me=BBM.me, job=bbmMyJob(); BBG.lock=false; let
   else return;
   bbPlace(xz[0],xz[1],f); if(job==='bat') yaw=.45; else if(job==='pitch') yaw=Math.PI+.3; else if(job==='catch') yaw=Math.PI; else if(job==='field') yaw=Math.atan2(xz[0],xz[1]); }
 // ---- turno al bat ----
-function bbmBatter(){ const T=BBM.teams[bbmBatT()]; return T.pl[BBM_ORDER[T.bat%9]]; }
+function bbmBatter(){ const T=BBM.teams[bbmBatT()]; return T.pl[bbmOrder(T.t)[T.bat%9]]; }
 function bbmPAStart(){ BBM.b=0; BBM.s=0; BB_FX.balls=0; BB_FX.strikes=0; BB_FX.outs=BBM.outs; bbBoard(); BBG.st='none'; BBG.ball.visible=false; BBG.holder=null; BBG.pitch=null; BBG.hitAt=null;
   BBM.chaser=null; BBM.play=null; const B=bbmBatter(); if(!B.human){ const bs=bbmBs(B), e=bbmEntOf(B,'bat',.95*bs,.1,-Math.PI/2*bs); } BBM.bat=B;
   // los del campo regresan a su lugar
@@ -39808,7 +39813,7 @@ function bbmOvRender(){ const P=BBM.pick, jm=BBM.joinM, N=jm?([3,6,9].includes(j
     if(jm){ bbnJoin(jm,p.t,p.r); try{ scanActions(); }catch(e){} return; } bbmStart({team:p.t, d:p.d, N:p.n, role:p.r, net:!!mp.room}); }; })();
 
 // ---- presentación, renglón de carreras por entrada y la ventana de estadísticas ----
-function bbmIntroTxt(){ const r=BBM.me.role, n=BBM_ORDER.indexOf(r), en=I18N.lang==='en';
+function bbmIntroTxt(){ const r=BBM.me.role, n=bbmOrder(BBM.me.team).indexOf(r), en=I18N.lang==='en';
   if(n>=0) return I18N.t('Tú')+': '+I18N.t(BBM_NAME[r])+' · '+(en?'batting '+(n+1)+(['st','nd','rd'][n]||'th'):'bateas '+(n+1)+'º');
   const pt=bbmPitchTxt(r,BBM.N); return I18N.t('Tú')+': '+I18N.t(BBM_NAME[r])+' · '+(en?'you pitch: inning '+pt.replace(/ª/g,''):pt.includes('–')?'lanzas de la '+pt.replace('–',' a la ')+' entrada':'lanzas en la '+pt+' entrada'); }
 function bbmLineSync(){ if(!BBM.teams) return; const T=BBM.teams[bbmBatT()]; let prev=0; for(let i=0;i<BBM.inn-1;i++) prev+=T.line[i]||0; T.line[BBM.inn-1]=T.runs-prev; }
@@ -39834,7 +39839,7 @@ function bbmStatRender(){ if(!BBM.teams) return; bbmLineSync(); const A=BBM_AB[I
   const T=BBM.teams[BBM.stT]; cpuSeg('bbStTeam',BBM.stT);
   // v286: la media de cada uno (toca un renglón para ver su tarjeta)
   let b='<table class="bb-tab"><tr><th>#</th><th>'+A.P+'</th><th>⭐</th><th>'+A.VB+'</th><th>'+A.H+'</th><th>'+A.HR+'</th><th>'+A.CI+'</th><th>'+A.C+'</th><th>'+A.K+'</th><th>'+A.BB+'</th></tr>';
-  BBM_ORDER.forEach((r,i)=>{ const st=T.pl[r].st; b+='<tr class="pk'+(T.pl[r].me?' me':'')+'" data-r="'+r+'"><td>'+(i+1)+'</td><td>'+r+bbnWho(T.pl[r])+'</td><td>'+bbmOvr(bbmStats(T.pl[r]),false)+'</td><td>'+st.ab+'</td><td>'+st.h+'</td><td>'+st.hr+'</td><td>'+st.rbi+'</td><td>'+st.r+'</td><td>'+st.k+'</td><td>'+st.bb+'</td></tr>'; });
+  bbmOrder(T.t).forEach((r,i)=>{ const st=T.pl[r].st; b+='<tr class="pk'+(T.pl[r].me?' me':'')+'" data-r="'+r+'"><td>'+(i+1)+'</td><td>'+r+bbnWho(T.pl[r])+'</td><td>'+bbmOvr(bbmStats(T.pl[r]),false)+'</td><td>'+st.ab+'</td><td>'+st.h+'</td><td>'+st.hr+'</td><td>'+st.rbi+'</td><td>'+st.r+'</td><td>'+st.k+'</td><td>'+st.bb+'</td></tr>'; });
   b+='</table><table class="bb-tab"><tr><th>'+A.P+'</th><th>⭐</th><th>'+I18N.t('Entradas')+'</th><th>'+A.L+'</th><th>'+A.K+'</th><th>'+A.O+'</th><th>'+A.CE+'</th></tr>';
   for(const r of ['LI','LR1','LR2','LR3','LC']){ const pt=bbmPitchTxt(r,BBM.N); if(!pt) continue; const pl=T.pl[r], st=pl.st; b+='<tr class="pk'+(pl.me?' me':'')+'" data-r="'+r+'"><td>'+bbmRoleTxt(r)+bbnWho(pl)+'</td><td>'+bbmOvr(bbmStats(pl),true)+'</td><td>'+bbmPT(pt)+'</td><td>'+st.np+'</td><td>'+st.pk+'</td><td>'+st.po+'</td><td>'+st.pr+'</td></tr>'; }
   ui('bbStBox').innerHTML=b+'</table>'; { const c=ui('bbStCard'), r=BBM.stCard; if(c){ c.hidden=!r; if(r) bbmCardFill(c.firstChild||c.appendChild(document.createElement('div')),T.pl[r],bbmIsPit(r)); } }
@@ -39885,7 +39890,7 @@ function bbnPack(){ const S=BBS, q=v=>Math.round(v*100), d=v=>Math.round(v*10), 
     bl:[q(P.x-S.x),q(P.y-S.h),q(P.z-S.z),d(V.x),d(V.y),d(V.z),Math.max(0,BBN_ST.indexOf(BBG.st)),BBG.ball.visible?1:0,BBG.landed?1:0],
     ho:!h?'':h==='me'?'u:'+myUid:h.rem?'u:'+h.rem:(h.pl?'e:'+(h.pl.t*14+RI(h.pl.role)):''),
     pn:BBM.pn, pp:BBM.pp||0, ln:BBM.ln, lp:BBM.lp||0, rd:BBM.rd?[BBM.rd.n,BBM.rd.b?1:0,BBM.rd.p?1:0]:0, sy:BBM.sy||0,
-    st:bbnStats(), li:BBM.teams.map(T=>T.line.slice(0,12).map(v=>v|0)), hi:BBM.teams.map(T=>T.hits) }; }
+    st:bbnStats(), or:BBM.teams.map(T=>bbmOrder(T.t).map(r=>BBM_ROLES.indexOf(r))), li:BBM.teams.map(T=>T.line.slice(0,12).map(v=>v|0)), hi:BBM.teams.map(T=>T.hits) }; }
 function bbnParse(r,pr){ const m=pr.bbm, p=pr.bbp;
   try{ bbfParse(r,pr); }catch(e){ r.bbf=null; }
   r.bbm=(m && typeof m==='object' && typeof m.g==='string' && m.g.length<16 && typeof m.lu==='string' && Array.isArray(m.hu) && m.hu.length<=28 && Array.isArray(m.e) && m.e.length<=32 && Array.isArray(m.ru) && m.ru.length<=4
@@ -39922,7 +39927,7 @@ function bbnApply(m){ const S=BBS, now=performance.now(); if(!BBM.on) return;
   if(!me){ bbmEnd(true); flashNote('Saliste del partido'); return; }
   BBM.me=me;
   // números
-  bbnStatsApply(m.st); if(Array.isArray(m.li)) m.li.forEach((L,t)=>{ if(Array.isArray(L) && BBM.teams[t]) BBM.teams[t].line=L.slice(0,12).map(v=>v|0); }); if(Array.isArray(m.hi)) m.hi.forEach((h,t)=>{ if(BBM.teams[t]) BBM.teams[t].hits=h|0; });
+  bbnStatsApply(m.st); if(Array.isArray(m.or)) m.or.forEach((L,t)=>{ if(BBM.teams[t] && Array.isArray(L) && L.length===9){ const o=L.map(i=>BBM_ROLES[i]); if(o.every(r=>BBM_ORDER.includes(r)) && new Set(o).size===9) BBM.teams[t].order=o; } }); if(Array.isArray(m.li)) m.li.forEach((L,t)=>{ if(Array.isArray(L) && BBM.teams[t]) BBM.teams[t].line=L.slice(0,12).map(v=>v|0); }); if(Array.isArray(m.hi)) m.hi.forEach((h,t)=>{ if(BBM.teams[t]) BBM.teams[t].hits=h|0; });
   BB_FX.score=m.sc.slice(0,2).map(v=>v|0); BBM.teams.forEach((T,t)=>T.runs=BB_FX.score[t]); BB_FX.inn=BBM.inn; BB_FX.top=BBM.top; BB_FX.outs=BBM.outs; BB_FX.balls=BBM.b; BB_FX.strikes=BBM.s; bbBoard();
   bbnEntsApply(m.e);
   // corredores

@@ -1,5 +1,6 @@
 # v286 (ronda B): el toque de bola (práctica y partido; tú, tus amigos y la CPU) y robar base (tú con «Robar», la CPU a veces;
 # el catcher tira a la base: out o safe).
+# (v286: la alineación ahora se arma sola con las estadísticas; aquí se usa la de siempre, BBM_ORDER, para que los turnos caigan igual)
 import asyncio, os, json
 from playwright.async_api import async_playwright
 REAL=open('threerepo/build/three.min.js').read()
@@ -31,13 +32,13 @@ async def m():
     ok(a['b0']=='Toque' and a['b1']=='Quitar toque' and a['on'] and a['fly'] and a['sp']<11 and a['vy']<1 and a['off'] and a['miss']=='¡Falló el toque!' and a['s']==1,
        'práctica: «Toque» pone el bate quieto y la pelota sale rodando suave; si falla, cuenta strike', a)
     # 2) partido: tu toque pone la pelota en juego
-    b2=json.loads(await ev("""(()=>{ const S=BBS, out={}; player.pos.set(S.x,S.h+.3,S.z+9); __run(.3); bbmStart({team:1, d:1, N:3, role:'CC'}); __run(30,()=>{ state='play'; return bbmMyJob()==='bat' && BBM.ph==='pitch'; });
+    b2=json.loads(await ev("""(()=>{ const S=BBS, out={}; player.pos.set(S.x,S.h+.3,S.z+9); __run(.3); bbmStart({team:1, d:1, N:3, role:'CC'}); BBM.teams.forEach(T=>T.order=BBM_ORDER.slice()); __run(30,()=>{ state='play'; return bbmMyJob()==='bat' && BBM.ph==='pitch'; });
       bbLabels(true); out.lab=ui('bbB').hidden?'':ui('bbB').textContent; bbBtn('B',true); bbBtn('B',false); out.ps=bbnMyPose(); const R0=Math.random;
       __run(8,()=>{ state='play'; if(BBG.st==='pitch' && BBG.pitch){ BBG.pitch.tx=0; BBG.pitch.ty=.8; Math.random=()=>.3; } return BBM.ph==='play'; }); Math.random=R0;
       out.ph=BBM.ph; out.sp=+Math.hypot(BBG.V.x,BBG.V.z).toFixed(1); bbmEnd(true); state='play'; return JSON.stringify(out); })()"""))
     ok(b2['lab']=='Toque' and b2['ps'][0]==7 and b2['ph']=='play' and b2['sp']<11, 'partido: con «Toque» la pelota queda en juego rodando (tus amigos te ven con el bate acostado)', b2)
     # 3) partido: robar 2ª (safe) y luego 3ª (out)
-    c=json.loads(await ev("""(()=>{ const S=BBS, out={}; player.pos.set(S.x,S.h+.3,S.z+9); __run(.3); bbmStart({team:1, d:1, N:3, role:'CC'}); __run(30,()=>{ state='play'; return bbmMyJob()==='bat' && BBM.ph==='pitch'; });
+    c=json.loads(await ev("""(()=>{ const S=BBS, out={}; player.pos.set(S.x,S.h+.3,S.z+9); __run(.3); bbmStart({team:1, d:1, N:3, role:'CC'}); BBM.teams.forEach(T=>T.order=BBM_ORDER.slice()); __run(30,()=>{ state='play'; return bbmMyJob()==='bat' && BBM.ph==='pitch'; });
       const BD0=bbmBatDecide, ST0=bbmStealThrow, R0=Math.random; bbmBatDecide=function(){};
       for(let i=0;i<4;i++) bbmCount('b'); __run(12,()=>{ state='play'; return BBM.ph==='pitch' && bbmMyJob()==='run'; });
       bbLabels(true); out.lab=ui('bbT').hidden?'':ui('bbT').textContent; const r=BBM.runners.find(q=>q.pl.me); out.base0=r&&r.base;
@@ -51,7 +52,7 @@ async def m():
     ok(c['lab']=='Robar' and c['base0']==1 and c['req'] and c['lab2']=='Robando…' and c['base1']==2 and c['inList'] and c['outs1']==0, 'robar: en 1ª sale «Robar»; corres al lanzar y llegas safe a 2ª', c)
     ok(c['gone'] and c['outs2']==1, 'robar 3ª: el catcher tira y te agarran (out)', c)
     # 4) la CPU: a veces roba y a veces toca
-    d=json.loads(await ev("""(()=>{ const S=BBS, out={}; player.pos.set(S.x,S.h+.3,S.z+9); __run(.3); bbmStart({team:0, d:1, N:3, role:'CC'}); __run(30,()=>{ state='play'; return BBM.ph==='pitch' && !!BBM.bat && !bbmBatter().human; });
+    d=json.loads(await ev("""(()=>{ const S=BBS, out={}; player.pos.set(S.x,S.h+.3,S.z+9); __run(.3); bbmStart({team:0, d:1, N:3, role:'CC'}); BBM.teams.forEach(T=>T.order=BBM_ORDER.slice()); __run(30,()=>{ state='play'; return BBM.ph==='pitch' && !!BBM.bat && !bbmBatter().human; });
       const C=bbmPl(bbmBatT(),'JD'); const r=bbmRunnerFor(C,1); BBM.runners.push(r); const R0=Math.random; Math.random=()=>.05;
       __run(4,()=>{ state='play'; return BBG.st==='pitch'; }); __run(.1,()=>{ state='play'; }); Math.random=R0; out.steal=!!r.steal && r.moving; out.bunt=!!(BBG.pitch && (BBG.pitch.bunt || (BBG.pitch.cpu && BBG.pitch.cpu.miss))); out.pose=BBM.bat.ent && BBM.bat.ent.pose;
       bbmEnd(true); state='play'; return JSON.stringify(out); })()"""))
