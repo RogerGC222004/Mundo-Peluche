@@ -31,9 +31,9 @@ async def m():
     ok(r['pase']['maxY']<.6 and r['pase']['x']>5 and r['largo']['maxY']>1.5 and r['largo']['x']>r['pase']['x'], 'el pase va por el piso y el pase largo va por el aire y más lejos %s'%r)
     r=json.loads(await ev("""(()=>{ const S=STAD; player.pos.set(S.x,S.h+.08,S.z); player.facing=Math.PI/2; FB.own=false; FB.cd=0; FB.hcd=0; FB.p.set(S.x-2,S.h+2.5,S.z); FB.v.set(5,1,0); let hit=false; __run(1,i=>{ if(FB.hcd>0) hit=true; });
       FB.own=false; player.pos.set(S.x,S.h+.08,S.z+20); FB.p.set(S.x+40,S.h+1,S.z+FB.GW); FB.v.set(20,0,0); FB.cd=1; for(const q of FB.keepers){ q.miss=99; q.cool=99; } __run(1.2); const poste=FB.v.x<0; for(const q of FB.keepers){ q.miss=0; q.cool=0; }
-      player.pos.set(S.x-5,S.h+.08,S.z); player.facing=Math.PI/2; player.vel.set(0,0,0); FB.own=false; FB.p.set(S.x-2.2,S.h+.08+FB.r,S.z); FB.v.set(0,0,0); FB.cd=0; FB.lbl=''; __run(.05); const lab=ui('fbC').textContent.trim(); FB.cd=5; fbBtn('C',true); fbBtn('C',false); const dive=!!player.dive; FB.cd=0; __run(1);
+      player.pos.set(S.x-5,S.h+.08,S.z); player.facing=Math.PI/2; player.vel.set(0,0,0); FB.own=false; FB.p.set(S.x-2.2,S.h+.08+FB.r,S.z); FB.v.set(0,0,0); FB.cd=0; FB.lbl=''; __run(.05); const lab=ui('fbC').textContent.trim(); FB.cd=5; fbBtn('C',true); fbBtn('C',false); const dive=!!player.fbsl; FB.cd=0; __run(1);
       return JSON.stringify({cabezazo:hit, poste, lab, dive, bx:+(FB.p.x-S.x).toFixed(1)}); })()"""))
-    ok(r['cabezazo'] and r['poste'] and r['lab']=='Barrida' and r['dive'] and r['bx']>-1, 'cabezazo automático, el poste rebota y la barrida le pega al balón %s'%r)
+    ok(r['cabezazo'] and r['poste'] and r['lab']=='Barrida' and r['dive'] and r['bx']>-1, 'cabezazo automático, el poste rebota y la barrida (acostado hacia atrás, los pies primero) le pega al balón %s'%r)
     r=json.loads(await ev("""(()=>{ const S=STAD; player.pos.set(S.x,S.h+.08,S.z+S.OZ+20); __run(.3); return JSON.stringify({act:FB.act, tball:ui('tball').hidden, pie:ui('tbtnsFoot').hidden}); })()"""))
     ok(not r['act'] and r['tball'] and not r['pie'], 'fuera de la cancha vuelven los botones de siempre %s'%r)
     r=json.loads(await ev("""(()=>{ const S=STAD; for(const q of FB.keepers){ q.dive=null; q.cool=0; q.miss=0; } let gol=0, salva=0;

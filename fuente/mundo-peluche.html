@@ -14858,7 +14858,7 @@ const diveLift=a=>.36*Math.sin(a);            // sube el cuerpo para que la panz
 function startDive(){
   if(typeof FREE!=='undefined' && FREE.ride){ freeBubbleExit(); return; }   // v226: «Tirarse» revienta la burbuja
   if(typeof SP!=='undefined' && SP.on){ spaceDive(); return; }
-  if(state!=='play' || player.dive || player.swim || player.car || player.ac || player.pg || player.mg || player.busy) return;
+  if(state!=='play' || player.dive || player.fbsl || player.swim || player.car || player.ac || player.pg || player.mg || player.busy) return;
   const dx=Math.sin(player.facing), dz=Math.cos(player.facing);
   const hs=Math.hypot(player.vel.x,player.vel.z), sp=Math.max(5,hs*1.15);
   player.vel.set(dx*sp,0,dz*sp);
@@ -15356,7 +15356,7 @@ function jump(){ if(player.pg && player.pg.k==='vine'){ jiVineRelease(); return;
   if(player.pg && player.pg.k==='sandb'){ desBoardJump(); return; } if(player.pg && player.pg.k==='camel') return;   // v273   // v142: soltar la liana
   if(player.pg && (player.pg.k==='icsl' || player.pg.k==='dwheel' || player.pg.k==='dcar' || player.pg.k==='veh' || player.pg.k==='vehp' || player.pg.k==='surf' || player.pg.k==='jet')) return;   // v144: en el tobogán y en la rueda no se salta
   if(player.busy) return; if(player.mg || (typeof SP!=='undefined' && SP.on)) return; if(hook.mode>=2){ bowRelease(); return; } if(player.pg && (player.pg.k==='swing'||player.pg.k==='ride'||player.pg.k==='see'||player.pg.k==='fmv')){ stopPlay(); return; } const now=performance.now()/1000, coyote=!player.grounded && player.vy<=1.5 && now-(player.lastGroundT||0)<.25;   // v195: saltar aunque te acabes de salir de la orilla (v270: más tiempo, para teléfonos lentos)
-  if((player.grounded||coyote) && !player.dive && !player.swim && !player.car && !player.ac && !player.pg){ player.vy=trOnMat(player.pos.x,player.pos.z,player.pos.y)?9.5:7.2; player.grounded=false; player.jumpBuf=0; player.lastGroundT=0; audio.jump(); }
+  if((player.grounded||coyote) && !player.dive && !player.fbsl && !player.swim && !player.car && !player.ac && !player.pg){ player.vy=trOnMat(player.pos.x,player.pos.z,player.pos.y)?9.5:7.2; player.grounded=false; player.jumpBuf=0; player.lastGroundT=0; audio.jump(); }
   else if(!player.dive && !player.swim && !player.car && !player.ac && !player.pg) player.jumpBuf=now; }   // v195: si tocaste Saltar un poquito antes de caer, salta al llegar
 
 addEventListener('keydown',e=>{
@@ -16232,7 +16232,7 @@ function sendPresence(force){
     p: [r2(player.pos.x), r2(player.pos.y), r2(player.pos.z)],
     f: r2(Math.atan2(Math.sin(player.facing), Math.cos(player.facing))),
     m: playing ? r2(Math.min(1, player.vel.length()/4.2)) : 0,
-    pub: mp.pub?1:0, gv: GAME_VERSION, a: playing && !player.grounded && !player.swim, w: mp.waveStamp, ge: gestPresence(), hd: tgHeadPresence(), pb: paintPresence(), ...obPresence(), ...fnPresence(), sf: player.sitF?1:undefined, d: r2(player.diveAngle), s: player.swim, h: heldItem()||'',
+    pub: mp.pub?1:0, gv: GAME_VERSION, a: playing && !player.grounded && !player.swim, w: mp.waveStamp, ge: gestPresence(), hd: tgHeadPresence(), pb: paintPresence(), ...obPresence(), ...fnPresence(), sf: player.sitF?1:undefined, fl: player.fbsl?Math.round(player.fbsl.t*10):undefined, d: r2(player.diveAngle), s: player.swim, h: heldItem()||'',
     vc: player.car && player.car.kind!=='exit' ? [player.car.i, player.car.seat] : null,
     dv: iDrive() ? (c=>[c.i, r2(c.x), r2(c.z), Math.round(c.h*1000)/1000, r2(c.v), r2(c.steer), c.braking?1:0])(cars[player.car.i]) : null,
     lt: cars.map(c=>[c.lights?1:0, c.lightT]),
@@ -16322,6 +16322,7 @@ function onPeers({peers}){
     r.rawName=rawName; if(r.name!==name) setLabel(r,name);
     r.target.set(x,y,z);
     r.facing=clampN(pr.f,-4,4,0); r.moving=clampN(pr.m,0,1,0); r.air=pr.a===true; r.swim=pr.s===true;
+    if(Number.isFinite(pr.fl) && pr.fl>=0 && pr.fl<=12){ const t0=performance.now()/1000-pr.fl/10; if(!r.flT || Math.abs(r.flT-t0)>.35) r.flT=t0; }   // v286: su barrida
     const nd=clampN(pr.d,0,DIVE_FLAT,0);
     if(nd>.5 && r.diveTarget<=.5 && !r.swim) audio.flop(.5);
     r.diveTarget=nd; r.held = pr.h==='map' ? 'map' : pr.h==='bow' ? 'bow' : pr.h==='lamp' ? 'lamp' : (typeof pr.h==='string' && pr.h.startsWith('o:')) ? 'o' : null; try{ obParse(r,pr); }catch(e){} try{ fnetParse(r,pr); }catch(e){} parseMine(r,pr); parseBow(r,pr); parseMg(r,pr); parseArena(r,pr); houseParse(r,pr); tblParse(r,pr); parseSpace(r,pr); vehParse(r,pr);
@@ -16414,7 +16415,8 @@ function updateRemotes(dt,t){
     else r.obj.position.set(r.pos.x, r.pos.y+bob+diveLift(r.dive), r.pos.z);
     r.obj.rotation.x=r.dive;
     r.obj.rotation.z=r.obj.userData.av==='k' ? 0 : Math.sin(r.walk)*.08*mv;
-    if(r.bbp || r.bbf || r.bbBat) try{ bbnRemPose(r,t); }catch(e){}   // v283: béisbol con amigos: bat, lanzar o agachado
+    if(r.bbp || r.bbf || r.bbBat) try{ bbnRemPose(r,t); }catch(e){}
+    if(r.flT){ const a=performance.now()/1000-r.flT; if(a<1.15) bbSlidePose(r.obj,r.rotY,a); else r.flT=0; }   // v283: béisbol con amigos: bat, lanzar o agachado
     if(r.obj.userData.gs) gestTick(r.obj,dt,mv,r.swim||r.air||!!r.carAnim);   // v201: gestos de los demás
     plushLod(r.obj);   // v201: menos detalle de lejos
     if(r.obj.userData.tg) tongueTick(r.obj,dt,r.swim||!!r.carAnim);
@@ -37928,7 +37930,10 @@ function fbShoot(k){ const S=STAD, [fx,fz]=fbFace(); let side=Math.sign(fx)||1; 
   const dist=Math.abs(gx-FB.p.x)||1, zRay=FB.p.z+fz/Math.abs(fx)*dist;   // (la palanca a los lados: según la derecha de la cámara)
   let tz=Math.max(S.z-FB.GW+.45,Math.min(S.z+FB.GW-.45,zRay+ax*-Math.sin(yaw)*1.8)), ty=fbGround()+.45+k*.9+Math.max(0,ay)*1.0+(k>.9?2.4:0);
   const dx=gx-FB.p.x, dz=tz-FB.p.z, d=Math.hypot(dx,dz)||1, T=d/sp, vy=(ty-FB.p.y)/T+.5*FB.G*T; fbKick(dx/T,Math.min(vy,14),dz/T); }
-function fbSlide(){ if(player.dive) return; startDive(); if(player.dive){ FB.slideT=.6; fbSound('swish'); } }
+// v286: barrida de verdad: acostado hacia atrás, los pies primero, resbalando por el pasto (antes era «Tirarse» de panza)
+function fbSlide(){ if(player.dive || player.fbsl || player.swim || player.car || player.ac || player.pg || player.mg || player.busy || !player.grounded) return;
+  const dx=Math.sin(player.facing), dz=Math.cos(player.facing), sp=Math.max(6.5,Math.hypot(player.vel.x,player.vel.z)*1.25);
+  player.vel.set(dx*sp,0,dz*sp); player.fbsl={t:0}; FB.slideT=.6; fbSound('swish'); try{ audio.slide(); }catch(e){} }
 function fbRegate(){ FB.dribT=.4; const [fx,fz]=fbFace(), sd=(stick.x||((keys.KeyD?1:0)-(keys.KeyA?1:0))||(Math.random()<.5?-1:1))>0?1:-1, px=-fz*sd, pz=fx*sd;
   player.vel.x+=px*3.2; player.vel.z+=pz*3.2; FB.p.x+=px*.35; FB.p.z+=pz*.35; fbSound('swish'); }
 // ---- botones ----
@@ -42357,7 +42362,8 @@ function update(dt,t){ myLabelUpdate();
     const fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw);
     const dx=fx*f+rx*s, dz=fz*f+rz*s, dl=Math.hypot(dx,dz);
 
-    if(player.swim){
+    if(player.fbsl && !player.swim){ const S=player.fbsl; S.t+=dt; const fr=Math.exp(-dt*(S.t<.45?1.4:5)); player.vel.x*=fr; player.vel.z*=fr; moving=0; if(S.t>1.05 || state!=='play') player.fbsl=null; }
+    else if(player.swim){
       // Nadando: Espacio sube, Q baja; sin tocar nada, el peluche flota hacia la superficie
       const up = keys.Space || touchHold.up, down = keys.KeyQ || touchHold.down;
       const dpk=1+Math.min(2.2, Math.max(0, uwDepth()-8)/45);   // v191: en lo hondo se nada y se baja más rápido (si no, tardarías mucho)
@@ -42562,6 +42568,7 @@ function update(dt,t){ myLabelUpdate();
   plush.rotation.y = state==='menu' ? (shopOpen() ? 0 : Math.sin(t*.4)*.5) : player.facing;
   plush.rotation.x = player.diveAngle;
   plush.rotation.z = player.swim || plush.userData.av==='k' ? 0 : Math.sin(player.walk)*.08*moving;   // v261: el Cubito camina recto
+  if(player.fbsl) bbSlidePose(plush,player.facing,player.fbsl.t);   // v286: la barrida del fútbol
   if(plush.userData.gs) gestTick(plush,dt,moving,shopOpen()?false:gestBlocked());   // v201: gestos (v202: en la tienda es la vista previa)
   obAfterPose(dt);   // v212: tu objeto en la mano (y lo que lanzaste)
   itAfterPose(dt); drTick(dt,t); seaTick(dt,t);   // (v266: el mar)   // v262: lo que traes en la mano y las cosas en el piso
