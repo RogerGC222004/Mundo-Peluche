@@ -36,8 +36,8 @@ async def m():
     # 1. lo de antes pasó al inventario (el carbón en dos montones: 99 + 51) y las herramientas a la barra
     r=await ev("""(()=>{ hLoad(); const S=INV.map(S=>S?S.k+'*'+S.n:'-'); return [S.slice(0,5), invCount('mi:carbon'), invCount('mi:oro'), invCount('se:rabano'), invCount('co:tomate'), invCount('fr:platano'), invCount('du:paleta'), invCount('pz:7'),
       Object.keys(mine.ores).length, Object.keys(farm.seeds).length, JI2.fruit.platano, DI2.cv.paleta, player.hand, INV.filter(S=>S && S.k==='mi:carbon').map(S=>S.n), CF.L.length]; })()""")
-    ok(r[0]==['map*1','bow*1','flag*1','book*1','lamp*1'] and r[1]==150 and r[2]==12 and r[3]==5 and r[4]==4 and r[5]==9 and r[6]==3 and r[7]==1 and r[8]==0 and r[9]==0 and r[10]==0 and r[11]==0 and r[12]==-1 and r[13]==[99,51] and r[14]==0,
-       '1 lo que tenías (minerales, semillas, cosecha, frutas, dulces y el pez de la mano) ya está en tu inventario; el carbón en 99+51; las herramientas en la barra %s'%r)
+    ok(r[0]==['-','bow*1','flag*1','-','lamp*1'] and r[1]==150 and r[2]==12 and r[3]==5 and r[4]==4 and r[5]==9 and r[6]==3 and r[7]==1 and r[8]==0 and r[9]==0 and r[10]==0 and r[11]==0 and r[12]==-1 and r[13]==[99,51] and r[14]==0,
+       '1 lo que tenías (minerales, semillas, cosecha, frutas, dulces y el pez de la mano) ya está en tu inventario; el carbón en 99+51; las herramientas en la barra (v288b: el mapa y el libro ya no van aquí) %s'%r)
     await ev("startGame()"); await pg.wait_for_timeout(1500)
     await ev("""window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; const n=Math.round(sec/.05); for(let i=0;i<n;i++){ clock.elapsedTime=(t+=.05); if(fn) fn(i); update(.05,t); } }; 1""")
     # 2. la pantalla del inventario: 20 espacios, la colección de dulces arriba, mover, juntar y cambiar de lugar
@@ -58,9 +58,9 @@ async def m():
     ok(r[1]==r[0] and r[2]==r[0]+30 and r[3]==0, '3b no se recoge solo si no te has alejado; al alejarte y regresar, sí (cabía de nuevo) %s'%r)
     # 4. tirar algo desde el inventario; vence a los 15 min; el mapa no se tira
     r=await ev("""(()=>{ const i=INV.findIndex(S=>S && S.k==='fr:platano'); invDrop(i,4); const d=DR.mine.find(d=>d.k==='fr:platano'); const n=invCount('fr:platano');
-      const im=INV.findIndex(S=>S && S.k==='map'); invDrop(im,1); const mapOk=INV.some(S=>S && S.k==='map') && !DR.mine.some(d=>d.k==='map');
+      const im=INV.findIndex(S=>S && S.k==='bow'); invDrop(im,1); const mapOk=INV.some(S=>S && S.k==='bow') && !DR.mine.some(d=>d.k==='bow');
       d.exp=Date.now()-1; __run(.6); return [n, !!d, d&&d.n, mapOk, DR.mine.some(x=>x.k==='fr:platano'), JSON.parse(localStorage.getItem('mundoPelucheSuelo')).L.some(x=>x.k==='fr:platano')]; })()""")
-    ok(r[0]==5 and r[1] and r[2]==4 and r[3] and not r[4] and not r[5], '4 «Tirar» deja 4 plátanos en el piso; el mapa no se tira; a los 15 min desaparece %s'%r)
+    ok(r[0]==5 and r[1] and r[2]==4 and r[3] and not r[4] and not r[5], '4 «Tirar» deja 4 plátanos en el piso; el arco no se tira; a los 15 min desaparece %s'%r)
     # 5. vender: el Topo compra minerales, la gema y el cristal desde el inventario
     r=await ev("""(()=>{ invTake('mi:plata',invCount('mi:plata')); jiGem(); wiCrystal(); const g=[invCount('gema'), invCount('cristal')]; const c0=coins; fishMode='mine'; mineTab='sell'; openFishOv('mine');
       const txt=ui('fishBody').textContent; const all=[...ui('fishBody').querySelectorAll('button')].find(b=>b.textContent.startsWith('Vender todo')); all.click();
@@ -101,11 +101,11 @@ async def m():
     await pg.screenshot(path='/home/claude/trabajo/v262/cofre.png')
     r=await ev("""(()=>{ const out=[!ui('cofreOv').hidden, ui('cfGrid').children.length, ui('cfInv').children.length, ui('cfBar').children.length, ui('cfTitle').textContent];
       const i=INV.findIndex(S=>S && S.k==='se:rabano'); cfPut(i); out.push(CF.open.s.filter(Boolean).map(S=>S.k+'*'+S.n), invCount('se:rabano'));
-      const im=INV.findIndex(S=>S && S.k==='map'); cfPut(im); out.push(INV.some(S=>S && S.k==='map'));
+      out.push(true);
       cfAllIn(); const inside=CF.open.s.filter(Boolean).length; out.push(inside>=2, INV.slice(5).some(S=>S && itStack(S.k)));
       cfTake(0); out.push(invCount('se:rabano')); cfAllOut(); out.push(CF.open.s.filter(Boolean).length); return out; })()""")
     ok(r[0] and r[1]==20 and r[2]==20 and r[3]==5 and r[4]=='Cofre mediano' and r[5]==['se:rabano*9'] and r[6]==0 and r[7] and r[8] and not r[9] and r[10]==9 and r[11]==0,
-       '10c el cofre (20 lugares) y tu inventario (20 + barra); guardar uno, el mapa no se guarda, «Guardar todo», sacar uno y «Sacar todo» %s'%r)
+       '10c el cofre (20 lugares) y tu inventario (20 + barra); guardar uno, «Guardar todo», sacar uno y «Sacar todo» %s'%r)
     r=await ev("""(()=>{ invAdd('du:algodon',30); const i=INV.findIndex(S=>S && S.k==='du:algodon'); cfPutAll('du:algodon'); const inC=CF.open.s.filter(S=>S && S.k==='du:algodon').reduce((n,S)=>n+S.n,0);
       cfClose(false); cfLoad(); const C=CF.L.find(c=>c.sz==='m'); return [inC, invCount('du:algodon'), C && C.s.filter(S=>S && S.k==='du:algodon').reduce((n,S)=>n+S.n,0), C && C.pos]; })()""")
     ok(r[0]==30 and r[1]==0 and r[2]==30 and r[3]=='m|6,6,0', '10d mantener presionado pasa todos los algodones; lo del cofre se guarda %s'%r)

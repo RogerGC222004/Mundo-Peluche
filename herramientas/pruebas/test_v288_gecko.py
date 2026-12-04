@@ -18,10 +18,10 @@ async def m():
     await pg.route("https://**/*", route); await pg.goto("https://test.local/", timeout=120000); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(800)
     ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
     await ev("startGame(); 1"); await pg.wait_for_timeout(1500)
-    await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } }; return 1; })()""")
+    await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.EH=id=>{ if(!id){ holding=false; applyHeld(); renderHotbar(); return; } if(!wardrobe.own.includes('es_'+id)) wardrobe.own.push('es_'+id); const k=espKey(id); let i=INV.findIndex(S=>S&&S.k===k); if(i<0){ INV[0]={k,n:1}; i=0; } else if(i>=INV_BAR){ const t=INV[0]; INV[0]=INV[i]; INV[i]=t; i=0; } invChanged(); selectedSlot=i; holding=true; applyHeld(); renderHotbar(); }; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } }; return 1; })()""")
     # 1) la patita en los 4 peluches
     a=json.loads(await ev("""(()=>{ const o={}; wardrobe.own.push('es_gecko'); o.price=SHOP_BY['es_gecko'].price; o.icon=EMI_EMO['🦎'];
-      for(const [k,bd] of [['f',null],['c','av_chibi'],['a','av_amigu'],['k','av_cubo']]){ if(bd) wardrobe.eq.body=bd; else delete wardrobe.eq.body; wardrobe.eq.esp='es_gecko'; applyOutfit(plush,wardrobe.eq);
+      for(const [k,bd] of [['f',null],['c','av_chibi'],['a','av_amigu'],['k','av_cubo']]){ if(bd) wardrobe.eq.body=bd; else delete wardrobe.eq.body; EH('gecko'); applyOutfit(plush,wardrobe.eq);
         const P=plush.userData.espParts; o[k]={n:P.length, toes:P.filter(m=>m.userData.gkSX).length, geo:[...new Set(P.map(m=>m.geometry===espGeo('gkfoot')?'pata':m.geometry===espGeo('kgkfoot')?'kpata':''))].filter(Boolean)}; }
       delete wardrobe.eq.body; applyOutfit(plush,wardrobe.eq); return JSON.stringify(o); })()"""))
     ok(a['price']==400 and a['icon']=='gecko' and all(a[k]['n']==6 and a[k]['toes']==4 for k in 'fcak') and a['f']['geo']==['pata'] and a['k']['geo']==['kpata'],

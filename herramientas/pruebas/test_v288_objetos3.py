@@ -18,8 +18,8 @@ async def m():
     await pg.route("https://**/*", route); await pg.goto("https://test.local/", timeout=120000); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(800)
     ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
     await ev("startGame(); 1"); await pg.wait_for_timeout(1500)
-    await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); petsUpdate(.05,t); } }; wardrobe.own.push('es_pelota','es_chispitas','es_cajita','es_trompeta'); return 1; })()""")
-    put=lambda id_: ev("wardrobe.eq.esp='es_%s'; applyOutfit(plush,wardrobe.eq); player.pos.set(30,terrainH(30,30),30); player.vel.set(0,0,0); player.vy=0; player.grounded=true; player.facing=0; __run(.2); 1"%id_)
+    await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.EH=id=>{ if(!id){ holding=false; applyHeld(); renderHotbar(); return; } if(!wardrobe.own.includes('es_'+id)) wardrobe.own.push('es_'+id); const k=espKey(id); let i=INV.findIndex(S=>S&&S.k===k); if(i<0){ INV[0]={k,n:1}; i=0; } else if(i>=INV_BAR){ const t=INV[0]; INV[0]=INV[i]; INV[i]=t; i=0; } invChanged(); selectedSlot=i; holding=true; applyHeld(); renderHotbar(); }; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); petsUpdate(.05,t); } }; wardrobe.own.push('es_pelota','es_chispitas','es_cajita','es_trompeta'); return 1; })()""")
+    put=lambda id_: ev("EH('%s'); applyOutfit(plush,wardrobe.eq); player.pos.set(30,terrainH(30,30),30); player.vel.set(0,0,0); player.vy=0; player.grounded=true; player.facing=0; __run(.2); 1"%id_)
     # 1) pelota sin mascota: regresa rodando
     await put('pelota')
     a=json.loads(await ev("""(()=>{ const o={}; o.a=espAction().label; espUse(); o.a2=espAction(); let far=0, sts=new Set(); __run(6,()=>{ const B=ESPP.L.find(q=>q.own==='me'); if(B){ sts.add(B.st); far=Math.max(far,Math.hypot(B.x-player.pos.x,B.z-player.pos.z)); } });
@@ -54,11 +54,11 @@ async def m():
       mp.remotes.delete('x1'); scene.remove(r.obj); __run(4); return JSON.stringify(o); })()"""))
     ok(g['ball'] and g['notes']==2 and g['tru'] and g['spk'] and g['old'], 'tus amigos ven tu pelota, escuchan tus notas (solo las nuevas) y ven tu trompetita y tu varita', g)
     # 7) Cubito
-    k=json.loads(await ev("""(()=>{ const o={}; wardrobe.eq.body='av_cubo'; wardrobe.eq.esp='es_chispitas'; applyOutfit(plush,wardrobe.eq); ESP.spk=false; espUse(); __run(.3); const R=plush.userData.espRig; o.star=R.spk.children[1].geometry===espGeo('kstar'); o.fist=plush.userData.cb.hands.some(h=>h.scale.y<.9); espUse();
-      wardrobe.eq.esp='es_trompeta'; applyOutfit(plush,wardrobe.eq); espUse(); __run(.2); o.ktru=plush.userData.espRig.tru.children[0].geometry===espGeo('kbox'); espUse(); delete wardrobe.eq.body; applyOutfit(plush,wardrobe.eq); __run(.2); return JSON.stringify(o); })()"""))
+    k=json.loads(await ev("""(()=>{ const o={}; wardrobe.eq.body='av_cubo'; EH('chispitas'); applyOutfit(plush,wardrobe.eq); ESP.spk=false; espUse(); __run(.3); const R=plush.userData.espRig; o.star=R.spk.children[1].geometry===espGeo('kstar'); o.fist=plush.userData.cb.hands.some(h=>h.scale.y<.9); espUse();
+      EH('trompeta'); applyOutfit(plush,wardrobe.eq); espUse(); __run(.2); o.ktru=plush.userData.espRig.tru.children[0].geometry===espGeo('kbox'); espUse(); delete wardrobe.eq.body; applyOutfit(plush,wardrobe.eq); __run(.2); return JSON.stringify(o); })()"""))
     ok(k['star'] and k['fist'] and k['ktru'], 'con el Cubito: varita con estrella de cubitos y trompetita de cubitos, agarradas con el puño', k)
     # 8) modo libre
-    await ev("wardrobe.eq.esp='es_cajita'; applyOutfit(plush,wardrobe.eq); state='play'; freeEnter(); 1"); await pg.wait_for_timeout(2500)
+    await ev("EH('cajita'); applyOutfit(plush,wardrobe.eq); state='play'; freeEnter(); 1"); await pg.wait_for_timeout(2500)
     h=json.loads(await ev("""(()=>{ const o={}; o.on=FREE.on; o.a=(espAction()||{}).label; espUse(); espPlay(2); o.ns=ESP.ns>0; espUse(); return JSON.stringify(o); })()"""))
     ok(h['on'] and h['a']=='🎵 Sacar cajita musical' and h['ns'], 'en el modo libre también se puede tocar', h)
     l=json.loads(await ev("""(()=>{ I18N.set('en'); const o=['Pelota para tu mascota','Varita de chispitas','Cajita musical','Trompetita','🎾 Lanzar pelota','🎵 Sacar cajita musical'].map(s=>I18N.t(s)); I18N.set('es'); return JSON.stringify(o); })()"""))

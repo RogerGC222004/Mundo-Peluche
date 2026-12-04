@@ -18,7 +18,7 @@ async def m():
     await pg.route("https://**/*", route); await pg.goto("https://test.local/", timeout=120000); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(800)
     ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
     await ev("startGame(); 1"); await pg.wait_for_timeout(1500)
-    await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } }; player.pos.set(30,terrainH(30,30),30); return 1; })()""")
+    await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } }; player.pos.set(30,terrainH(30,30),30); wardrobe.own.push('es_arco','es_linterna'); INV[1]={k:'bow',n:1}; invChanged(); return 1; })()""")
     # la mano: el final del antebrazo (o el centro del puño del Cubito), en el mundo
     hand="""const HW=(o,arm)=>{ arm.updateMatrixWorld(true); return arm.userData.joint.localToWorld(new THREE.Vector3(0,handGripY(o,arm),0)); };"""
     a=json.loads(await ev("""(()=>{ %s const o={}; for(const [k,bd] of [['f',null],['c','av_chibi'],['a','av_amigu'],['k','av_cubo']]){ if(bd) wardrobe.eq.body=bd; else delete wardrobe.eq.body; applyOutfit(plush,wardrobe.eq);

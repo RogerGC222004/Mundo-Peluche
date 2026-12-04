@@ -8,7 +8,7 @@ async def m():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
     ctx=await b.new_context(viewport={"width":844,"height":390}, has_touch=True, is_mobile=True, device_scale_factor=1); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.add_init_script("if(!sessionStorage.getItem('t212')){ sessionStorage.setItem('t212','1'); localStorage.clear(); } localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false})); localStorage.setItem('mundoPelucheEcon124','1');")
+    await pg.add_init_script("if(!sessionStorage.getItem('t212')){ sessionStorage.setItem('t212','1'); localStorage.clear(); localStorage.getItem('mundoPelucheBarra')||localStorage.setItem('mundoPelucheBarra', JSON.stringify({v:1,bar:['map','bow','flag','book','lamp']}));  } localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false})); localStorage.setItem('mundoPelucheEcon124','1');")
     async def route(r):
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
       elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
@@ -40,9 +40,9 @@ async def m():
     # 3. a la barra desde el inventario, y se guarda
     r=await ev("""(()=>{ ui('toMenuBtn').click(); ui('mapList').hidden=true; menuEl.hidden=false; ui('soloBtn').click(); return 1; })()""")
     await pg.wait_for_timeout(2500); await ev("window.requestAnimationFrame=()=>0; __run(.5); 1")
-    r=await ev("""(()=>{ const L=obLoad(); openInv(); const put=(k,j)=>{ const i=INV.findIndex(S=>S && S.k===k); ui('invGrid').children[i-INV_BAR].click(); useSlot(j); }; put('o:'+L[0].id,2); put('o:'+L[1].id,3); put('o:'+L[2].id,4); closeInv();   // (v262: tocas el objeto y luego el espacio de la barra)
+    r=await ev("""(()=>{ const L=obLoad(); openInv(); const put=(k,j)=>{ const i=INV.findIndex(S=>S && S.k===k); if(i<INV_BAR){ const t=INV[j]; INV[j]=INV[i]; INV[i]=t; invChanged(); return; } ui('invGrid').children[i-INV_BAR].click(); useSlot(j); }; put('o:'+L[0].id,2); put('o:'+L[1].id,3); put('o:'+L[2].id,4); closeInv();   // (v262: tocas el objeto y luego el espacio de la barra)
       const saved=JSON.parse(localStorage.getItem('mundoPelucheInv')); return [state, inventory.length, hotbar[2]==='o:'+L[0].id, hotbar[3]==='o:'+L[1].id, hotbar[4]==='o:'+L[2].id, saved.s[2][0]===hotbar[2], ui('hotbar').querySelectorAll('.ob-ic').length]; })()""")
-    ok(r==['play',9,True,True,True,True,3], 'en el inventario (5 + 4 objetos); se ponen en la barra y la barra se guarda %s'%r)
+    ok(r==['play',7,True,True,True,True,3], 'en el inventario (3 herramientas + 4 objetos; v288b: mapa y libro ya no); se ponen en la barra y la barra se guarda %s'%r)
     # 4. en la mano en la isla: lanzar → vuela, rebota y regresa
     r=await ev("""(()=>{ useSlot(2); __run(.2); const H=plush.userData.obH; const lab=(ui('actA')||{}).textContent||document.querySelector('.act')?.textContent||'';
       const a=obActions(); obDo('tira'); __run(.35); const fly=OBH.fly.length, sent=OBH.oa&&OBH.oa[1], hidden=!H.holder.visible; const p0=OBH.fly[0]?OBH.fly[0].p.clone():null;

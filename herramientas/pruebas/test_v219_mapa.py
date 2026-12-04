@@ -19,7 +19,7 @@ async def m():
       await pg.wait_for_function("(()=>{const l=document.getElementById('loader'); return !l || l.hidden || getComputedStyle(l).display==='none';})()", polling=250, timeout=120000)
       return ctx, pg, errs
     MAPJS="""(()=>{ %s window.requestAnimationFrame=()=>0; let t=clock.elapsedTime; for(let i=0;i<10;i++){ clock.elapsedTime=(t+=.05); update(.05,t); }
-      const i=hotbar.indexOf('map'); selectedSlot=i; holding=true; applyHeld(); renderHotbar(); const c=ui('mapCanvas').getBoundingClientRect();
+      VIEW.map=true; applyHeld(); renderHotbar(); const c=ui('mapCanvas').getBoundingClientRect();
       return [Math.round(c.width), Math.round(c.top), Math.round(c.bottom), innerHeight, ui('mapTitle').textContent]; })()"""
     # 1. el mapa de la isla cabe completo (Doogee, Huawei y computadora)
     for (w,h,touch,tag) in [(876,393,True,'Doogee'),(780,360,True,'Huawei'),(1280,720,False,'computadora')]:
@@ -28,7 +28,7 @@ async def m():
       ok(r[0]>=240 and r[1]>=0 and r[2]<=r[3] and r[4]=='Mapa de la isla', 'mapa de la isla en %s (%sx%s): se ve completo (%s px, de %s a %s) %s'%(tag,w,h,r[0],r[1],r[2],r))
       if tag!='Doogee': await ctx.close(); continue
       # 2. «Mis creaciones» se sigue viendo bien
-      r=await ev("(()=>{ selectedSlot=0; holding=false; applyHeld(); ui('toMenuBtn').click(); menuModes(true); ui('mapBtn').click(); const k=document.querySelector('#mapList .map-card').getBoundingClientRect(); const v=!ui('mapList').hidden; ui('mapList').hidden=true; return [v, Math.round(k.width), Math.round(k.bottom)<=innerHeight+1]; })()")
+      r=await ev("(()=>{ closeMap(); selectedSlot=0; holding=false; applyHeld(); ui('toMenuBtn').click(); menuModes(true); ui('mapBtn').click(); const k=document.querySelector('#mapList .map-card').getBoundingClientRect(); const v=!ui('mapList').hidden; ui('mapList').hidden=true; return [v, Math.round(k.width), Math.round(k.bottom)<=innerHeight+1]; })()")
       ok(r[0] and r[1]>=500 and r[2], '«Mis creaciones» se sigue viendo como antes %s'%r)
       # 3. en el Modo libre: tu planicie
       r=await ev(MAPJS%"""(()=>{ freeEnter(); const X=FREE.X,Y=FREE.Y,Z=FREE.Z; for(let i=0;i<30;i++) freeAddStatic({k:'b',a:0,b:i%12},X+10+(i%6)+.5,Y,Z+10+Math.floor(i/6)+.5,0,true); freeAddStatic({k:'b',a:0,b:3},X+10.5,Y+1,Z+10.5,0,true); freeAddStatic({k:'n',a:'alberca',b:0},X-20,Y,Z-20,0,true); player.pos.set(X,Y+.05,Z); })();""")
@@ -44,11 +44,11 @@ async def m():
       r=await ev("""(()=>{ const c=freeAddStatic({k:'v',a:'carrito',b:0},FREE.X-5,FREE.Y,FREE.Z+5,0,true); player.swim=false; player.pos.set(FREE.X-5,FREE.Y+.05,FREE.Z+3.9); pqRide(c,0); let t=clock.elapsedTime; for(let i=0;i<4;i++){ clock.elapsedTime=(t+=.05); update(.05,t); }
         const [sx,sy]=toScreen(...toFree(FREE.X+30,FREE.Z)); freeMapGo(sx,sy); return [player.pg, +(player.pos.x-FREE.X).toFixed(1), Math.abs(c.x-(FREE.X-5))<1]; })()""")
       ok(r[0] is None and r[1]==30 and r[2], 'si vas en el carrito, te bajas (se queda estacionado) y viajas %s'%r)
-      r=await ev("""(()=>{ selectedSlot=0; holding=false; applyHeld(); ui('toMenuBtn').click(); menuModes(true); ui('mapBtn').click(); mapType='juego'; ui('mapName').value='Pista'; mapCreate(); medDone(); freePlayStart(); const p0=player.pos.clone();
-        const i=hotbar.indexOf('map'); selectedSlot=i; holding=true; applyHeld(); const [sx,sy]=toScreen(...toFree(FREE.X+30,FREE.Z+30)); freeMapGo(sx,sy); const msg=ui('toast').textContent; return [player.pos.distanceTo(p0)<.01, msg]; })()""")
+      r=await ev("""(()=>{ closeMap(); selectedSlot=0; holding=false; applyHeld(); ui('toMenuBtn').click(); menuModes(true); ui('mapBtn').click(); mapType='juego'; ui('mapName').value='Pista'; mapCreate(); medDone(); freePlayStart(); const p0=player.pos.clone();
+        VIEW.map=true; applyHeld(); const [sx,sy]=toScreen(...toFree(FREE.X+30,FREE.Z+30)); freeMapGo(sx,sy); const msg=ui('toast').textContent; return [player.pos.distanceTo(p0)<.01, msg]; })()""")
       ok(r[0] and 'no se vale' in r[1], 'jugando un minijuego no se vale viajar: «%s»'%r[1])
       # 5. al salir del Modo libre vuelve el mapa de la isla
-      r=await ev("""(()=>{ selectedSlot=0; holding=false; applyHeld(); ui('toMenuBtn').click(); startGame(); const i=hotbar.indexOf('map'); selectedSlot=i; holding=true; applyHeld(); return [ui('mapTitle').textContent, document.body.classList.contains('map-free'), placeAt(...toScreen(...toMap(TELEPORTS[0].x,TELEPORTS[0].z)),true)===TELEPORTS[0]]; })()""")
+      r=await ev("""(()=>{ closeMap(); selectedSlot=0; holding=false; applyHeld(); ui('toMenuBtn').click(); startGame(); VIEW.map=true; applyHeld(); return [ui('mapTitle').textContent, document.body.classList.contains('map-free'), placeAt(...toScreen(...toMap(TELEPORTS[0].x,TELEPORTS[0].z)),true)===TELEPORTS[0]]; })()""")
       ok(r==['Mapa de la isla',False,True], 'al volver a la isla el mapa es el de siempre (con sus lugares para viajar) %s'%r)
       ok(not errs,'sin errores %s'%errs[:3]); await ctx.close()
     await b.close()
