@@ -36,7 +36,7 @@ async def m():
       shopPick(SHOP_BY.as_galaxia); o.star=[ui('shopBuyBtn').disabled, ui('shopBuyTxt').textContent]; ui('shopBuyBtn').onclick(); o.notBought=!wardrobe.own.includes('as_galaxia') && coins===1000;
       o.tryOn=astroOf(previewEq())===ASTRO.galaxia;
       shopPick(SHOP_BY.as_traje); ui('shopBuyBtn').onclick(); o.bought=[wardrobe.own.includes('as_traje'), wardrobe.eq.astro, coins]; closeShop(); return JSON.stringify(o); })()"""))
-    ok(s['cards'][0].endswith('200') and all('15' in c and 'Cometín' in c for c in s['cards'][1:]) and s['star'][0] and 'Cometín' in s['star'][1] and s['notBought'] and s['tryOn'],
+    ok(s['cards'][0].endswith('200') and all('15' in c and 'Michi galáctico' in c for c in s['cards'][1:]) and s['star'][0] and 'Michi galáctico' in s['star'][1] and s['notBought'] and s['tryOn'],
        'los de colores dicen «⭐ 15 · Cometín»: te los puedes probar pero no se compran con monedas', s)
     ok(s['bought']==[True,'as_traje',800], 'el traje normal se compra con 200 monedas y te lo pones', s['bought'])
     # 2. los 4 avatares, encima de la ropa
@@ -76,7 +76,7 @@ async def m():
       stnTab='cohetes'; renderStnOv(); o.cohetes=rows(); [...ui('fishBody').querySelectorAll('.sbtn')][4].click(); o.dorado=[wardrobe.rk, islandRocket.sk, myRocket.sk, islandRocket.roles.white[0].material===rkSkinMats('dorado').white, spacePresence().rs, invCount('estrella'), rows()[4][1], rows()[0][1]];
       [...ui('fishBody').querySelectorAll('.sbtn')][0].click(); o.normal=[wardrobe.rk, islandRocket.sk, islandRocket.roles.white[0].material===rkMats.white, spacePresence().rs]; [...ui('fishBody').querySelectorAll('.sbtn')][4].click();
       closeFishOv(); return JSON.stringify(o); })()"""))
-    ok(st['chips']==['Cosas','Trajes','Cohetes','Vender'] and st['cosas']==2 and [r[0] for r in st['trajes']]==['Traje clásico','Traje galaxia','Traje lunar','Traje solar'] and all(r[1]=='Canjear · 15 ⭐' for r in st['trajes']) and 'Personalizar' in st['tip'],
+    ok(st['chips']==['Mascotas','Cosas','Trajes','Cohetes','Vender'] and st['cosas']==2 and [r[0] for r in st['trajes']]==['Traje clásico','Traje galaxia','Traje lunar','Traje solar'] and all(r[1]=='Canjear · 15 ⭐' for r in st['trajes']) and 'Personalizar' in st['tip'],
        'Cometín tiene pestañas: Cosas (Estrellita y jetpack), Trajes (4 de colores, 15 estrellas) y Cohetes', st)
     ok(st['lunar']==[True,'as_lunar',45,['Traje lunar','Quitártelo']], 'canjear un traje te lo pone al instante (y cuesta 15 estrellas)', st['lunar'])
     ok([r[0] for r in st['cohetes']]==['Cohete normal','Cohete caramelo','Cohete cometa','Cohete de peluche','Cohete dorado'] and st['dorado'][:6]==['dorado','dorado','dorado',True,'dorado',25] and st['dorado'][6]=='Usando ✓' and st['dorado'][7]=='Usar',
@@ -104,9 +104,9 @@ async def m():
     rw2=json.loads(await ev("(()=>{ openFishOv('stn'); stnTab='cohetes'; renderStnOv(); const n=ui('fishBody').querySelectorAll('.farm-ic img.ph-ic').length; closeFishOv(); return JSON.stringify(n); })()"))
     ok(rw['astronauta'] and rw['especiales'] and rw['cuerpo'] and rw['cpelo'] and rw['stn']==5 and rw2==5, 'en las tiendas salen como la ropa (sin el circulito) y en Cometín los cohetes con su foto', [rw,rw2])
     await ev("I18N.set('en'); 1")
-    en=json.loads(await ev("JSON.stringify(['Astronauta','Traje galaxia','Cohete dorado','Canjéalo con Cometín en la estación espacial','Trajes','Cohetes'].map(t=>I18N.t(t)))"))
+    en=json.loads(await ev("JSON.stringify(['Astronauta','Traje galaxia','Cohete dorado','Canjéalo con el Michi galáctico en la estación espacial','Trajes','Cohetes'].map(t=>I18N.t(t)))"))
     await ev("I18N.set('es'); 1")
-    ok(en==['Astronaut','Galaxy suit','Golden rocket','Trade for it with Cometín at the space station','Suits','Rockets'], 'en inglés', en)
+    ok(en==['Astronaut','Galaxy suit','Golden rocket','Trade for it with Space Kitty at the space station','Suits','Rockets'], 'en inglés', en)
     ok(not errs and not warns, 'sin errores', (errs[:3], warns[:3]))
     print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
 asyncio.run(m())

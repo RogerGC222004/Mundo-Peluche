@@ -71,14 +71,14 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ exitSpace(true); __run(.3); for(const k of ['polvo','clunar']) invTake(k,invCount(k)); invAdd('polvo',4); invAdd('clunar',2);
       const o={sell:[ITEMS.polvo.sell,ITEMS.clunar.sell]}; mineTab='sell'; openFishOv('mine'); o.topo=ui('fishSay').textContent; closeFishOv(false);
       stnTab='vender'; openFishOv('stn'); o.com=ui('fishSay').textContent; o.tabs=[...ui('fishBody').querySelectorAll('.chip')].map(c=>c.textContent); const c0=coins; ui('fishBody').querySelector('.fish-all').click(); o.paid=coins-c0; o.left=invCount('polvo')+invCount('clunar'); closeFishOv(false); stnTab='cosas'; return o; })())"""))
-    ok(a['sell']==[15,45] and '150' in a['topo'] and '150' in a['com'] and a['tabs']==['Cosas','Trajes','Cohetes','Vender'] and a['paid']==150 and a['left']==0,
+    ok(a['sell']==[15,45] and '150' in a['topo'] and '150' in a['com'] and a['tabs']==['Mascotas','Cosas','Trajes','Cohetes','Vender'] and a['paid']==150 and a['left']==0,
        'vender: el Topo y Cometín (pestaña «Vender») compran el polvo de estrella (15) y el cristal lunar (45)', a)
     # 10. el mapa del espacio: el cinturón (con su nombre) y el asteroide que visitaste
     a=json.loads(await ev("""JSON.stringify((()=>{ openMapBtn(); spmSet(true); spmFit(); drawMap(true); const B=spmBox(); const o={w:Math.round(B.x1-B.x0), list:spmList().map(e=>e.P.key), bar:[...ui('spmBar').querySelectorAll('span')].map(s=>s.textContent)}; closeMap(); return o; })())"""))
     ok(a['w']>60000 and 'ast1' in a['list'] and 'Asteroide Chispa' in a['bar'], 'el mapa del espacio muestra el cinturón y el asteroide que visitaste (se puede viajar a él)', a)
     # 11. en inglés
-    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Polvo de estrella'), txl('Cristal lunar'), txl('Picar veta brillante (1/4)'), txl('¡Cómo brillan! Te doy 60 monedas por todo.'), txl('Cinturón de asteroides')]; I18N.set('es'); return r; })())"""))
-    ok(a==['Stardust','Moon crystal','Mine shiny vein (1/4)',"So shiny! I'll give you 60 coins for everything.",'Asteroid belt'], 'en inglés', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Polvo de estrella'), txl('Cristal lunar'), txl('Picar veta brillante (1/4)'), txl('¡Miau! ¡Cómo brillan! Te doy 60 monedas por todo.'), txl('Cinturón de asteroides')]; I18N.set('es'); return r; })())"""))
+    ok(a==['Stardust','Moon crystal','Mine shiny vein (1/4)',"Meow! So shiny! I'll give you 60 coins for everything.",'Asteroid belt'], 'en inglés', a)
     e=[x for x in errs if 'WebGL' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))

@@ -35,12 +35,13 @@ async def m():
     w=json.loads(await ev("""JSON.stringify((()=>{ const P=new THREE.Vector3(), t=(x,z)=>{ P.set(STN.X+x,STN_Y,STN.Z+z); stnKeepIn(P); return [+(P.x-STN.X).toFixed(1),+(P.z-STN.Z).toFixed(1)]; };
       return {lado:t(14,0), puerta:t(0,14), hangar:t(-30,60), campo:t(0,HG.Z1+6), fuera:t(60,60), g:[groundAt(STN.X,STN.Z+50,STN_Y+.5)===STN_Y, groundAt(STN.X,STN.Z+14,STN_Y+.5)===STN_Y]}; })())"""))
     ok(r['stay'] and abs(w['lado'][0])<9.3 and w['puerta']==[0,14] and w['hangar']==[-30,60] and w['campo'][1]<99.5 and abs(w['fuera'][0])<45 and all(w['g']), 'las paredes no te dejan salir; por la puerta vas al pasillo y al hangar; el campo de fuerza del túnel no te deja pasar', [r['wall'],w])
-    # 3. el canje con Cometín
-    c=json.loads(await ev("""(()=>{ const o={}; invAdd('estrella',30); openFishOv('stn'); const bt=()=>[...ui('fishBody').querySelectorAll('.sbtn')].map(b=>[b.textContent,b.disabled]); o.poor=bt(); o.title=ui('fishTitle').textContent;
-      invAdd('estrella',75); renderFishOv(); [...ui('fishBody').querySelectorAll('.sbtn')][0].click(); [...ui('fishBody').querySelectorAll('.sbtn')][1].click(); o.after=bt(); o.left=invCount('estrella'); o.pet=pets.eq; o.jp=[espOwns('jetpack'), INV.some(S=>S&&S.k==='es:jetpack')];
+    # 3. el canje con el Michi galáctico (v291: antes Cometín; las mascotas en su pestaña)
+    c=json.loads(await ev("""(()=>{ const o={}; invAdd('estrella',30); stnTab='mascotas'; openFishOv('stn'); const bt=()=>[...ui('fishBody').querySelectorAll('.sbtn')].map(b=>[b.textContent,b.disabled]); o.poor=bt(); o.title=ui('fishTitle').textContent;
+      stnTab='cosas'; renderStnOv(); o.poor2=bt(); invAdd('estrella',75); stnTab='mascotas'; renderStnOv(); [...ui('fishBody').querySelectorAll('.sbtn')][0].click(); o.afterPet=bt();
+      stnTab='cosas'; renderStnOv(); [...ui('fishBody').querySelectorAll('.sbtn')][0].click(); o.after=bt(); o.left=invCount('estrella'); o.pet=pets.eq; o.jp=[espOwns('jetpack'), INV.some(S=>S&&S.k==='es:jetpack')];
       o.shop=SHOP.filter(it=>it.cat==='especiales' && !it.hide).some(it=>it.id==='es_jetpack'); closeFishOv(); return JSON.stringify(o); })()"""))
-    ok(c['title'].startswith('Cometín') and c['poor']==[['Canjear · 40 ⭐',True],['Canjear · 60 ⭐',True]], 'Cometín: Estrellita por 40 estrellas y el jetpack por 60 (con 30 todavía no te alcanza)', c)
-    ok(c['after']==[['Contigo ✓',True],['En tu inventario ✓',True]] and c['left']==5 and c['pet']=='pt_estrellita' and c['jp']==[True,True], 'canjeas: Estrellita ya vuela contigo y el jetpack está en tu inventario (te quedan 5 estrellas)', c)
+    ok(c['title'].startswith('Michi galáctico') and c['poor']==[['Canjear · 40 ⭐',True],['Canjear · 50 ⭐',True]] and c['poor2']==[['Canjear · 60 ⭐',True]], 'Michi galáctico: Estrellita (40) y el Perrito galáctico (50) en «Mascotas», el jetpack (60) en «Cosas» (con 30 todavía no te alcanza)', c)
+    ok(c['afterPet'][0]==['Contigo ✓',True] and c['after']==[['En tu inventario ✓',True]] and c['left']==5 and c['pet']=='pt_estrellita' and c['jp']==[True,True], 'canjeas: Estrellita ya vuela contigo y el jetpack está en tu inventario (te quedan 5 estrellas)', c)
     # 4. salir
     x=json.loads(await ev("""(()=>{ const o={}; hgCall(1); hgPadAt(1,player.pos).z-=6; __run(.2); o.a=(stnActions()||[]).map(a=>a&&a.label); stnActions()[0].run(); o.b=(stnActions()||[]).map(a=>a&&a.label); stnActions()[0].run();
       __run(15,()=>SP.on); __run(.2); o.on=SP.on; o.mode=SP.mode; o.z=Math.round(stnToLocal(SP.pos,new THREE.Vector3()).z); o.room=!!STN.room.visible; o.solo=STN.solo; return JSON.stringify(o); })()"""))
@@ -76,7 +77,7 @@ async def m():
     ok(j['vmin']>=-3.5 and j['fuel2']==1 and j['fi']<4, 'al soltar bajas despacito; en el piso se recarga; junto a una isla flotante no sube (es para el arco)', j)
     # 9. Estrellita, presencia y logro
     e=json.loads(await ev("""(()=>{ const o={}; holding=false; applyHeld(); const n0=ESPS.L.length; __run(1.5); petsUpdate(.05,clock.elapsedTime); for(let k=0;k<20;k++) petsUpdate(.05,clock.elapsedTime+k*.05); o.spk=ESPS.L.length>n0; o.pet=!!myPet.inst && myPet.inst.spec.k==='star';
-      o.idx=PETS.findIndex(p=>p.id==='pt_estrellita')===PETS.length-1; o.pres=JSON.stringify(petPresence()); const r={obj:new THREE.Group()}; espParse(r,{eo:[0,0,0,0,0,1,0,0,1,0,0,0,1]}); o.remote=[r.eoBl, r.eoPaint, r.eoJp];
+      o.idx=PETS.findIndex(p=>p.id==='pt_estrellita')===22; o.pres=JSON.stringify(petPresence()); const r={obj:new THREE.Group()}; espParse(r,{eo:[0,0,0,0,0,1,0,0,1,0,0,0,1]}); o.remote=[r.eoBl, r.eoPaint, r.eoJp];
       o.logro=LOGROS.some(L=>L[0]==='estrellas' && L[3][1]===50); o.item=[ITEMS.estrella && ITEMS.estrella.name, itStack('estrella')]; return JSON.stringify(o); })()"""))
     ok(e['pet'] and e['spk'] and e['idx'], 'Estrellita vuela contigo y va dejando estrellitas', e)
     ok(e['remote']==[True,True,True] and e['logro'] and e['item']==['Estrella fugaz',True], 'los amigos ven tu globo, tu brocha y el fuego del jetpack (antes el globo y la brocha no se veían); logro «Cazaestrellas» (50 = plata)', e)
@@ -95,6 +96,18 @@ async def m():
       const hasRoom=drawn.includes(STN.room), npc=!!STN.npc && STN.room.visible; let glass=false; STN.hang.traverse(o=>{ if(o.material && o.material.map && o.material.transparent && o.material.side===THREE.DoubleSide) glass=true; });
       return {hasRoom, npc, glass, keep:!!STN.room.userData.stnKeep}; })())"""))
     ok(a['hasRoom'] and a['npc'] and a['glass'] and a['keep'], 'v291: al llegar a la estación sí se dibuja el cuarto de Cometín y las ventanas tienen vidrio', a)
+    # v291: el Michi galáctico (gatito marcianito) y el Perrito galáctico que corre por la estación; se acaricia y es mascota (50 ⭐)
+    a=json.loads(await ev("""JSON.stringify((()=>{ if(SP.on) exitSpace(true); stnGo(); __run(.5); const N=STN.npc, o={ants:N.userData.ants.length, tail:!!N.userData.tail, sign:STN.sgCom.material.map.image&&1};
+      const pos=[]; let out=0; __run(16,i=>{ const I=DOG.inst; if(i%20===0) pos.push([I.x,I.z]); if(!stnIn(new THREE.Vector3(I.x,STN_Y,I.z))) out++; });
+      let far=0; for(const p of pos) far=Math.max(far,Math.hypot(p[0]-pos[0][0],p[1]-pos[0][1])); o.far=Math.round(far); o.out=out; o.drawn=(()=>{ let d=[]; stnSoloRender(()=>{ d=scene.children.slice(); }); return d.includes(DOG.inst.P.root); })();
+      const I=DOG.inst; player.pos.set(I.x+1,STN_Y,I.z); __run(.05); const a=stnActions(); o.lab=a&&a[0]&&a[0].label; if(a&&a[0]) a[0].run(); const x0=I.x, z0=I.z; __run(1); o.still=Math.hypot(I.x-x0,I.z-z0)<.3; o.hearts=hearts.length>0;
+      invAdd('estrella',60); stnTab='mascotas'; renderStnOv(); [...ui('fishBody').querySelectorAll('.sbtn')][1].click(); o.own=pets.own.includes('pt_perrogal'); o.eq=pets.eq; o.pres=JSON.stringify(petPresence()); closeFishOv(); __run(1,()=>{ petsUpdate(.05,clock.elapsedTime); });   // (las mascotas se mueven en frame(), no en update())
+      o.myPet=!!myPet.inst && myPet.inst.id==='pt_perrogal' && myPet.inst.P.root.visible; o.stationDog=DOG.inst.P.root.visible; const r={obj:new THREE.Group()}; parsePet(r,{pt:[PET_BY.pt_perrogal.i,'Cosmo']}); o.remote=!!r.pet && r.pet.id==='pt_perrogal'; petDispose(r.pet);
+      I18N.set('en'); o.en=[txl('Michi galáctico · Canje de estrellas'), txl('Acariciar al perrito'), txl('Perrito galáctico')]; I18N.set('es'); return o; })())"""))
+    ok(a['ants']==2 and a['tail'] and a['far']>8 and a['out']==0 and a['drawn'], 'v291: el Michi galáctico (antenitas y cola) atiende; el Perrito galáctico corre por la estación sin salirse y sí se dibuja', a)
+    ok(a['lab']=='Acariciar al perrito' and a['still'] and a['hearts'] and a['own'] and a['eq']=='pt_perrogal' and a['pres']=='[23,"Cosmo"]' and a['myPet'] and a['stationDog'] and a['remote'],
+       'v291: lo acaricias (se queda quieto, corazones); lo canjeas por 50 estrellas y te sigue (y el de la estación sigue ahí); tus amigos lo ven', a)
+    ok(a['en']==['Space Kitty · Star exchange','Pet the puppy','Space Puppy'], 'v291: en inglés: Space Kitty y Space Puppy', a['en'])
     ok(not errs, 'sin errores', errs[:3])
     print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
 asyncio.run(m())
