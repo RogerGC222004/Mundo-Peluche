@@ -1,4 +1,4 @@
-# v290 (ronda A1): planetas de tamaño de verdad (de 3 a 150 km), atmósfera al entrar (niebla de su color mientras se arma
+# v290 (rondas A1 y A2): planetas de tamaño de verdad (de 3 a 150 km), atmósfera al entrar (niebla de su color mientras se arma
 # el suelo), suelo con niveles de detalle, velocidad según la altura, aterrizar donde quieras y despegar volando sin pantalla negra.
 import asyncio, os, json
 from playwright.async_api import async_playwright
@@ -78,6 +78,29 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ const P=MOON, d=new THREE.Vector3(.123456,.654321,.2).normalize(), b={d:d.clone(), s:5}; const n0=P.bites.length; addBite(P,b,false); const e=[...knownBites.values()].pop();
       const d2=new THREE.Vector3(e[1],e[2],e[3]).normalize(); addBite(P,{d:d2.clone(), s:5},false,[e[1],e[2],e[3]]); return {n:P.bites.length-n0, err:+(d.angleTo(d2)*P.R).toFixed(3), scale:Math.abs(e[1])>1000}; })())"""))
     ok(a['n']==1 and a['err']<.1 and a['scale'], 'las mordidas viajan con precisión (menos de 1 m) y no se duplican al regresar', a)
+    # 10. (A2) mapa de colores: al acercarte a un planeta grande se pinta, y lo que ves desde el espacio es lo que hay al bajar
+    a=json.loads(await ev("""JSON.stringify((()=>{ enterSpace('fly'); __run(.3); const P=__find(P=>P.R>35000 && P.sty!==undefined || P.R>35000); surfPrep(P); const d=new THREE.Vector3(.2,.9,.4).normalize();
+      SP.pos.copy(P.c).addScaledVector(d,P.R*2.4); SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().negate()); SP.speed=0; spCheckT=0; keys.KeyS=true; let n=0; __run(40,()=>{ n++; SP.pos.copy(P.c).addScaledVector(d,P.R*2.4); return !!P.cm; }); keys.KeyS=false;
+      const S=makeSurf(P), W=CM.W||512, sp=Math.PI*2*P.R/W, R=rngOf(77), q=new THREE.Vector3(); let farW=0, ok=0, zs=[0,0];
+      for(let i=0;i<1500;i++){ q.set(R()-.5,R()-.5,R()-.5).normalize(); const x=q.x*P.R, y=q.y*P.R, z=q.z*P.R, zn=zoneAt(P,x,y,z); if(zn<.1) zs[0]++; if(zn>.9) zs[1]++;
+        if(surfBase(P,q)+surfMid(P,x,y,z,sp)+surfFine(P,x,y,z,sp)>=liquidR(P,q)) continue; farW++; let any=surfSR(S,q)<liquidR(S,q);
+        for(let k=0;k<10 && !any;k++){ const w=q.clone().add(new THREE.Vector3(R()-.5,R()-.5,R()-.5).multiplyScalar(700/P.R)).normalize(); if(surfSR(S,w)<liquidR(S,w)) any=true; } if(any) ok++; }
+      return {key:P.key, R:P.R, cm:!!P.cm, steps:n, mat:P.mesh&&P.mesh.material===P.cmMat, farW, ok, zs}; })())"""))
+    ok(a['cm'] and a['mat'] and a['steps']<200 and a['farW']>20 and a['ok']>=a['farW']*.85 and a['zs'][0]>100 and a['zs'][1]>100,
+       'mapa de colores: un planeta grande se pinta al acercarte y donde ves líquido desde el espacio hay líquido al bajar; hay zonas tupidas y claros', a)
+    # 11. (A2) la Isla Peluche: sales arriba de la plataforma, la isla se ve pintada en el planeta y al entrar a su atmósfera bajas a la isla en el cohete
+    a=json.loads(await ev("""JSON.stringify((()=>{ enterSpace('fly'); __run(.5); const hd=homeDir(RK.x,RK.z,new THREE.Vector3()), o={start:+SP.pos.clone().normalize().dot(hd).toFixed(4), alt:Math.round(SP.nearD), prog:HOME.mesh&&HOME.mesh.material.customProgramCacheKey&&HOME.mesh.material.customProgramCacheKey()};
+      const d=hd.clone(); SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().negate()); SP.pos.copy(d).multiplyScalar(HOME.R+HOME.atmH+200); SP.speed=200; keys.KeyW=true; __run(8,()=>!SP.on); keys.KeyW=false;
+      o.on=SP.on; o.rk=player.rk&&player.rk.ph; o.hRock=Math.round(islandRocket.g.position.y-RK.h); __run(7); o.rk2=player.rk; o.pad=Math.round(Math.hypot(player.pos.x-RK.x,player.pos.z-RK.z)); o.vis=plush.visible; o.hRock2=Math.round(islandRocket.g.position.y-RK.h);
+      return o; })())"""))
+    ok(a['start']>.9999 and 1000<a['alt']<1500 and a['prog']=='homePlanet' and a['on']==False and a['rk']=='land' and a['hRock']>150 and a['rk2'] is None and a['pad']<10 and a['vis'] and a['hRock2']==0,
+       'Isla Peluche: sales arriba de la plataforma, la isla está pintada en su planeta y al entrar a su atmósfera el cohete baja a la plataforma', a)
+    # 12. (A2) amigos lejos: su nombre flota donde están; turbo con estrellitas estiradas
+    a=json.loads(await ev("""JSON.stringify((()=>{ enterSpace('fly'); __run(.3); const r=makeRemote(0,'Lola'); const p=SP.pos.clone().add(new THREE.Vector3(3000,500,0)); r.sp=[1,p.x,p.y,p.z,0,1,0,0,0,1,'',0]; mp.remotes.set('lola_prueba',r);
+      updateSpaceRemotes(.05,1); const o={mark:!!r.spMark&&r.spMark.visible, sz:r.spMark?Math.round(r.spMark.scale.x):0};
+      r.sp=[1,SP.pos.x+60,SP.pos.y,SP.pos.z,0,1,0,0,0,1,'',0]; r.spPos=null; updateSpaceRemotes(.05,1.1); o.near=r.spMark.visible; mp.remotes.delete('lola_prueba'); updateSpaceRemotes(.05,1.2); o.gone=!r.spMark && !SP_MARKS.has(r);
+      SP.speed=20000; keys.KeyW=true; __run(.3); keys.KeyW=false; o.streak=spStreaks.visible; o.op=+spStreaks.material.opacity.toFixed(2); exitSpace(true); __run(.2); return o; })())"""))
+    ok(a['mark'] and a['sz']>150 and not a['near'] and a['gone'] and a['streak'] and a['op']>.2, 'amigos lejos: su nombre flota donde están (y se quita al irse); en el turbo pasan estrellitas estiradas', a)
     e=[x for x in errs if 'WebGL' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))

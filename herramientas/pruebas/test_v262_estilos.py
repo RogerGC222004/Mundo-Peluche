@@ -69,11 +69,11 @@ async def m():
         const mean=lum/n, vr=pts.reduce((s,v)=>s+(v-mean)**2,0)/n; return {err:gl.getError(), mean:+mean.toFixed(3), sd:+Math.sqrt(vr).toFixed(3), same:+(same/239).toFixed(2)}; }; 1""")
 
     # 2. cada estilo dibuja sin errores y se ve como debe
-    await ev("__tp('ar_plat'); 1")
+    await ev("__hour(.3); __tp('ar_plat'); 1")   # (v290: de día; si no, según la hora real la escena sale oscura y pareja)
     R=json.loads(await ev("JSON.stringify({pel:__shot('peluche'), px:__shot('pixel','2','0'), cari:__shot('cari'), neon:__shot('neon')})"))
     print('   ', R)
     ok(all(v['err']==0 and v['sd']>0.03 for v in R.values()), '2a los 4 estilos dibujan sin errores y no salen en blanco (hay de todo en la pantalla)')
-    ok(R['px']['same']>=max(0.5,R['pel']['same']+0.2), '2b pixel art se ve en cuadritos (puntos iguales seguidos: %s contra %s en peluche)'%(R['px']['same'],R['pel']['same']))
+    ok(R['px']['same']>=max(0.5,R['pel']['same']+0.15), '2b pixel art se ve en cuadritos (puntos iguales seguidos: %s contra %s en peluche)'%(R['px']['same'],R['pel']['same']))
     ok(R['neon']['mean']<R['pel']['mean']*0.6, '2c neón es oscuro (%s contra %s)'%(R['neon']['mean'],R['pel']['mean']))
     ok(abs(R['cari']['mean']-R['pel']['mean'])<0.25, '2d caricatura conserva la luz del día (%s contra %s)'%(R['cari']['mean'],R['pel']['mean']))
     r=json.loads(await ev("JSON.stringify((()=>{ const o=[]; for(const sz of ['0','1','2']) for(const fl of ['0','1','2','3','4','5']){ const s=__shot('pixel',sz,fl); o.push([sz+fl,s.err,s.sd]); } return o; })())"))

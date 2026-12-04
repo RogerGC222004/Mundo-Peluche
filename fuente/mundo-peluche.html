@@ -185,6 +185,7 @@ body.not-play .mg-hud, body.not-play .mg-ctl, body.not-play .mg-result{display:n
 @media (orientation:landscape) and (max-height:500px){ .ar-big.long{font-size:clamp(22px,4.6vw,44px);top:28%;} }
 @keyframes arpop{from{transform:translate(-50%,-50%) scale(1.6);opacity:0;}to{transform:translate(-50%,-50%) scale(1);opacity:1;}}
 .sp-fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;}
+.sp-fade.nube{background:radial-gradient(ellipse 38% 28% at 28% 34%,#fff 0 40%,rgba(255,255,255,0) 100%),radial-gradient(ellipse 42% 30% at 74% 62%,#fff 0 38%,rgba(255,255,255,0) 100%),radial-gradient(ellipse 60% 26% at 50% 96%,#f4fbff 0 45%,rgba(244,251,255,0) 100%),linear-gradient(#a9dcff,#e6f6ff);}
 .map-flags{padding:4px 6px 2px;font-size:12px;font-weight:800;color:#5a4426;}
 .map-flags b{display:block;margin-bottom:4px;}
 #mapFlagList{display:flex;gap:6px;flex-wrap:wrap;}
@@ -33754,14 +33755,14 @@ function planetTex(P){ const key=P.type+(P.home?'h':''); if(ptTex[key]) return p
 // (lagos, orillas, laderas) y la tela de su tipo encima. Al entrar a su atmósfera la reemplaza el suelo con niveles de detalle.
 const ptMats={};
 function planetMat(P){ const key=P.type+(P.home?'h':''); if(ptMats[key]) return ptMats[key]; const sh=!!P.t.shiny;
-  return ptMats[key]=new THREE.MeshStandardMaterial({map:planetTex(P), vertexColors:true, roughness:sh?.3:.92, metalness:P.type==='metal'?.7:0, envMap:sh?toyEnv:null, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:P.type==='lava'?.35:0}); }
+  return ptMats[key]=new THREE.MeshStandardMaterial({map:planetTex(P), vertexColors:true, color:P.home?'#ffffff':gAvgOf(P.type), roughness:sh?.3:.92, metalness:P.type==='metal'?.7:0, envMap:sh?toyEnv:null, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:P.type==='lava'?.35:0}); }
 const _pgC=new THREE.Color(), _pgN=new THREE.Vector3();
 function planetGeo(P,w,h){ const g=new THREE.SphereGeometry(1,w,h), pos=g.attributes.position, n=pos.count, d=new THREE.Vector3(), col=new Float32Array(n*3), H=new Float32Array(n);
-  for(let i=0;i<n;i++){ d.fromBufferAttribute(pos,i).normalize(); const r=surfBase(P,d); H[i]=r; pos.setXYZ(i,d.x*r,d.y*r,d.z*r); }
+  const HB=new Float32Array(n); for(let i=0;i<n;i++){ d.fromBufferAttribute(pos,i).normalize(); const r=surfBase(P,d); H[i]=r; HB[i]=SB_H; pos.setXYZ(i,d.x*r,d.y*r,d.z*r); }
   g.computeVertexNormals(); const nr=g.attributes.normal, sp=Math.PI*2*P.R/w;
   for(let i=0;i<n;i++){ d.fromBufferAttribute(pos,i).normalize(); _pgN.fromBufferAttribute(nr,i);
     if(P.home) _pgC.setRGB(1,1,1);
-    else { const sl=THREE.MathUtils.clamp((1-_pgN.dot(d))*2.4,0,1), mz=surfMid(P,d.x*P.R,d.y*P.R,d.z*P.R,sp*.5); groundColor(P,d,H[i]+mz,liquidR(P,d),sl,mz/(P.A+P.M),_pgC,sp,true); }
+    else { const sl=THREE.MathUtils.clamp((1-_pgN.dot(d))*2.4,0,1), mz=surfMid(P,d.x*P.R,d.y*P.R,d.z*P.R,sp*.5); groundColor(P,d,H[i]+mz,liquidR(P,d),sl,mz/(P.A+P.M),_pgC,sp,true,zoneAt(P,d.x*P.R,d.y*P.R,d.z*P.R,sp*.5),peakAt(P,HB[i]+mz*.5)); }
     col[i*3]=_pgC.r; col[i*3+1]=_pgC.g; col[i*3+2]=_pgC.b; }
   g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.computeBoundingSphere(); return g; }
 // halo de atmósfera: brilla en la orilla del planeta y se desvanece hacia afuera
@@ -33771,14 +33772,59 @@ function atmMat(col){ return atmMats[col]||(atmMats[col]=new THREE.ShaderMateria
   vertexShader:'varying vec3 vN; varying vec3 vP; void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vP=mv.xyz; gl_Position=projectionMatrix*mv; }',
   fragmentShader:'uniform vec3 c; varying vec3 vN; varying vec3 vP; void main(){ float k=pow(clamp(-dot(vN,normalize(-vP))/.6,0.,1.),2.); gl_FragColor=vec4(c*k*.9,k); }'})); }
 const atmTop=P=>surfPrep(P).R+P.atmH*1.5;   // (el halo se ve un poco más alto que donde empieza la atmósfera)
-function planetMesh(P){ if(P.mesh) return P.mesh; surfPrep(P); const m=new THREE.Mesh(planetGeo(P,40,28),planetMat(P)); m.position.copy(P.c); m.castShadow=false; m.receiveShadow=false; spaceScene.add(m); P.mesh=m;
+function planetMesh(P){ if(P.mesh) return P.mesh; surfPrep(P); const m=new THREE.Mesh(planetGeo(P,40,28),P.home?homeMat():P.cmMat||planetMat(P)); m.position.copy(P.c); m.castShadow=false; m.receiveShadow=false; spaceScene.add(m); P.mesh=m;
   if(P.ring){ const r=new THREE.Mesh(new THREE.RingGeometry(P.R*1.5,P.R*2.2,64),new THREE.MeshStandardMaterial({color:P.critPal[(P.seed%6)], transparent:true, opacity:.55, side:THREE.DoubleSide, roughness:.6})); r.position.copy(P.c); r.lookAt(P.c.clone().add(P.ax)); spaceScene.add(r); P.ringMesh=r; }
   if(P.t.atm){ const a=new THREE.Mesh(atmGeo,atmMat(P.t.atm)); a.scale.setScalar(atmTop(P)); a.position.copy(P.c); spaceScene.add(a); P.atmMesh=a; }
   return m; }
+// ---- v290: el planeta Isla Peluche: el mar con nubes y, arriba, la isla de verdad (el mismo dibujo del mapa, con las otras islas) ----
+// La isla queda en lo alto del planeta (+y) sin estirarse: cada metro de la isla es un metro del planeta.
+function homeDir(x,z,out){ const r=Math.hypot(x,z), t=r/HOME.R; return r<1e-6?out.set(0,1,0):out.set(x/r*Math.sin(t),Math.cos(t),z/r*Math.sin(t)); }
+let homeIslTex=null;
+function homeIslandTex(){ if(homeIslTex) return homeIslTex; const q=settings.quality, C=q==='min'?512:q==='high'||q==='max'?2048:1024, c=document.createElement('canvas'); c.width=c.height=C; const g=c.getContext('2d');
+  g.fillStyle=MAP_SEA; g.fillRect(0,0,C,C); const s=(MAP_E/MAP_PX)*(C/MAP_W), o=(MAP_W-MAP_E)/(2*MAP_W)*C; g.setTransform(s,0,0,s,o,o); g.imageSmoothingEnabled=true;
+  try{ mapDrawTerrain(g); wiMapDraw(g); jiMapDraw(g); diMapDraw(g); drawMapDetails(g,1.5); }catch(e){ console.warn('isla planeta',e); }
+  g.setTransform(1,0,0,1,0,0); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return homeIslTex=t; }
+function homeMat(){ const isl=homeIslandTex(), m=new THREE.MeshStandardMaterial({map:planetTex(HOME), roughness:.7});
+  m.onBeforeCompile=s=>{ s.uniforms.islMap={value:isl}; s.uniforms.hRW={value:new THREE.Vector2(HOME.R,MAP_W)};
+    s.vertexShader='varying vec3 vLp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vLp=position;');
+    s.fragmentShader='uniform sampler2D islMap;\nuniform vec2 hRW;\nvarying vec3 vLp;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  { vec3 p=normalize(vLp); float r=acos(clamp(p.y,-1.,1.))*hRW.x; vec2 xz=p.xz/max(1e-5,length(p.xz))*r; float k=1.-smoothstep(hRW.y*.86,hRW.y,max(abs(xz.x),abs(xz.y)));\n    if(k>0.){ vec4 ic=mapTexelToLinear(texture2D(islMap,vec2((hRW.y-xz.x)/(2.*hRW.y),(hRW.y+xz.y)/(2.*hRW.y)))); diffuseColor.rgb=mix(diffuseColor.rgb,ic.rgb,k); } }'); };
+  m.customProgramCacheKey=()=>'homePlanet'; return m; }
 // de cerca, la esfera con más caras (la orilla del planeta se ve redondita)
 const HI_SEG={min:[96,64], low:[128,90], mid:[176,120], high:[200,140], max:[240,170]};
 function planetHi(P,on){ if(!P.mesh) return; if(on===P.hi) return; P.hi=on; const old=P.mesh.geometry;
   const [w,h]=on?(HI_SEG[settings.quality]||HI_SEG.low):[40,28]; P.mesh.geometry=planetGeo(P,w,h); old.dispose(); if(!P.home) showFlags(P,on); }
+// ---- v290: el mapa de colores de cada planeta. Al acercarte se pinta (poco a poco) con lo mismo que tiene su suelo de verdad:
+// líquidos, orillas, manchas, laderas, cimas y zonas de adornos. Así lo que ves desde el espacio es lo que encuentras al bajar.
+const CM={job:null, P:null, W:512, keep:[]}, CM_W={min:256, low:512, mid:512, high:1024, max:1024};
+function* cmGen(P,W){ const H=W/2, N=W*H, HT=new Float32Array(N), LQ=new Float32Array(N), NZ=new Float32Array(N), ZN=new Float32Array(N), PK=new Float32Array(N), d=new THREE.Vector3(), sp=Math.PI*2*P.R/W, AM=P.A+P.M, lk=P.sty.lk!=null?P.sty.lk*lakeK(P):null;
+  for(let j=0;j<H;j++){ const th=(1-(j+.5)/H)*Math.PI, st=Math.sin(th), ct=Math.cos(th);   // (las filas van del polo sur al norte, como la esfera)
+    for(let i=0;i<W;i++){ const ph=(i+.5)/W*Math.PI*2, k=j*W+i; d.set(-Math.cos(ph)*st,ct,Math.sin(ph)*st); const base=surfBase(P,d), hb=SB_H, x=d.x*P.R, y=d.y*P.R, z=d.z*P.R, dt=surfFine(P,x,y,z,sp)+surfMid(P,x,y,z,sp);
+      HT[k]=base+dt; LQ[k]=lk===null?-1e9:base+lk; NZ[k]=dt/AM; ZN[k]=zoneAt(P,x,y,z,sp); PK[k]=peakAt(P,hb+dt*.5); }
+    yield; }
+  const data=new Uint8Array(N*4), c=new THREE.Color(), dy=Math.PI*P.R/H, b8=v=>Math.max(0,Math.min(255,Math.round(v*255)));
+  for(let j=0;j<H;j++){ const th=(1-(j+.5)/H)*Math.PI, st=Math.sin(th), ct=Math.cos(th), dx=Math.max(1,Math.PI*2*P.R*st/W);
+    for(let i=0;i<W;i++){ const k=j*W+i, ip=j*W+(i+1)%W, im=j*W+(i+W-1)%W, jp=Math.min(H-1,j+1)*W+i, jm=Math.max(0,j-1)*W+i, ph=(i+.5)/W*Math.PI*2;
+      const gx=(HT[ip]-HT[im])/(2*dx), gy=(HT[jp]-HT[jm])/(2*dy), sl=THREE.MathUtils.clamp((1-1/Math.sqrt(1+gx*gx+gy*gy))*2.4,0,1); d.set(-Math.cos(ph)*st,ct,Math.sin(ph)*st);
+      groundColor(P,d,HT[k],LQ[k],sl,NZ[k],c,sp,true,ZN[k],PK[k]); c.convertLinearToSRGB(); data[k*4]=b8(c.r); data[k*4+1]=b8(c.g); data[k*4+2]=b8(c.b); data[k*4+3]=255; }
+    if((j&3)===3) yield; }
+  return data; }
+// la esfera con su mapa de colores (y encima la tela de su tipo, igual que el suelo de lejos)
+function planetMatCM(P){ const sh=!!P.t.shiny, pat=planetTex(P), ga=gAvgOf(P.type);
+  const m=new THREE.MeshStandardMaterial({map:P.cm, roughness:sh?.3:.92, metalness:P.type==='metal'?.7:0, envMap:sh?toyEnv:null, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:P.type==='lava'?.35:0});
+  m.onBeforeCompile=s=>{ s.uniforms.patMap={value:pat}; s.uniforms.gAvg={value:ga}; s.fragmentShader='uniform sampler2D patMap;\nuniform vec3 gAvg;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  diffuseColor.rgb*=mapTexelToLinear(texture2D(patMap,vUv)).rgb*gAvg;'); };
+  m.customProgramCacheKey=()=>'planetCM'; return m; }
+// el planeta al que te acercas se pinta unos milisegundos por cuadro (se guardan los últimos 6)
+function cmTick(P){ if(!P || P.home || !P.mesh || P.cm || P.R/Math.max(1,P.c.distanceTo(camera.position))<.03) return;
+  if(!CM.job || CM.P!==P){ CM.P=P; CM.W=CM_W[settings.quality]||512; CM.job=cmGen(P,CM.W); }
+  const t0=performance.now(), ms=settings.quality==='min'?2:3.5;
+  while(performance.now()-t0<ms){ const r=CM.job.next(); if(r.done){ CM.job=null; CM.P=null; cmReady(P,r.value,CM.W); return; } } }
+function cmReady(P,data,W){ const t=new THREE.DataTexture(data,W,W/2,THREE.RGBAFormat); t.encoding=THREE.sRGBEncoding; t.wrapS=THREE.RepeatWrapping; t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=4; t.needsUpdate=true;
+  P.cm=t; P.cmMat=planetMatCM(P); if(P.mesh) P.mesh.material=P.cmMat; CM.keep.push(P);
+  while(CM.keep.length>6){ const Q=CM.keep.shift(); if(Q.mesh) Q.mesh.material=planetMat(Q); Q.cmMat.dispose(); Q.cm.dispose(); Q.cm=null; Q.cmMat=null; } }
+// el color promedio de la tela fina (de lejos ya no se distingue: queda su promedio)
+const gAvgC={};
+function gAvgOf(type){ if(gAvgC[type]) return gAvgC[type]; const c=groundTex(type).image, D=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let r=0, g=0, b=0; const n=D.length/4;
+  for(let i=0;i<D.length;i+=4){ r+=D[i]; g+=D[i+1]; b+=D[i+2]; } return gAvgC[type]=new THREE.Color(r/n/255,g/n/255,b/n/255).convertSRGBToLinear(); }
 // adornos sobre la superficie según el tipo de planeta
 const _q1=new THREE.Quaternion(), _y1=new THREE.Vector3(0,1,0);
 function placeOn(P,o,d,lift=0){ const r=surfR(P,d); o.position.copy(P.c).addScaledVector(d,r+lift); o.quaternion.setFromUnitVectors(_y1,d); }
@@ -33836,6 +33882,11 @@ const STY={
   roca:{A:20, lk:-.5, liq:'#4f86c6', liqN:'agua', dens:14},
   metal:{A:6, lk:-.45, liq:'#c9ced8', liqN:'mercurio', dens:14, metal:1},
   pantano:{A:6, lk:-.15, liq:'#5a6a2a', liqN:'agua de pantano', dens:22}};
+// v290: lo alto de las montañas (nieve, betún, glaseado, ceniza…) y el color del suelo donde se juntan los adornos (bosques, campos de hongos…)
+const STY_PK={pastel:'#fff7fb', galleta:'#fff4e2', queso:'#fff3b8', helado:'#ffffff', chocolate:'#f3e4cc', gomita:'#fff0f6', pan:'#fff3d6', caramelo:'#fff0c2',
+  bosque:'#f7fbff', desierto:'#f8ead0', hielo:'#ffffff', lava:'#5a5050', cristal:'#f6efff', hongos:'#eefcf4', roca:'#f7fbff', pantano:'#c9d6a8', metal:'#eef2f8'};
+const STY_ZC={bosque:'#2f6a2c', pantano:'#334a22', hongos:'#3a5a66', pastel:'#e88fb4', galleta:'#a8743c', chocolate:'#3a1c0c', gomita:'#d94f7a', algodon:'#e6a6d6', pan:'#c88a3c',
+  caramelo:'#e0742a', desierto:'#c9a060', hielo:'#a9d6f0', lava:'#241410', oceano:'#4f9a46', cristal:'#7a58c8', roca:'#6a6e78', nubes:'#c8d4ec', metal:'#8a94a6', queso:'#e6a92a', helado:'#e6b8d0', malvavisco:'#ead6e6', sandia:'#2f7a34'};
 // lo que se calcula una vez por planeta: el relieve en arreglos simples (se usa muchísimas veces), la altura de las lomas medianas y la de su atmósfera
 function surfPrep(P){ if(P.wv) return P; P.sty=STY[P.type]||STY.roca; P.nseed=(P.seed*2654435761)>>>0;
   P.wv=new Float64Array(P.waves.length*6); P.waves.forEach((w,i)=>P.wv.set([w.u.x,w.u.y,w.u.z,w.f,w.p,w.a],i*6));
@@ -33857,20 +33908,27 @@ const lodW=(q,sp)=>sp>0?THREE.MathUtils.clamp((1/(q*sp)-2)/2,0,1):1;
 function surfFine(S,x,y,z,sp=0){ let s=0; for(let k=0;k<4;k++){ const q=FBM_W[k], w=lodW(q,sp); if(w>0) s+=w*FBM_A[k]*vnoise(x*q+k*31.7,y*q-k*17.3,z*q+k*11.1,S.nseed+k*1013); } return S.A*s/1.35; }
 function surfMid(S,x,y,z,sp=0){ let s=0; for(let k=0;k<2;k++){ const q=MID_W[k], w=lodW(q,sp); if(w>0) s+=w*MID_A[k]*vnoise(x*q+k*7.3,y*q-k*5.1,z*q+k*3.7,S.nseed+5000+k*977); } return S.M*s/1.2; }
 // forma grande (la misma que se ve desde el espacio; en picos y estrellas un poco más suave) + montañas y cráteres
+let SB_H=0;   // (lo que subió la montaña en el último surfBase, en metros)
 function surfBase(S,d){ if(!S.wv) surfPrep(S); let k=shapeBase(S,d); if(S.soft) k=1+(k-1)*.55;
   const W=S.wv, C=S.cr, x=d.x, y=d.y, z=d.z; let h=0;
   for(let i=0;i<W.length;i+=6) h+=W[i+5]*Math.sin((x*W[i]+y*W[i+1]+z*W[i+2])*W[i+3]+W[i+4]);
   for(let i=0;i<C.length;i+=5){ const c=x*C[i]+y*C[i+1]+z*C[i+2]; if(c<.9) continue; const ang=Math.acos(Math.min(1,c))/C[i+3]; if(ang<1.25) h+= ang<1 ? -C[i+4]*(1-ang*ang) : C[i+4]*.45*Math.sin((ang-1)/.25*Math.PI); }
-  return S.R*(k+h); }
+  SB_H=S.R*h; return S.R*(k+h); }
+// zonas donde se juntan los adornos (bosques tupidos, campos de hongos…) y claros: de 0 a 1, igual para todos
+function zoneAt(S,x,y,z,sp=0){ const w=lodW(1/420,sp); let v=.7*vnoise(x/1300+3.1,y/1300-1.7,z/1300+5.3,S.nseed+7001); if(w>0) v+=w*.3*vnoise(x/420-2.2,y/420+4.4,z/420-.9,S.nseed+7013); const t=THREE.MathUtils.clamp((v+.16)/.44,0,1); return t*t*(3-2*t); }
+// qué tanto es cima (para pintarla de nieve, betún…): solo en planetas con montañas de verdad
+function peakAt(S,hb){ if(S.amp<60 || !STY_PK[S.type]) return 0; const t=THREE.MathUtils.clamp((hb-S.amp*1.0)/(S.amp*.35),0,1); return t*t*(3-2*t); }
 function surfSR(S,d){ const x=d.x*S.R, y=d.y*S.R, z=d.z*S.R, r=surfBase(S,d)+surfFine(S,x,y,z)+surfMid(S,x,y,z); return S.bites.length?r-biteAt(S,d)[0]:r; }
 const lakeK=S=>S.A+S.M*.5;
 function liquidR(S,d){ return S.sty.lk==null?-1e9:surfBase(S,d)+S.sty.lk*lakeK(S); }
 // el color del suelo: el del planeta con manchas suaves, más oscuro en lo empinado, orilla y fondo de los lagos (far: visto desde lejos, el lago ya es del color del líquido)
 const _cA=new THREE.Color(), _cB=new THREE.Color();
 function gCols(S){ const B=S.parent||S; if(B.gcol) return B.gcol; surfPrep(B); const y=B.sty, L_=h=>new THREE.Color(h).convertSRGBToLinear();   // colores de verdad (como los ves en la isla), no deslavados
-  return B.gcol={gc:L_(y.ground||B.tint), c2:y.c2?L_(y.c2):null, ins:L_(B.t.ins||B.tint), shore:L_(y.shore||B.t.ins||(B.edible?'#fff3d6':'#e8d6a0')), liq:L_(y.liq)}; }
-function groundColor(S,d,H,Lq,sl,nz,out,sp,far){ const C=gCols(S), w=lodW(1/70,sp), nv=w>0?w*vnoise(d.x*S.R/70,d.y*S.R/70,d.z*S.R/70,S.nseed+77):0;
-  out.copy(C.gc); if(C.c2) out.lerp(C.c2,THREE.MathUtils.clamp(nv*1.4+.2,0,1)*.6); out.multiplyScalar(.92+.1*nv+.06*nz); out.multiplyScalar(1-.38*sl);
+  return B.gcol={gc:L_(y.ground||B.tint), c2:y.c2?L_(y.c2):null, ins:L_(B.t.ins||B.tint), shore:L_(y.shore||B.t.ins||(B.edible?'#fff3d6':'#e8d6a0')), liq:L_(y.liq), zc:STY_ZC[B.type]?L_(STY_ZC[B.type]):null, pk:STY_PK[B.type]?L_(STY_PK[B.type]):null}; }
+// (zn: zona de adornos 0–1; pk: cima 0–1)
+function groundColor(S,d,H,Lq,sl,nz,out,sp,far,zn=0,pk=0){ const C=gCols(S), w=lodW(1/70,sp), nv=w>0?w*vnoise(d.x*S.R/70,d.y*S.R/70,d.z*S.R/70,S.nseed+77):0;
+  out.copy(C.gc); if(C.c2) out.lerp(C.c2,THREE.MathUtils.clamp(nv*1.4+.2,0,1)*.6); if(zn>0){ if(C.zc) out.lerp(C.zc,zn*.45); out.multiplyScalar(1-.12*zn); }
+  out.multiplyScalar(.92+.1*nv+.06*nz); if(pk>0 && C.pk) out.lerp(C.pk,pk*(1-.45*sl)); out.multiplyScalar(1-.38*sl);
   const dl=H-Lq; if(dl<0) out.lerp(far?C.liq:_cB.copy(C.gc).multiplyScalar(.5).lerp(C.liq,.3),THREE.MathUtils.clamp(-dl/2,0,1)); else if(dl<1) out.lerp(C.shore,(1-dl)*.75);
   return out; }
 // ---- telas del suelo (se repiten sin costuras; el color lo pone cada planeta) ----
@@ -33906,14 +33964,14 @@ function groundTex(type){ if(gTexC[type]) return gTexC[type]; const N=256, c=doc
   for(let i=0;i<4000;i++){ g.fillStyle=R()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.08)'; g.fillRect(R()*N,R()*N,1.5,1.5); }   // pelusa de fieltro
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; return gTexC[type]=t; }
 const gMatC={}, lMatC={};
-// v290: de cerca la tela fina del suelo; de lejos (al volar alto) la tela grande del planeta, la misma que se ve desde el espacio
+// v290: la tela grande del planeta (la misma que se ve desde el espacio) siempre; encima, de cerca, la tela fina del suelo
 const QT_MAC=new THREE.Vector2(140,1600);
 function groundMat(S){ const k=S.type; if(gMatC[k]) return gMatC[k]; const sh=!!S.t.shiny, mac=planetTex(S);
   const m=new THREE.MeshStandardMaterial({map:groundTex(k), vertexColors:true, roughness:sh?.45:.95, metalness:S.type==='metal'?.55:0, envMap:sh?toyEnv:null, envMapIntensity:.5});
   if(k==='lava'){ m.emissive.set('#ff5a1a'); m.emissiveMap=lavaGlowTex(); m.emissiveIntensity=1; }   // grietas que brillan
-  m.onBeforeCompile=sh=>{ sh.uniforms.macroMap={value:mac}; sh.uniforms.macroK={value:QT_MAC};
+  const ga=gAvgOf(k); m.onBeforeCompile=sh=>{ sh.uniforms.macroMap={value:mac}; sh.uniforms.macroK={value:QT_MAC}; sh.uniforms.gAvg={value:ga};
     sh.vertexShader='attribute vec2 aMacro;\nvarying vec2 vMacro;\nvarying float vVD;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vMacro=aMacro; vVD=-mvPosition.z;');
-    sh.fragmentShader='uniform sampler2D macroMap;\nuniform vec2 macroK;\nvarying vec2 vMacro;\nvarying float vVD;\n'+sh.fragmentShader.replace('#include <map_fragment>','vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));\n  vec4 macC=mapTexelToLinear(texture2D(macroMap,vMacro));\n  diffuseColor*=mix(texelColor,macC,smoothstep(macroK.x,macroK.y,vVD));'); };
+    sh.fragmentShader='uniform sampler2D macroMap;\nuniform vec2 macroK;\nuniform vec3 gAvg;\nvarying vec2 vMacro;\nvarying float vVD;\n'+sh.fragmentShader.replace('#include <map_fragment>','vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));\n  vec4 macC=mapTexelToLinear(texture2D(macroMap,vMacro));\n  diffuseColor*=macC*mix(texelColor,vec4(gAvg,1.),smoothstep(macroK.x,macroK.y,vVD));'); };   // (la tela grande del planeta siempre; la fina de cerca, y de lejos su promedio)
   m.customProgramCacheKey=()=>'gMacro'; return gMatC[k]=m; }
 let lavaGT=null;
 function lavaGlowTex(){ if(lavaGT) return lavaGT; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'), R=rngOf(4242); g.fillStyle='#000'; g.fillRect(0,0,N,N);
@@ -33930,9 +33988,10 @@ const _sd=new THREE.Vector3(), _sp=new THREE.Vector3(), _sn=new THREE.Vector3(),
 // ---- un cuadro del suelo: tierra (con faldita, para que no se vean rendijas entre cuadros de distinto tamaño), líquido y, en los más chicos, adornos ----
 // Se arma poco a poco (unos milisegundos por cuadro de pantalla): así no se traba.
 function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12, f=nd.f, A0=nd.a0, B0=nd.b0, DA=(nd.a1-nd.a0)/Q, DB=(nd.b1-nd.b0)/Q, AM=S.A+S.M, lk=y.lk!=null?y.lk*lakeK(S):null, bites=S.bites.length && sp<12;
-  const P=new Float64Array(n*n*3), H=new Float64Array(n*n), L=new Float64Array(n*n), D=new Float32Array(n*n*3), NZ=new Float32Array(n*n);
+  const P=new Float64Array(n*n*3), H=new Float64Array(n*n), L=new Float64Array(n*n), D=new Float32Array(n*n*3), NZ=new Float32Array(n*n), ZN=new Float32Array(n*n), PK=new Float32Array(n*n);
   for(let gj=0;gj<n;gj++) for(let gi=0;gi<n;gi++){ const k=gj*n+gi; faceDir(f,A0+(gi-1)*DA,B0+(gj-1)*DB,_sd); D[k*3]=_sd.x; D[k*3+1]=_sd.y; D[k*3+2]=_sd.z;
-    const base=surfBase(S,_sd), x=_sd.x*S.R, yy=_sd.y*S.R, z=_sd.z*S.R, dt=surfFine(S,x,yy,z,sp)+surfMid(S,x,yy,z,sp); let r=base+dt; if(bites) r-=biteAt(S,_sd)[0];
+    const base=surfBase(S,_sd), hb=SB_H, x=_sd.x*S.R, yy=_sd.y*S.R, z=_sd.z*S.R, dt=surfFine(S,x,yy,z,sp)+surfMid(S,x,yy,z,sp); let r=base+dt; if(bites) r-=biteAt(S,_sd)[0];
+    ZN[k]=zoneAt(S,x,yy,z,sp); PK[k]=peakAt(S,hb+dt*.5);
     H[k]=r; L[k]=lk===null?-1e9:base+lk; if(flat && r<L[k]) r=L[k]; P[k*3]=_sd.x*r; P[k*3+1]=_sd.y*r; P[k*3+2]=_sd.z*r; NZ[k]=dt/AM; if((k&127)===127) yield; }
   yield;
   const mid=(Q/2+1)*n+(Q/2+1), sc=new THREE.Vector3(P[mid*3],P[mid*3+1],P[mid*3+2]), m=Q+1, NV=m*m+4*m;
@@ -33943,7 +34002,7 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12, f
     pos[o*3]=P[k*3]-sc.x; pos[o*3+1]=P[k*3+1]-sc.y; pos[o*3+2]=P[k*3+2]-sc.z;
     _sa.set(P[(k+1)*3]-P[(k-1)*3],P[(k+1)*3+1]-P[(k-1)*3+1],P[(k+1)*3+2]-P[(k-1)*3+2]); _sb.set(P[(k+n)*3]-P[(k-n)*3],P[(k+n)*3+1]-P[(k-n)*3+1],P[(k+n)*3+2]-P[(k-n)*3+2]);
     _sn.crossVectors(_sa,_sb).normalize(); _sd.set(D[k*3],D[k*3+1],D[k*3+2]); if(_sn.dot(_sd)<0) _sn.negate(); nrm[o*3]=_sn.x; nrm[o*3+1]=_sn.y; nrm[o*3+2]=_sn.z;
-    const sl=THREE.MathUtils.clamp((1-_sn.dot(_sd))*2.4,0,1); groundColor(S,_sd,H[k],L[k],sl,NZ[k],_cA,sp,flat); if(H[k]<L[k]) wet=true;
+    const sl=THREE.MathUtils.clamp((1-_sn.dot(_sd))*2.4,0,1); groundColor(S,_sd,H[k],L[k],sl,NZ[k],_cA,sp,flat,ZN[k],PK[k]); if(H[k]<L[k]) wet=true;
     if(bites){ const q=biteAt(S,_sd)[1]; if(q>0) _cA.lerp(C.ins,q); }
     col[o*3]=_cA.r; col[o*3+1]=_cA.g; col[o*3+2]=_cA.b;
     const dn=_sd.dot(F.n); uv[o*2]=_sd.dot(F.u)/dn*S.R/uvM-u0; uv[o*2+1]=_sd.dot(F.v)/dn*S.R/uvM-v0;
@@ -33969,8 +34028,9 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12, f
   yield;
   // adornos (siempre los mismos en el mismo lugar), solo en los cuadros más chicos
   const nDeco=meshes.length;
-  if(nd.L>=QT.Lmax){ const R=rngOf(hash3(S.nseed^(f*7919),nd.i,nd.j)+3+nd.L*131), root=new THREE.Group(), cnt=Math.round(y.dens*(.7+R()*.6)*Math.pow(nd.size/120,2));
-    for(let q=0;q<cnt;q++){ faceDir(f,A0+R()*(nd.a1-A0),B0+R()*(nd.b1-B0),_sd); const r=surfSR(S,_sd), lr=liquidR(S,_sd), wetHere=r<lr-.15;
+  if(nd.L>=QT.Lmax){ const R=rngOf(hash3(S.nseed^(f*7919),nd.i,nd.j)+3+nd.L*131), root=new THREE.Group(), cnt=Math.round(y.dens*(.7+R()*.6)*Math.pow(nd.size/120,2)/.55);
+    for(let q=0;q<cnt;q++){ faceDir(f,A0+R()*(nd.a1-A0),B0+R()*(nd.b1-B0),_sd); if(R()>.12+.88*zoneAt(S,_sd.x*S.R,_sd.y*S.R,_sd.z*S.R)) continue;   // (en las zonas tupidas hay muchos; en los claros, poquitos)
+      const r=surfSR(S,_sd), lr=liquidR(S,_sd), wetHere=r<lr-.15;
       let s=.8+R()*1.4; if(R()<.05) s*=3.5;   // de vez en cuando uno gigante
       const o=surfProp(S,R,q,s,wetHere); if(!o) continue;
       o.position.copy(_sd).multiplyScalar(wetHere?lr:r-.05).sub(sc); o.quaternion.setFromUnitVectors(_y1,_sd); o.rotateY(R()*6.28); root.add(o); if((q&7)===7) yield; }
@@ -34300,12 +34360,13 @@ const STRK_N=70, strkSeed=new Float32Array(STRK_N*3), _sk=new THREE.Vector3(), _
 const spStreaks=(()=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(STRK_N*6),3)); const L=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#ffffff', transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false, fog:false})); L.frustumCulled=false; L.visible=false; spaceScene.add(L); return L; })();
 function strkSpawn(i,fwd,ahead){ for(let t=0;t<9;t++){ _sk.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(70); const a=_sk.dot(fwd); _sk2.copy(_sk).addScaledVector(fwd,-a); if(_sk2.length()>5) break; }
   if(ahead) _sk.addScaledVector(fwd,35-_sk.dot(fwd)); strkSeed[i*3]=_sk.x; strkSeed[i*3+1]=_sk.y; strkSeed[i*3+2]=_sk.z; }
-function atmStreaks(dt,A){ spStreaks.visible=A>.02; if(!spStreaks.visible) return; camera.getWorldDirection(_sk2); const fwd=_sk2.clone(), pa=spStreaks.geometry.attributes.position, mv=(70+Math.min(300,SP.speed||0)*.4)*dt, len=5+A*9;
+// (y en el turbo: estrellitas estiradas que pasan rapidísimo)
+function atmStreaks(dt,A,T=0){ const I=Math.max(A,T*.7); spStreaks.visible=I>.02; if(!spStreaks.visible) return; camera.getWorldDirection(_sk2); const fwd=_sk2.clone(), pa=spStreaks.geometry.attributes.position, mv=(70+Math.min(300,SP.speed||0)*.4+T*500)*dt, len=5+A*9+T*26;
   spStreaks.position.copy(camera.position);
   for(let i=0;i<STRK_N;i++){ let x=strkSeed[i*3]-fwd.x*mv, y=strkSeed[i*3+1]-fwd.y*mv, z=strkSeed[i*3+2]-fwd.z*mv; strkSeed[i*3]=x; strkSeed[i*3+1]=y; strkSeed[i*3+2]=z;
     if(x*fwd.x+y*fwd.y+z*fwd.z<-8 || !(x*x+y*y+z*z<4000)) strkSpawn(i,fwd,true);
     pa.setXYZ(i*2,strkSeed[i*3],strkSeed[i*3+1],strkSeed[i*3+2]); pa.setXYZ(i*2+1,strkSeed[i*3]+fwd.x*len,strkSeed[i*3+1]+fwd.y*len,strkSeed[i*3+2]+fwd.z*len); }
-  pa.needsUpdate=true; spStreaks.material.color.copy(_atc).lerp(_atw.set('#ffffff'),.35); spStreaks.material.opacity=A*.75; }
+  pa.needsUpdate=true; if(A>=T*.7) spStreaks.material.color.copy(_atc).lerp(_atw.set('#ffffff'),.35); else spStreaks.material.color.set('#dfe8ff'); spStreaks.material.opacity=I*.75; }
 function spaceAmbient(dt){ const far=camera.far, cp=camera.position, f=spaceScene.fog, A=ATM.k;
   // estrellas, nubes de colores y sol: siempre lejísimos (un poco antes de lo más lejos que dibuja la cámara)
   spStars.position.copy(cp); spStars.scale.setScalar(far*.8);
@@ -34322,7 +34383,7 @@ function spaceAmbient(dt){ const far=camera.far, cp=camera.position, f=spaceScen
   const so=(1-sky*.94)*(1-A); spStars.material.opacity=so; spNebula.forEach(s=>s.material.opacity=.8*so); spSunSprite.material.opacity=1-A*.85; planetDots.visible=!SURF.on && A<.5;
   // halo de atmósfera: solo en los planetas que se ven grandes, y se esconde si estás dentro de él
   for(const Q of spVisible) if(Q.atmMesh){ const D=cp.distanceTo(Q.c); Q.atmMesh.visible=!SURF.on && Q.mesh.visible && Q.R/Math.max(1,D)>.03 && D>atmTop(Q)*1.02; }
-  atmStreaks(dt,A);
+  atmStreaks(dt,A,!SURF.on && SP.mode==='fly' ? THREE.MathUtils.clamp((SP.speed-1500)/8000,0,1) : 0);
   // partículas alrededor del jugador, flotando según el tipo de planeta
   const W=SP.mode==='walk' && !SP.anim && SURF.on ? SURF.S : null, kind=W&&W.t.part; spParts.visible=!!kind; if(kind) spaceParticles(W,dt); }
 function spaceParticles(P,dt){ const kind=P.t.part, K=PART_K[kind], W=Math.min(25,P.R*.5);
@@ -34926,13 +34987,20 @@ function rocketUpdate(dt){ const rk=player.rk; if(!rk) return; rk.t+=dt; const R
     // si el piloto despega, los pasajeros se van con él
     if(rk.pilot){ const pr=arRemote(rk.pilot); if(pr && pr.rk && pr.rk[0]===2){ rk.ph='launch'; rk.t=Math.min(5,pr.rk[1]>0?1.2+Math.sqrt(pr.rk[1]/3):0); rk.crew=rk.pilot; bigText('¡Despegamos!',1400); sendPresence(true); return; } }
     const pilot=islandCrew()[0]; rk.pilot=pilot && !pilot.me ? pilot.uid : null; }
+  else if(rk.ph==='land'){ const k=Math.min(1,rk.t/5.5), e=1-Math.pow(1-k,2.4); R.g.position.y=RK.h+260*(1-e); R.flames.visible=k<1; const fl=.85+Math.random()*.3+(1-k)*.3; R.flames.scale.set(fl,fl*(1.2+(k>.8?.5:0)),fl);
+    if(!rk.snd){ rk.snd=1; try{ const A=audio.raw(); A.noise(A.ctx.currentTime,5.5,380,.3); A.tone('sawtooth',150,55,A.ctx.currentTime,5.5,.05); }catch(e){} }
+    if(k>=1){ R.g.position.y=RK.h; R.flames.visible=false; rocketGetOff(); bigText('¡De vuelta en la isla!',1600); try{ audio.land(1); }catch(e){} } }
   else if(rk.ph==='launch'){ R.door.rotation.y=0; const t=rk.t, y=t<1.2?0:3*(t-1.2)*(t-1.2); R.g.position.y=RK.h+y; R.flames.visible=true; const fl=.8+Math.random()*.4+(t<1.2?-.4:Math.min(1,t*.2)); R.flames.scale.set(fl,fl*(1+Math.min(1.5,t*.3)),fl);
     if(Math.random()<dt*20){ try{ splashBurst(RK.x+(Math.random()-.5)*4,RK.h+.5,RK.z+(Math.random()-.5)*4,.25); }catch(e){} }
     if(!rk.snd){ rk.snd=1; try{ const A=audio.raw(); A.noise(A.ctx.currentTime,6.5,500,.35); A.tone('sawtooth',60,180,A.ctx.currentTime,6.5,.06); }catch(e){} }
-    if(t>5.6 && !rk.fading){ rk.fading=1; fade(true,1300); }
+    if(t>5.6 && !rk.fading){ rk.fading=1; cloudFade(true,1300); }   // (v290: entre nubes)
     if(t>7){ R.g.position.y=RK.h; R.flames.visible=false; const crew=rk.crew; player.rk=null; if(crew && arRemote(crew)) enterSpace('ride',{pilot:crew}); else enterSpace('fly'); } } }
-function rocketPose(t,dt){ const rk=player.rk; if(!rk) return; if(rk.ph==='climb'){ pgPoseLimbs(plush,{climb:rk.t/3.2*3},t,dt,0); } if(rk.ph==='seat'||rk.ph==='launch') plush.visible=false; }
-function rocketCamera(dt){ const rk=player.rk; if(!rk || (rk.ph!=='seat' && rk.ph!=='launch')) return false; const R=islandRocket.g;
+function rocketPose(t,dt){ const rk=player.rk; if(!rk) return; if(rk.ph==='climb'){ pgPoseLimbs(plush,{climb:rk.t/3.2*3},t,dt,0); } if(rk.ph==='seat'||rk.ph==='launch'||rk.ph==='land') plush.visible=false; }
+// v290: el cohete baja del cielo hasta su plataforma (al volver del espacio) y te bajas
+function islandLand(){ player.rk={ph:'land', t:0}; plush.visible=false; yaw=RK.yaw+Math.PI*.8; const R=islandRocket; R.g.position.y=RK.h+260; R.flames.visible=true; R.door.rotation.y=0; holding=false; try{ applyHeld(); renderHotbar(); }catch(e){} }
+function rocketCamera(dt){ const rk=player.rk; if(!rk || (rk.ph!=='seat' && rk.ph!=='launch' && rk.ph!=='land')) return false; const R=islandRocket.g;
+  if(rk.ph==='land'){ _rt.set(R.position.x,R.position.y+9,R.position.z); _rb.set(R.position.x+Math.sin(yaw)*46,RK.h+12+(R.position.y-RK.h)*.55,R.position.z+Math.cos(yaw)*46);
+    if(rk.t<.1) camera.position.copy(_rb); else camera.position.lerp(_rb,1-Math.exp(-dt*3)); camera.lookAt(_rt); plush.visible=false; return true; }
   const ty=R.position.y+12, d=rk.ph==='launch'?40+rk.t*6:34; _rt.set(R.position.x,ty,R.position.z);
   const want=_rb.set(R.position.x+Math.sin(yaw)*d, (rk.ph==='launch'?RK.h+6+rk.t*rk.t*1.2:ty+4)+Math.max(0,pitch)*-8, R.position.z+Math.cos(yaw)*d);
   camera.position.lerp(want,1-Math.exp(-dt*4)); if(rk.ph==='launch' && rk.t>1.2) camera.position.x+=(Math.random()-.5)*.3; camera.lookAt(_rt); plush.visible=false; return true; }
@@ -34942,7 +35010,8 @@ function enterSpace(mode,o={}){ const was=SP.on; SP.on=true; if(!was && !o.noLg)
   player.rk=null; SP.arrived=''; SP.anim=null; holding=false; try{ applyHeld(); renderHotbar(); }catch(e){}
   SP.seat=null; SP.dive=null; player.diveAngle=0; if(mode!=='ride' && !o.crew) SP.crew=null; ATM.k=0; ATM.ph='';
   if(mode!=='walk') clearSurface();
-  if(mode==='fly'){ SP.mode='fly'; SP.pos.set(0,HOME.R+1500,0); SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),MOON.c.clone().sub(SP.pos).normalize()); SP.speed=40; SP.planet=null; if(o.at){ SP.pos.copy(o.at); SP.q.setFromUnitVectors(_y1,o.dir); SP.speed=25; } }   // (v289: o saliendo de la estación espacial)
+  if(mode==='fly'){ SP.mode='fly'; const hd=homeDir(RK.x,RK.z,new THREE.Vector3()); SP.pos.copy(hd).multiplyScalar(HOME.R+surfPrep(HOME).atmH+250); SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),hd); SP.speed=120; SP.planet=null;   // v290: arriba de la plataforma del cohete
+    if(o.at){ SP.pos.copy(o.at); SP.q.setFromUnitVectors(_y1,o.dir); SP.speed=25; } else { ATM.P=HOME; ATM.k=1; ATM.ph='clear'; } }   // (v289: o saliendo de la estación espacial; si no, sales de las nubes de la isla)
   else if(mode==='ride'){ SP.mode='ride'; SP.crewT=performance.now(); SP.crew=o.pilot; SP.planet=null; SP.rocketAt=null; SP.speed=0; const r=arRemote(o.pilot); if(r && r.sp) SP.pos.set(r.sp[1],r.sp[2],r.sp[3]); else SP.pos.set(0,HOME.R+1500,0);
     const nm=r&&r.name||'tu amigo'; bigText(nm,1800,'Viajas con'); }
   else { const P0=o.P.isSurf?o.P.parent:o.P, d0=o.d.clone().normalize(); planetMesh(P0); const P=setSurface(P0,d0), d=dryNear(P,d0); surfStream(d,true); SP.mode='walk'; SP.planet=P; SP.pos.copy(P.c).addScaledVector(d,surfR(P,d)); SP.hv=0; SP.vy=0;
@@ -34967,13 +35036,17 @@ const _alv=new THREE.Vector3();
 // tu altura sobre lo de abajo (suelo o lago)
 function altOf(P,p){ _alv.copy(p).sub(P.c); const L=_alv.length(); _alv.divideScalar(L); return L-(P.isSurf?Math.max(surfSR(P,_alv),liquidR(P,_alv)):surfR(P,_alv)); }
 function atmTick(dt){
-  if(ATM.ph==='in'){ ATM.k=Math.min(1,ATM.k+dt/.45); if(ATM.k>=1){ setSurface(ATM.P,_alv.copy(SP.pos).sub(ATM.P.c).normalize()); ATM.ph='hold'; ATM.t=0; } return; }
+  if(ATM.ph==='in'){ ATM.k=Math.min(1,ATM.k+dt/.45); if(ATM.k>=1 && ATM.P.home){ ATM.ph=''; homeArrive(); return; } if(ATM.k>=1){ setSurface(ATM.P,_alv.copy(SP.pos).sub(ATM.P.c).normalize()); ATM.ph='hold'; ATM.t=0; } return; }
   if(ATM.ph==='hold'){ ATM.t+=dt; if((ATM.t>.6 && qtReady()) || ATM.t>4.5) ATM.ph='clear'; return; }
   if(ATM.ph==='out'){ ATM.k=Math.min(1,ATM.k+dt/.4); if(ATM.k>=1){ clearSurface(); ATM.ph='clear'; } return; }
   if(ATM.ph==='clear'){ ATM.k=Math.max(0,ATM.k-dt/1.4); if(ATM.k<=0) ATM.ph=''; }
   if(SP.anim || SP.seat || !(SP.mode==='fly'||SP.mode==='ride')) return;
-  if(!SURF.on){ const P=SP.near; if(P && !P.home && altOf(P,SP.pos)<P.atmH){ ATM.P=P; ATM.ph='in'; atmWhoosh(); } }
+  if(!SURF.on){ const P=SP.near; if(P && altOf(P,SP.pos)<P.atmH){ ATM.P=P; ATM.ph='in'; atmWhoosh(); } }   // (en la Isla Peluche: bajas a la isla)
   else if(SP.nearD>SURF.S.atmH*1.06){ ATM.P=SURF.P; ATM.ph='out'; atmWhoosh(); } }
+// v290: llegar a la isla: entre nubes, el cohete baja hasta su plataforma junto a la playa
+function homeArrive(){ const el=fadeEl(); el.classList.add('nube'); el.style.transition='none'; el.hidden=false; el.style.opacity='1'; ATM.k=0; ATM.ph='';
+  exitSpace(true); islandLand(); setTimeout(()=>{ fade(false,1500); setTimeout(()=>{ if(el.style.opacity==='0') el.classList.remove('nube'); },1600); },150); }
+function cloudFade(on,ms){ const el=fadeEl(); el.classList.add('nube'); fade(on,ms); if(!on) setTimeout(()=>{ if(el.style.opacity==='0') el.classList.remove('nube'); },ms+100); }
 function atmWhoosh(){ try{ const A=audio.raw(); A.noise(A.ctx.currentTime,1.6,700,.22); }catch(e){} }
 // ---- cada cuadro ----
 const _f=new THREE.Vector3(), _u=new THREE.Vector3(), _r=new THREE.Vector3(), _m=new THREE.Matrix4(), _qq=new THREE.Quaternion(), _d=new THREE.Vector3();
@@ -34993,7 +35066,8 @@ function spaceUpdate(dt,t){
       if(big && !P.mesh && made<2){ planetMesh(P); made++; }
       const on=big && !!P.mesh; if(P.dotOn!==!on){ P.dotOn=!on; dots=true; }
       if(P.mesh){ P.mesh.visible=on; if(P.ringMesh) P.ringMesh.visible=on; if(on){ const ds=D-P.R; if(ds<P.R*3) planetHi(P,true); else if(ds>P.R*4 && P.hi) planetHi(P,false); } } }
-    if(dots) spDotsUpdate(); }
+    if(dots) spDotsUpdate();
+    try{ cmTick(best); }catch(e){ CM.job=null; if(!window.__cmE){ window.__cmE=1; console.warn('mapa de colores',e); } } }
   SP.near=best; SP.nearD=bd;
   if(SURF.on) surfUpdate(dt,t);
   atmTick(dt);
@@ -35090,7 +35164,7 @@ function spaceAnim(dt){ const a=SP.anim; a.t+=dt;
     if(k>=1){ myRocket.flames.visible=false; SP.anim=null; const S=a.P, d=a.d; parkRocket(S,d); markVisited(S,d);
       // salir caminando por la puerta
       SP.camFwd.copy(Math.abs(d.y)<.9?_u.set(0,1,0):_u.set(1,0,0)); SP.camFwd.addScaledVector(d,-SP.camFwd.dot(d)).normalize(); const side=SP.camFwd.clone();
-      const pd=d.clone().addScaledVector(side,7/S.R).normalize(); SP.pos.copy(S.c).addScaledVector(pd,surfR(S,pd)); SP.face.copy(side); SP.up.copy(pd); SP.hv=0; SP.vy=0; SP.camFwd.crossVectors(pd,side).normalize();
+      const pd=d.clone().addScaledVector(side,7/S.R).normalize(); SP.pos.copy(S.c).addScaledVector(pd,surfR(S,pd)); SP.face.copy(side); SP.up.copy(pd); SP.hv=0; SP.vy=0; SP.camFwd.copy(side).negate().addScaledVector(pd,side.dot(pd)).normalize();   // (v290: la cámara te ve con tu cohete atrás)
       plush.visible=true; spaceButtons(true); bigText(S.name,1600,'Llegaste a'); try{ audio.land(1); }catch(e){} sendPresence(true); } return; }
   if(a.kind==='off'){ const t=a.t, y=t<1.2?0:3*(t-1.2)*(t-1.2); myRocket.g.position.copy(a.from).addScaledVector(a.up,y); myRocket.flames.visible=true; const fl=.8+Math.random()*.4+(t<1.2?-.4:Math.min(1,t*.2)); myRocket.flames.scale.set(fl,fl*(1+Math.min(1.5,t*.3)),fl);
     SP.pos.copy(myRocket.g.position);
@@ -35187,7 +35261,7 @@ function spaceCamera0(dt){ if(!SP.on) return false;
 // botones de acción en el espacio
 function spaceActions(){ if(SP.anim) return [null,null];
   if(SP.mode==='fly'){ const P=SP.near; const land = SURF.on && SP.nearD<350 ? {label:'Aterrizar', run:startVLand}   // v290: en la atmósfera, bajas donde quieras
-      : P && P.home && SP.nearD<P.R*.25+600 ? {label:'Aterrizar en la isla', run:()=>{ fade(true,700); setTimeout(()=>exitSpace(false),720); }} : null;
+      : P && P.home && SP.nearD<P.R*.25+600 ? {label:'Aterrizar en la isla', run:()=>{ if(ATM.ph!=='in'){ ATM.P=P; ATM.ph='in'; atmWhoosh(); } }} : null;   // (entre nubes, hasta la plataforma)
     return [stnNearShip()?{label:'🛰️ Entrar a la estación', run:stnEnter}:land, {label:'Volver a la isla', run:()=>{ fade(true,700); setTimeout(()=>exitSpace(false),720); }}]; }
   if(SP.mode==='ride') return [null, {label:'Volver a la isla', run:()=>{ fade(true,700); setTimeout(()=>exitSpace(false),720); }}];
   if(SP.mode==='walk'){ const P=SP.planet; let a=null, b=null;
@@ -35272,7 +35346,7 @@ function updateSpaceRemotes(dt,t){
     if(SP.on && r.sp){ if(r.obj.parent!==spaceScene){ spaceScene.add(r.obj); r.obj.rotation.order='XYZ'; }
       const s=r.sp; r.spPos=r.spPos||new THREE.Vector3(s[1],s[2],s[3]); _ct.set(s[1],s[2],s[3]); if(r.spPos.distanceTo(_ct)>150) r.spPos.copy(_ct); else r.spPos.lerp(_ct,1-Math.exp(-dt*10));
       const P0=s[0]!==1&&s[0]!==3?planetByKey(s[10]):null, mine=SURF.on && P0 && SURF.P===P0;
-      if(SURF.on && !mine && !(s[0]===1 && r.spPos.distanceTo(SP.pos)<spaceScene.fog.far+400)){ r.obj.visible=false; if(rr) rr.g.visible=false; r.label.visible=false; continue; }   // en tu planeta solo ves a los que están en él (y a los cohetes que vuelan cerca)
+      if(SURF.on && !mine && !(s[0]===1 && r.spPos.distanceTo(SP.pos)<spaceScene.fog.far+400)){ r.obj.visible=false; if(rr) rr.g.visible=false; r.label.visible=false; spMarker(r,null); continue; }   // en tu planeta solo ves a los que están en él (y a los cohetes que vuelan cerca)
       if(s[0]===1){ r.obj.visible=false; const R=remoteRocketFor(r,true); R.g.visible=true; _f.set(s[4],s[5],s[6]); _u.set(s[7],s[8],s[9]); R.g.position.copy(r.spPos); _r.crossVectors(_f,_u); _m.makeBasis(_r,_f,_u.negate()); R.g.quaternion.setFromRotationMatrix(_m); R.flames.visible=true; }
       else if(s[0]===3){ r.obj.visible=false; if(rr) rr.g.visible=false; }
       else { const P=mine?SURF.S:P0;
@@ -35283,13 +35357,20 @@ function updateSpaceRemotes(dt,t){
         const mv=s[11]||0, da=Math.min(DIVE_FLAT,Math.max(0,r.diveTarget||0)); r.spDa=(r.spDa||0)+(da-(r.spDa||0))*Math.min(1,dt*8); const dk=r.spDa/DIVE_FLAT;
         if(r.spDa>.01){ r.obj.position.addScaledVector(_u,diveLift(r.spDa)); r.obj.rotateX(r.spDa); }
         r.spWalk=(r.spWalk||0)+dt*(6+mv*6)*(mv>.05?1:0); poseLimbs(r.obj,t,dt,Math.sin(r.spWalk)*.7*mv*(1-dk),false,dk,t<r.waveUntil,null,r.spWalk,mv,r.held==='map'); }
-      r.label.visible=r.obj.visible; }
-    else { if(r.obj.parent!==scene){ scene.add(r.obj); r.obj.quaternion.identity(); r.obj.rotation.order='YXZ'; }
+      r.label.visible=r.obj.visible; spMarker(r, s[0]===1 ? r.spPos : s[0]===3 ? null : r.obj.position); }
+    else { spMarker(r,null); if(r.obj.parent!==scene){ scene.add(r.obj); r.obj.quaternion.identity(); r.obj.rotation.order='YXZ'; }
       if(r.sp && !SP.on) r.obj.visible=false; else if(!r.rk) r.obj.visible=true;
       if(r.rk){ r.obj.visible=false; if(r.rk[0]===2 && !SP.on && !(player.rk && player.rk.ph==='launch')){ const R=remoteRocketFor(r,false); R.g.visible=true; R.g.position.set(RK.x,RK.h+r.rk[1],RK.z); R.g.rotation.y=RK.yaw; R.flames.visible=true; } else if(rr) rr.g.visible=false; }
       else if(rr && !(SP.on && r.sp)) rr.g.visible=false; }
     if(rr && !mp.remotes.has(r)) { rr.g.parent&&rr.g.parent.remove(rr.g); remoteRockets.delete(r); } }
-  for(const [r,rr] of remoteRockets) if(![...mp.remotes.values()].includes(r)){ rr.g.parent&&rr.g.parent.remove(rr.g); remoteRockets.delete(r); } }
+  for(const [r,rr] of remoteRockets) if(![...mp.remotes.values()].includes(r)){ rr.g.parent&&rr.g.parent.remove(rr.g); remoteRockets.delete(r); }
+  for(const r of SP_MARKS) if(![...mp.remotes.values()].includes(r)){ spaceScene.remove(r.spMark); r.spMark.material.dispose(); r.spMark=null; SP_MARKS.delete(r); } }
+// v290: tus amigos lejos (en el espacio o en otro lado del planeta): su nombre flotando donde están, siempre del mismo tamaño y se ve a través de todo
+const SP_MARKS=new Set();
+function spMarker(r,pos){ let m=r.spMark; const D=pos?camera.position.distanceTo(pos):0; if(!pos || D<250){ if(m) m.visible=false; return; }
+  if(!m){ m=r.spMark=new THREE.Sprite(new THREE.SpriteMaterial({map:r.label.material.map, transparent:true, depthTest:false, depthWrite:false, fog:false})); m.renderOrder=20; m.frustumCulled=false; spaceScene.add(m); SP_MARKS.add(r); }
+  if(m.material.map!==r.label.material.map){ m.material.map=r.label.material.map; m.material.needsUpdate=true; }
+  m.position.copy(pos).addScaledVector(camera.up,D*.025); m.scale.set(D*.085,D*.021,1); m.visible=true; }
 // el cohete de la isla: pantalla de diagnóstico del mapa y del menú
 ui('spExit').onclick=()=>{ fade(true,500); setTimeout(()=>exitSpace(false),520); };
 // ---------- Mi progreso: guardado en la nube (tu cuenta de Claude) y código para pasarlo a otro dispositivo ----------
