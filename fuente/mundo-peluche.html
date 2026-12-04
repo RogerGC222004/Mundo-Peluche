@@ -33750,11 +33750,12 @@ function shapeBase(P,d){ switch(P.shape){
 // v291: lo que necesitan las formas nuevas
 function shapeBasis(P){ if(P.sb) return P.sb; const up=P.ax, e1=P.dirs[0].clone().addScaledVector(up,-P.dirs[0].dot(up)); if(e1.lengthSq()<1e-6) e1.set(1,0,0).addScaledVector(up,-up.x); e1.normalize(); return P.sb={up, e1, e2:new THREE.Vector3().crossVectors(up,e1)}; }
 // el corazón: qué tan lejos está la orilla en cada ángulo (0 = arriba, en la muesca; 1 = la punta de abajo): dos círculos y un triángulo
-const HEART_R=(()=>{ const C=[[-.5,.33],[.5,.33]], r=.56, T=[[-1.04,.3],[1.04,.3],[0,-1.22]], N=64, out=new Float64Array(N+1);
+const HEART_R=(()=>{ const C=[[-.5,.33],[.5,.33]], r=.56, T=[[-1.04,.3],[1.04,.3],[0,-.95]], N=64, out=new Float64Array(N+1);
   const E=[]; for(let i=0;i<3;i++){ const a=T[i], b=T[(i+1)%3], nx=b[1]-a[1], ny=-(b[0]-a[0]), l=Math.hypot(nx,ny), sx=(T[(i+2)%3][0]-a[0])*nx+(T[(i+2)%3][1]-a[1])*ny>0?-1:1; E.push([nx/l*sx,ny/l*sx,(a[0]*nx+a[1]*ny)/l*sx]); }
   for(let i=0;i<=N;i++){ const th=i/N*Math.PI, dx=Math.sin(th), dy=Math.cos(th); let best=1e9; for(const [nx,ny,h] of E){ const q=nx*dx+ny*dy; if(q>1e-9) best=Math.min(best,h/q); }
-    for(const [cx,cy] of C){ const b=dx*cx+dy*cy, disc=b*b-(cx*cx+cy*cy-r*r); if(disc>=0){ const t=b+Math.sqrt(disc); if(t>0) best=Math.max(best,t); } } out[i]=best; }
-  const sm=out.slice(); for(let k=0;k<3;k++){ for(let i=0;i<=N;i++) sm[i]=(out[Math.max(0,i-1)]+out[i]*2+out[Math.min(N,i+1)])/4; out.set(sm); } return out; })();
+    for(const [cx,cy] of C){ const rr=r, b=dx*cx+dy*cy, disc=b*b-(cx*cx+cy*cy-rr*rr); if(disc>=0){ const t=b+Math.sqrt(disc); if(t>0) best=Math.max(best,t); } } out[i]=best; }   // (v291: la parte de abajo redondita, como cojín)
+  const sm=out.slice(); for(let k=0;k<6;k++){ for(let i=0;i<=N;i++) sm[i]=(out[Math.max(0,i-1)]+out[i]*2+out[Math.min(N,i+1)])/4; out.set(sm); }
+  for(let k=0;k<40;k++){ for(let i=38;i<=N;i++) sm[i]=(out[i-1]+out[i]*2+out[Math.min(N,i+1)]+(i===N?out[N-1]-out[N]:0))/4; out.set(sm); } return out; })();   // (la parte de abajo, redondita)
 const DICE_PIPS={1:[[0,0]], 2:[[-.5,-.5],[.5,.5]], 3:[[-.5,-.5],[0,0],[.5,.5]], 4:[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]], 5:[[-.5,-.5],[.5,-.5],[0,0],[-.5,.5],[.5,.5]], 6:[[-.5,-.55],[-.5,0],[-.5,.55],[.5,-.55],[.5,0],[.5,.55]]};
 // la nube: una bola en medio y varias alrededor, más anchas que altas
 function cloudLobes(P){ if(P.cl) return P.cl; const B=shapeBasis(P), ph=P.ph[0], a=[], put=(az,el,dist,r)=>{ const c=new THREE.Vector3().addScaledVector(B.e1,Math.cos(az)*Math.cos(el)).addScaledVector(B.e2,Math.sin(az)*Math.cos(el)).addScaledVector(B.up,Math.sin(el)).multiplyScalar(dist); a.push(c.x,c.y,c.z,r); };
@@ -33913,28 +33914,28 @@ const SURF={on:false, S:null, P:null, Q:32, chk:0, swimNote:0, last:null, alt:1e
 const surfRadiusOf=P=>P.R;
 // por tipo: A = altura de cerros (m), lk = qué tan seguido hay lagos (más alto = más), liq = color del líquido
 const STY={
-  pastel:{A:7, lk:-.42, liq:'#ffb8d2', liqN:'leche de fresa', dens:20},
-  galleta:{A:9, lk:-.4, liq:'#f8f3ea', liqN:'leche', dens:20},
-  sandia:{A:8, lk:-.34, liq:'#ff4f6a', liqN:'jugo de sandía', dens:20, shore:'#ff6b7a', uvM:16},
-  queso:{A:10, lk:-.42, liq:'#ffcf3a', liqN:'queso derretido', dens:16},
-  helado:{A:8, lk:-.4, liq:'#ffe6f0', liqN:'malteada', dens:18},
-  chocolate:{A:12, lk:-.34, liq:'#5a2e16', liqN:'chocolate', dens:18, uvM:10},
-  gomita:{A:9, lk:-.4, liq:'#ff6fa0', liqN:'jugo de gomita', dens:20, op:.72},
-  algodon:{A:10, lk:-.45, liq:'#ff9ed8', liqN:'jarabe rosa', dens:18},
-  pan:{A:9, lk:-.42, liq:'#f2b84b', liqN:'miel', dens:16},
-  malvavisco:{A:8, lk:-.42, liq:'#8a5030', liqN:'chocolate caliente', dens:18},
-  caramelo:{A:9, lk:-.42, liq:'#ff9a3c', liqN:'caramelo líquido', dens:20, uvM:12},
-  bosque:{A:16, lk:-.38, liq:'#4fa3e0', liqN:'agua', dens:26, c2:'#7cc85a'},
-  desierto:{A:12, lk:-.62, liq:'#4fc3d0', liqN:'agua de oasis', dens:12},
-  hielo:{A:14, lk:-.42, liq:'#9fe0ff', liqN:'agua helada', dens:16},
-  lava:{A:18, lk:-.3, liq:'#ff5a1a', liqN:'lava', dens:14, glow:1, ground:'#3a2420'},
-  oceano:{A:7, lk:.1, liq:'#2f8fd8', liqN:'mar', dens:14, ground:'#e8d6a0', c2:'#6fbf5a'},
-  cristal:{A:20, lk:-.45, liq:'#c59bff', liqN:'agua de cristal', dens:18, glow:1},
-  hongos:{A:13, lk:-.42, liq:'#7d6bff', liqN:'baba brillante', dens:20, glow:1},
-  nubes:{A:12, lk:-.5, liq:'#cfe6ff', liqN:'agua de lluvia', dens:16},
-  roca:{A:20, lk:-.5, liq:'#4f86c6', liqN:'agua', dens:14},
-  metal:{A:6, lk:-.45, liq:'#c9ced8', liqN:'mercurio', dens:14, metal:1},
-  pantano:{A:6, lk:-.15, liq:'#5a6a2a', liqN:'agua de pantano', dens:22}};
+  pastel:{A:7, lk:-.42, liq:'#ffb3cf', liqN:'leche de fresa', dens:20, lq:'leche'},
+  galleta:{A:9, lk:-.4, liq:'#f6efe2', liqN:'leche', dens:20, lq:'leche'},
+  sandia:{A:8, lk:-.34, liq:'#ff5a72', liqN:'jugo de sandía', dens:20, shore:'#ff6b7a', uvM:16, lq:'agua'},
+  queso:{A:10, lk:-.42, liq:'#ffc83a', liqN:'queso derretido', dens:16, lq:'espeso'},
+  helado:{A:8, lk:-.4, liq:'#ffc9d9', liqN:'malteada', dens:18, lq:'espeso'},
+  chocolate:{A:12, lk:-.34, liq:'#5a2e16', liqN:'chocolate', dens:18, uvM:10, lq:'espeso'},
+  gomita:{A:9, lk:-.4, liq:'#ff6fa0', liqN:'jugo de gomita', dens:20, op:.72, lq:'slime'},
+  algodon:{A:10, lk:-.45, liq:'#ff8fcf', liqN:'jarabe rosa', dens:18, lq:'espeso'},
+  pan:{A:9, lk:-.42, liq:'#f0a12a', liqN:'miel', dens:16, lq:'espeso'},
+  malvavisco:{A:8, lk:-.42, liq:'#9a5a34', liqN:'chocolate caliente', dens:18, lq:'espeso'},
+  caramelo:{A:9, lk:-.42, liq:'#e8862a', liqN:'caramelo líquido', dens:20, uvM:12, lq:'espeso'},
+  bosque:{A:16, lk:-.38, liq:'#3d97e6', liqN:'agua', dens:26, c2:'#7cc85a', lq:'agua'},
+  desierto:{A:12, lk:-.62, liq:'#2fc4c9', liqN:'agua de oasis', dens:12, lq:'agua'},
+  hielo:{A:14, lk:-.42, liq:'#62bde8', liqN:'agua helada', dens:16, lq:'agua'},
+  lava:{A:18, lk:-.3, liq:'#ff5a1a', liqN:'lava', dens:14, glow:1, ground:'#3a2420', lq:'lava'},
+  oceano:{A:7, lk:.1, liq:'#2f8fd8', liqN:'mar', dens:14, ground:'#e8d6a0', c2:'#6fbf5a', lq:'agua'},
+  cristal:{A:20, lk:-.45, liq:'#b48cff', liqN:'agua de cristal', dens:18, glow:1, lq:'agua'},
+  hongos:{A:13, lk:-.42, liq:'#8a6bff', liqN:'baba brillante', dens:20, glow:1, lq:'slime'},
+  nubes:{A:12, lk:-.5, liq:'#7db8ec', liqN:'agua de lluvia', dens:16, lq:'agua'},
+  roca:{A:20, lk:-.5, liq:'#4a8fd0', liqN:'agua', dens:14, lq:'agua'},
+  metal:{A:6, lk:-.45, liq:'#d4d9e2', liqN:'mercurio', dens:14, metal:1, lq:'mercurio'},
+  pantano:{A:6, lk:-.15, liq:'#5a5a2a', liqN:'agua de pantano', dens:22, lq:'lodo'}};
 const STY_AST={A:5, lk:null, liq:'#6a6478', liqN:'polvo', dens:9};   // v290 (ronda C): los asteroides no tienen lagos
 // v290: lo alto de las montañas (nieve, betún, glaseado, ceniza…) y el color del suelo donde se juntan los adornos (bosques, campos de hongos…)
 const STY_PK={pastel:'#fff7fb', galleta:'#fff4e2', queso:'#fff3b8', helado:'#ffffff', chocolate:'#f3e4cc', gomita:'#fff0f6', pan:'#fff3d6', caramelo:'#fff0c2',
@@ -34065,8 +34066,23 @@ function lavaGlowTex(){ if(lavaGT) return lavaGT; const N=256, c=document.create
   const L=[]; for(let i=0;i<34;i++){ const p=[[R()*N,R()*N]]; for(let k=0;k<6;k++){ const [x,y]=p[p.length-1]; p.push([x+R()*44-22,y+R()*44-22]); } L.push(p); }
   for(const [w,col] of [[7,'rgba(255,120,40,.35)'],[3,'#ffb060']]){ g.strokeStyle=col; g.lineWidth=w; g.lineCap='round'; for(const ox of [-N,0,N]) for(const oy of [-N,0,N]) L.forEach(p=>{ g.beginPath(); p.forEach(([x,y],i)=>i?g.lineTo(x+ox,y+oy):g.moveTo(x+ox,y+oy)); g.stroke(); }); }
   lavaGT=new THREE.CanvasTexture(c); lavaGT.encoding=THREE.sRGBEncoding; lavaGT.wrapS=lavaGT.wrapT=THREE.RepeatWrapping; return lavaGT; }
-function liquidMat(S){ const k=S.type; if(lMatC[k]) return lMatC[k]; const y=S.sty;
-  return lMatC[k]=new THREE.MeshStandardMaterial({color:new THREE.Color(y.liq).convertSRGBToLinear(), roughness:.32, metalness:y.metal?.85:.05, envMap:toyEnv, envMapIntensity:y.metal?1:.15, transparent:true, opacity:y.op||.86, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2, emissive:y.glow?y.liq:'#000000', emissiveIntensity:y.glow?.6:0}); }
+// v291: los líquidos de los planetas se portan como las sustancias del Modo libre (sus olitas, su brillo y qué tan espesos y pesados son):
+// agua (transparente en la orilla, más honda y azul en medio), leche, espeso (miel, caramelo, chocolate…), slime, lodo, lava y mercurio.
+// su = la sustancia del Modo libre cuyas olitas usa; dn = qué tan pesado (más pesado, flotas más arriba); spd = qué tan rápido te mueves adentro
+const LIQ_K={agua:{su:1, op:.82, ro:.05, amp:1, depth:1, spd:.62, dn:1}, leche:{su:1, op:.97, ro:.3, amp:.6, depth:.25, spd:.56, dn:1.05}, espeso:{su:4, op:.97, ro:.12, amp:1, depth:.2, spd:.3, dn:1.4},
+  slime:{su:2, op:.9, ro:.2, amp:1, depth:.4, spd:.42, dn:1.15, glow:.25}, lodo:{su:3, op:1, ro:.9, amp:1, depth:.1, spd:.32, dn:1.7}, lava:{su:4, op:1, ro:.6, amp:1.2, depth:.15, spd:.45, dn:1.5, glow:.8}, mercurio:{su:1, op:1, ro:.04, amp:.35, depth:0, spd:.5, dn:13.5, metal:1}};
+const liqK=S=>LIQ_K[(S.sty||{}).lq]||LIQ_K.agua;
+const LQ_T={value:0};
+function liquidMat(S){ const k=S.type; if(lMatC[k]) return lMatC[k]; const y=S.sty, K=liqK(S), simple=settings.quality==='min';
+  const m=new THREE.MeshStandardMaterial({color:'#ffffff', vertexColors:true, roughness:K.ro, metalness:K.metal?.85:.05, envMap:toyEnv, envMapIntensity:K.metal?1:.2, transparent:K.op<1||K.depth>0, opacity:y.op||K.op, depthWrite:K.op>=1, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2, emissive:(y.glow||K.glow)?y.liq:'#000000', emissiveIntensity:K.glow||(y.glow?.6:0)});
+  if(!simple){ const su=K.su, e=SU_E[su], a=SU_AMP[su]*K.amp*1.5;
+    m.onBeforeCompile=sh=>{ sh.uniforms.uLT=LQ_T; sh.defines=Object.assign(sh.defines||{},{SU_K:su});
+      sh.vertexShader='attribute vec2 aL; attribute vec3 aTU; attribute vec3 aTV; attribute float aD; varying vec2 vL; varying vec3 vTU; varying vec3 vTV; varying float vD;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vL=aL; vD=aD; vTU=normalize((modelViewMatrix*vec4(aTU,0.0)).xyz); vTV=normalize((modelViewMatrix*vec4(aTV,0.0)).xyz);');
+      sh.fragmentShader='uniform float uLT; varying vec2 vL; varying vec3 vTU; varying vec3 vTV; varying float vD;\n'+SU_GLSL+'\n'+sh.fragmentShader
+        .replace('#include <color_fragment>','#include <color_fragment>\n  diffuseColor.a*=mix(1.0-'+(K.depth*.55).toFixed(3)+',1.0,smoothstep(0.0,3.0,vD));')
+        .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n  { float e='+e.toFixed(3)+', a='+a.toFixed(4)+', f0=suF(vL,uLT); vec2 g=vec2(suF(vL+vec2(e,0.0),uLT)-f0, suF(vL+vec2(0.0,e),uLT)-f0)/e*a; normal=normalize(normal-vTU*g.x-vTV*g.y); }'); };
+    m.customProgramCacheKey=()=>'planetLiq'+su; }
+  return lMatC[k]=m; }
 // ---- las 6 caras del cubo ----
 const SF=[[1,0,0, 0,0,-1, 0,1,0],[-1,0,0, 0,0,1, 0,1,0],[0,1,0, 1,0,0, 0,0,-1],[0,-1,0, 1,0,0, 0,0,1],[0,0,1, 1,0,0, 0,1,0],[0,0,-1, -1,0,0, 0,1,0]].map(a=>({n:new THREE.Vector3(a[0],a[1],a[2]), u:new THREE.Vector3(a[3],a[4],a[5]), v:new THREE.Vector3(a[6],a[7],a[8])}));
 const QP=Math.PI/4;
@@ -34106,11 +34122,15 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12, f
   g.setIndex(idx); g.computeBoundingSphere();
   const at=new THREE.Vector3().copy(S.c).add(sc), meshes=[new THREE.Mesh(g,groundMat(S))];
   // líquido: una capa que sigue la forma grande del planeta (los cerros la tapan, en los valles queda el lago); de lejos ya va pintado en el suelo
-  if(wet && !flat){ const q=Q>>1, mm=q+1, lp=new Float32Array(mm*mm*3), ln=new Float32Array(mm*mm*3);
-    for(let gj=0;gj<mm;gj++) for(let gi=0;gi<mm;gi++){ faceDir(f,A0+gi*2*DA,B0+gj*2*DB,_sd); const r=liquidR(S,_sd), o=gj*mm+gi;
-      lp[o*3]=_sd.x*r-sc.x; lp[o*3+1]=_sd.y*r-sc.y; lp[o*3+2]=_sd.z*r-sc.z; ln[o*3]=_sd.x; ln[o*3+1]=_sd.y; ln[o*3+2]=_sd.z; }
+  if(wet && !flat){ const q=Q>>1, mm=q+1, lp=new Float32Array(mm*mm*3), ln=new Float32Array(mm*mm*3), la=new Float32Array(mm*mm*2), lc=new Float32Array(mm*mm*3), ld=new Float32Array(mm*mm), tu=new Float32Array(mm*mm*3), tv=new Float32Array(mm*mm*3);
+    const K=liqK(S), LC=_cB.set(y.liq).convertSRGBToLinear(), ou=1024*Math.floor(Math.tan((A0+nd.a1)/2*QP)*S.R/1024), ov=1024*Math.floor(Math.tan((B0+nd.b1)/2*QP)*S.R/1024);   // (v291: las olitas en metros; cada 1 km empiezan de nuevo, así no pierden precisión)
+    for(let gj=0;gj<mm;gj++) for(let gi=0;gi<mm;gi++){ const a=A0+gi*2*DA, b=B0+gj*2*DB; faceDir(f,a,b,_sd); const r=liquidR(S,_sd), o=gj*mm+gi, dep=Math.max(0,r-H[(gj*2+1)*n+(gi*2+1)]);
+      lp[o*3]=_sd.x*r-sc.x; lp[o*3+1]=_sd.y*r-sc.y; lp[o*3+2]=_sd.z*r-sc.z; ln[o*3]=_sd.x; ln[o*3+1]=_sd.y; ln[o*3+2]=_sd.z;
+      la[o*2]=Math.tan(a*QP)*S.R-ou; la[o*2+1]=Math.tan(b*QP)*S.R-ov; ld[o]=dep; tu[o*3]=F.u.x; tu[o*3+1]=F.u.y; tu[o*3+2]=F.u.z; tv[o*3]=F.v.x; tv[o*3+1]=F.v.y; tv[o*3+2]=F.v.z;
+      const t=THREE.MathUtils.smoothstep(dep,0,4), dk=1-.4*K.depth*t, li=.28*K.depth*(1-t); lc[o*3]=LC.r*dk+li; lc[o*3+1]=LC.g*dk+li; lc[o*3+2]=LC.b*dk+li; }   // (en la orilla más clarito; en lo hondo, más intenso)
     const li=[]; for(let gj=0;gj<q;gj++) for(let gi=0;gi<q;gi++){ const a=gj*mm+gi, b=a+1, c=a+mm, e=c+1; li.push(a,b,e, a,e,c); }
-    const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.BufferAttribute(lp,3)); lg.setAttribute('normal',new THREE.BufferAttribute(ln,3)); lg.setIndex(li); lg.computeBoundingSphere();
+    const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.BufferAttribute(lp,3)); lg.setAttribute('normal',new THREE.BufferAttribute(ln,3)); lg.setAttribute('color',new THREE.BufferAttribute(lc,3));
+    lg.setAttribute('aL',new THREE.BufferAttribute(la,2)); lg.setAttribute('aD',new THREE.BufferAttribute(ld,1)); lg.setAttribute('aTU',new THREE.BufferAttribute(tu,3)); lg.setAttribute('aTV',new THREE.BufferAttribute(tv,3)); lg.setIndex(li); lg.computeBoundingSphere();
     const lm=new THREE.Mesh(lg,liquidMat(S)); lm.renderOrder=1; meshes.push(lm); }
   yield;
   // adornos (siempre los mismos en el mismo lugar), solo en los cuadros más chicos
@@ -34204,7 +34224,7 @@ function surfRebite(b){ const S=SURF.S; if(!S) return;
   for(const n of [...QT.live]){ if(n.sp>=12 || Math.acos(THREE.MathUtils.clamp(n.c.dot(b.d),-1,1))*S.R>n.ang*S.R+b.s*2+5) continue;
     const vis=QT.shown.has(n), old=n.m, v=buildNode(S,n); n.m=v.meshes; n.nd=v.nd; for(const x of n.m) x.visible=vis; for(const x of old){ spaceScene.remove(x); x.geometry.dispose(); } } }
 const _sun=new THREE.Vector3(), _st=new THREE.Vector3(), _sdu=new THREE.Vector3();
-function surfUpdate(dt,t){ const S=SURF.S; if(!S) return; const d=_sdu.copy(SP.pos).sub(S.c).normalize();
+function surfUpdate(dt,t){ const S=SURF.S; if(!S) return; LQ_T.value+=dt; const d=_sdu.copy(SP.pos).sub(S.c).normalize();   // (v291: las olitas de los lagos)
   // qué cuadros se ven y cuáles faltan; luego se arman unos milisegundos (más mientras la atmósfera tapa la pantalla)
   // (el árbol se revisa cuando la cámara se movió o cada 3 cuadros: en el Huawei ahorra tiempo)
   QT.K=QT_K[settings.quality]||QT_K.low; QT.tk=(QT.tk|0)+1; if(QT.tk>=3 || ATM.k>0 || !QT.lastE || QT.lastE.distanceToSquared(camera.position)>64){ QT.tk=0; (QT.lastE||(QT.lastE=new THREE.Vector3())).copy(camera.position); qtTraverse(camera.position); }
@@ -35653,7 +35673,7 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
   const mag=Math.min(1,Math.hypot(f,s)), run=(settings.alwaysRun?!(keys.ShiftLeft||keys.ShiftRight):(keys.ShiftLeft||keys.ShiftRight))||Math.hypot(stick.x,stick.y)>.95;
   _r.crossVectors(SP.camFwd,up).normalize();   // derecha de la cámara
   _d.set(0,0,0).addScaledVector(SP.camFwd,f).addScaledVector(_r,s); const dl=_d.length();
-  const sp=(run?7.5:4.2)*mag*(SP.swim?.6:1); const target=dl>.01?_d.multiplyScalar(sp/dl):_d.set(0,0,0);
+  const sp=(run?7.5:4.2)*mag*(SP.swim?(P.isSurf?liqK(P).spd:.6):1); const target=dl>.01?_d.multiplyScalar(sp/dl):_d.set(0,0,0);   // (v291: en la miel o el lodo vas más lento)
   const D=SP.dive;
   if(D){ D.t+=dt;
     if(D.ph==='fall'){ if(SP.hv<=0 && D.t>.12){ D.ph='slide'; D.t=0; try{ audio.flop(.7); }catch(e){} player.squash=.6; } }
@@ -35673,7 +35693,7 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
   // paredes muy empinadas (picos, orillas de cráteres): no se pueden subir caminando
   if(P.isSurf && ground-g0>SP.vel.length()*dt*1.6+.25 && SP.hv<ground-g0){ SP.pos.copy(_sa); d.copy(SP.pos).sub(P.c).normalize(); ground=surfR(P,d); SP.vel.multiplyScalar(.2); }
   // lagos: flotas con medio cuerpo adentro y vas más lento
-  const lq=P.isSurf?liquidR(P,d)-.95:-1e9; SP.swim=lq>ground; if(SP.swim){ ground=lq;
+  const LK=P.isSurf?liqK(P):null, lq=P.isSurf?liquidR(P,d)-Math.max(.12,.95/LK.dn):-1e9; SP.swim=lq>ground; if(SP.swim){ ground=lq;   // (v291: en el mercurio casi caminas encima)
     if(performance.now()-SURF.swimNote>20000){ SURF.swimNote=performance.now(); flashNote(P.type==='lava'?'¡Uy, lava! Es de peluche: solo hace cosquillas 🔥':'¡Al lago de '+P.sty.liqN+'!'); }
     if(P.type==='lava' && SP.hv<=.02 && Math.random()<dt*1.5){ SP.vy=6; } }
   if((keys.Space||touchHold.up) && SP.hv<=.02 && SP.vy<=0 && !D){ SP.vy=8.2; try{ audio.jump(); }catch(e){} }
