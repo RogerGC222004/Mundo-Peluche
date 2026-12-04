@@ -8046,6 +8046,7 @@ I18N.add({"¡Asteroide descubierto:": "Asteroid discovered:", ": roca del cintur
   "Vuela al cinturón de asteroides (alrededor de la isla), aterriza en una roca gigante y pica las vetas que brillan.": "Fly to the asteroid belt (around the island), land on a giant rock and mine the shiny veins."});
 I18N.rx([[/^¡Miau! ¡Cómo brillan! Te doy (\d+) monedas por todo\.$/, 'Meow! So shiny! I\'ll give you $1 coins for everything.'],
   [/^¡(Planeta|Asteroide) descubierto: (.+)! \+(\d+) monedas · ya está en tu libro$/, m=>(m[1]==='Planeta'?'Planet':'Asteroid')+' discovered: '+txl(m[2])+'! +'+m[3]+' coins · it\'s in your book now']]);
+I18N.add({"de corazón":"heart-shaped","de diamante":"diamond-shaped","de dado":"dice-shaped","de nube":"cloud-shaped","casi plano":"almost flat","con colinas y valles":"with hills and valleys","montañoso":"mountainous","con mesetas y barrancos":"with mesas and cliffs","con cañones":"with canyons","con muchos cráteres":"with lots of craters"});   // v291
 I18N.start();
 </script>
 <script>
@@ -33679,7 +33680,8 @@ const PTYPES={
   isla:{n:'isla', cols:['#3f8fd8'], atm:'#9fd8ff'}};
 const PT_LIST=Object.keys(PTYPES).filter(k=>k!=='isla');
 const SHAPES=['esfera','esfera','grumoso','cubo','achatado','huevo','picos','gota','cacahuate','estrella'];
-const SHAPE_N={esfera:'redondo', grumoso:'grumoso', cubo:'cuadrado', achatado:'aplastado', huevo:'de huevo', picos:'con picos', gota:'de gota', cacahuate:'de cacahuate', estrella:'de estrella'};
+const SHAPE_N={esfera:'redondo', grumoso:'grumoso', cubo:'cuadrado', achatado:'aplastado', huevo:'de huevo', picos:'con picos', gota:'de gota', cacahuate:'de cacahuate', estrella:'de estrella', corazon:'de corazón', diamante:'de diamante', dado:'de dado', nube:'de nube'};
+const SHAPES_NEW=['corazon','diamante','dado','nube'];   // v291: (3 de cada 10 planetas salen con una de estas)
 const sizeName=R=>R<45?'diminuto':R<80?'pequeño':R<140?'mediano':R<260?'grande':'colosal';
 const SYL=['ma','po','lu','zi','ke','ro','ta','ni','bu','fa','ga','mo','li','qui','sa','do','pe','ru','to','vi','yu','xo','chi','ña','me','bo'];
 const hash3=(i,j,k)=>(Math.imul(i|0,73856093)^Math.imul(j|0,19349663)^Math.imul(k|0,83492791)^0x5bd1e995)>>>0;
@@ -33713,7 +33715,8 @@ const ASTS=AST_DEF.map(([R,shape],i)=>{ const Q=rngOf(9001+i*77), th=(i+.15+Q()*
 function planetAt(i,j,k){ const key=i+','+j+','+k; if(planets.has(key)) return planets.get(key);
   const R=rngOf(hash3(i,j,k)), c=new THREE.Vector3((i+.5+(R()-.5)*.5)*SPACE_CELL,(j+.5+(R()-.5)*.5)*SPACE_CELL,(k+.5+(R()-.5)*.5)*SPACE_CELL);
   if(c.length()<SPACE_CELL*1.25 || R()<.42){ planets.set(key,null); return null; }
-  const type=PT_LIST[(R()*PT_LIST.length)|0], shape=SHAPES[(R()*SHAPES.length)|0];
+  const type=PT_LIST[(R()*PT_LIST.length)|0]; let shape=SHAPES[(R()*SHAPES.length)|0];
+  { const R2=rngOf((hash3(i,j,k)^0x51ab1e)>>>0); if(R2()<.3) shape=SHAPES_NEW[(R2()*SHAPES_NEW.length)|0]; }   // v291: formas nuevas (con su propio azar: lo demás del planeta no cambia)
   // tamaños: de diminutos a colosales
   const q=R(), rad = q<.3 ? 22+R()*23 : q<.7 ? 45+R()*85 : q<.9 ? 130+R()*130 : 260+R()*220;
   // v290: su tamaño de verdad (de ancho): diminutos 3–8 km, pequeños y medianos 10–40 km, grandes 40–80 km y colosales 80–150 km
@@ -33734,7 +33737,31 @@ function shapeBase(P,d){ switch(P.shape){
   case 'cacahuate': { const c=d.dot(P.ax); return .85+.28*(2*c*c-1); }
   case 'estrella': { let k=.82; for(const s of P.arms){ k+=.5*Math.pow(Math.max(0,d.dot(s)),9); } return k; }
   case 'picos': { let k=1; for(const s of P.spikes){ const q=Math.max(0,d.dot(s)); k+=.32*Math.pow(q,40); } return k; }
+  case 'corazon': { const B=shapeBasis(P), u=d.dot(B.e1), v=d.dot(B.up), w=d.dot(B.e2), rho=Math.hypot(u,v), a=Math.atan2(Math.abs(u),v)/Math.PI*64, i=Math.min(63,a|0), f=a-i, rH=HEART_R[i]+(HEART_R[i+1]-HEART_R[i])*f;
+    return 1.12/Math.sqrt((rho/rH)**2+(w/.62)**2); }   // un corazón inflado, como cojín
+  case 'diamante': { const B=shapeBasis(P), p=1.12, q=Math.pow(Math.abs(d.dot(B.e1)),p)+Math.pow(Math.abs(d.dot(B.up))/1.35,p)+Math.pow(Math.abs(d.dot(B.e2)),p); return 1.12/Math.pow(q,1/p); }
+  case 'dado': { const p=5, ax=Math.abs(d.x), ay=Math.abs(d.y), az=Math.abs(d.z), s=Math.pow(ax**p+ay**p+az**p,1/p); let k=.84/s;
+    // los puntitos del dado (hoyitos): +x 1, −x 6, +y 2, −y 5, +z 3, −z 4
+    let n, fa, fb, m; if(ax>=ay && ax>=az){ n=d.x>0?1:6; m=ax; fa=d.y; fb=d.z; } else if(ay>=az){ n=d.y>0?2:5; m=ay; fa=d.x; fb=d.z; } else { n=d.z>0?3:4; m=az; fa=d.x; fb=d.y; }
+    fa/=m; fb/=m; for(const [pa,pb] of DICE_PIPS[n]){ const q=Math.hypot(fa-pa,fb-pb); if(q<.2){ const t=q/.2; k-=.12*(1-t*t)*(1-t*t); } } return k; }
+  case 'nube': { const L=cloudLobes(P); let sum=0; for(let i=0;i<L.length;i+=4){ const b=d.x*L[i]+d.y*L[i+1]+d.z*L[i+2], c2=L[i]*L[i]+L[i+1]*L[i+1]+L[i+2]*L[i+2], disc=b*b-c2+L[i+3]*L[i+3]; if(disc<=0) continue; const t=b+Math.sqrt(disc); if(t>0) sum+=Math.exp(t*16); }
+    return sum>0 ? Math.log(sum)/16*1.05 : .6; }   // (bolas infladas que se juntan suavecito)
   default: return 1; } }
+// v291: lo que necesitan las formas nuevas
+function shapeBasis(P){ if(P.sb) return P.sb; const up=P.ax, e1=P.dirs[0].clone().addScaledVector(up,-P.dirs[0].dot(up)); if(e1.lengthSq()<1e-6) e1.set(1,0,0).addScaledVector(up,-up.x); e1.normalize(); return P.sb={up, e1, e2:new THREE.Vector3().crossVectors(up,e1)}; }
+// el corazón: qué tan lejos está la orilla en cada ángulo (0 = arriba, en la muesca; 1 = la punta de abajo): dos círculos y un triángulo
+const HEART_R=(()=>{ const C=[[-.5,.33],[.5,.33]], r=.56, T=[[-1.04,.3],[1.04,.3],[0,-1.22]], N=64, out=new Float64Array(N+1);
+  const E=[]; for(let i=0;i<3;i++){ const a=T[i], b=T[(i+1)%3], nx=b[1]-a[1], ny=-(b[0]-a[0]), l=Math.hypot(nx,ny), sx=(T[(i+2)%3][0]-a[0])*nx+(T[(i+2)%3][1]-a[1])*ny>0?-1:1; E.push([nx/l*sx,ny/l*sx,(a[0]*nx+a[1]*ny)/l*sx]); }
+  for(let i=0;i<=N;i++){ const th=i/N*Math.PI, dx=Math.sin(th), dy=Math.cos(th); let best=1e9; for(const [nx,ny,h] of E){ const q=nx*dx+ny*dy; if(q>1e-9) best=Math.min(best,h/q); }
+    for(const [cx,cy] of C){ const b=dx*cx+dy*cy, disc=b*b-(cx*cx+cy*cy-r*r); if(disc>=0){ const t=b+Math.sqrt(disc); if(t>0) best=Math.max(best,t); } } out[i]=best; }
+  const sm=out.slice(); for(let k=0;k<3;k++){ for(let i=0;i<=N;i++) sm[i]=(out[Math.max(0,i-1)]+out[i]*2+out[Math.min(N,i+1)])/4; out.set(sm); } return out; })();
+const DICE_PIPS={1:[[0,0]], 2:[[-.5,-.5],[.5,.5]], 3:[[-.5,-.5],[0,0],[.5,.5]], 4:[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]], 5:[[-.5,-.5],[.5,-.5],[0,0],[-.5,.5],[.5,.5]], 6:[[-.5,-.55],[-.5,0],[-.5,.55],[.5,-.55],[.5,0],[.5,.55]]};
+// la nube: una bola en medio y varias alrededor, más anchas que altas
+function cloudLobes(P){ if(P.cl) return P.cl; const B=shapeBasis(P), ph=P.ph[0], a=[], put=(az,el,dist,r)=>{ const c=new THREE.Vector3().addScaledVector(B.e1,Math.cos(az)*Math.cos(el)).addScaledVector(B.e2,Math.sin(az)*Math.cos(el)).addScaledVector(B.up,Math.sin(el)).multiplyScalar(dist); a.push(c.x,c.y,c.z,r); };
+  a.push(-B.up.x*.08,-B.up.y*.08,-B.up.z*.08,.6);   // la bola de en medio (un poco abajo: la nube es plana por debajo)
+  for(let i=0;i<7;i++) put(ph+i/7*Math.PI*2,-.05,.6+.06*(i%2),.4+.05*((i*3)%3));   // la orilla, alrededor
+  for(let i=0;i<4;i++) put(ph*1.7+i/4*Math.PI*2+.4,.62,.5,.4);   // las de arriba
+  put(0,Math.PI/2,.42,.42); return P.cl=new Float64Array(a); }
 // mordidas: cráter con orilla de dientes
 const _bt=new THREE.Vector3(), _bu=new THREE.Vector3(), _bv=new THREE.Vector3();
 function biteAt(P,d){ let depth=0, inside=0;   // (v290: el planeta del espacio ya mide lo mismo que su superficie)
@@ -33825,7 +33852,7 @@ const CM={job:null, P:null, W:512, keep:[]}, CM_W={min:256, low:512, mid:512, hi
 function* cmGen(P,W){ const H=W/2, N=W*H, HT=new Float32Array(N), LQ=new Float32Array(N), NZ=new Float32Array(N), ZN=new Float32Array(N), PK=new Float32Array(N), d=new THREE.Vector3(), sp=Math.PI*2*P.R/W, AM=P.A+P.M, lk=P.sty.lk!=null?P.sty.lk*lakeK(P):null;
   for(let j=0;j<H;j++){ const th=(1-(j+.5)/H)*Math.PI, st=Math.sin(th), ct=Math.cos(th);   // (las filas van del polo sur al norte, como la esfera)
     for(let i=0;i<W;i++){ const ph=(i+.5)/W*Math.PI*2, k=j*W+i; d.set(-Math.cos(ph)*st,ct,Math.sin(ph)*st); const base=surfBase(P,d), hb=SB_H, x=d.x*P.R, y=d.y*P.R, z=d.z*P.R, dt=surfFine(P,x,y,z,sp)+surfMid(P,x,y,z,sp);
-      HT[k]=base+dt; LQ[k]=lk===null?-1e9:base+lk; NZ[k]=dt/AM; ZN[k]=zoneAt(P,x,y,z,sp); PK[k]=peakAt(P,hb+dt*.5); }
+      HT[k]=base+dt; LQ[k]=lk===null?-1e9:liqAt(P,base,lk); NZ[k]=dt/AM; ZN[k]=zoneAt(P,x,y,z,sp); PK[k]=peakAt(P,hb+dt*.5); }
     yield; }
   const data=new Uint8Array(N*4), c=new THREE.Color(), dy=Math.PI*P.R/H, b8=v=>Math.max(0,Math.min(255,Math.round(v*255)));
   for(let j=0;j<H;j++){ const th=(1-(j+.5)/H)*Math.PI, st=Math.sin(th), ct=Math.cos(th), dx=Math.max(1,Math.PI*2*P.R*st/W);
@@ -33916,9 +33943,42 @@ const STY_ZC={bosque:'#2f6a2c', pantano:'#334a22', hongos:'#3a5a66', pastel:'#e8
   caramelo:'#e0742a', desierto:'#c9a060', hielo:'#a9d6f0', lava:'#241410', oceano:'#4f9a46', cristal:'#7a58c8', roca:'#6a6e78', nubes:'#c8d4ec', metal:'#8a94a6', queso:'#e6a92a', helado:'#e6b8d0', malvavisco:'#ead6e6', sandia:'#2f7a34'};
 // lo que se calcula una vez por planeta: el relieve en arreglos simples (se usa muchísimas veces), la altura de las lomas medianas y la de su atmósfera
 function surfPrep(P){ if(P.wv) return P; P.sty=P.ast?STY_AST:(STY[P.type]||STY.roca); P.nseed=(P.seed*2654435761)>>>0;
-  P.wv=new Float64Array(P.waves.length*6); P.waves.forEach((w,i)=>P.wv.set([w.u.x,w.u.y,w.u.z,w.f,w.p,w.a],i*6));
+  P.wv=new Float64Array(P.waves.length*6); const wk=P.shape==='dado'||P.shape==='diamante'?.35:1; P.waves.forEach((w,i)=>P.wv.set([w.u.x,w.u.y,w.u.z,w.f,w.p,w.a*wk],i*6));   // (v291: el dado y el diamante, con lomas más bajitas para que se note su forma)
   P.cr=new Float64Array(P.craters.length*5); P.craters.forEach((c,i)=>P.cr.set([c.d.x,c.d.y,c.d.z,c.r,c.h],i*5));
-  P.soft=P.shape==='picos'||P.shape==='estrella'; P.A=P.sty.A; P.M=THREE.MathUtils.clamp(P.R*.004,3,90); P.atmH=THREE.MathUtils.clamp(P.R*.12,700,9000); return P; }
+  P.soft=P.shape==='picos'||P.shape==='estrella'; P.A=P.sty.A; P.M=THREE.MathUtils.clamp(P.R*.004,3,90); P.atmH=THREE.MathUtils.clamp(P.R*.12,700,9000); P.rf=reliefPrep(P); return P; }
+// ---- v291: el relieve de cada planeta. Varias zonas a la vez que se mezclan con llanuras: colinas, cordilleras, mesetas con barrancos,
+// cañones (con río si el planeta tiene líquido) y cráteres. Cuánto hay de cada una sale de su semilla (igual para todos) y un poco de su bioma.
+// Todo vive en surfBase: así lo que ves desde el espacio (y en el mapa de colores) es lo mismo que encuentras al bajar.
+const REL_BIAS={desierto:{me:1.5,ca:1.4}, lava:{mo:1.5,cr:1.3}, hielo:{mo:1.4,ca:1.2}, roca:{mo:1.2,cr:1.5,me:1.2}, cristal:{mo:1.5}, oceano:{all:.55}, nubes:{hi:1.3,mo:.5,me:.5}, algodon:{hi:1.3,me:.6},
+  malvavisco:{hi:1.4,ca:.6}, pantano:{all:.6,ca:.5}, queso:{cr:1.6}, galleta:{me:1.3,cr:1.2}, pastel:{me:1.6}, chocolate:{ca:1.3,mo:1.2}, bosque:{hi:1.3,mo:1.1}, metal:{me:1.5,ca:1.2}, caramelo:{mo:1.2}, gomita:{hi:1.4}};
+const REL_K=['hi','mo','me','ca'];
+function reliefPrep(P){ if(P.home) return null; const R=rngOf(((P.seed|0)*7919+31)>>>0), B=REL_BIAS[P.type]||{}, all=B.all||1;
+  const o={Hs:THREE.MathUtils.clamp(P.R*.012,22,650)*(.7+R()*.6)*all, Ls:THREE.MathUtils.clamp(P.R*.07,260,3200)*(.8+R()*.4), flat:R()<.15, terr:1+((R()*2)|0), river:R()<.65, s:((P.nseed||1)^0x2545f491)>>>0};
+  for(const k of [...REL_K,'cr']){ const v=R(); o[k]=o.flat ? v*.3 : Math.min(1.2,(.12+v*.9)*(B[k]||1)); }
+  if(P.ast){ o.mo*=.5; o.me=0; o.ca=0; o.river=false; }
+  if(P.shape==='dado'||P.shape==='diamante') o.Hs*=.55;   // (que se note su forma)
+  o.th=REL_K.map(k=>1.07*(.5-Math.min(.75,o[k]*.55)));   // (más peso = más zonas de ese relieve)
+  o.riv=P.sty.lk!=null && o.river;
+  const nc=Math.round((2+R()*6)*(.3+o.cr)); o.crt=new Float64Array(nc*6);   // cráteres medianos (de 300 m a 2.5 km)
+  for(let i=0;i<nc;i++){ const d=rdirOf(R), rr=Math.min(.35,(300+R()*R()*2200)/P.R); o.crt.set([d.x,d.y,d.z,rr,o.Hs*(.25+R()*.45),Math.cos(rr*1.25)],i*6); }
+  return o; }
+let SB_PK=0, SB_RL=0, SB_RV=0;   // (lo que dejó el último surfBase: qué tan cima es, cuánto subió el relieve y si ahí va un río)
+const _ss=(a,b,x)=>{ const t=x<=a?0:x>=b?1:(x-a)/(b-a); return t*t*(3-2*t); };
+function reliefAt(S,d){ const o=S.rf; SB_PK=0; SB_RL=0; SB_RV=0; if(!o) return 0; const s=o.s, iL=S.R/o.Ls, x=d.x*iL, y=d.y*iL, z=d.z*iL, H=o.Hs, th=o.th;
+  const mk=k=>{ if(!(o[REL_K[k]]>0)) return 0; return _ss(th[k]-.15,th[k]+.15,vnoise(x*.25+k*17.1,y*.25-k*9.3,z*.25+k*5.7,s+k*131)); };
+  let h=0, e=0;
+  const wh=mk(0); if(wh>0) h+=wh*H*.4*(vnoise(x*1.3,y*1.3,z*1.3,s+11)*.75+vnoise(x*2.9,y*2.9,z*2.9,s+12)*.25);   // colinas
+  const wm=mk(1); if(wm>0){ const r1=1-Math.abs(vnoise(x*.9,y*.9,z*.9,s+21)), r2=1-Math.abs(vnoise(x*2.3,y*2.3,z*2.3,s+22)), a=r1*r1*r1;   // cordilleras (crestas)
+    h+=wm*H*1.7*(a*.8+a*r2*r2*.35); SB_PK=_ss(.5,.8,a*wm); e+=a*wm*.6; }
+  const we=mk(2); if(we>0){ const m=vnoise(x*.7,y*.7,z*.7,s+31)*.8+vnoise(x*1.9,y*1.9,z*1.9,s+32)*.2, ew=.03+.1*(.5+.5*vnoise(x*1.1,y*1.1,z*1.1,s+33));   // mesetas: planas arriba, con barranco (y a veces rampa)
+    const t1=_ss(.05-ew,.05+ew,m), t2=o.terr>1?_ss(.33-ew,.33+ew,m):0; h+=we*H*(t1*.75+t2*.6); e+=we*(4*t1*(1-t1)+4*t2*(1-t2)); }
+  const wc=mk(3); if(wc>0){ const c=1-_ss(.02,.1,Math.abs(vnoise(x*.45,y*.45,z*.45,s+41)));   // cañones (fondo plano; con río)
+    if(c>0){ h-=wc*H*1.05*c; e+=wc*4*c*(1-c); if(o.riv) SB_RV=wc*_ss(.5,.85,c); } }   // (abajo, el río)
+  const C=o.crt; for(let i=0;i<C.length;i+=6){ const c=d.x*C[i]+d.y*C[i+1]+d.z*C[i+2]; if(c<C[i+5]) continue; const ang=Math.acos(Math.min(1,c))/C[i+3];
+    h+= ang<1 ? -C[i+4]*(1-ang*ang) : C[i+4]*.45*Math.sin((ang-1)/.25*Math.PI); }
+  SB_RL=h; return h; }
+// el nivel del líquido: los lagos no siguen al relieve (su agua queda plana); en el fondo de los cañones, un río
+function liqAt(S,base,lk){ const lake=base-SB_RL+lk; return SB_RV>.01 ? Math.max(lake, base+S.A*.3-(1-SB_RV)*S.A*6) : lake; }
 function makeSurf(P){ surfPrep(P); const S=Object.create(P);
   Object.assign(S,{isSurf:true, parent:P, mesh:null, hi:false, deco:null, critters:null, flagMeshes:[], atmMesh:null, ringMesh:null}); S.species=speciesOf(P); return S; }
 // ruido suave en 3D (mismo resultado para todos los jugadores)
@@ -33940,14 +34000,14 @@ function surfBase(S,d){ if(!S.wv) surfPrep(S); let k=shapeBase(S,d); if(S.soft) 
   const W=S.wv, C=S.cr, x=d.x, y=d.y, z=d.z; let h=0;
   for(let i=0;i<W.length;i+=6) h+=W[i+5]*Math.sin((x*W[i]+y*W[i+1]+z*W[i+2])*W[i+3]+W[i+4]);
   for(let i=0;i<C.length;i+=5){ const c=x*C[i]+y*C[i+1]+z*C[i+2]; if(c<.9) continue; const ang=Math.acos(Math.min(1,c))/C[i+3]; if(ang<1.25) h+= ang<1 ? -C[i+4]*(1-ang*ang) : C[i+4]*.45*Math.sin((ang-1)/.25*Math.PI); }
-  SB_H=S.R*h; return S.R*(k+h); }
+  SB_H=S.R*h; return S.R*(k+h)+reliefAt(S,d); }   // (v291: + el relieve de cerca)
 // zonas donde se juntan los adornos (bosques tupidos, campos de hongos…) y claros: de 0 a 1, igual para todos
 function zoneAt(S,x,y,z,sp=0){ const w=lodW(1/420,sp); let v=.7*vnoise(x/1300+3.1,y/1300-1.7,z/1300+5.3,S.nseed+7001); if(w>0) v+=w*.3*vnoise(x/420-2.2,y/420+4.4,z/420-.9,S.nseed+7013); const t=THREE.MathUtils.clamp((v+.16)/.44,0,1); return t*t*(3-2*t); }
 // qué tanto es cima (para pintarla de nieve, betún…): solo en planetas con montañas de verdad
-function peakAt(S,hb){ if(S.amp<60 || !STY_PK[S.type]) return 0; const t=THREE.MathUtils.clamp((hb-S.amp*1.0)/(S.amp*.35),0,1); return t*t*(3-2*t); }
+function peakAt(S,hb,pk=SB_PK){ if(!STY_PK[S.type]) return 0; let v=pk; if(S.amp>=60){ const t=THREE.MathUtils.clamp((hb-S.amp*1.0)/(S.amp*.35),0,1); v=Math.max(v,t*t*(3-2*t)); } return v; }   // (v291: y las cimas de las cordilleras)
 function surfSR(S,d){ const x=d.x*S.R, y=d.y*S.R, z=d.z*S.R, r=surfBase(S,d)+surfFine(S,x,y,z)+surfMid(S,x,y,z); return S.bites.length?r-biteAt(S,d)[0]:r; }
 const lakeK=S=>S.A+S.M*.5;
-function liquidR(S,d){ return S.sty.lk==null?-1e9:surfBase(S,d)+S.sty.lk*lakeK(S); }
+function liquidR(S,d){ if(S.sty.lk==null) return -1e9; const b=surfBase(S,d); return liqAt(S,b,S.sty.lk*lakeK(S)); }   // (v291: lagos planos y ríos en los cañones)
 // el color del suelo: el del planeta con manchas suaves, más oscuro en lo empinado, orilla y fondo de los lagos (far: visto desde lejos, el lago ya es del color del líquido)
 const _cA=new THREE.Color(), _cB=new THREE.Color();
 function gCols(S){ const B=S.parent||S; if(B.gcol) return B.gcol; surfPrep(B); const y=B.sty, L_=h=>new THREE.Color(h).convertSRGBToLinear();   // colores de verdad (como los ves en la isla), no deslavados
@@ -34019,7 +34079,7 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12, f
   for(let gj=0;gj<n;gj++) for(let gi=0;gi<n;gi++){ const k=gj*n+gi; faceDir(f,A0+(gi-1)*DA,B0+(gj-1)*DB,_sd); D[k*3]=_sd.x; D[k*3+1]=_sd.y; D[k*3+2]=_sd.z;
     const base=surfBase(S,_sd), hb=SB_H, x=_sd.x*S.R, yy=_sd.y*S.R, z=_sd.z*S.R, dt=surfFine(S,x,yy,z,sp)+surfMid(S,x,yy,z,sp); let r=base+dt; if(bites) r-=biteAt(S,_sd)[0];
     ZN[k]=zoneAt(S,x,yy,z,sp); PK[k]=peakAt(S,hb+dt*.5);
-    H[k]=r; L[k]=lk===null?-1e9:base+lk; if(flat && r<L[k]) r=L[k]; P[k*3]=_sd.x*r; P[k*3+1]=_sd.y*r; P[k*3+2]=_sd.z*r; NZ[k]=dt/AM; if((k&127)===127) yield; }
+    H[k]=r; L[k]=lk===null?-1e9:liqAt(S,base,lk); if(flat && r<L[k]) r=L[k]; P[k*3]=_sd.x*r; P[k*3+1]=_sd.y*r; P[k*3+2]=_sd.z*r; NZ[k]=dt/AM; if((k&127)===127) yield; }
   yield;
   const mid=(Q/2+1)*n+(Q/2+1), sc=new THREE.Vector3(P[mid*3],P[mid*3+1],P[mid*3+2]), m=Q+1, NV=m*m+4*m;
   const pos=new Float32Array(NV*3), nrm=new Float32Array(NV*3), col=new Float32Array(NV*3), uv=new Float32Array(NV*2), mac=new Float32Array(NV*2);
@@ -34118,7 +34178,11 @@ function qtSync(E,ms=900){ const t0=performance.now();
   qtTraverse(E); }
 const qtReady=()=>!!QT.S && QT.holes===0 && QT.draw.length>0;
 // un lugar seco cerca (para no aparecer en medio de un lago)
-function dryNear(S,d){ const ok=q=>surfSR(S,q)>liquidR(S,q)+.4; if(ok(d)) return d; const t1=new THREE.Vector3(1,0,0).addScaledVector(d,-d.x); if(t1.lengthSq()<1e-4) t1.set(0,0,1).addScaledVector(d,-d.z); t1.normalize(); const t2=new THREE.Vector3().crossVectors(d,t1), q=new THREE.Vector3();
+const _dq=new THREE.Vector3(), _dt1=new THREE.Vector3(), _dt2=new THREE.Vector3();
+function flatAt(S,q){ const h0=surfSR(S,q); _dt1.set(1,0,0).addScaledVector(q,-q.x); if(_dt1.lengthSq()<1e-4) _dt1.set(0,0,1).addScaledVector(q,-q.z); _dt1.normalize(); _dt2.crossVectors(q,_dt1);
+  for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ _dq.copy(q).addScaledVector(_dt1,a*5/S.R).addScaledVector(_dt2,b*5/S.R).normalize(); if(Math.abs(surfSR(S,_dq)-h0)>3.2) return false; } return true; }
+function dryNear(S,d){ const ok=q=>surfSR(S,q)>liquidR(S,q)+.4 && flatAt(S,q); if(ok(d)) return d;   // (v291: seco y plano, para que el cohete no quede chueco en una ladera)
+  const t1=new THREE.Vector3(1,0,0).addScaledVector(d,-d.x); if(t1.lengthSq()<1e-4) t1.set(0,0,1).addScaledVector(d,-d.z); t1.normalize(); const t2=new THREE.Vector3().crossVectors(d,t1), q=new THREE.Vector3();
   for(let r=15;r<900;r+=15) for(let k=0;k<12;k++){ const a=k/12*Math.PI*2+r*.1; q.copy(d).addScaledVector(t1,Math.cos(a)*r/S.R).addScaledVector(t2,Math.sin(a)*r/S.R).normalize(); if(ok(q)) return q.clone(); }
   return d; }
 // ---- entrar y salir de la superficie ----
@@ -34645,7 +34709,9 @@ function drawSpecies(cv,sp,seen){ const S=cv.width, g=cv.getContext('2d'); g.cle
   const ne=sp.eyes, er=ne===1?.3:ne===2?.2:.15;
   for(let k=0;k<ne;k++){ const ex=ne===1?0:(k-(ne-1)/2)*Math.min(.32,.9/ne)*1.4, ey=bh+(sp.shape==='aplanado'?.1:.3)+(ne>=3&&k%2?.14:0);
     ell(ex,ey,er,er,'#ffffff'); ell(ex+er*.18,ey-er*.12,er*.5,er*.5,'#15121a'); ell(ex+er*.3,ey+er*.05,er*.15,er*.15,'#ffffff'); } }
-const reliefName=P=>(P.amp<2?'suave':P.amp<6?'con lomitas':P.amp<11?'con colinas y valles':'montañoso')+(P.craters.length?' y con cráteres':'');
+// v291: el relieve que más tiene
+const reliefName=P=>{ surfPrep(P); const o=P.rf; if(!o) return 'suave'; if(o.flat) return 'casi plano'; let k='hi', b=-1; for(const q of [...REL_K,'cr']) if(o[q]>b){ b=o[q]; k=q; }
+  return {hi:'con colinas y valles', mo:'montañoso', me:'con mesetas y barrancos', ca:'con cañones', cr:'con muchos cráteres'}[k]; };
 function bookEl(){ return ui('bookWrap'); }
 function bookIsOpen(){ const w=bookEl(); return !!w && !w.hidden; }
 function renderBook(){ if(!bookIsOpen()) return; const list=ui('bookList'), det=ui('bookDetail'), back=ui('bookBack'); const items=bookPlanets();
