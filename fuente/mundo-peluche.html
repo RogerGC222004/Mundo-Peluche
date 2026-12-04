@@ -8038,6 +8038,14 @@ I18N.rx([
 [/^⬆ ([\d.]+) m · récord ([\d.]+) m(?: · (\d+)º lugar)? · (.+)$/, m=>'⬆ '+m[1]+' m · best '+m[2]+' m'+(m[3]?' · #'+m[3]:'')+' · '+m[4]],
 [/^Pogo saltarín \((\d+) min\) · Altura: (.+) · Récord: (.+)$/, m=>'Bouncy Pogo ('+m[1]+' min) · Height: '+m[2]+' · Best: '+m[3]],
 ]);
+I18N.add({"¡Asteroide descubierto:": "Asteroid discovered:", ": roca del cinturón de asteroides": ": rock from the asteroid belt", "roca del cinturón de asteroides": "rock from the asteroid belt", "gravedad baja": "low gravity", "tiene vetas que brillan para picar": "it has shiny veins to mine",
+  "Asteroide Pompón": "Pompón Asteroid", "Asteroide Chispa": "Chispa Asteroid", "Asteroide Canica": "Canica Asteroid", "Asteroide Botón": "Botón Asteroid", "Asteroide Cacahuate": "Cacahuate Asteroid", "Asteroide Bolita": "Bolita Asteroid", "Asteroide Piedrita": "Piedrita Asteroid",
+  "Polvo de estrella": "Stardust", "Cristal lunar": "Moon crystal", "veta brillante": "shiny vein", "Tu inventario está lleno": "Your inventory is full", "Vender": "Sell", "Cinturón de asteroides": "Asteroid belt",
+  "Véndeselo al Topo o a Cometín, en la estación espacial": "Sell it to Mole or to Cometín, at the space station",
+  "¡Hola, astronauta! Te compro el polvo de estrella y el cristal lunar que saques de los asteroides.": "Hi, astronaut! I'll buy the stardust and moon crystals you dig out of the asteroids.",
+  "Vuela al cinturón de asteroides (alrededor de la isla), aterriza en una roca gigante y pica las vetas que brillan.": "Fly to the asteroid belt (around the island), land on a giant rock and mine the shiny veins."});
+I18N.rx([[/^¡Cómo brillan! Te doy (\d+) monedas por todo\.$/, 'So shiny! I\'ll give you $1 coins for everything.'],
+  [/^¡(Planeta|Asteroide) descubierto: (.+)! \+(\d+) monedas · ya está en tu libro$/, m=>(m[1]==='Planeta'?'Planet':'Asteroid')+' discovered: '+txl(m[2])+'! +'+m[3]+' coins · it\'s in your book now']]);
 I18N.start();
 </script>
 <script>
@@ -17192,7 +17200,7 @@ const hotbar=[null,null,null,null,null];   // (v288b: el inventario empieza vac�
 // v262: el inventario de verdad: 25 espacios (los 5 de la barra + 20 adentro), cada uno {k, n}; lo que se junta va en montones de hasta 99
 const INV_N=25, INV_BAR=5, INV_MAX=99, INV=Array(INV_N).fill(null);
 const IT_TOOLS=['map','bow','flag','book','lamp'];
-const itStack=k=>typeof k==='string' && (/^(pz|mi|se|co|fr|du|cc):/.test(k) || k==='gema' || k==='cristal' || k==='estrella');
+const itStack=k=>typeof k==='string' && (/^(pz|mi|se|co|fr|du|cc):/.test(k) || k==='gema' || k==='cristal' || k==='estrella' || k==='polvo' || k==='clunar');
 const itTool=k=>IT_TOOLS.includes(k) || (typeof k==='string' && k.startsWith('es:'));   // (v288b: los objetos especiales tampoco se tiran ni se pierden)
 const INV_FILL=[...Array.from({length:INV_N-INV_BAR},(_,i)=>i+INV_BAR), ...Array.from({length:INV_BAR},(_,i)=>i)];   // lo nuevo va primero adentro y luego a la barra
 let invSel=-1;   // el espacio escogido en el inventario (para moverlo o tirarlo)
@@ -24610,7 +24618,7 @@ const MS={inC:false, swingT:9, swingSeq:0, target:null, hitDone:true, parts:[], 
 function caveUpdate(dt,t){
   const inC=inCave(player.pos.y), night=1-(sky.dayK??1);
   if(inC!==MS.inC){ MS.inC=inC; try{ sendPresence(true); }catch(e){} }
-  const M=gearSet(plush, inC && !player.car && !player.ac, mine.pick, heldItem()==='lamp' && state==='play');
+  const M=gearSet(plush, inC && !player.car && !player.ac, mine.pick, heldItem()==='lamp' && state==='play'); astGear(M);   // (v290: también en los asteroides)
   M.swingT=MS.swingT; MS.swingT+=dt;
   if(MS.target && !MS.hitDone && MS.swingT>=.24){ MS.hitDone=true; mineImpact(MS.target); }
   if(M.lamp.visible) lampAim(M,night); else M.pool.visible=false;
@@ -24647,7 +24655,8 @@ function mineSwing(target){ if(MS.swingT<.45) return; MS.swingT=0; MS.target=tar
 function mineSound(hard,big){ try{ const R=audio.raw(); if(!R) return; const t=R.ctx.currentTime; R.noise(t,.12,big?900:2400,big?.5:.3,1.5); R.tone('square',hard?1500:900,hard?1100:600,t,.05,.05); if(big){ R.tone('sine',180,60,t,.3,.3); R.noise(t+.05,.35,600,.35,1); } }catch(e){} }
 function mineBits(x,y,z,col,n,fly){ for(let i=0;i<n;i++){ const m=new THREE.Mesh(fBox,typeof col==='string'?emMat(col,.3):col); m.scale.setScalar(.06+Math.random()*.06); m.position.set(x,y,z); m.userData.caveKeep=true; scene.add(m);
   MS.parts.push({m, t:0, fly, v:new THREE.Vector3((Math.random()-.5)*4, 2+Math.random()*3, (Math.random()-.5)*4)}); } }
-function mineImpact(T){ if(T.rock){ const B=T.rock; B.hits++; mineSound(true, B.hits>=5); mineBits(B.x,B.y+1.4,B.z,cvStoneM,6,false);
+function mineImpact(T){ if(T.ast){ astImpact(T.ast); return; }   // v290: una veta de asteroide
+  if(T.rock){ const B=T.rock; B.hits++; mineSound(true, B.hits>=5); mineBits(B.x,B.y+1.4,B.z,cvStoneM,6,false);
     if(B.hits>=5){ mine.open[B.k+1]=true; saveMine(); B.g.visible=false; B.ob.r=0; B.ob.top=-1e4; mineBits(B.x,B.y+1.2,B.z,cvStoneM,18,false); flashNote(`¡Rompiste la roca! Ya puedes bajar al piso ${B.k+2}: ${FLOOR_TXT[B.k+1]}`); }
     scanActions(); return; }
   const v=T.vein; if(!v.g.visible) return; v.hits++; v.shake=1; const o=ORE_BY[v.ore], need=veinNeed(v), last=v.hits>=need;
@@ -24701,7 +24710,7 @@ function renderMineOv(){ const body=ui('fishBody'), say=ui('fishSay'); body.text
     PICKS.forEach((P,i)=>{ const own=mine.pick>=i, next=i===mine.pick+1;
       const row=mineRow(P.c,[P.n, i===0?'Gratis · piso 1':`Abre el piso ${i+1}: ${FLOOR_TXT[i].toLowerCase()} · pica más rápido`],
         [own?[i===mine.pick?'Lo usas ✓':'Ya lo tienes',()=>{},true] : [`Comprar · ${P.price}`,()=>mineBuyPick(i),!next||coins<P.price]], pickSvg(P.c)); body.appendChild(row); phIcon(row.querySelector('.farm-ic'),'pkph'+i,()=>phPick(i)); }); return; }
-  const its=[...ORES.map(o=>'mi:'+o.id),'gema','cristal'], total=its.reduce((n,k)=>n+invCount(k)*ITEMS[k].sell,0);   // v262: lo que traes en tu inventario (también la gema y el cristal)
+  const its=[...ORES.map(o=>'mi:'+o.id),'gema','cristal','polvo','clunar'], total=its.reduce((n,k)=>n+invCount(k)*ITEMS[k].sell,0);   // v262: lo que traes en tu inventario (también la gema y el cristal)
   say.textContent = total ? `¡Qué buenos minerales! Te doy ${total} moneda${total===1?'':'s'} por todo.` : 'Todavía no traes minerales. ¡Entra a la mina y pica las vetas que brillan!';
   if(total){ const all=document.createElement('button'); all.className='btn primary fish-all'; all.textContent=`Vender todo · ${total} moneda${total===1?'':'s'}`; all.onclick=()=>{ its.forEach(k=>invTake(k,invCount(k))); addCoins(total); adOffer(total); try{ audio.wave(); }catch(e){} renderMineOv(); }; body.appendChild(all); }
   its.forEach(k=>{ const n=invCount(k), D=ITEMS[k]; if(!n) return; body.appendChild(mineRow(D.col,[`${D.name} ×${n}`,`${D.sell} moneda${D.sell===1?'':'s'} cada uno`],[['Vender 1',()=>{ if(invTake(k,1)) addCoins(D.sell); renderMineOv(); }], n>1?[`Vender ${n}`,()=>{ const g=invTake(k,n); addCoins(D.sell*g); renderMineOv(); }]:null],'<span class="mine-it">'+D.icon+'</span>')); }); }
@@ -33685,6 +33694,16 @@ const HOME=mkPlanet({key:'home', c:new THREE.Vector3(0,0,0), R:8000, R0:420, typ
 const MOON=mkPlanet({key:'luna', c:new THREE.Vector3(1500,320,-1150).normalize().multiplyScalar(70000), R:2500, R0:75, type:'queso', shape:'esfera', name:'Luna de queso', seed:22, ring:false});
 HOME.waves=[]; HOME.craters=[]; HOME.amp=0; MOON.tint='#ffd04d';
 planets.set('home',HOME); planets.set('luna',MOON);
+// v290 (ronda C): el cinturón de asteroides alrededor de la Isla Peluche (a unos 30 km, un poco ladeado): un anillo de rocas que flotan
+// y 7 rocas gigantes (de 1.3 a 3 km de ancho) donde aterrizas: gravedad baja y vetas que brillan (polvo de estrella y cristal lunar)
+const BELT={R:30000, tilt:.3, n:new THREE.Vector3(0,1,0).applyAxisAngle(new THREE.Vector3(1,0,0),.3), e1:new THREE.Vector3(1,0,0), e2:null};
+BELT.e2=new THREE.Vector3().crossVectors(BELT.n,BELT.e1).normalize();
+const AST_NAMES=['Pompón','Chispa','Canica','Botón','Cacahuate','Bolita','Piedrita'];
+const AST_DEF=[[1500,'grumoso'],[1100,'cacahuate'],[800,'huevo'],[1300,'grumoso'],[650,'achatado'],[1000,'cacahuate'],[900,'esfera']];
+const ASTS=AST_DEF.map(([R,shape],i)=>{ const Q=rngOf(9001+i*77), th=(i+.15+Q()*.5)/AST_DEF.length*Math.PI*2, r=BELT.R+(Q()-.5)*2400, h=(Q()-.5)*700;
+  const c=new THREE.Vector3().addScaledVector(BELT.e1,Math.cos(th)*r).addScaledVector(BELT.e2,Math.sin(th)*r).addScaledVector(BELT.n,h);
+  const P=mkPlanet({key:'ast'+i, c, R, R0:22, type:'roca', shape, name:'Asteroide '+AST_NAMES[i], seed:7700+i*131, ring:false, ast:true});
+  P.tint=['#8d8796','#9a8f8a','#857f92'][i%3]; P.species=[]; P.th=th; planets.set(P.key,P); return P; });
 function planetAt(i,j,k){ const key=i+','+j+','+k; if(planets.has(key)) return planets.get(key);
   const R=rngOf(hash3(i,j,k)), c=new THREE.Vector3((i+.5+(R()-.5)*.5)*SPACE_CELL,(j+.5+(R()-.5)*.5)*SPACE_CELL,(k+.5+(R()-.5)*.5)*SPACE_CELL);
   if(c.length()<SPACE_CELL*1.25 || R()<.42){ planets.set(key,null); return null; }
@@ -33696,7 +33715,7 @@ function planetAt(i,j,k){ const key=i+','+j+','+k; if(planets.has(key)) return p
   let name=''; const ns=2+((R()*2)|0); for(let s=0;s<ns;s++) name+=SYL[(R()*SYL.length)|0]; name=name[0].toUpperCase()+name.slice(1); if(R()<.2) name+=' '+['II','III','Mayor','Menor','Azul'][(R()*5)|0];
   const P=mkPlanet({key, c, R:Math.round(big), R0:rad, type, shape, name, seed:hash3(i,j,k)+1}); planets.set(key,P); return P; }
 // alrededor de un punto: los planetas de las celdas cercanas (más la isla y la luna)
-function nearbyPlanets(p,rc=2){ const out=[HOME,MOON], ci=Math.floor(p.x/SPACE_CELL), cj=Math.floor(p.y/SPACE_CELL), ck=Math.floor(p.z/SPACE_CELL);
+function nearbyPlanets(p,rc=2){ const out=[HOME,MOON,...ASTS], ci=Math.floor(p.x/SPACE_CELL), cj=Math.floor(p.y/SPACE_CELL), ck=Math.floor(p.z/SPACE_CELL);
   for(let i=-rc;i<=rc;i++) for(let j=-rc;j<=rc;j++) for(let k=-rc;k<=rc;k++){ const P=planetAt(ci+i,cj+j,ck+k); if(P) out.push(P); } return out; }
 function planetByKey(key){ if(typeof key!=='string') return null; if(planets.has(key)) return planets.get(key); const a=key.split(','); if(a.length!==3) return null; const [i,j,k]=a.map(Number); return [i,j,k].every(Number.isInteger)&&Math.abs(i)<1e6&&Math.abs(j)<1e6&&Math.abs(k)<1e6?planetAt(i,j,k):null; }
 // forma (multiplicador del radio) para una dirección
@@ -33883,13 +33902,14 @@ const STY={
   roca:{A:20, lk:-.5, liq:'#4f86c6', liqN:'agua', dens:14},
   metal:{A:6, lk:-.45, liq:'#c9ced8', liqN:'mercurio', dens:14, metal:1},
   pantano:{A:6, lk:-.15, liq:'#5a6a2a', liqN:'agua de pantano', dens:22}};
+const STY_AST={A:5, lk:null, liq:'#6a6478', liqN:'polvo', dens:9};   // v290 (ronda C): los asteroides no tienen lagos
 // v290: lo alto de las montañas (nieve, betún, glaseado, ceniza…) y el color del suelo donde se juntan los adornos (bosques, campos de hongos…)
 const STY_PK={pastel:'#fff7fb', galleta:'#fff4e2', queso:'#fff3b8', helado:'#ffffff', chocolate:'#f3e4cc', gomita:'#fff0f6', pan:'#fff3d6', caramelo:'#fff0c2',
   bosque:'#f7fbff', desierto:'#f8ead0', hielo:'#ffffff', lava:'#5a5050', cristal:'#f6efff', hongos:'#eefcf4', roca:'#f7fbff', pantano:'#c9d6a8', metal:'#eef2f8'};
 const STY_ZC={bosque:'#2f6a2c', pantano:'#334a22', hongos:'#3a5a66', pastel:'#e88fb4', galleta:'#a8743c', chocolate:'#3a1c0c', gomita:'#d94f7a', algodon:'#e6a6d6', pan:'#c88a3c',
   caramelo:'#e0742a', desierto:'#c9a060', hielo:'#a9d6f0', lava:'#241410', oceano:'#4f9a46', cristal:'#7a58c8', roca:'#6a6e78', nubes:'#c8d4ec', metal:'#8a94a6', queso:'#e6a92a', helado:'#e6b8d0', malvavisco:'#ead6e6', sandia:'#2f7a34'};
 // lo que se calcula una vez por planeta: el relieve en arreglos simples (se usa muchísimas veces), la altura de las lomas medianas y la de su atmósfera
-function surfPrep(P){ if(P.wv) return P; P.sty=STY[P.type]||STY.roca; P.nseed=(P.seed*2654435761)>>>0;
+function surfPrep(P){ if(P.wv) return P; P.sty=P.ast?STY_AST:(STY[P.type]||STY.roca); P.nseed=(P.seed*2654435761)>>>0;
   P.wv=new Float64Array(P.waves.length*6); P.waves.forEach((w,i)=>P.wv.set([w.u.x,w.u.y,w.u.z,w.f,w.p,w.a],i*6));
   P.cr=new Float64Array(P.craters.length*5); P.craters.forEach((c,i)=>P.cr.set([c.d.x,c.d.y,c.d.z,c.r,c.h],i*5));
   P.soft=P.shape==='picos'||P.shape==='estrella'; P.A=P.sty.A; P.M=THREE.MathUtils.clamp(P.R*.004,3,90); P.atmH=THREE.MathUtils.clamp(P.R*.12,700,9000); return P; }
@@ -34101,8 +34121,9 @@ function setSurface(P,d){ if(SURF.on && SURF.P===P) return SURF.S; clearSurface(
   // el espacio desaparece: solo queda el planeta de cerca
   for(const Q of planets.values()) if(Q && Q.mesh){ Q.mesh.visible=false; if(Q.ringMesh) Q.ringMesh.visible=false; if(Q.atmMesh) Q.atmMesh.visible=false; }
   spNebula.forEach(s=>s.visible=false); planetDots.visible=false;
+  if(P.ast){ for(const Q of [HOME,MOON,...ASTS]) if(Q!==P && Q.mesh) Q.mesh.visible=true; vnBuild(S); }   // v290: desde un asteroide se ven la isla, la luna y los demás
   spawnCritters(S); showFlags(S,true); return S; }
-function clearSurface(){ if(!SURF.on) return; const S=SURF.S; qtFree();
+function clearSurface(){ if(!SURF.on) return; const S=SURF.S; qtFree(); vnFree();
   (S.critters||[]).forEach(c=>c.o.parent&&c.o.parent.remove(c.o)); S.critters=null; showFlags(S,false);
   SURF.on=false; SURF.S=null; SURF.P=null; spNebula.forEach(s=>s.visible=true); planetDots.visible=true;
   spSun.position.set(.5,.8,.3); spHemi.position.set(0,1,0); spCheckT=0; }
@@ -34160,7 +34181,7 @@ function surfProp(S,R,k,s,wet){ const o=new THREE.Group(), M=SDM, pick=a=>a[(R()
     case 'cristal': { const r=R(); if(r<.4) return old(); const m=M(pick(['#a77bff','#7fd0ff','#ff9ec0']),{roughness:.1, metalness:.1, transparent:true, opacity:.85}); for(let q=0;q<4;q++) add(decoGeo.cone5,m,.25,1.2+R()*1.4,.25,(R()-.5)*.8,.6,(R()-.5)*.8,(R()-.5)*.8,0,(R()-.5)*.8); break; }
     case 'hongos': { const r=R(); if(r<.45) return old(); const c=pick(['#e5534b','#c77dff','#4fc3f7','#ff9ec0']); add(fCyl,M('#fbf3e4'),.3,2.4,.3,0,1.2,0); add(sphereG,M(c,{emissive:c, emissiveIntensity:.3}),1.3,.6,1.3,0,2.5,0); break; }
     case 'nubes': { const r=R(); if(r<.6) return old(); if(r<.9) [[0,.4,.7],[.5,.35,.5],[-.5,.35,.55],[0,.75,.45]].forEach(([x,y,r2])=>add(sphereG,M('#ffffff',{roughness:.95}),r2,r2,r2,x,y,0)); else ['#ff5d6c','#ffd166','#7ed957','#4fc3f7'].forEach((c,q)=>add(halfTorusG,M(c),2.2-q*.2,2.2-q*.2,1,0,0,0)); break; }
-    case 'roca': { const r=R(); if(r<.5) return old(); if(r<.8) for(let q=0;q<3;q++) add(decoGeo.ico,M(pick(['#8b8f99','#7a7f8c','#a0928a']),{flatShading:true}),.3,.2,.3,(R()-.5)*1.2,.08,(R()-.5)*1.2); else { add(fCyl,M('#7a7f8c',{flatShading:true}),.5,2.6,.5,0,1.3,0); add(decoGeo.ico,M('#8b8f99',{flatShading:true}),.7,.4,.7,0,2.7,0); } break; }
+    case 'roca': { const r=R(); if(r<.5) return old(); if(r<.8 || S.ast) for(let q=0;q<3;q++) add(decoGeo.ico,M(pick(['#8b8f99','#7a7f8c','#a0928a']),{flatShading:true}),.3,.2,.3,(R()-.5)*1.2,.08,(R()-.5)*1.2); else { add(fCyl,M('#7a7f8c',{flatShading:true}),.5,2.6,.5,0,1.3,0); add(decoGeo.ico,M('#8b8f99',{flatShading:true}),.7,.4,.7,0,2.7,0); } break; }
     case 'metal': { const r=R(); if(r<.4) return old(); if(r<.65){ add(sTorusG,M('#9aa3b2',{metalness:.8, roughness:.3}),.6,.6,.6,0,.62,0); add(fCyl,M('#7a8394',{metalness:.8, roughness:.3}),.25,.3,.25,0,.62,0,Math.PI/2,0,0); }
       else if(r<.85) add(fCyl,M('#8fa0b8',{metalness:.7, roughness:.35}),.3,3,.3,0,.3,0,0,0,Math.PI/2); else add(fBox,M('#c9a86a',{metalness:.5, roughness:.4}),.8,.8,.8,0,.4,0); break; }
     case 'pantano': { const r=R(); if(r<.4) return old(); if(r<.75) for(let q=0;q<5;q++) add(fCyl,M(q%2?'#6a7a40':'#8a7a40'),.04,1.4+R()*.6,.04,(R()-.5)*.6,.7,(R()-.5)*.6,(R()-.5)*.2,0,(R()-.5)*.2); else add(fCyl,M('#fbf3e4'),.12,.5,.12,0,.25,0)&&add(sphereG,M('#9ab87a'),.4,.2,.4,0,.52,0); break; }
@@ -34324,7 +34345,7 @@ function updateCrittersSpace(P,dt,t){ if(!P.critters) return; const here=SP.mode
 const visitedPl=(()=>{ try{ const o=JSON.parse(localStorage.getItem('mundoPeluchePlanetas')||'{}'); return o&&typeof o==='object'&&!Array.isArray(o)?o:{}; }catch(e){ return {}; } })();
 function markVisited(P,d){ if(P.home || visitedPl[P.key]) return; visitedPl[P.key]=[+d.x.toFixed(4),+d.y.toFixed(4),+d.z.toFixed(4)];
   const ks=Object.keys(visitedPl); if(ks.length>80) delete visitedPl[ks[0]]; try{ localStorage.setItem('mundoPeluchePlanetas',JSON.stringify(visitedPl)); }catch(e){}
-  const reward=10+Math.round(P.R0/20); setTimeout(()=>{ flashNote('¡Planeta descubierto: '+P.name+'! +'+reward+' monedas · ya está en tu libro'); try{ addCoins(reward); sendPresence(true); }catch(e){} },1700); }
+  const reward=10+Math.round(P.R0/20); setTimeout(()=>{ flashNote((P.ast?'¡Asteroide descubierto: ':'¡Planeta descubierto: ')+P.name+'! +'+reward+' monedas · ya está en tu libro'); try{ addCoins(reward); sendPresence(true); }catch(e){} },1700); }
 // especies que ya viste de un planeta, como bits (para mandarlas a la sala)
 function seenMask(P){ let m=0; speciesOf(P).forEach((q,i)=>{ if(speciesSeen.has(q.key)) m|=1<<i; }); return m; }
 // especies que ya viste (se guardan en este navegador)
@@ -34375,7 +34396,7 @@ function spaceAmbient(dt){ const far=camera.far, cp=camera.position, f=spaceScen
   spSunSprite.position.copy(cp).addScaledVector(_sun.copy(spSun.position).normalize(),far*.6); spSunSprite.scale.setScalar(far*.6*.125);
   let F=1e8, N=1e8, sky=0, P=null;
   if(SURF.on){ const S=SURF.S; P=S; const alt=SURF.alt=altOf(S,cp), up=1-THREE.MathUtils.clamp(alt/S.atmH,0,1);
-    sky=S.t.sky?Math.pow(up,.6):0; F=fogFar(S,alt); N=F*.35; QT.F=F+200;
+    sky=S.t.sky?Math.pow(up,.6):0; F=fogFar(S,alt); N=F*.35; if(S.ast){ N=Math.max(N,6e4); F=Math.max(F,1.6e5); } QT.F=F+200;   // (v290: en un asteroide no hay aire: se ve lejísimos)
     _bg.copy(_space).lerp(S.t.sky?_atw.set(S.t.sky).multiplyScalar(.9):_atw.copy(_surfSpace),S.t.sky?sky:up); }
   else { _bg.copy(_space); P=ATM.P; }
   // entrando o saliendo de la atmósfera: la pantalla se pinta de su cielo (el cohete se sigue viendo)
@@ -34386,7 +34407,112 @@ function spaceAmbient(dt){ const far=camera.far, cp=camera.position, f=spaceScen
   for(const Q of spVisible) if(Q.atmMesh){ const D=cp.distanceTo(Q.c); Q.atmMesh.visible=!SURF.on && Q.mesh.visible && Q.R/Math.max(1,D)>.03 && D>atmTop(Q)*1.02; }
   atmStreaks(dt,A,!SURF.on && SP.mode==='fly' ? THREE.MathUtils.clamp((SP.speed-1500)/8000,0,1) : 0);
   // partículas alrededor del jugador, flotando según el tipo de planeta
-  const W=SP.mode==='walk' && !SP.anim && SURF.on ? SURF.S : null, kind=W&&W.t.part; spParts.visible=!!kind; if(kind) spaceParticles(W,dt); }
+  const W=SP.mode==='walk' && !SP.anim && SURF.on ? SURF.S : null, kind=W&&W.t.part; spParts.visible=!!kind; if(kind) spaceParticles(W,dt);
+  try{ beltTick(dt); vnTick(dt); }catch(e){ if(!window.__beltE){ window.__beltE=1; console.warn('cinturon',e); } } }
+// ---------------- v290 (ronda C): el cinturón de asteroides ----------------
+// Las rocas que flotan son una sola figura copiada muchas veces (un solo dibujo; menos en calidad baja) y el cohete rebota en ellas.
+// De lejos se ve además un polvito en forma de anillo. Las 7 rocas gigantes son planetitos (ASTS) donde puedes aterrizar.
+const BELT_NQ={min:300, low:550, mid:850, high:1200, max:1600}, BELT_MAX=1600, BELT_BINS=180;
+const BLT={mesh:null, dust:null, rocks:null, bins:null, n:-1};
+function beltPos(th,r,h,out){ return out.set(0,0,0).addScaledVector(BELT.e1,Math.cos(th)*r).addScaledVector(BELT.e2,Math.sin(th)*r).addScaledVector(BELT.n,h); }
+// qué tan lejos estás del centro del anillo
+function beltDist(p){ const h=p.dot(BELT.n), rp=Math.sqrt(Math.max(0,p.lengthSq()-h*h)); return Math.hypot(rp-BELT.R,h); }
+function beltGeo(){ const g=new THREE.IcosahedronGeometry(1,1), p=g.attributes.position, v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i); const k=1+.28*vnoise(v.x*1.7+3,v.y*1.7-1,v.z*1.7+5,991)+.12*vnoise(v.x*4,v.y*4,v.z*4,317); v.multiplyScalar(k); p.setXYZ(i,v.x,v.y,v.z); }
+  g.computeVertexNormals(); return g; }
+function beltBuild(){ const R=rngOf(4242), m=new THREE.InstancedMesh(beltGeo(),new THREE.MeshStandardMaterial({color:'#ffffff', roughness:.95, flatShading:true}),BELT_MAX);
+  const rocks=[], q=new THREE.Quaternion(), e=new THREE.Euler(), s=new THREE.Vector3(), c=new THREE.Color(), M=new THREE.Matrix4(), p=new THREE.Vector3();
+  for(let i=0;i<BELT_MAX;i++){ let th=0, sz=20, ok=false;
+    // (lejos de las rocas gigantes, para que no se encimen)
+    for(let t=0;t<12 && !ok;t++){ th=R()*Math.PI*2; const g=(R()+R()+R()-1.5)/1.5, r=BELT.R+g*3200, h=(R()+R()-1)*650*(1-Math.abs(g)*.5); sz=18+300*Math.pow(R(),3.2);
+      beltPos(th,r,h,p); ok=ASTS.every(A=>p.distanceTo(A.c)>A.R*2.3+sz*1.5); }
+    q.setFromEuler(e.set(R()*6.3,R()*6.3,R()*6.3)); s.set(sz*(.75+R()*.5),sz*(.6+R()*.4),sz*(.75+R()*.5)); M.compose(p,q,s); m.setMatrixAt(i,M);
+    const tone=.42+R()*.25; c.setRGB(tone*(.95+R()*.1),tone*(.9+R()*.08),tone*(1+R()*.12)); m.setColorAt(i,c);
+    rocks.push({x:p.x, y:p.y, z:p.z, r:Math.max(s.x,s.y,s.z)*1.05, th}); }
+  m.instanceColor.needsUpdate=true; m.frustumCulled=false; m.visible=false; m.userData.noBatch=true; spaceScene.add(m); BLT.mesh=m; BLT.rocks=rocks;
+  // el polvito: un anillo plano, más brillante en medio
+  const rg=new THREE.RingGeometry(BELT.R-6500,BELT.R+6500,160,8), rp=rg.attributes.position, cols=new Float32Array(rp.count*3);
+  for(let i=0;i<rp.count;i++){ const x=rp.getX(i), y=rp.getY(i), d=(Math.hypot(x,y)-BELT.R)/3600, a=Math.atan2(y,x), k=Math.exp(-d*d)*(.65+.35*vnoise(Math.cos(a)*9,Math.sin(a)*9,d,77)); cols[i*3]=.55*k; cols[i*3+1]=.5*k; cols[i*3+2]=.7*k; }
+  rg.setAttribute('color',new THREE.BufferAttribute(cols,3));
+  const dm=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({vertexColors:true, transparent:true, opacity:.5, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, fog:false}));
+  dm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(BELT.e1,BELT.e2,BELT.n)); dm.frustumCulled=false; dm.visible=false; spaceScene.add(dm); BLT.dust=dm; }
+// cuántas rocas según la calidad (y en qué gajo del anillo queda cada una, para revisar choques rápido)
+function beltCount(){ const n=Math.min(BELT_MAX,BELT_NQ[settings.quality]||BELT_NQ.low); if(n===BLT.n) return; BLT.n=n; BLT.mesh.count=n;
+  BLT.bins=Array.from({length:BELT_BINS},()=>[]); for(let i=0;i<n;i++){ const b=BLT.rocks[i]; BLT.bins[Math.floor(b.th/(Math.PI*2)*BELT_BINS)%BELT_BINS].push(b); } }
+function beltTick(dt){ if(!BLT.mesh) beltBuild(); beltCount(); const dc=beltDist(camera.position), on=!SURF.on || !!(SURF.P && SURF.P.ast);
+  BLT.mesh.visible=on; const k=THREE.MathUtils.smoothstep(dc,3000,12000); BLT.dust.visible=on && !SURF.on && k>.01; BLT.dust.material.opacity=.35*k*(1-ATM.k);
+  if(SP.mode==='fly' && !SP.anim && beltDist(SP.pos)<5000) beltBump(); }
+// el cohete no atraviesa las rocas: rebota y frena
+function beltBump(){ const p=SP.pos, th=Math.atan2(p.dot(BELT.e2),p.dot(BELT.e1)), b0=Math.floor((th+Math.PI*2)%(Math.PI*2)/(Math.PI*2)*BELT_BINS);
+  for(let k=-1;k<=1;k++) for(const b of BLT.bins[(b0+k+BELT_BINS)%BELT_BINS]){ const dx=p.x-b.x, dy=p.y-b.y, dz=p.z-b.z, d2=dx*dx+dy*dy+dz*dz, rr=b.r+14; if(d2>=rr*rr) continue;
+    const d=Math.sqrt(d2)||1; p.set(b.x+dx/d*rr, b.y+dy/d*rr, b.z+dz/d*rr); if(SP.speed>60) try{ audio.flop(.6); }catch(e){} SP.speed=Math.min(SP.speed,40); } }
+// ---- las vetas: 7 en cada asteroide; brillan y tienen una columna de luz que se ve de lejos. Se pican con tu pico (el de la mina):
+// cada veta da polvo de estrella (o, a veces, un cristal lunar). Cada quien tiene las suyas: la que picas se apaga para ti hasta mañana.
+const AST_VN=7, AST_KEY='mundoPelucheAsteroides';
+const astSave=(()=>{ try{ const o=JSON.parse(localStorage.getItem(AST_KEY)||'null'); if(o && o.d===today() && Array.isArray(o.got)) return {d:o.d, got:o.got.filter(x=>typeof x==='string').slice(0,200)}; }catch(e){} return {d:today(), got:[]}; })();
+function astGot(k){ if(astSave.d!==today()){ astSave.d=today(); astSave.got=[]; } return astSave.got.includes(k); }
+function astMark(k){ if(!astGot(k)) astSave.got.push(k); try{ localStorage.setItem(AST_KEY,JSON.stringify(astSave)); }catch(e){} }
+// (juntas en uno o dos campos de cristales: los grandes tienen dos)
+function astVeins(P){ if(P.veins) return P.veins; const R=rngOf(P.seed*13+5), nf=P.R>=1100?2:1, F=Array.from({length:nf},()=>rdirOf(R)), t1=new THREE.Vector3(), t2=new THREE.Vector3(); P.veins=[];
+  for(let i=0;i<AST_VN;i++){ const f=F[i%nf]; t1.set(1,0,0).addScaledVector(f,-f.x); if(t1.lengthSq()<1e-3) t1.set(0,0,1).addScaledVector(f,-f.z); t1.normalize(); t2.crossVectors(f,t1); let d=f.clone();
+    for(let t=0;t<20;t++){ const a=R()*Math.PI*2, r=(8+R()*50)/P.R; d=f.clone().addScaledVector(t1,Math.cos(a)*r).addScaledVector(t2,Math.sin(a)*r).normalize(); if(P.veins.every(v=>v.d.angleTo(d)*P.R>10)) break; }
+    P.veins.push({i, k:P.key+':'+i, d, hits:0, on:true, shake:0, p:new THREE.Vector3(), l:new THREE.Vector3(), q:new THREE.Quaternion()}); }
+  return P.veins; }
+// al aterrizar en un asteroide: si hay vetas cerca (menos de 900 m), bajas junto a ellas
+function astLandNear(S,d,h){ if(!VN.V) return d; let best=null, bd=900; for(const v of VN.V){ if(!v.on) continue; const a=v.d.angleTo(d)*S.R; if(a<bd){ bd=a; best=v; } }
+  if(!best || S.R*(1-Math.cos(bd/(2*S.R)))>Math.max(20,.6*h)) return d;   // (solo si el cohete no tiene que atravesar la roca para llegar)
+  // un lugar a 16-34 m de esa veta, lejos (12 m o más) de todas las vetas: así el cohete no queda encima de los cristales
+  const t=d.clone().addScaledVector(best.d,-d.dot(best.d)); if(t.lengthSq()<1e-12) t.set(1,0,0).addScaledVector(best.d,-best.d.x); t.normalize(); const t2=new THREE.Vector3().crossVectors(best.d,t), q=new THREE.Vector3();
+  for(let r=16;r<=34;r+=6) for(let k=0;k<8;k++){ const a=k*Math.PI/4*(k%2?-1:1)*.5; q.copy(best.d).addScaledVector(t,Math.cos(a)*r/S.R).addScaledVector(t2,Math.sin(a)*r/S.R).normalize(); if(VN.V.every(v=>v.d.angleTo(q)*S.R>12)) return q.clone(); }
+  return bd<16 ? d : best.d.clone().addScaledVector(t,16/S.R).normalize(); }
+const astNeed=()=>mine.pick>=3?2:mine.pick>=1?3:4;   // (con mejor pico, menos golpes)
+const VN={g:null, S:null, V:null, cry:null, beam:null, glow:null, t:0, day:''};
+const vnCryGeo=(()=>{ const parts=[[0,.9,0,.35,1.5,.35,0,0],[.45,.6,.1,.25,1.05,.25,.5,.3],[-.4,.55,-.2,.22,.95,.22,-.45,-.2],[.1,.45,-.45,.2,.8,.2,.2,-.5],[-.15,.4,.45,.18,.7,.18,-.25,.45]];
+  const pos=[], op=new THREE.OctahedronGeometry(1,0).attributes.position, M=new THREE.Matrix4(), v=new THREE.Vector3(), q=new THREE.Quaternion(), e=new THREE.Euler(), sc=new THREE.Vector3(), at=new THREE.Vector3();
+  for(const [x,y,z,sx,sy,sz,rx,rz] of parts){ M.compose(at.set(x,y,z),q.setFromEuler(e.set(rx,0,rz)),sc.set(sx,sy,sz)); for(let i=0;i<op.count;i++){ v.fromBufferAttribute(op,i).applyMatrix4(M); pos.push(v.x,v.y,v.z); } }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.computeVertexNormals(); return g; })();
+const vnBeamGeo=(()=>{ const g=new THREE.CylinderGeometry(1,1,1,8,4,true); g.translate(0,.5,0); const p=g.attributes.position, c=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++){ const k=Math.pow(1-p.getY(i),1.6); c[i*3]=.3*k; c[i*3+1]=.75*k; c[i*3+2]=k; } g.setAttribute('color',new THREE.BufferAttribute(c,3)); return g; })();
+function vnBuild(S){ vnFree(); const V=astVeins(S.parent||S), g=new THREE.Group(); g.position.copy(S.c);
+  const cry=new THREE.InstancedMesh(vnCryGeo,new THREE.MeshStandardMaterial({color:'#bff2ff', emissive:'#3fc8ff', emissiveIntensity:.9, roughness:.25, flatShading:true}),V.length);
+  const beam=new THREE.InstancedMesh(vnBeamGeo,new THREE.MeshBasicMaterial({vertexColors:true, transparent:true, opacity:.55, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, fog:false}),V.length);
+  const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(V.length*3),3));
+  const glow=new THREE.Points(gg,new THREE.PointsMaterial({map:cvGlowTex, color:'#7fe0ff', size:9, transparent:true, opacity:.9, blending:THREE.AdditiveBlending, depthWrite:false}));
+  for(const v of V){ const r=surfSR(S,v.d)-.15; v.l.copy(v.d).multiplyScalar(r); v.p.copy(S.c).add(v.l); v.q.setFromUnitVectors(_y1,v.d).multiply(_q1.setFromAxisAngle(_y1,v.i*2.1)); v.hits=0; }
+  cry.frustumCulled=beam.frustumCulled=glow.frustumCulled=false; g.add(cry,beam,glow); spaceScene.add(g); Object.assign(VN,{g,S,V,cry,beam,glow,day:today()}); vnSync(); }
+function vnFree(){ if(!VN.g) return; spaceScene.remove(VN.g); VN.cry.material.dispose(); VN.beam.material.dispose(); VN.glow.geometry.dispose(); VN.glow.material.dispose(); VN.g=null; VN.S=null; VN.V=null; }
+const _vnM=new THREE.Matrix4(), _vnS=new THREE.Vector3(), _vnP=new THREE.Vector3();
+function vnSync(){ if(!VN.g) return; const gp=VN.glow.geometry.attributes.position; let n=0;
+  for(const v of VN.V){ v.on=!astGot(v.k); const k=v.on?1:0; _vnP.copy(v.l); if(v.shake>0) _vnP.addScaledVector(v.d,(Math.random()-.5)*.25*v.shake);
+    _vnM.compose(_vnP,v.q,_vnS.setScalar(1.3*k)); VN.cry.setMatrixAt(v.i,_vnM);
+    _vnM.compose(v.l,v.q,_vnS.set(.6*k,120*k,.6*k)); VN.beam.setMatrixAt(v.i,_vnM);
+    if(v.on){ _vnP.copy(v.l).addScaledVector(v.d,1.3); gp.setXYZ(n++,_vnP.x,_vnP.y,_vnP.z); } }
+  VN.cry.instanceMatrix.needsUpdate=VN.beam.instanceMatrix.needsUpdate=gp.needsUpdate=true; VN.glow.geometry.setDrawRange(0,n); }
+function vnTick(dt){ if(!VN.g) return; let sh=false, bd=1e9; const cp=camera.position;
+  for(const v of VN.V) if(v.on) bd=Math.min(bd,cp.distanceTo(v.p)); VN.beam.material.opacity=.03+.42*THREE.MathUtils.smoothstep(bd,10,60);   // (de cerca casi no se ve la columna: así ves los cristales)
+  for(const v of VN.V) if(v.shake>0){ v.shake=Math.max(0,v.shake-dt*4); sh=true; }
+  VN.t-=dt; if(VN.t<=0){ VN.t=5; if(VN.day!==today()){ VN.day=today(); sh=true; } }   // (a medianoche vuelven a salir)
+  if(sh) vnSync(); }
+// la veta más cercana que todavía brilla (a menos de 3 m)
+const VN_AR=['⬆','↗','➡','↘','⬇','↙','⬅','↖'], _vnA=new THREE.Vector3(), _vnB=new THREE.Vector3(), _vnU=new THREE.Vector3();
+function vnHud(fm){ let n=0, bd=1e9, best=null; for(const v of VN.V) if(v.on){ n++; const d=SP.pos.distanceTo(v.p); if(d<bd){ bd=d; best=v; } } if(!n) return ' · 💎 0';
+  let ar=''; if(bd>12){ const up=_vnU.copy(SP.pos).sub(VN.S.c).normalize(), to=_vnA.copy(best.p).sub(SP.pos), f=camera.getWorldDirection(_vnB); to.addScaledVector(up,-to.dot(up)); f.addScaledVector(up,-f.dot(up));
+    if(to.lengthSq()>1e-6 && f.lengthSq()>1e-6){ to.normalize(); f.normalize(); const a=Math.atan2(_vnU.copy(f).cross(to).dot(up),f.dot(to)); ar=VN_AR[((Math.round(-a/(Math.PI/4))%8)+8)%8]+' '; } }
+  return ' · 💎 '+n+' · '+ar+fm(bd); }
+function vnNear(){ if(!VN.g || !SP.planet || !SP.planet.ast) return null; let best=null, bd=3.2; for(const v of VN.V){ if(!v.on) continue; const d=SP.pos.distanceTo(v.p); if(d<bd){ bd=d; best=v; } } return best; }
+function astSwing(v){ if(MS.swingT<.45 || SP.dive) return; MS.swingT=0; MS.target={ast:v, x:v.p.x, z:v.p.z}; MS.hitDone=false; MS.swingSeq++;
+  const up=SP.up, f=_vnP.copy(v.p).sub(SP.pos); f.addScaledVector(up,-f.dot(up)); if(f.lengthSq()>1e-4){ SP.face.copy(f.normalize()); } SP.vel.set(0,0,0); }
+function astImpact(v){ if(!v.on || !VN.g) return; v.hits++; v.shake=1; const need=astNeed(), last=v.hits>=need; mineSound(true,last);
+  if(last){ const lun=Math.random()<.2, k=lun?'clunar':'polvo', n=lun?1:1+(Math.random()<.3?1:0), left=invAdd(k,n,{quiet:true, noDrop:true}), got=n-left;
+    if(!got){ v.hits=need-1; flashNote('Tu inventario está lleno: haz espacio primero'); return; }
+    astMark(v.k); v.hits=0; lgAdd('mineral',got); try{ if(lun) audio.wave(); }catch(e){}
+    flashNote('+'+got+' '+ITEMS[k].name+' · llevas '+invCount(k)); }
+  vnSync(); try{ scanActions(); }catch(e){} }
+// el pico en la mano mientras caminas en un asteroide
+function astGear(M){ if(!(SP.on && SP.mode==='walk' && !SP.seat && !SP.anim && SP.planet && SP.planet.ast)) return;
+  if(M.pickY===undefined) M.pickY=handGripY(plush,M.armR)+.05;
+  if(!M.pick || M.tier!==mine.pick){ if(M.pick && M.pick.parent) M.pick.parent.remove(M.pick); M.pick=makePick(mine.pick); M.armR.userData.joint.add(M.pick); M.tier=mine.pick; M.pick.position.y=M.pickY; }
+  M.pick.visible=true; cbFist(plush,M.armR,'pickFist',true); }
 function spaceParticles(P,dt){ const kind=P.t.part, K=PART_K[kind], W=Math.min(25,P.R*.5);
   if(partKind!==kind+P.key){ partKind=kind+P.key; partMat.color.set(K.c); partMat.size=K.s; partMat.blending=K.glow?THREE.AdditiveBlending:THREE.NormalBlending; partMat.needsUpdate=true;
     for(let i=0;i<PART_N;i++){ partPos[i*3]=(Math.random()-.5)*2*W; partPos[i*3+1]=Math.random()*14; partPos[i*3+2]=(Math.random()-.5)*2*W; partVel[i*3]=(Math.random()-.5)*.6; partVel[i*3+1]=K.v*(.6+Math.random()*.8); partVel[i*3+2]=(Math.random()-.5)*.6; } }
@@ -34565,6 +34691,15 @@ window.__bookReady=true;
 // Se ve desde arriba (x, z). Los dibujitos se hacen una vez (128 px) y se reusan en el mapa y en la barrita.
 const SPM={cx:0, cz:0, s:.05, sel:'', tw:null, rad:new Map(), ptrs:new Map(), g:null, rect:null, thumbs:new Map(), bg:null, stars:null, pat:null, barK:'', tipT:0};
 const SPM_SMIN=.00002, SPM_SMAX=.35;
+const SPM_BELTB=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>new THREE.Vector3(a*BELT.R*1.08,0,b*BELT.R*1.08*Math.cos(BELT.tilt)));   // v290: el mapa siempre deja ver el cinturón
+const SPM_BELTP=(()=>{ const R=rngOf(616), out=[]; for(let i=0;i<260;i++){ const th=R()*Math.PI*2, r=BELT.R+(R()+R()+R()-1.5)/1.5*3200, p=beltPos(th,r,0,new THREE.Vector3()); out.push([p.x,p.z,.6+R()*.9]); } return out; })();
+// el cinturón de asteroides: una banda de rocas alrededor de la isla y las rocas gigantes (las que ya visitaste salen con su dibujo)
+function spmBelt(g,q){ const [cx,cy]=spmToS(0,0), rx=BELT.R*SPM.s, ry=BELT.R*Math.cos(BELT.tilt)*SPM.s; if(rx<8*q) return;
+  g.strokeStyle='rgba(205,190,240,.16)'; g.lineWidth=Math.max(8*q,6400*SPM.s); g.beginPath(); g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); g.stroke();
+  g.fillStyle='rgba(215,205,235,.75)'; for(const [x,z,k] of SPM_BELTP){ const [sx,sy]=spmToS(x,z); g.beginPath(); g.arc(sx,sy,Math.max(1.2*q,k*1.6*q),0,7); g.fill(); }
+  for(const A of ASTS){ if(visitedPl[A.key]) continue; const [sx,sy]=spmToS(A.c.x,A.c.z), r=Math.max(3.5*q,A.R*SPM.s); g.fillStyle='#9a92a8'; g.strokeStyle='rgba(40,30,60,.7)'; g.lineWidth=1.5*q; g.beginPath(); g.arc(sx,sy,r,0,7); g.fill(); g.stroke(); } }
+function spmBeltName(){ const q=spmQ(), [cx,cy]=spmToS(0,0), rx=BELT.R*SPM.s, ry=BELT.R*Math.cos(BELT.tilt)*SPM.s; if(rx<8*q) return;
+  const c=[[cx,cy-ry-16*mk],[cx,cy+ry+16*mk],[cx+rx*.71,cy-ry*.71-14*mk],[cx-rx*.71,cy+ry*.71+14*mk]]; pillPlace('Cinturón de asteroides', c, 'rgba(225,215,250,.92)', '#3a2a5a'); }
 function spmList(){ const out=[]; for(const k of Object.keys(visitedPl)){ const v=visitedPl[k]; if(!Array.isArray(v)) continue; const P=planetByKey(k); if(P && !P.home) out.push({P, d:new THREE.Vector3(v[0],v[1],v[2])}); } return out; }
 function spmThumb(P){ let c=SPM.thumbs.get(P.key); if(!c){ c=document.createElement('canvas'); c.width=c.height=128; try{ if(P.stn) stnThumb(c); else drawPlanetThumb(c,P,false,.8); }catch(e){ console.warn('planeta',e); } SPM.thumbs.set(P.key,c); } return c; }
 const spmAll=()=>[HOME, STN_P, ...spmList().map(e=>e.P)];   // (v289: con la estación espacial)
@@ -34575,7 +34710,7 @@ function spmArea(){ const q=spmQ(), bar=ui('spmBar'); return {x0:16*q, x1:MAPW-6
 function spmMid(){ const A=spmArea(); return [(A.x0+A.x1)/2, (A.y0+A.y1)/2]; }
 const spmToS=(x,z)=>{ const [cx,cy]=spmMid(); return [(x-SPM.cx)*SPM.s+cx, (z-SPM.cz)*SPM.s+cy]; };
 function spmIcon(P){ return Math.max((8+14*spmRel(P))*spmQ(), P.R*SPM.s); }
-function spmBox(){ const pts=[HOME.c, STN.c, ...spmList().map(e=>e.P.c)]; if(SP.on) pts.push(SP.pos); let x0=1e12, x1=-1e12, z0=1e12, z1=-1e12;
+function spmBox(){ const pts=[HOME.c, STN.c, ...spmList().map(e=>e.P.c), ...SPM_BELTB]; if(SP.on) pts.push(SP.pos); let x0=1e12, x1=-1e12, z0=1e12, z1=-1e12;
   for(const p of pts){ x0=Math.min(x0,p.x); x1=Math.max(x1,p.x); z0=Math.min(z0,p.z); z1=Math.max(z1,p.z); } return {x0,x1,z0,z1}; }
 function spmFit(){ const A=spmArea(), B=spmBox(), pad=64*spmQ(), w=Math.max(1,A.x1-A.x0-2*pad), h=Math.max(1,A.y1-A.y0-2*pad);
   SPM.s=THREE.MathUtils.clamp(Math.min(w/Math.max(1,B.x1-B.x0), h/Math.max(1,B.z1-B.z0)), SPM_SMIN, .12); SPM.cx=(B.x0+B.x1)/2; SPM.cz=(B.z0+B.z1)/2; SPM.tw=null; }
@@ -34606,7 +34741,7 @@ function spmDraw(){ const g=mctx, W=MAPW, H=MAPH, q=spmQ(), now=performance.now(
   if(!SPM.bg || SPM.bg.width!==W || SPM.bg.height!==H) spmBg(W,H); g.drawImage(SPM.bg,0,0);
   { const ts=256, ox=((-SPM.cx*SPM.s*.25)%ts+ts)%ts, oy=((-SPM.cz*SPM.s*.25)%ts+ts)%ts; if(!SPM.pat) SPM.pat=g.createPattern(SPM.stars,'repeat');
     g.save(); g.translate(ox-ts,oy-ts); g.fillStyle=SPM.pat; g.fillRect(0,0,W+ts,H+ts); g.restore(); }
-  pillRects=[]; const all=[], vis=[]; SPM.rad.clear();
+  pillRects=[]; const all=[], vis=[]; SPM.rad.clear(); spmBelt(g,q);
   for(const P of spmAll()){ const [x,y]=spmToS(P.c.x,P.c.z); all.push({P,x,y,R:spmIcon(P),sel:SPM.sel===P.key}); }
   for(const a of all){ let dn=1e9; for(const b of all) if(b!==a) dn=Math.min(dn,Math.hypot(a.x-b.x,a.y-b.y)); a.R=Math.min(a.R,Math.max(6*q,dn*.45))*(a.sel?1.22:1); SPM.rad.set(a.P.key,a.R);
     if(!(a.x<-a.R*3||a.y<-a.R*3||a.x>W+a.R*3||a.y>H+a.R*3)) vis.push(a); }
@@ -34625,6 +34760,7 @@ function spmDraw(){ const g=mctx, W=MAPW, H=MAPH, q=spmQ(), now=performance.now(
   for(const v of [...vis].reverse()){ const a=v.R*.72, c=[[v.x,v.y+v.R+13*mk],[v.x,v.y-v.R-13*mk],[v.x+v.R+4*mk,v.y,1],[v.x-v.R-4*mk,v.y,-1],[v.x+a+2*mk,v.y+a+12*mk,1],[v.x-a-2*mk,v.y+a+12*mk,-1],[v.x+a+2*mk,v.y-a-12*mk,1],[v.x-a-2*mk,v.y-a-12*mk,-1]], nm=v.P.home?'Isla Peluche':v.P.name;
     if(v.sel){ pillPlace(nm, c, '#ffd36b', '#3a2a14', true); if(!v.P.home) pillPlace('Toca el planeta para viajar', [[v.x,v.y+v.R+37*mk],[v.x,v.y-v.R-37*mk]], 'rgba(251,243,223,.95)', '#5a4426', true); }
     else pillPlace(nm, c, 'rgba(251,243,223,.95)', '#5a4426'); }
+  spmBeltName();
   g.strokeStyle='rgba(190,170,255,.45)'; g.lineWidth=3; g.setLineDash([10,7]); g.strokeRect(8,8,W-16,H-16); g.setLineDash([]); }
 function spmHit(sx,sy,touch){ const q=spmQ(); let best=null, bd=1e9;
   for(const P of spmAll()){ const [x,y]=spmToS(P.c.x,P.c.z), R=SPM.rad.get(P.key)||spmIcon(P), d=Math.hypot(sx-x,sy-y); if(d<R+(touch?16:8)*q && d<bd){ bd=d; best=P; } }
@@ -35115,9 +35251,10 @@ const STN_SHOP=[{id:'estrellita', n:'Estrellita (mascota)', d:'Vuela a tu lado y
   {id:'jetpack', n:'Jetpack (objeto especial)', d:'Mantén «Saltar» para volar un ratito por la isla; se recarga en el piso', p:60, svg:'<svg viewBox="0 0 40 40" aria-hidden="true">'+emiExpand('jetpack')+'</svg>'}];
 let stnTab='cosas';   // v289: pestañas de Cometín: cosas, trajes y cohetes
 function renderStnOv(){ const body=ui('fishBody'), say=ui('fishSay'); body.textContent=''; ui('fishTitle').textContent='Cometín · Canje de estrellas'; ui('fishTabs').hidden=true; const n=invCount('estrella');
-  const chips=document.createElement('div'); chips.className='fish-chips'; [['cosas','Cosas'],['trajes','Trajes'],['cohetes','Cohetes']].forEach(([v,l])=>{ const c=document.createElement('button'); c.className='chip'; c.textContent=l; c.setAttribute('aria-pressed',String(stnTab===v)); c.onclick=()=>{ stnTab=v; renderStnOv(); }; chips.appendChild(c); }); body.appendChild(chips);
+  const chips=document.createElement('div'); chips.className='fish-chips'; [['cosas','Cosas'],['trajes','Trajes'],['cohetes','Cohetes'],['vender','Vender']].forEach(([v,l])=>{ const c=document.createElement('button'); c.className='chip'; c.textContent=l; c.setAttribute('aria-pressed',String(stnTab===v)); c.onclick=()=>{ stnTab=v; renderStnOv(); }; chips.appendChild(c); }); body.appendChild(chips);
   const hola = n ? '¡Hola, astronauta! Tienes '+n+(n===1?' estrella fugaz':' estrellas fugaces')+' ⭐. ¿Qué quieres llevarte?' : '¡Hola, astronauta! En la lluvia de estrellas (cada 30 minutos) atrápalas con el cohete o búscalas en la isla y tráemelas.';
   say.textContent=hola; const tip=t=>{ const q=document.createElement('p'); q.className='stn-tip'; q.textContent=t; body.appendChild(q); };
+  if(stnTab==='vender'){ stnSell(body,say,tip); return; }   // v290
   if(stnTab==='trajes'){ tip('El traje normal se compra con monedas en Personalizar → Astronauta; los de colores, aquí.');
     for(const k in ASTRO){ const S=ASTRO[k]; if(!S.st) continue; const id='as_'+k, own=wardrobe.own.includes(id), on=wardrobe.eq.astro===id;
       const btn = !own ? ['Canjear · '+ASTRO_STAR+' ⭐',()=>stnBuySuit(k),n<ASTRO_STAR] : on ? ['Quitártelo',()=>stnWear(null)] : ['Ponértelo',()=>stnWear(id)];
@@ -35135,6 +35272,12 @@ function renderStnOv(){ const body=ui('fishBody'), say=ui('fishSay'); body.textC
       btn = !own ? ['Canjear · '+X.p+' ⭐',()=>stnBuy(X),n<X.p] : inv ? ['En tu inventario ✓',()=>{},true] : ch ? ['En tu cofre ✓',()=>{},true] : ['Recuperar',()=>{ if(invRoom('es:jetpack')<1){ flashNote('Tu inventario está lleno: haz espacio primero'); return; } espInvPut('es:jetpack'); invChanged(); renderStnOv(); }]; }
     const row=mineRow(null,[X.n,X.d],[btn],X.svg); body.appendChild(row); const ic=row.querySelector('.farm-ic');
     if(X.id==='estrellita') phIcon(ic,'ppt_estrellita',()=>petPhoto('pt_estrellita')); else phIcon(ic,phKeyOf(SHOP_BY.es_jetpack),()=>itemPhoto(SHOP_BY.es_jetpack)); } }
+// v290: Cometín te compra lo que sacas de los asteroides (polvo de estrella y cristal lunar)
+function stnSell(body,say,tip){ const its=['polvo','clunar'], total=its.reduce((n,k)=>n+invCount(k)*ITEMS[k].sell,0);
+  say.textContent = total ? `¡Cómo brillan! Te doy ${total} monedas por todo.` : '¡Hola, astronauta! Te compro el polvo de estrella y el cristal lunar que saques de los asteroides.';
+  if(!total){ tip('Vuela al cinturón de asteroides (alrededor de la isla), aterriza en una roca gigante y pica las vetas que brillan.'); return; }
+  const all=document.createElement('button'); all.className='btn primary fish-all'; all.textContent=`Vender todo · ${total} monedas`; all.onclick=()=>{ its.forEach(k=>invTake(k,invCount(k))); addCoins(total); adOffer(total); try{ audio.wave(); }catch(e){} renderStnOv(); }; body.appendChild(all);
+  its.forEach(k=>{ const n=invCount(k), D=ITEMS[k]; if(!n) return; body.appendChild(mineRow(D.col,[`${D.name} ×${n}`,`${D.sell} monedas cada uno`],[['Vender 1',()=>{ if(invTake(k,1)) addCoins(D.sell); renderStnOv(); }], n>1?[`Vender ${n}`,()=>{ const g=invTake(k,n); addCoins(D.sell*g); renderStnOv(); }]:null],'<span class="mine-it">'+D.icon+'</span>')); }); }
 function stnBuy(X){ if(invCount('estrella')<X.p) return;
   if(X.id==='jetpack'){ if(espOwns('jetpack')) return; if(invRoom('es:jetpack')<1){ flashNote('Tu inventario está lleno: haz espacio primero'); return; }
     invTake('estrella',X.p); wardrobe.own.push('es_jetpack'); saveWardrobe(); espInvPut('es:jetpack'); invChanged(); flashNote('¡Tu jetpack ya está en tu barra! Tómalo y mantén «Saltar» para volar'); }
@@ -35286,7 +35429,7 @@ function spaceUpdate(dt,t){
 function spVmax(alt){
   if(SURF.on){ const H=SURF.S.atmH; return alt<H ? 30+270*Math.pow(Math.max(0,alt)/H,.7) : 300+.5*(alt-H); }
   const H=SP.near?SP.near.atmH||0:0, hs=SP.pos.distanceTo(STN.c)-STN.R-150;
-  return THREE.MathUtils.clamp(Math.min(300+.5*Math.max(0,alt-H),300+.8*Math.max(0,hs)),300,25000); }
+  return THREE.MathUtils.clamp(Math.min(300+.5*Math.max(0,alt-H),300+.8*Math.max(0,hs),250+.6*Math.max(0,beltDist(SP.pos)-1500)),250,25000); }   // (v290: entre las rocas del cinturón, despacito)
 const _fw=new THREE.Vector3(), _fx=new THREE.Vector3(), _fu=new THREE.Vector3();
 function flyUpdate(dt,best,bd){
   let yawIn=0, pitchIn=0; if(keys.KeyA||keys.ArrowLeft) yawIn+=1; if(keys.KeyD||keys.ArrowRight) yawIn-=1; if(keys.ArrowUp) pitchIn-=1; if(keys.ArrowDown) pitchIn+=1; yawIn-=stick.x; pitchIn+=stick.y;
@@ -35312,7 +35455,7 @@ function flyUpdate(dt,best,bd){
   myRocket.g.position.copy(SP.pos).addScaledVector(_f,-11); myRocket.g.quaternion.copy(SP.q); myRocket.door.rotation.y=0;
   myRocket.flames.visible=SP.speed>30; const fl=.5+Math.min(1.4,SP.speed/520)+(thrust?.4:0)+Math.random()*.2; myRocket.flames.scale.set(fl,fl*(thrust?1.6:1),fl);
   // llegando a un planeta
-  if(best && !best.home && !S && bd<best.R*1.5+3000 && SP.arrived!==best.key){ SP.arrived=best.key; bigText(best.name,2400,'Llegando a'); flashNote(best.name+': planeta '+sizeName(best.R0)+' '+SHAPE_N[best.shape]+' de '+best.t.n+' · '+speciesOf(best).length+(speciesOf(best).length===1?' especie':' especies')+(best.edible?' · ¡se puede morder!':'')+' · darle la vuelta: '+(Math.PI*2*best.R/1000).toFixed(best.R<3000?1:0)+' km'); }
+  if(best && !best.home && !S && bd<best.R*1.5+3000 && SP.arrived!==best.key){ SP.arrived=best.key; bigText(best.name,2400,'Llegando a'); if(best.ast) flashNote(best.name+': roca del cinturón de asteroides · gravedad baja · tiene vetas que brillan para picar'); else flashNote(best.name+': planeta '+sizeName(best.R0)+' '+SHAPE_N[best.shape]+' de '+best.t.n+' · '+speciesOf(best).length+(speciesOf(best).length===1?' especie':' especies')+(best.edible?' · ¡se puede morder!':'')+' · darle la vuelta: '+(Math.PI*2*best.R/1000).toFixed(best.R<3000?1:0)+' km'); }
   if(best && !S && bd>best.R*3+6000 && SP.arrived===best.key) SP.arrived='';
   renderSpaceHud(); }
 // el planeta con la escala en que lo estás viendo: el de superficie si estás parado en él, si no el chiquito del espacio
@@ -35344,7 +35487,7 @@ function crewCount(uid){ let n=1; for(const r of mp.remotes.values()){ const s=r
 function padCamera(S,d,dist){ const side=_d.copy(Math.abs(d.y)<.9?_u.set(0,1,0):_u.set(1,0,0)).cross(d).normalize(); const cd=new THREE.Vector3().copy(d).addScaledVector(side,dist/S.R).addScaledVector(_r.crossVectors(d,side),dist*.35/S.R).normalize();
   return S.c.clone().addScaledVector(cd,Math.max(surfR(S,cd),liquidR(S,cd))+7); }
 // v290: aterrizar donde quieras: el cohete se endereza encima del lugar (uno seco cerca) y baja despacito hasta el suelo
-function startVLand(){ const S=SURF.S; if(!S || SP.anim) return; const d=dryNear(S,_d.copy(SP.pos).sub(S.c).normalize().clone()).clone();
+function startVLand(){ const S=SURF.S; if(!S || SP.anim) return; let d0=_d.copy(SP.pos).sub(S.c).normalize().clone(); if(S.ast) d0=astLandNear(S,d0,altOf(S,SP.pos)); const d=dryNear(S,d0).clone();   // (v290: en un asteroide, junto a sus vetas)
   const pad=S.c.clone().addScaledVector(d,surfR(S,d)), h0=THREE.MathUtils.clamp(altOf(S,SP.pos),40,400);
   SP.anim={kind:'descend', t:0, pre:1.4, dur:1.4+2+h0/55, P:S, d, pad, up:d.clone(), h0, cam:padCamera(S,d,62), from:myRocket.g.position.clone(), fq:myRocket.g.quaternion.clone(), tq:new THREE.Quaternion().setFromUnitVectors(_y1,d), live:1};
   SP.mode='walk'; SP.planet=S; SP.rocketAt=null; SP.seat=null; SP.speed=0; myRocket.door.rotation.y=0; spaceButtons(true);
@@ -35409,7 +35552,7 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
     if(performance.now()-SURF.swimNote>20000){ SURF.swimNote=performance.now(); flashNote(P.type==='lava'?'¡Uy, lava! Es de peluche: solo hace cosquillas 🔥':'¡Al lago de '+P.sty.liqN+'!'); }
     if(P.type==='lava' && SP.hv<=.02 && Math.random()<dt*1.5){ SP.vy=6; } }
   if((keys.Space||touchHold.up) && SP.hv<=.02 && SP.vy<=0 && !D){ SP.vy=8.2; try{ audio.jump(); }catch(e){} }
-  SP.vy-=18*dt; SP.hv+=SP.vy*dt; if(SP.hv<=0){ if(SP.vy<-6) player.squash=1; SP.hv=0; SP.vy=0; }
+  SP.vy-=(P.ast?6:18)*dt; SP.hv+=SP.vy*dt; if(SP.hv<=0){ if(SP.vy<-6) player.squash=1; SP.hv=0; SP.vy=0; }   // (v290: en los asteroides saltas muchísimo más alto)
   SP.pos.copy(P.c).addScaledVector(d,ground+SP.hv);
   SP.walkMv=Math.min(1,SP.vel.length()/4.2); SP.walk+=dt*(6+SP.walkMv*6)*(SP.walkMv>.05?1:0);
   renderSpaceHud(); }
@@ -35418,6 +35561,7 @@ function spacePose(t,dt){ if(!SP.on) return; const P=SP.planet;
   if(SP.mode==='walk' && P && !SP.anim && !SP.seat){ const air=SP.hv>.3, mv=SP.walkMv||0, da=player.diveAngle, dk=da/DIVE_FLAT;
     poseLimbs(plush,t,dt,Math.sin(SP.walk)*.7*mv*(1-dk),air && !SP.dive,dk,t<player.waveUntil,null,SP.walk,mv,VIEW.map);
     if(SP.chomp>0){ const k=SP.chomp/.5; plush.userData.arms.forEach(a=>{ a.rotation.x=-1.4*k; }); }
+    if(P.ast){ const M=plush.userData.mg; if(M && M.pick && M.pick.visible) gearPose(M,dt); }   // v290: el pico listo (o dando el golpe)
     const bob=Math.abs(Math.sin(SP.walk))*.06*mv; plush.position.copy(SP.pos).addScaledVector(SP.up,bob);
     _r.crossVectors(SP.up,SP.face).normalize(); _m.makeBasis(_r,SP.up,SP.face); plush.quaternion.setFromRotationMatrix(_m);
     if(da>.01){ plush.position.addScaledVector(SP.up,diveLift(da)); plush.rotateX(da); }
@@ -35471,8 +35615,9 @@ function spaceActions(){ if(SP.anim) return [null,null];
     const off={label:'Bajar', run:()=>{ SP.seat=null; plush.visible=true; try{ sendPresence(true); }catch(e){} }};
     if(SP.seat){ if(SP.seat.own){ const n=crewCount(myUid); return [{label:n>1?'¡Despegar! ('+n+' a bordo)':'¡Despegar!', run:()=>{ SP.seat=null; startTakeoff(); try{ sendPresence(true); }catch(e){} }}, off]; }
       const r=arRemote(SP.seat.pilot); return [{label:'Piloto: '+(r&&r.name||'…'), run:()=>flashNote('Espera a que '+(r&&r.name||'el piloto')+' despegue')}, off]; }
-    const near=nearRocket();
-    if(near && near.own) a={label:'Subir al cohete', run:()=>{ SP.seat={own:true}; SP.vel.set(0,0,0); try{ sendPresence(true); }catch(e){} }};
+    const near=nearRocket(), vv=P && P.ast ? vnNear() : null;
+    if(vv) a = invRoom('polvo')<1 && invRoom('clunar')<1 ? {label:'Tu inventario está lleno', disabled:true, run:()=>{}} : {label:'Picar veta brillante ('+vv.hits+'/'+astNeed()+')', run:()=>astSwing(vv)};   // v290: junto a una veta, primero picar
+    else if(near && near.own) a={label:'Subir al cohete', run:()=>{ SP.seat={own:true}; SP.vel.set(0,0,0); try{ sendPresence(true); }catch(e){} }};
     else if(near){ const n=crewCount(near.uid); a = n>=RK_SEATS ? {label:'Lleno ('+n+'/'+RK_SEATS+')', run:()=>flashNote('Ese cohete ya va lleno')} : {label:'Subir con '+near.name, run:()=>{ SP.seat={pilot:near.uid}; SP.crew=near.uid; SP.vel.set(0,0,0); flashNote('Vas de pasajero: '+near.name+' es el piloto'); try{ sendPresence(true); }catch(e){} }}; }
     else if(heldItem()==='flag') a={label:'Plantar bandera', run:plantFlag};
     else if(P && P.edible) a={label:'Morder', run:spaceBite};
@@ -35512,10 +35657,11 @@ function addBite(P,b,mine,qi){ const q=qi||[Math.round(b.d.x*1e5),Math.round(b.d
 let spHudKey='';
 function renderSpaceHud(force){ const el=ui('spHud'); if(!SP.on){ el.hidden=true; return; } let txt='';
   if(SP.mode==='fly'){ const P=SP.near, ds=SP.pos.distanceTo(STN.c)-STN.R, fm=d=>d>=100000?Math.round(d/1000)+' km':d>1000?(d/1000).toFixed(1)+' km':Math.max(0,Math.round(d))+' m';
-    txt=(SURF.on ? SURF.S.name+' · ⬆ '+fm(SP.alt||SP.nearD) : ds<SP.nearD ? 'Estación espacial · '+fm(ds) : P?(P.home?'Isla Peluche':P.name)+' · '+fm(SP.nearD):'')+' · '+Math.round(SP.speed*3.6).toLocaleString('es-MX')+' km/h'; }   // (v290: en la atmósfera, tu altura)
+    txt=(SURF.on ? SURF.S.name+' · ⬆ '+fm(SP.alt||SP.nearD)+(SURF.S.ast && VN.V ? vnHud(fm) : '') : ds<SP.nearD ? 'Estación espacial · '+fm(ds) : P?(P.home?'Isla Peluche':P.name)+' · '+fm(SP.nearD):'')+' · '+Math.round(SP.speed*3.6).toLocaleString('es-MX')+' km/h'; }   // (v290: en la atmósfera, tu altura)
   else if(SP.mode==='ride'){ const r=arRemote(SP.crew), P=SP.near; txt='Con '+(r&&r.name||'…')+(P?' · '+(P.home?'Isla Peluche':P.name)+' · '+(SP.nearD>1000?(SP.nearD/1000).toFixed(1)+' km':Math.max(0,Math.round(SP.nearD))+' m'):''); }
   else if(SP.planet){ const dd=SP.rocketAt && !SP.seat && !SP.anim ? SP.pos.distanceTo(myRocket.g.position) : 0;
-    txt=SP.planet.name+(dd>25?'':' · '+SP.planet.t.n)+(SP.planet.edible?' · 🍴':'')+(SP.seat?' · 🚀 a bordo':'');
+    txt=SP.planet.name+(dd>25||SP.planet.ast?'':' · '+SP.planet.t.n)+(SP.planet.edible?' · 🍴':'')+(SP.seat?' · 🚀 a bordo':'');
+    if(SP.planet.ast && VN.V) txt+=vnHud(d=>d>=1000?(d/1000).toFixed(1)+' km':Math.round(d/5)*5+' m');   // v290: las vetas (y hacia dónde están)
     if(dd>25) txt+=' · 🚀 '+(dd>=1000?(dd/1000).toFixed(1)+' km':Math.round(dd/10)*10+' m'); }
   if(force || txt!==spHudKey){ spHudKey=txt; el.hidden=false; ui('spTxt').textContent=txt; } }
 // ---- multijugador en el espacio ----
@@ -42324,6 +42470,7 @@ shlLoad(); botLoad(); tqLoad(); jskLoad();
 // ======================================================================================
 const IT_SELL_WHO={cc:'Véndesela a Tortu o ponla de adorno en tu casita', tmapa:'Llévalo en la mano para ver hacia dónde está el tesoro', mi:'Véndeselo al Topo, en la mina', se:'Siémbralas en el huerto de la Isla Granja', co:'Véndesela a Fresita, en la Isla Granja', fr:'Véndela en el puestito de la Isla Selva', du:'Véndelo en el puesto de la Isla Dulce', pz:'Véndeselo a Tortu, en el muelle', gema:'Véndesela al Topo o regálala', cristal:'Véndeselo al Topo o regálalo'};
 IT_SELL_WHO.estrella='Canjéala con Cometín, en la estación espacial';
+IT_SELL_WHO.polvo=IT_SELL_WHO.clunar='Véndeselo al Topo o a Cometín, en la estación espacial';   // v290: de los asteroides
 const IT_FRUIT_NAME={coco:'Coco', mango:'Mango', platano:'Plátano'}, IT_CANDY_NAME={paleta:'Paleta', chicle:'Chicle', algodon:'Algodón de azúcar'};
 const IT_CROP_IC={zanahoria:'zanahoria', lechuga:'lechuga', tomate:'tomate', maiz:'maiz', fresa:'fresa', calabaza:'calabaza', sandia:'sandia'};
 const IT_OUT='stroke="#5a4426" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"', IT_HL='stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"';
@@ -42346,6 +42493,8 @@ function itRegister(){ if(ITEMS.gema) return;
   for(const k in IT_FRUIT_NAME) reg('fr:'+k, IT_FRUIT_NAME[k], ()=>emiHtml(k), JI_FRUIT_P[k], 'fr', '#ffa63c');
   for(const k in IT_CANDY_NAME) reg('du:'+k, IT_CANDY_NAME[k], ()=>emiHtml(k==='paleta'?'paletadulce':k==='chicle'?'dulce':'nube'), DI_CANDY_P[k], 'du', '#ff9ad5');
   reg('estrella','Estrella fugaz',()=>emiHtml('estrella'),0,'estrella','#ffd23f');   // v289: se canjean con Cometín, en la estación espacial
+  reg('polvo','Polvo de estrella',()=>itSvg(`<rect x="13" y="5" width="14" height="6" rx="2" fill="#b88a5a" ${IT_OUT}/><path d="M14 11h12v4c4 3 6 7 6 11 0 6-5 10-12 10S8 32 8 26c0-4 2-8 6-11z" fill="#e6f8ff" ${IT_OUT}/><path d="M9.5 26c4 2 17 2 21 0 0 5-4 8-10.5 8S9.5 31 9.5 26z" fill="#7fd8ff"/><circle cx="16" cy="29" r="1.4" fill="#fff"/><circle cx="23" cy="31" r="1.1" fill="#fff"/><circle cx="25" cy="27.5" r=".9" fill="#fff"/><path d="M13.5 17v5" ${IT_HL}/>`),15,'polvo','#7fd8ff');   // v290: de las vetas de los asteroides
+  reg('clunar','Cristal lunar',()=>itSvg(`<path d="M20 3l9 10v14l-9 10-9-10V13z" fill="#cfe6ff" ${IT_OUT}/><path d="M11 13h18M20 3v34M11 27h18" stroke="#5a4426" stroke-width="1.1" opacity=".4" fill="none"/><path d="M23.5 15.5a5 5 0 1 0 0 9a4 4 0 1 1 0-9z" fill="#fff3b0"/><path d="M15 11l4-5" ${IT_HL}/>`),45,'clunar','#bcd8ff');
   reg('gema','Gema de la cueva',()=>itGemSvg('#ff5fa2'),40,'gema','#ff5fa2'); reg('cristal','Cristal mágico',()=>itGemSvg('#ffe36b',true),50,'cristal','#ffd23f');
   FISH.forEach(f=>reg('pz:'+f.id, f.n, ()=>itFishIc(f.id), f.p, 'pz', f.c[0])); shlRegister();
   for(const e of ESP_DEF) if(!e.tool){ let c=null; ITEMS['es:'+e.id]={name:e.n, get icon(){ return c||(c='<svg viewBox="0 0 40 40" aria-hidden="true">'+emiExpand(ESP_IC[e.id])+'</svg>'); }}; } }   // v288b: los objetos especiales en el inventario   // (v266: conchas y el mapa del tesoro)
@@ -42436,6 +42585,8 @@ function itModel(k,def){ const g=new THREE.Group(), add=(geo,mat,x,y,z,sx,sy,sz,
     else if(d==='chicle'){ add(S,itMat('#ff8fc2'),0,.07,0,.06); add(G('cone'),itMat('#ffd23f'),.08,.07,0,.03,.05,.03,0,0,Math.PI/2); add(G('cone'),itMat('#ffd23f'),-.08,.07,0,.03,.05,.03,0,0,-Math.PI/2); }
     else { add(fCyl,W,0,.08,0,.01,.16,.01); add(S,itMat('#ffb3d9'),0,.22,0,.08); add(S,itMat('#ffc8e4'),.05,.25,.02,.06); add(S,itMat('#ffb3d9'),-.05,.24,-.01,.06); } }
   else if(k==='gema') add(G('oct'),itMat('#ff5fa2',.6),0,.15,0,.09,.14,.09);
+  else if(k==='polvo'){ add(fCyl,itMat('#e6f8ff'),0,.1,0,.06,.14,.06); add(fCyl,itMat('#7fd8ff',.8),0,.07,0,.063,.08,.063); add(fCyl,itMat('#b88a5a'),0,.19,0,.045,.04,.045); }   // v290
+  else if(k==='clunar') add(G('oct'),itMat('#cfe6ff',.8),0,.18,0,.08,.17,.08);
   else if(k==='cristal') add(G('oct'),itMat('#ffe36b',.7),0,.18,0,.075,.17,.075);
   else if(k.startsWith('cc:') || k==='tmapa') shlModelAdd(k,add,G,S);   // v266
   g.traverse(q=>{ q.userData.noBatch=true; if(q.isMesh){ q.castShadow=false; q.receiveShadow=false; } }); return g; }

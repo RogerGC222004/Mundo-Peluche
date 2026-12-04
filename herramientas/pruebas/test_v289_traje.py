@@ -76,7 +76,7 @@ async def m():
       stnTab='cohetes'; renderStnOv(); o.cohetes=rows(); [...ui('fishBody').querySelectorAll('.sbtn')][4].click(); o.dorado=[wardrobe.rk, islandRocket.sk, myRocket.sk, islandRocket.roles.white[0].material===rkSkinMats('dorado').white, spacePresence().rs, invCount('estrella'), rows()[4][1], rows()[0][1]];
       [...ui('fishBody').querySelectorAll('.sbtn')][0].click(); o.normal=[wardrobe.rk, islandRocket.sk, islandRocket.roles.white[0].material===rkMats.white, spacePresence().rs]; [...ui('fishBody').querySelectorAll('.sbtn')][4].click();
       closeFishOv(); return JSON.stringify(o); })()"""))
-    ok(st['chips']==['Cosas','Trajes','Cohetes'] and st['cosas']==2 and [r[0] for r in st['trajes']]==['Traje clásico','Traje galaxia','Traje lunar','Traje solar'] and all(r[1]=='Canjear · 15 ⭐' for r in st['trajes']) and 'Personalizar' in st['tip'],
+    ok(st['chips']==['Cosas','Trajes','Cohetes','Vender'] and st['cosas']==2 and [r[0] for r in st['trajes']]==['Traje clásico','Traje galaxia','Traje lunar','Traje solar'] and all(r[1]=='Canjear · 15 ⭐' for r in st['trajes']) and 'Personalizar' in st['tip'],
        'Cometín tiene pestañas: Cosas (Estrellita y jetpack), Trajes (4 de colores, 15 estrellas) y Cohetes', st)
     ok(st['lunar']==[True,'as_lunar',45,['Traje lunar','Quitártelo']], 'canjear un traje te lo pone al instante (y cuesta 15 estrellas)', st['lunar'])
     ok([r[0] for r in st['cohetes']]==['Cohete normal','Cohete caramelo','Cohete cometa','Cohete de peluche','Cohete dorado'] and st['dorado'][:6]==['dorado','dorado','dorado',True,'dorado',25] and st['dorado'][6]=='Usando ✓' and st['dorado'][7]=='Usar',
