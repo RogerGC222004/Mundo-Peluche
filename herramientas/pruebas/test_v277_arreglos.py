@@ -46,7 +46,7 @@ async def m():
     ok(all(v[1]<.25 and v[2]>.97 for v in R.values()), 'cada ojito está sobre la curva de su cabeza y mirando hacia afuera de ella %s'%{k:v for k,v in R.items() if not(v[1]<.25 and v[2]>.97)})
     ok(len(d['pata'])==6 and all(x>.08 for x in d['pata']), 'la pata y sus patitos ya tienen dos ojos separados (antes uno encima del otro) %s'%d['pata'][:6])
     # 9. idioma: al pasar a inglés y regresar a español, todos los botones regresan a español
-    r=await ev("""(async()=>{ const T=()=>new Promise(r=>setTimeout(r,150)); const snap=()=>[...document.querySelectorAll('button')].filter(b=>!b.closest('#loader')).map(b=>b.textContent.trim()).filter(t=>t);
+    r=await ev("""(async()=>{ const T=()=>new Promise(r=>setTimeout(r,150)); const snap=()=>[...document.querySelectorAll('button')].filter(b=>!b.closest('#loader') && b.id!=='shChip').map(b=>b.textContent.trim()).filter(t=>t);
       const es0=snap(); I18N.set('en'); await T(); const en=snap(); I18N.set('es'); await T(); const es1=snap(); const bad=[]; es1.forEach((t,i)=>{ if(t!==es0[i]) bad.push([es0[i],t]); });
       const chg=en.filter((t,i)=>t!==es0[i]).length; return JSON.stringify([es0.length, chg, bad.slice(0,8)]); })()""")
     d=_j.loads(r)

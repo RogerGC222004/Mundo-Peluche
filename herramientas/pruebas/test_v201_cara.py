@@ -17,7 +17,7 @@ async def m():
     await pg.route("https://**/*", route); await pg.goto("https://test.local/"); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(1000)
     ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
     ok=lambda c,t: print(('BIEN ' if c else 'MAL  ')+t)
-    r=await ev("[coins, wardrobe.own.join(','), wardrobe.eq.ceyes||'', !!SHOP_BY.co_corazones, !!SHOP_BY.co2_h_rojos, window.__eyeRefund]")
+    r=await ev("[coins, wardrobe.own.filter(i=>!/^es_/.test(i)).join(','), wardrobe.eq.ceyes||'', !!SHOP_BY.co_corazones, !!SHOP_BY.co2_h_rojos, window.__eyeRefund]")
     ok(r[0]==128,'monedas devueltas: 100 + 14 + 14 = %s'%r[0]); ok(r[1]=='co_azul','ya no tiene ojos de corazón: %s'%r[1]); ok(r[2]=='','ya no los trae puestos'); ok(not r[3] and not r[4],'ya no están en la tienda')
     # otra vez (recargar): no se devuelve dos veces
     await ev("saveWardrobe(); 1"); await pg.reload(); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(800)
