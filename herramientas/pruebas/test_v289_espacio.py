@@ -25,7 +25,7 @@ async def m():
     a=json.loads(await ev("""(()=>{ const o={}; openMapBtn(); o.isla=[VIEW.space, ui('mapBook').textContent.trim(), ui('spmBar').hidden, ui('spmFichas').hidden];
       ui('mapBook').click(); o.esp=[VIEW.space, mapWrap.classList.contains('space'), ui('mapBook').textContent.trim(), ui('spmBar').children.length, ui('spmBar').textContent, ui('mapTip').textContent, !ui('spmFichas').hidden, ui('mapTitle').textContent, getComputedStyle(ui('mapMore')).display];
       ui('mapBook').click(); o.back=[VIEW.space, mapWrap.classList.contains('space'), ui('mapTitle').textContent, ui('spmBar').hidden]; closeMap(); return JSON.stringify(o); })()"""))
-    ok(a['isla']==[False,'🌌 Planetas',True,True] and a['esp'][:4]==[True,True,'🏝️ Isla',1] and 'Isla Peluche' in a['esp'][4] and 'Aún no exploras' in a['esp'][5] and a['esp'][6] and a['esp'][7]=='Mapa del espacio' and a['esp'][8]=='none' and a['back']==[False,False,'Mapa de la isla',True],
+    ok(a['isla']==[False,'🌌 Planetas',True,True] and a['esp'][:4]==[True,True,'🏝️ Isla',2] and 'Isla Peluche' in a['esp'][4] and 'Aún no exploras' in a['esp'][5] and a['esp'][6] and a['esp'][7]=='Mapa del espacio' and a['esp'][8]=='none' and a['back']==[False,False,'Mapa de la isla',True],
        'el mapa abre en la isla; «🌌 Planetas» muestra el espacio (sin planetas: solo la isla y «Aún no exploras planetas…»); «🏝️ Isla» regresa', a)
     # 2. con planetas explorados (y uno que solo exploró un amigo, que no sale)
     r=json.loads(await ev("""(()=>{ const got=[], types=new Set(); for(let i=-4;i<=4 && got.length<6;i++) for(let k=-4;k<=4 && got.length<6;k++){ const P=planetAt(i,1,k); if(P && !types.has(P.type)){ types.add(P.type); got.push(P); } }
@@ -40,7 +40,7 @@ async def m():
       o.thumbs=o.keys.map(k=>{ const c=spmThumb(planetByKey(k)), d=c.getContext('2d').getImageData(64,64,1,1).data; return d[3]>0; });
       o.types=got.map(P=>P.type); o.R=got.map(P=>Math.round(P.R)); SPM.s=1; o.big=got.map(P=>Math.round(spmIcon(P)));
       spmFit(); drawMap(true); return JSON.stringify(o); })()"""))
-    ok(r['chips']==['home']+r['keys'] and r['other'] not in r['chips'] and r['other'] not in r['rad'] and not r['otherHit'] and r['book'] and all(r['thumbs']) and r['inside'],
+    ok(r['chips']==['home','estacion']+r['keys'] and r['other'] not in r['chips'] and r['other'] not in r['rad'] and not r['otherHit'] and r['book'] and all(r['thumbs']) and r['inside'],
        'solo salen tus %d planetas explorados (en orden, con su dibujito) y caben en la pantalla; el que solo exploró tu amiga no sale (aunque sí en el libro)'%(len(r['keys'])), r)
     ok(len(set(r['types']))==len(r['types']) and len(set(r['big']))>1, 'cada tipo de planeta con su dibujito y, al acercar, el tamaño de cada planeta cuenta', [r['types'],r['R'],r['big']])
     k=r['keys'][2]
@@ -62,10 +62,10 @@ async def m():
     pf=json.loads(await ev("""(()=>{ let n=0; for(let i=-6;i<=6 && n<80;i++) for(let j=-2;j<=2 && n<80;j++) for(let k=-6;k<=6 && n<80;k++){ const P=planetAt(i,j,k); if(P && !visitedPl[P.key]){ visitedPl[P.key]=[0,1,0]; n++; } }
       openMapBtn(); let t0=performance.now(); ui('mapBook').click(); const open=performance.now()-t0; for(let i=0;i<3;i++) drawMap(true); t0=performance.now(); for(let i=0;i<10;i++) drawMap(true); const d=(performance.now()-t0)/10;
       const chips=ui('spmBar').children.length; closeMap(); return JSON.stringify({n:Object.keys(visitedPl).length, open:Math.round(open), draw:+d.toFixed(1), chips}); })()"""))
-    ok(pf['chips']==pf['n']+1 and pf['draw']<60, 'con %d planetas: abrir el espacio la primera vez %d ms (hace los dibujitos), luego cada dibujo del mapa %.1f ms'%(pf['n'],pf['open'],pf['draw']), pf)
+    ok(pf['chips']==pf['n']+2 and pf['draw']<60, 'con %d planetas: abrir el espacio la primera vez %d ms (hace los dibujitos), luego cada dibujo del mapa %.1f ms'%(pf['n'],pf['open'],pf['draw']), pf)
     await ev("I18N.set('en'); openMapBtn(); ui('mapBook').click(); 1"); await pg.wait_for_timeout(300)
     e=json.loads(await ev("""(()=>{ const o=[ui('mapBook').textContent.trim(), ui('spmFichas').textContent.trim(), ui('mapTip').textContent, [...ui('spmBar').children].slice(0,2).map(b=>b.textContent.trim())]; closeMap(); I18N.set('es'); return JSON.stringify(o); })()"""))
-    ok(e[0]=='🏝️ Island' and e[1]=='📖 Info' and 'Tap a planet' in e[2] and e[3]==['Plush Island','Cheese Moon'], 'en inglés', e)
+    ok(e[0]=='🏝️ Island' and e[1]=='📖 Info' and 'Tap a planet' in e[2] and e[3]==['Plush Island','Station'], 'en inglés', e)
     # «En tu cofre ✓» y el inventario lleno
     s=json.loads(await ev("""(()=>{ const o={}; coins=5000; show('menu'); openShop(); shopCat='especiales'; renderShop(); const it=id=>SHOP.find(i=>i.id===id);
       shopPick(it('es_globo')); ui('shopBuyBtn').click(); const k='es:globo', i=INV.findIndex(S=>S&&S.k===k); INV[i]=null; invChanged(); CF.L.push({id:'prueba', s:[{k,n:1}]});

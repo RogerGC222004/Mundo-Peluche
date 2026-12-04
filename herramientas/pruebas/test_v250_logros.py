@@ -60,7 +60,7 @@ async def m():
       const b=ui('lgList').querySelector('.lg-claim[data-id="pesca"]'); o.btn=b?b.textContent:''; const c0=coins, m0=LG.s.monedas||0; b.click(); await __W();
       o.gano=coins-c0; o.noCuenta=(LG.s.monedas||0)===m0; o.med=LG.c.pesca; o.otra=!ui('lgList').querySelector('.lg-claim[data-id="pesca"]'); lgClaim('pesca'); o.doble=coins-c0;
       o.guardado=JSON.parse(localStorage.getItem('mundoPelucheLogros')).c.pesca; ui('lgOv').hidden=true; return o; })()""")
-    ok(r['btnMenu'] and r['n']==25 and r['rows']==25, '🏆 el botón «Logros» está en el menú principal y muestra los 25 logros')
+    ok(r['btnMenu'] and r['n']==26 and r['rows']==26, '🏆 el botón «Logros» está en el menú principal y muestra los 26 logros (v289: Cazaestrellas)')
     ok(r['peces']==13 and r['dot']=='1', '🐟 lo que ya tenías cuenta (13 peces ya atrapados) y el botón marca 1 logro para reclamar')
     ok(r['btn']=='Reclamar +50' and r['gano']==50 and r['med']==1 and r['otra'] and r['doble']==50 and r['guardado']==1, '🥉 «Reclamar» da 50 monedas una sola vez y guarda la medalla de bronce')
     ok(r['noCuenta'], '🪙 las monedas de premio no cuentan para el logro «Ahorrador»')

@@ -21,7 +21,7 @@ async def m():
     await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.EH=id=>{ if(!id){ holding=false; applyHeld(); renderHotbar(); return; } if(!wardrobe.own.includes('es_'+id)) wardrobe.own.push('es_'+id); const k=espKey(id); let i=INV.findIndex(S=>S&&S.k===k); if(i<0){ INV[0]={k,n:1}; i=0; } else if(i>=INV_BAR){ const t=INV[0]; INV[0]=INV[i]; INV[i]=t; i=0; } invChanged(); selectedSlot=i; holding=true; applyHeld(); renderHotbar(); }; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } }; return 1; })()""")
     W=lambda ms: pg.wait_for_timeout(ms)
     # 1) la tienda
-    a=json.loads(await ev("""(()=>{ const o={}, L=SHOP.filter(it=>it.cat==='especiales'); o.cat=!!SHOP_CATS.find(c=>c.id==='especiales'); o.ids=L.map(it=>it.id); o.p=L.map(it=>it.price); o.slot=[...new Set(L.map(it=>it.slot))];
+    a=json.loads(await ev("""(()=>{ const o={}, L=SHOP.filter(it=>it.cat==='especiales' && !it.hide); o.cat=!!SHOP_CATS.find(c=>c.id==='especiales'); o.ids=L.map(it=>it.id); o.p=L.map(it=>it.price); o.slot=[...new Set(L.map(it=>it.slot))];
       o.th=L.every(it=>/^data:image\\/svg/.test(espThumb(it.esp))); o.icons=['☂','🥾','🫧','👟'].map(e=>EMI_EMO[e]); o.pres=espPres(); o.act=espAction(); return JSON.stringify(o); })()"""))
     ok(a['cat'] and a['ids']==['es_saltar','es_veloz','es_burbujas','es_paraguas','es_gecko','es_globo','es_confeti','es_bumeran','es_brocha','es_pelota','es_chispitas','es_cajita','es_trompeta','es_arco','es_bandera','es_linterna'] and a['p']==[300,300,200,200,400,200,150,250,200,150,200,250,250,150,100,100] and a['slot']==['esp'] and a['th'] and a['icons']==['paraguas','bota','burbujas','tenis'] and a.get('pres') is None and a.get('act') is None,
        'Personalizar tiene «Objetos especiales»: 16 (con el arco, la bandera y la linterna), de 100 a 400 monedas, con su dibujito; sin comprar nada no sale ningún botón', a)
@@ -47,7 +47,7 @@ async def m():
     d=json.loads(await ev("""(()=>{ const o={}; EH('saltar'); player.pos.set(30,terrainH(30,30),30); player.vel.set(0,0,0); player.vy=0; player.grounded=true; __run(.3);
       const y0=player.pos.y; o.act=espAction().label; espUse(); o.on=ESP.sjOn; o.act2=espAction().label; jump(); o.vy=player.vy; let top=y0; __run(2.5,()=>{ top=Math.max(top,player.pos.y); }); o.h=+(top-y0).toFixed(1); o.seq=ESP.sjSeq; o.eo=espPres();
       __run(.3); jump(); o.again=player.vy; __run(2.5); player.vy=0; player.grounded=false; player.lastGroundT=0; player.pos.y+=3; jump(); o.air=player.vy; __run(2); espUse(); jump(); o.normal=player.vy; __run(2); return JSON.stringify(o); })()"""))
-    ok(d['act']=='🥾 Modo saltarín' and d['on'] and d['act2']=='🥾 Quitar modo saltarín' and d['vy']==14 and 4<d['h']<6 and d['seq']==1 and d['eo'][3]==1 and len(d['eo'])==12 and d['again']==14 and d['air']<=0 and d['normal']==7.2,
+    ok(d['act']=='🥾 Modo saltarín' and d['on'] and d['act2']=='🥾 Quitar modo saltarín' and d['vy']==14 and 4<d['h']<6 and d['seq']==1 and d['eo'][3]==1 and len(d['eo'])==13 and d['again']==14 and d['air']<=0 and d['normal']==7.2,
        'botas saltarinas: con el modo saltarín, «Saltar» da súper saltos (unos 5 m) uno tras otro; en el aire no; apagado, salto normal', d)
     # 4) turbo sin límite
     e=json.loads(await ev("""(()=>{ const o={}; wardrobe.own.push('es_veloz','es_paraguas'); EH('veloz'); applyOutfit(plush,wardrobe.eq); o.parts=plush.userData.espParts.length;
