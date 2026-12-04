@@ -45,7 +45,7 @@ async def m():
       const o={lava:lava.length, wv, roca, otros, alto:Math.round(rim-foot), crater:Math.round(rim-crater), on:!!(EV.vw&&EV.vw.on), glow:EV.vol.glow.visible, rocas:EV.vol.fnt.count, hud:EV.hud, piedras:EV.all.filter(i=>i.k==='volcan').length};
       const it=EV.all.find(i=>i.k==='volcan'); SP.pos.copy(S.c).addScaledVector(it.d,surfR(S,it.d)); SP.vel.set(0,0,0); __run(.6); const ac=evAction(); o.label=ac&&ac.label; o.icon=ac&&pactIcon(ac);
       const n0=invCount('volcan'); ac.run(); __run(.6); o.got=invCount('volcan')-n0; o.again=EV.all.some(i=>i.id===it.id); EV.scan=0; __run(.6); o.again2=EV.all.some(i=>i.id===it.id);
-      __phase(P,EV_VOL,31,1100); __run(1); o.off=!EV.vw.on; o.hudOff=EV.hud; o.glowOff=EV.vol.glow.visible; return o; })())"""))
+      __phase(P,EV_VOL,31,1100); for(let k=0;k<3 && evWin(P,EV_MET,77).x<900;k++) __toff+=1200; __run(1); o.off=!EV.vw.on; PCV.hint=null; o.hudOff=evHudTxt(SURF.S); o.glowOff=EV.vol.glow.visible; return o; })())"""))
     ok(a['wv']==a['lava'] and a['roca']>0 and a['otros']==0 and a['alto']>100 and a['crater']>30 and a['on'] and a['glow'] and a['rocas']>5 and a['hud'].startswith(' · 🌋') and a['piedras']>=3
        and a['label']=='Recoger piedra de volcán' and a['icon']=='volcan' and a['got']==1 and not a['again'] and not a['again2'] and a['off'] and not a['glowOff'] and '⏱' in a['hudOff'],
        'volcán: en todos los planetas de lava (y algunos de roca), con cráter; hace erupción con el reloj, deja piedras que recoges una vez (botón con su dibujo); después avisa cuánto falta', a)
