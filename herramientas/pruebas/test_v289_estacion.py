@@ -90,6 +90,11 @@ async def m():
     en=json.loads(await ev("JSON.stringify([I18N.t('🛰️ Entrar a la estación'), I18N.t('⭐ Canjear estrellas'), I18N.t('Estrella fugaz')])"))
     await ev("I18N.set('es'); 1")
     ok(en==['🛰️ Enter the station','⭐ Trade stars','Shooting star'], 'en inglés', en)
+    # v291: al llegar a la estación se dibujan el cuarto de Cometín (antes no salía), el vidrio de las ventanas y el mástil con su base
+    a=json.loads(await ev("""JSON.stringify((()=>{ if(SP.on) exitSpace(true); stnGo(); __run(1); let drawn=[]; stnSoloRender(()=>{ drawn=scene.children.slice(); });
+      const hasRoom=drawn.includes(STN.room), npc=!!STN.npc && STN.room.visible; let glass=false; STN.hang.traverse(o=>{ if(o.material && o.material.map && o.material.transparent && o.material.side===THREE.DoubleSide) glass=true; });
+      return {hasRoom, npc, glass, keep:!!STN.room.userData.stnKeep}; })())"""))
+    ok(a['hasRoom'] and a['npc'] and a['glass'] and a['keep'], 'v291: al llegar a la estación sí se dibuja el cuarto de Cometín y las ventanas tienen vidrio', a)
     ok(not errs, 'sin errores', errs[:3])
     print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
 asyncio.run(m())
