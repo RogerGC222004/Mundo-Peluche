@@ -65,11 +65,11 @@ async def m():
        'adentro: cada cueva con los colores de su bioma, cristales, hongos que brillan y bichitos; caminas sobre su piso sin salirte; dibuja poquito', a)
     # 5. el cofre del día: monedas siempre, y a veces estrella, geoda o el gorro; solo una vez al día por cueva
     a=json.loads(await ev("""JSON.stringify((()=>{ const {P,c}=__cave(1); const S=__at(P,__rim(c,3)); pcvPrep(c,S); pcvEnter(c); __run(1.2); const w=c.chest.getWorldPosition(new THREE.Vector3()); SP.pos.copy(w).addScaledVector(SP.up,0); __run(.3);
-      const acts=spaceActions(), o={lab:acts[0]&&acts[0].label, ic:acts[0]&&pactIcon(acts[0])}; const c0=coins; acts[0].run(); __run(.5); o.coins=coins-c0; o.lid=+c.lid.rotation.x.toFixed(2); o.again=spaceActions()[0].label;
+      const acts=spaceActions(), o={lab:acts[0]&&acts[0].label, ic:acts[0]&&pactIcon(acts[0])}; const c0=coins; o.hud0=document.getElementById('spTxt').textContent; acts[0].run(); __run(.5); o.hud1=(renderSpaceHud(true),document.getElementById('spTxt').textContent); o.coins=coins-c0; o.lid=+c.lid.rotation.x.toFixed(2); o.again=spaceActions()[0].label;
       const N=6000; let st=0, ge=0, go=0, mn=1e9, mx=0; for(let i=0;i<N;i++){ const r=pcvRoll(); st+=r.star; ge+=r.geoda; go+=r.gorro; mn=Math.min(mn,r.coins); mx=Math.max(mx,r.coins); } o.p=[+(st/N).toFixed(3),+(ge/N).toFixed(3),+(go/N).toFixed(3)]; o.mn=mn; o.mx=mx;
       const sv=pcvSave(); sv.o=['x1','x2','x3','x4','x5']; o.lim=spaceActions()[0].label; const c1=coins; pcvOpenChest(); o.lim2=coins-c1; sv.o=[];
       pcvExit(); __run(1); return o; })())"""))
-    ok(a['lab']=='Abrir cofre' and a['ic']=='caja' and 20<=a['coins']<=60+100+30 and a['again']=='Cofre vacío (vuelve mañana)' and a['lid']<-1 and a['lim']=='Ya abriste tus 5 cofres de hoy (vuelve mañana)' and a['lim2']==0 and a['mn']==20 and a['mx']==60 and abs(a['p'][0]-.25)<.03 and abs(a['p'][1]-.125)<.025 and abs(a['p'][2]-.05)<.015,
+    ok(a['lab']=='Abrir cofre' and a['ic']=='caja' and 20<=a['coins']<=60+100+30 and a['again']=='Cofre vacío (vuelve mañana)' and a['lid']<-1 and a['hud0'].endswith('📦 0/5') and a['hud1'].endswith('📦 1/5') and a['lim']=='Ya abriste tus 5 cofres de hoy (vuelve mañana)' and a['lim2']==0 and a['mn']==20 and a['mx']==60 and abs(a['p'][0]-.25)<.03 and abs(a['p'][1]-.125)<.025 and abs(a['p'][2]-.05)<.015,
        'cofre del día (5 al día en total): 20 a 60 monedas; 1 de cada 4 estrella fugaz, 1 de cada 8 geoda, 1 de cada 20 el gorro; una vez al día por cueva', a)
     # 6. el gorro de hongo brillante (solo se gana) y la geoda (100 monedas, Topo y Michi)
     a=json.loads(await ev("""JSON.stringify((()=>{ const it=SHOP_BY.gh_hongo; wardrobe.own=wardrobe.own.filter(x=>!PCV_HATS.includes(x)); const o={k:it&&it.k, oculto:PCV_HATS.every(k=>SHOP_BY[k] && !diShopVis(SHOP_BY[k])), hk:PCV_HATS.slice(1).map(k=>SHOP_BY[k].hk)}; o.gana=pcvGiveHat(); o.tuyo=PCV_HATS.every(k=>wardrobe.own.includes(k)); o.puesto=wardrobe.eq.hat==='gh_hongo'; o.visible=diShopVis(it); o.otra=pcvGiveHat();
@@ -81,8 +81,8 @@ async def m():
       const L=x=>x.r+x.g+x.b; const r={oscuro:+(L(col)/L(col2)).toFixed(2)}; const h=__cave(3); const S=__at(h.P,h.c.m.clone().multiplyScalar(1).addScaledVector(h.c.f,20/h.P.R).normalize()); __run(1); r.ladera=!!pcvList(S)[h.c.n].vis; r.hint=PCV.hint?Math.round(PCV.hint.dist):-1; EV.hud=''; __toff=0; r.hud=evHudTxt(SURF.S); return r; })())"""))
     ok(a['oscuro']<.6 and a['ladera'] and 0<=a['hint']<60, 'los huecos enormes se ven oscuros desde el espacio; la entrada de ladera se ve y la barra te señala la cueva cercana', a)
     # 8. en inglés
-    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=['Entrar a la cueva','Salir de la cueva','Abrir cofre','Cofre vacío (vuelve mañana)','¡Cofre abierto!','Geoda','Gorro de hongo brillante','🕳 Cueva','Cueva en'].map(t=>txl(t)); I18N.set('es'); return r; })())"""))
-    ok(a==['Enter the cave','Leave the cave','Open chest','Empty chest (come back tomorrow)','Chest opened!','Geode','Glowing mushroom hat','🕳 Cave','Cave on'], 'en inglés', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=['Cofres del espacio abiertos: 3/5','Entrar a la cueva','Salir de la cueva','Abrir cofre','Cofre vacío (vuelve mañana)','¡Cofre abierto!','Geoda','Gorro de hongo brillante','🕳 Cueva','Cueva en'].map(t=>txl(t)); I18N.set('es'); return r; })())"""))
+    ok(a==['Space chests opened: 3/5','Enter the cave','Leave the cave','Open chest','Empty chest (come back tomorrow)','Chest opened!','Geode','Glowing mushroom hat','🕳 Cave','Cave on'], 'en inglés', a)
     e=[x for x in errs if 'WebGL' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
