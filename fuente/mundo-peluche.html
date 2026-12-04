@@ -33999,7 +33999,7 @@ function qtInit(S){ qtFree(); QT.S=S; QT.roots=[0,1,2,3,4,5].map(f=>qtNode(S,f,0
   const R=rngOf(S.nseed+9), d=new THREE.Vector3(); let lo=1e12; for(let i=0;i<400;i++){ d.set(R()-.5,R()-.5,R()-.5).normalize(); lo=Math.min(lo,surfBase(S,d)); } QT.rLo=lo-(S.A+S.M)*1.6-S.amp*.2; }
 function qtFreeMesh(n){ if(n.m) for(const x of n.m){ spaceScene.remove(x); x.geometry.dispose(); } n.m=null; n.st=0; QT.live.delete(n); QT.shown.delete(n); }
 function qtKill(n){ n.dead=true; qtFreeMesh(n); if(n.kids){ for(const k of n.kids) qtKill(k); n.kids=null; } }
-function qtFree(){ if(QT.roots) for(const r of QT.roots) qtKill(r); for(const n of [...QT.live]) qtFreeMesh(n); QT.roots=null; QT.job=null; QT.S=null; QT.shown.clear(); QT.draw.length=0; QT.want.length=0; }
+function qtFree(){ if(QT.roots) for(const r of QT.roots) qtKill(r); for(const n of [...QT.live]) qtFreeMesh(n); QT.roots=null; QT.job=null; QT.S=null; QT.lastE=null; QT.shown.clear(); QT.draw.length=0; QT.want.length=0; }
 function qtWant(n,dist){ if(n.wf===QT.fr) return; n.wf=QT.fr; n.pri=(dist+1)/n.size; QT.want.push(n); }
 function qtVisit(n,E){ n.used=QT.fr;
   if(n.hzA<0) n.hzA=Math.acos(THREE.MathUtils.clamp(QT.rLo/n.top,-1,1))+.002;
@@ -34054,7 +34054,8 @@ function surfRebite(b){ const S=SURF.S; if(!S) return;
 const _sun=new THREE.Vector3(), _st=new THREE.Vector3(), _sdu=new THREE.Vector3();
 function surfUpdate(dt,t){ const S=SURF.S; if(!S) return; const d=_sdu.copy(SP.pos).sub(S.c).normalize();
   // qué cuadros se ven y cuáles faltan; luego se arman unos milisegundos (más mientras la atmósfera tapa la pantalla)
-  QT.K=QT_K[settings.quality]||QT_K.low; qtTraverse(camera.position);
+  // (el árbol se revisa cuando la cámara se movió o cada 3 cuadros: en el Huawei ahorra tiempo)
+  QT.K=QT_K[settings.quality]||QT_K.low; QT.tk=(QT.tk|0)+1; if(QT.tk>=3 || ATM.k>0 || !QT.lastE || QT.lastE.distanceToSquared(camera.position)>64){ QT.tk=0; (QT.lastE||(QT.lastE=new THREE.Vector3())).copy(camera.position); qtTraverse(camera.position); }
   qtBuild(ATM.k>.5?14:(QT.holes||QT.want.length>8)?6:3.5);
   QT.prT-=dt; if(QT.prT<=0){ QT.prT=1.5; qtPrune(); }
   // sol y cielo según dónde estás (siempre de día)
@@ -34985,6 +34986,7 @@ function spaceUpdate(dt,t){
     // planetas a la vista (se revisa dos veces por segundo)
     spCheckT-=dt; const chk=spCheckT<=0; if(chk){ spCheckT=.5; const was=spVisible; spVisible=nearbyPlanets(SP.pos,2); for(const P of was) if(P.mesh && !spVisible.includes(P)){ P.mesh.visible=false; if(P.ringMesh) P.ringMesh.visible=false; if(P.atmMesh) P.atmMesh.visible=false; } }
     for(const P of spVisible){ const d=P.c.distanceTo(SP.pos)-P.R; if(d<bd){ bd=d; best=P; } }
+    if(best && bd<best.R) bd=altOf(best,SP.pos);   // (cerca: la altura de verdad, con su forma: aplastado, de huevo, con picos…)
     // cerca se ve el planeta completo; lejos, solo un puntito de su color (se arman pocos por cuadro: así no se traba al salir al espacio)
     let made=0, dots=chk; const cp=camera.position;
     for(const P of spVisible){ const D=Math.max(1,P.c.distanceTo(cp)), big=P===best || P.home || P.R/D>.018;
