@@ -33,10 +33,10 @@ async def m():
     ok(a['inv']==[] and a['own']==[] and a['chip'] and a['left'], 'jugador nuevo: el inventario empieza vacío (sin mapa, libro, arco, bandera ni linterna); el botón «Mapa» está a la izquierda de «3ª persona»', a)
     ok(a['shop']==[['es_arco',150],['es_bandera',100],['es_linterna',100]] and 'islas flotantes' in a['desc'], 'el arco (150), la bandera (100) y la linterna (100) se venden en «Objetos especiales»; el arco dice que sirve para subir a las islas', a)
     m1=json.loads(await ev("""(()=>{ const o={}; ui('mapChip').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); ui('mapChip').dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); ui('mapChip').click();
-      o.st=[state]; o.map=VIEW.map && !ui('mapWrap').hidden; o.book1=!ui('mapBook').hidden; ui('mapBook').click(); o.st.push(state); o.book=VIEW.book && !VIEW.map && ui('mapWrap').hidden && !bookEl().hidden;
+      o.st=[state]; o.map=VIEW.map && !ui('mapWrap').hidden; o.book1=!ui('mapBook').hidden; ui('mapBook').click(); ui('spmFichas').click(); o.st.push(state); o.book=VIEW.book && !VIEW.map && ui('mapWrap').hidden && !bookEl().hidden;
       o.back=ui('bookClose').textContent.trim(); ui('bookClose').click(); o.st.push(state); o.again=VIEW.map && !VIEW.book && !ui('mapWrap').hidden; closeMap(); o.st.push(state); o.closed=!VIEW.map && !VIEW.book && ui('mapWrap').hidden;
       return JSON.stringify(o); })()"""))
-    ok(m1['map'] and m1['book1'] and m1['book'] and 'Volver al mapa' in m1['back'] and m1['again'] and m1['closed'], 'tocar «Mapa» abre el mapa; «📖 Planetas» abre el libro y «Volver al mapa» regresa; cerrar quita los dos', m1)
+    ok(m1['map'] and m1['book1'] and m1['book'] and 'Volver al mapa' in m1['back'] and m1['again'] and m1['closed'], 'tocar «Mapa» abre el mapa; «🌌 Planetas» → «📖 Fichas» abre el libro y «Volver al mapa» regresa; cerrar quita los dos', m1)
     # cartel abajo de las islas
     s=json.loads(await ev("""(()=>{ const o={}; const I=FI[1]; player.pos.set(I.x+3,terrainH(I.x+3,I.z),I.z); FIS.t=0; fiSignTick(1); o.n=FIS.L?FIS.L.length:0; o.vis=FIS.L?FIS.L.every(G=>G.visible):false;
       o.pos=FIS.L.map(G=>{ const J=FI.reduce((a,b)=>Math.hypot(b.x-G.position.x,b.z-G.position.z)<Math.hypot(a.x-G.position.x,a.z-G.position.z)?b:a), x=G.position.x, z=G.position.z, g=terrainH(x,z);
@@ -55,7 +55,7 @@ async def m():
     ok(c['held']=='globo' and c['btn'] and c['ou'] and c['bow'] and c['held2']=='' and c['held3']=='burbujas', 'tocas el globo en la barra y lo traes (con su botón y tus amigos lo ven); el arco y las burbujas igual, uno a la vez en la mano', c)
     ok(not c['sign'], 'con el arco ya no se ven los carteles', c['sign'])
     e=json.loads(await ev("""(()=>{ I18N.set('en'); const o=[ui('mapChip').textContent.trim(), ui('mapBook').textContent.trim(), I18N.t('Necesitas un objeto especial para subir…'), I18N.t('¿Cuál será?')]; I18N.set('es'); return JSON.stringify(o); })()"""))
-    ok(e[0]=='🗺️ Map' and e[1]=='📖 Planets' and 'special item' in e[2] and e[3]!='¿Cuál será?', 'en inglés: «Map», «Planets» y el cartel', e)
+    ok(e[0]=='🗺️ Map' and e[1]=='🌌 Planets' and 'special item' in e[2] and e[3]!='¿Cuál será?', 'en inglés: «Map», «Planets» y el cartel', e)
     await b.close()
     # ---------- jugador de antes (v288: barra con mapa y libro; compró el globo y lo traía puesto) ----------
     seed="localStorage.setItem('mundoPelucheBarra', JSON.stringify({v:1,bar:['map','bow','flag','book','lamp']})); localStorage.setItem('mundoPelucheMonedas','300'); localStorage.setItem('mundoPelucheRopa', JSON.stringify({own:['es_globo','es_gecko'], eq:{esp:'es_globo'}}));"
