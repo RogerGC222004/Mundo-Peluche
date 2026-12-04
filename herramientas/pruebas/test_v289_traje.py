@@ -90,6 +90,19 @@ async def m():
     await pg.reload(); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(800)
     sv=json.loads(await ev("JSON.stringify([wardrobe.rk, wardrobe.eq.astro, wardrobe.own.filter(i=>/^(as|rk)_/.test(i)).sort(), islandRocket.sk, myRocket.sk])"))
     ok(sv==['dorado','as_lunar',['as_lunar','as_traje','rk_dorado'],'dorado','dorado'], 'al volver a abrir el juego sigues con tu traje y tu cohete', sv)
+    # 8. fotos 3D sin fondo de lo que faltaba (y retratos sin fondo)
+    ph=json.loads(await ev("""(()=>{ const ok=u=>/^data:image\/(webp|png)/.test(u||''); const o={};
+      o.cuerpo=SHOP.filter(i=>i.cat==='cuerpo').map(i=>ok(itemPhoto(i))); o.esp=ESP_DEF.map(e=>ok(itemPhoto(SHOP_BY['es_'+e.id]))); o.astro=Object.keys(ASTRO).map(k=>ok(itemPhoto(SHOP_BY['as_'+k])));
+      o.otros=[...['','caramelo','cometa','peluche','dorado'].map(k=>ok(phRocket(k))), ...TBL_BOARDS.map(b=>ok(phBoard(b.id))), ...JSK_D.map(D=>ok(phJsk(D.id))), ...CROPS.map(c=>ok(phCrop(c))), ...PICKS.map((P,i)=>ok(phPick(i)))];
+      const hp=SHOP.find(i=>i.cat==='cpelo'); o.retrato=/contain/.test(chSwatch(hp)||'') && ok((chSwatch(hp).match(/url\("([^"]*)"/)||[])[1]) && shopPor(hp);
+      o.cls=['astronauta','especiales','cuerpo'].map(c=>{ shopCat=c; return 1; }); return JSON.stringify(o); })()"""))
+    ok(all(ph['cuerpo']) and len(ph['cuerpo'])==4 and all(ph['esp']) and len(ph['esp'])==17 and all(ph['astro']) and all(ph['otros']) and len(ph['otros'])==5+20+4+8+5 and ph['retrato'],
+       'fotos 3D sin fondo: 4 cuerpos, 17 objetos especiales, 5 trajes, 5 cohetes, 20 tablas, 4 motos, 8 semillas y 5 picos; los peinados sin fondo', ph)
+    rw=json.loads(await ev("""(()=>{ const o={}; coins=5000; openShop(); for(const c of ['astronauta','especiales','cuerpo','cpelo']){ if(c==='cpelo'){ wardrobe.eq.body='av_chibi'; } shopCat=c; renderShop(); o[c]=[...ui('shopGrid').querySelectorAll('.sw')].every(e=>e.classList.contains('ph')); } delete wardrobe.eq.body; closeShop();
+      openFishOv('stn'); stnTab='cohetes'; renderStnOv(); o.stn=ui('fishBody').querySelectorAll('.farm-ic').length; closeFishOv(); return JSON.stringify(o); })()"""))
+    await pg.wait_for_timeout(300)
+    rw2=json.loads(await ev("(()=>{ openFishOv('stn'); stnTab='cohetes'; renderStnOv(); const n=ui('fishBody').querySelectorAll('.farm-ic img.ph-ic').length; closeFishOv(); return JSON.stringify(n); })()"))
+    ok(rw['astronauta'] and rw['especiales'] and rw['cuerpo'] and rw['cpelo'] and rw['stn']==5 and rw2==5, 'en las tiendas salen como la ropa (sin el circulito) y en Cometín los cohetes con su foto', [rw,rw2])
     await ev("I18N.set('en'); 1")
     en=json.loads(await ev("JSON.stringify(['Astronauta','Traje galaxia','Cohete dorado','Canjéalo con Cometín en la estación espacial','Trajes','Cohetes'].map(t=>I18N.t(t)))"))
     await ev("I18N.set('es'); 1")
