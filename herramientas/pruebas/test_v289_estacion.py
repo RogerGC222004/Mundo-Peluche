@@ -33,8 +33,8 @@ async def m():
     ok(r['in'] and r['g'] and r['rain']=='all' and r['hatch']==['🚀 Subir al cohete','Volver a la isla'] and r['desk']==['⭐ Canjear estrellas',None], 'al entrar caminas en su cuarto (piso propio, sin lluvia); junto a la escotilla: «Subir al cohete» / «Volver a la isla»; en el puesto: «Canjear estrellas»', r)
     ok(r['wall']<9.6 and r['stay'], 'las paredes no te dejan salir del cuarto', r)
     # 3. el canje con Cometín
-    c=json.loads(await ev("""(()=>{ const o={}; invAdd('estrella',30); openFishOv('stn'); const bt=()=>[...ui('fishBody').querySelectorAll('button')].map(b=>[b.textContent,b.disabled]); o.poor=bt(); o.title=ui('fishTitle').textContent;
-      invAdd('estrella',75); renderFishOv(); [...ui('fishBody').querySelectorAll('button')][0].click(); [...ui('fishBody').querySelectorAll('button')][1].click(); o.after=bt(); o.left=invCount('estrella'); o.pet=pets.eq; o.jp=[espOwns('jetpack'), INV.some(S=>S&&S.k==='es:jetpack')];
+    c=json.loads(await ev("""(()=>{ const o={}; invAdd('estrella',30); openFishOv('stn'); const bt=()=>[...ui('fishBody').querySelectorAll('.sbtn')].map(b=>[b.textContent,b.disabled]); o.poor=bt(); o.title=ui('fishTitle').textContent;
+      invAdd('estrella',75); renderFishOv(); [...ui('fishBody').querySelectorAll('.sbtn')][0].click(); [...ui('fishBody').querySelectorAll('.sbtn')][1].click(); o.after=bt(); o.left=invCount('estrella'); o.pet=pets.eq; o.jp=[espOwns('jetpack'), INV.some(S=>S&&S.k==='es:jetpack')];
       o.shop=SHOP.filter(it=>it.cat==='especiales' && !it.hide).some(it=>it.id==='es_jetpack'); closeFishOv(); return JSON.stringify(o); })()"""))
     ok(c['title'].startswith('Cometín') and c['poor']==[['Canjear · 40 ⭐',True],['Canjear · 60 ⭐',True]], 'Cometín: Estrellita por 40 estrellas y el jetpack por 60 (con 30 todavía no te alcanza)', c)
     ok(c['after']==[['Contigo ✓',True],['En tu inventario ✓',True]] and c['left']==5 and c['pet']=='pt_estrellita' and c['jp']==[True,True], 'canjeas: Estrellita ya vuela contigo y el jetpack está en tu inventario (te quedan 5 estrellas)', c)
