@@ -28,10 +28,9 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ const L=__all(), cnt={}; L.forEach(P=>cnt[P.shape]=(cnt[P.shape]||0)+1); const q=new THREE.Vector3(), R=rngOf(3), bad=[];
       for(const sh of SHAPES_NEW){ const P=L.find(P=>P.shape===sh); for(let i=0;i<3000;i++){ q.set(R()-.5,R()-.5,R()-.5).normalize(); const k=shapeBase(P,q); if(!(k>.3 && k<2.2)) { bad.push([sh,k]); break; } } }
       const D=L.find(P=>P.shape==='dado'), pip=shapeBase(D,new THREE.Vector3(1,0,0)), near=shapeBase(D,new THREE.Vector3(1,.3,.05).normalize())*Math.hypot(1,.3,.05)/1;
-      const H=L.find(P=>P.shape==='corazon'), B=shapeBasis(H), top=shapeBase(H,B.up), bot=shapeBase(H,B.up.clone().negate()), side=shapeBase(H,B.e1), flatK=shapeBase(H,B.e2);
-      return {cnt:SHAPES_NEW.map(s=>cnt[s]||0), bad, pip:+pip.toFixed(3), heart:[top,bot,side,flatK].map(v=>+v.toFixed(2)), names:SHAPES_NEW.map(s=>SHAPE_N[s])}; })())"""))
-    ok(all(c>=8 for c in a['cnt']) and not a['bad'] and a['pip']<.8 and a['heart'][2]>a['heart'][1]>a['heart'][0] and a['heart'][1]<1 and a['heart'][3]<a['heart'][2] and a['names']==['de corazón','de diamante','de dado','de nube'],
-       'formas nuevas: corazón (con su muesca y redondito abajo), diamante, dado (con hoyitos) y nube; salen seguido y sin formas rotas', a)
+      return {cnt:SHAPES_NEW.map(s=>cnt[s]||0), bad, pip:+pip.toFixed(3), heart:cnt.corazon||0, names:SHAPES_NEW.map(s=>SHAPE_N[s])}; })())"""))
+    ok(all(c>=8 for c in a['cnt']) and not a['bad'] and a['pip']<.8 and a['heart']==0 and a['names']==['de diamante','de dado','de nube'],
+       'formas nuevas: diamante, dado (con hoyitos) y nube (el corazón ya no); salen seguido y sin formas rotas', a)
     # 2. relieve: cada planeta con su mezcla; algunos casi planos; montañas de verdad en los montañosos
     a=json.loads(await ev("""JSON.stringify((()=>{ const L=__all().filter(P=>P.R>5000); let flat=0, multi=0; const q=new THREE.Vector3(), R=rngOf(7); let tall=0, ntall=0; const kinds={hi:0,mo:0,me:0,ca:0};
       for(const P of L){ surfPrep(P); const o=P.rf; if(o.flat) flat++; if(REL_K.filter(k=>o[k]>.4).length>=2) multi++; for(const k of REL_K) if(o[k]>.6) kinds[k]++;
@@ -58,14 +57,14 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ const P=__all().find(P=>P.R>15000 && (surfPrep(P),!P.rf.flat)); const S=makeSurf(P), d=new THREE.Vector3(); let n=0; const t0=performance.now(); for(let i=0;i<60000;i++){ d.set(Math.sin(i),Math.cos(i*1.3),Math.sin(i*.7)).normalize(); n+=surfSR(S,d); } return {us:+((performance.now()-t0)/60).toFixed(2)}; })())"""))
     ok(a['us']<4, 'el suelo con relieve se calcula rápido (microsegundos por punto)', a)
     # 6. en inglés
-    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=['de corazón','de diamante','de dado','de nube','montañoso','con mesetas y barrancos','con cañones','casi plano'].map(t=>txl(t)); I18N.set('es'); return r; })())"""))
-    ok(a==['heart-shaped','diamond-shaped','dice-shaped','cloud-shaped','mountainous','with mesas and cliffs','with canyons','almost flat'], 'en inglés', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=['de diamante','de dado','de nube','montañoso','con mesetas y barrancos','con cañones','casi plano'].map(t=>txl(t)); I18N.set('es'); return r; })())"""))
+    ok(a==['diamond-shaped','dice-shaped','cloud-shaped','mountainous','with mesas and cliffs','with canyons','almost flat'], 'en inglés', a)
     # 7. los líquidos: como las sustancias del Modo libre (olitas, transparencia y qué tan pesados son)
     a=json.loads(await ev("""JSON.stringify((()=>{ const kinds={}; for(const t of PT_LIST){ const y=STY[t]; if(y && y.lq) kinds[t]=y.lq; } const dn=k=>+Math.max(.12,.95/LIQ_K[k].dn).toFixed(2);
-      const P=__all().find(P=>P.type==='bosque'&&P.R>8000), m=liquidMat(makeSurf(surfPrep(P))); return {kinds, agua:dn('agua'), miel:dn('espeso'), lodo:dn('lodo'), merc:dn('mercurio'), spd:[LIQ_K.agua.spd,LIQ_K.espeso.spd,LIQ_K.lodo.spd], shader:!!m.onBeforeCompile, heart:[HEART_R[64],HEART_R[16]].map(v=>+v.toFixed(2))}; })())"""))
+      const P=__all().find(P=>P.type==='bosque'&&P.R>8000), m=liquidMat(makeSurf(surfPrep(P))); return {kinds, agua:dn('agua'), miel:dn('espeso'), lodo:dn('lodo'), merc:dn('mercurio'), spd:[LIQ_K.agua.spd,LIQ_K.espeso.spd,LIQ_K.lodo.spd], shader:!!m.onBeforeCompile}; })())"""))
     ok(a['kinds']['bosque']=='agua' and a['kinds']['pan']=='espeso' and a['kinds']['hongos']=='slime' and a['kinds']['pantano']=='lodo' and a['kinds']['metal']=='mercurio' and a['kinds']['lava']=='lava' and len(a['kinds'])==22
-       and a['agua']>a['miel']>a['lodo']>a['merc'] and a['spd'][0]>a['spd'][1] and a['shader'] and a['heart'][0]<1.0,
-       'líquidos: cada planeta con el suyo (agua, leche, espeso, slime, lodo, lava, mercurio) con olitas; más pesado = flotas más arriba, más espeso = más lento; el corazón redondito abajo', a)
+       and a['agua']>a['miel']>a['lodo']>a['merc'] and a['spd'][0]>a['spd'][1] and a['shader'],
+       'líquidos: cada planeta con el suyo (agua, leche, espeso, slime, lodo, lava, mercurio) con olitas; más pesado = flotas más arriba, más espeso = más lento', a)
     e=[x for x in errs if 'WebGL' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
