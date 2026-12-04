@@ -48,7 +48,7 @@ async def m():
         VIEW.map=true; applyHeld(); const [sx,sy]=toScreen(...toFree(FREE.X+30,FREE.Z+30)); freeMapGo(sx,sy); const msg=ui('toast').textContent; return [player.pos.distanceTo(p0)<.01, msg]; })()""")
       ok(r[0] and 'no se vale' in r[1], 'jugando un minijuego no se vale viajar: «%s»'%r[1])
       # 5. al salir del Modo libre vuelve el mapa de la isla
-      r=await ev("""(()=>{ closeMap(); selectedSlot=0; holding=false; applyHeld(); ui('toMenuBtn').click(); startGame(); VIEW.map=true; applyHeld(); return [ui('mapTitle').textContent, document.body.classList.contains('map-free'), placeAt(...toScreen(...toMap(TELEPORTS[0].x,TELEPORTS[0].z)),true)===TELEPORTS[0]]; })()""")
+      r=await ev("""(()=>{ closeMap(); selectedSlot=0; holding=false; applyHeld(); ui('toMenuBtn').click(); startGame(); VIEW.map=true; applyHeld(); return [ui('mapTitle').textContent, document.body.classList.contains('map-free'), (p=>p===TELEPORTS[0] || !!(p && p.cl && p.cl.L.some(t=>t.p===TELEPORTS[0])))(placeAt(...toScreen(...toMap(TELEPORTS[0].x,TELEPORTS[0].z)),true))]; })()""")
       ok(r==['Mapa de la isla',False,True], 'al volver a la isla el mapa es el de siempre (con sus lugares para viajar) %s'%r)
       ok(not errs,'sin errores %s'%errs[:3]); await ctx.close()
     await b.close()

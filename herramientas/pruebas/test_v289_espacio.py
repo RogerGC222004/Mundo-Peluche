@@ -4,6 +4,8 @@
 # y el inventario lleno al comprar un objeto especial.
 import asyncio, os, json
 from playwright.async_api import async_playwright
+import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from fuentes import fuentes   # (las letras del juego, para medir los botones como en el teléfono)
 REAL=open('threerepo/build/three.min.js').read()
 html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+open(os.environ.get('JUEGO','/home/claude/mundo-peluche.html')).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
 RES=[]
@@ -14,6 +16,7 @@ async def m():
     b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":876,"height":393}, locale='es-MX', has_touch=True, is_mobile=True); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.add_init_script("localStorage.clear(); localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
     async def route(r):
+      if await fuentes(r): return
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
       elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
       else: await r.abort()
@@ -74,6 +77,14 @@ async def m():
       INV[3]=null; invChanged(); ui('shopBuyBtn').click(); o.room=[coins===c0-200, INV[3] && INV[3].k]; closeShop(); return JSON.stringify(o); })()"""))
     ok(s['chest']=='En tu cofre ✓' and 'cofre' in s['note'] and s['lost'].startswith('Tuyo'), 'un objeto especial guardado en un cofre: la tienda dice «En tu cofre ✓»', s)
     ok(s['full'][0] and not s['full'][1] and 'haz espacio' in s['full'][2] and s['room']==[True,'es:paraguas'], 'con el inventario lleno no lo compras ni te cobra («haz espacio primero»); al hacer espacio, sí', s)
+    # v289: los botones de arriba del mapa no se enciman (con las letras del juego, en los dos idiomas); los botones dorados muy pegados se juntan
+    ov=[]
+    for lg in ['es','en']:
+      for sp in [False,True]:
+        ov.append(json.loads(await ev("""(async()=>{ I18N.set('%s'); if(state!=='play') startGame(); if(mapWrap.hidden) openMapBtn(); spmSet(%s); await new Promise(r=>setTimeout(r,300)); drawMap(true); const B=[...document.querySelectorAll('#mapTop button')].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect()).filter(r=>r.width>0); let o=0; for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const a=B[i], c=B[j]; if(a.left<c.right-1 && c.left<a.right-1) o++; } return JSON.stringify([o, B.every(r=>r.right<=innerWidth+1 && r.left>=-1), B.length]); })()"""%(lg,'true' if sp else 'false'))))
+    await ev("I18N.set('es'); spmSet(false); mapView.z=1; drawMap(true); 1")
+    cl=json.loads(await ev("(()=>{ const c=mapClusters[0]; if(!c) return JSON.stringify(null); const z0=mapView.z, n=c.L.length; mapGesture=null; const p=placeAt(c.x,c.y,true); const r=[n, !!(p&&p.cl)]; if(p&&p.cl){ const [mx,my]=fromScreen(c.x,c.y); mapView.z=Math.min(MAP_ZMAX,mapView.z*2.6); mapView.cx=mx; mapView.cy=my; clampView(); drawMap(true); r.push(mapView.z>z0); } closeMap(); return JSON.stringify(r); })()"))
+    ok(all(o[0]==0 and o[1] and o[2]>=2 for o in ov) and cl and cl[0]>1 and cl[1] and cl[2], 'en el mapa los botones de arriba no se enciman (español e inglés, isla y espacio); los botones dorados muy pegados se juntan en uno con número y al tocarlo se acerca', [ov,cl])
     ok(not errs, 'sin errores', errs[:3])
     print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
 asyncio.run(m())
