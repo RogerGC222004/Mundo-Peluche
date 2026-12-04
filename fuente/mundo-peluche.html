@@ -355,10 +355,10 @@ body.in-mg #hint{display:none!important;}
 #bbDuel{position:fixed;left:50%;bottom:calc(4px + var(--sa-bottom,env(safe-area-inset-bottom,0px)));transform:translateX(-50%);pointer-events:none;z-index:6;animation:bbdIn .25s ease-out;}
 /* v288b: el botón del libro de planetas dentro del mapa */
 .sh-chip{font-variant-numeric:tabular-nums;background:#2a1f5c;color:#fff3c4;box-shadow:0 3px 0 #160f38;}
-.sf-note{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + var(--sa-top,env(safe-area-inset-top,0px)));z-index:26;display:flex;align-items:center;gap:10px;max-width:min(92vw,560px);
-  background:#2a1f5c;color:#fff3c4;border-radius:14px;padding:7px 8px 7px 14px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(20,10,60,.45);}
+.sf-note{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + var(--sa-top,env(safe-area-inset-top,0px)));z-index:22;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100% - 32px);
+  background:#2a1f5c;color:#fff3c4;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(20,10,60,.4);cursor:pointer;}   /* v289: en el mismo lugar que los demás avisos */
 .sf-note[hidden]{display:none;}
-.sf-note .btn{padding:6px 12px;font-size:15px;white-space:nowrap;}
+.sf-note .btn.primary{padding:3px 14px;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 var(--felt-dk);}   /* botoncito «Ver» */
 .jp-fuel{position:fixed;right:40px;bottom:150px;z-index:6;width:68px;height:12px;border-radius:7px;background:rgba(40,30,20,.5);overflow:hidden;pointer-events:none;box-shadow:0 0 0 2px #fbf3df;}
 .jp-fuel[hidden]{display:none;}
 .jp-fuel i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff9a3c,#ffd23f);transition:width .1s linear;}
@@ -665,6 +665,7 @@ body.map-free #mapHouses, body.map-free .map-flags, body.map-free .map-legend sp
 }
 @media (pointer:coarse) and (orientation:landscape){
     .toast{left:calc(16px + var(--sa-left,env(safe-area-inset-left,0px)));transform:none;top:calc(50px + var(--sa-top,env(safe-area-inset-top,0px)));max-width:calc(50vw - 175px);text-align:left;}
+    .sf-note{left:calc(16px + var(--sa-left,env(safe-area-inset-left,0px)));transform:none;top:calc(50px + var(--sa-top,env(safe-area-inset-top,0px)));max-width:calc(50vw - 175px);}
   .inv-hint{display:none;}
   .inv-card{gap:8px;}
 }
@@ -15320,7 +15321,10 @@ let toastTimer=0;
 // v277: los avisos duran 10 s (antes 3 y no se alcanzaban a leer). Si llega otro, el anterior baja y se sigue viendo (máximo 3 a la vez);
 // tocar un aviso lo cierra; el mismo aviso repetido solo se renueva.
 const TOAST_MS=10000, TOAST_OLD=[];
-function toastStack(){ const t=ui('toast'); let y=t.hidden?null:t.getBoundingClientRect().bottom; for(const o of TOAST_OLD){ if(y===null){ o.el.style.top=''; y=o.el.getBoundingClientRect().bottom; } else { o.el.style.top=Math.round(y+6)+'px'; y=o.el.getBoundingClientRect().bottom; } } }
+// v289: los avisos normales van debajo del aviso de la estrella fugaz
+function toastStack(){ const t=ui('toast'), sf=ui('sfNote'); let y=(sf && !sf.hidden)?sf.getBoundingClientRect().bottom:null;
+  if(!t.hidden){ t.style.top=y===null?'':Math.round(y+6)+'px'; y=t.getBoundingClientRect().bottom; }
+  for(const o of TOAST_OLD){ if(y===null){ o.el.style.top=''; y=o.el.getBoundingClientRect().bottom; } else { o.el.style.top=Math.round(y+6)+'px'; y=o.el.getBoundingClientRect().bottom; } } }
 function toastDropOld(o){ clearTimeout(o.tm); o.el.remove(); const i=TOAST_OLD.indexOf(o); if(i>=0) TOAST_OLD.splice(i,1); toastStack(); }
 function flashNote(msg){ const t=ui('toast'); msg=String(msg);
   { const same=TOAST_OLD.find(o=>o.msg===msg); if(same) toastDropOld(same); }
@@ -34516,8 +34520,10 @@ function shIslTick(dt,S,t){ const live=S.s<SH_D+SH_KEEP;
       flashNote('⭐ ¡Atrapaste una estrella fugaz! Llevas '+invCount('estrella')); } } }
 // el aviso: «¡Cayó una estrella fugaz cerca de…!» con «👀 Ver» (la cámara la sigue mientras cae)
 function shNotify(Q){ const el=ui('sfNote'); if(!el || state!=='play') return; ui('sfTxt').textContent='🌠 ¡Cayó una estrella fugaz cerca de '+Q.spot.place+'!';
-  const canSee=!SP.on && !stnIn(player.pos); ui('sfSee').hidden=!canSee; ui('sfSee').onclick=()=>{ el.hidden=true; SHW.view={Q, t:0}; };
-  el.hidden=false; clearTimeout(SHW.noteT); SHW.noteT=setTimeout(()=>{ el.hidden=true; },10000); try{ audio.ui(); }catch(e){} }
+  const close=()=>{ el.hidden=true; clearTimeout(SHW.noteT); toastStack(); };
+  const canSee=!SP.on && !stnIn(player.pos); ui('sfSee').hidden=!canSee; ui('sfSee').onclick=e=>{ e.stopPropagation(); close(); SHW.view={Q, t:0}; };
+  el.onpointerdown=e=>{ e.stopPropagation(); if(!(e.target.closest && e.target.closest('#sfSee'))) close(); };   // tocar el aviso lo cierra, como los demás
+  el.hidden=false; clearTimeout(SHW.noteT); SHW.noteT=setTimeout(close,10000); toastStack(); try{ audio.ui(); }catch(e){} }
 function sfCamera(dt){ const V=SHW.view; if(!V) return; if(SP.on || state!=='play' || !V.Q.G || !V.Q.G.parent){ SHW.view=null; return; } V.t+=dt;
   const sp=V.Q.spot, S=shState(), ft=S.s-V.Q.t0, left=Math.max(0,SH_FALL-ft); if(V.end===undefined) V.end=left+2.2;
   if(V.t>V.end){ SHW.view=null; return; }
