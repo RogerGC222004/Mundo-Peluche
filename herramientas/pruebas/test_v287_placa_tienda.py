@@ -41,7 +41,7 @@ async def m():
       ui('plStkOk').click(); o.saved=JSON.parse(localStorage.getItem('mundoPelucheRopa')).stp; o.ps=plPresS(); o.closed=ui('plStk').hidden; return JSON.stringify(o); })()"""))
     ok(e['open'] and e['btns']==1 and e['third'] and len(e['saved'])==2 and e['saved'][1]['s']==30 and abs(e['saved'][1]['r']-.79)<.01 and e['closed'] and len(e['ps'])==10,
        '«✏️ Acomodar stickers»: pegas los que compraste (no más de los que tienes), los arrastras, cambias tamaño y giro, y se guardan', e)
-    f=json.loads(await ev("""(()=>{ const o={}; const r=makeRemote(3,'Leo'); r.uid='y1'; plParse(r,{pz:[0,0,0,0], ps:[2,80,10,20,50, 7,10,60,12,0]}); o.stp=r.plS && r.plS.stp; o.many=(()=>{ const r2=makeRemote(3,'Lu'); plParse(r2,{ps:Array(60).fill(2)}); return r2.plS||null; })(); scene.remove(r.obj); return JSON.stringify(o); })()"""))
+    f=json.loads(await ev("""(()=>{ const o={}; const r=makeRemote(3,'Leo'); r.uid='y1'; plParse(r,{pq:[0,0,0,0], ps:[2,80,10,20,50, 7,10,60,12,0]}); o.stp=r.plS && r.plS.stp; o.many=(()=>{ const r2=makeRemote(3,'Lu'); plParse(r2,{ps:Array(60).fill(2)}); return r2.plS||null; })(); scene.remove(r.obj); return JSON.stringify(o); })()"""))
     ok(f['stp'] and len(f['stp'])==2 and f['stp'][0]['i']=='corazon' and f['stp'][0]['r']==.5 and f['many'] is None, 'tus amigos ven tus stickers donde los pusiste (y no aceptamos más de 10)', f)
     await ev("ui('shopPlFoto').click(); 1"); await W(400)
     c=json.loads(await ev("""(()=>{ const o={}; o.open=!ui('plFoto').hidden; o.img0=ui('plFotoImg').src.length; const V=ui('plFotoV'), r=V.getBoundingClientRect(), ev=(t,x,y)=>V.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:1,bubbles:true}));
@@ -53,9 +53,12 @@ async def m():
     ok(c['open'] and c['img0']>100 and c['ang']['y']>1.3 and abs(c['ang']['z']-.35)<.01 and c['closed'] and c['foto'] and c['newUrl'] and c['saved'] and abs(c['saved']['z']-.35)<.01,
        '«📸 Tomar foto»: arrastras para girar, la barrita acerca y «Usar esta foto» la guarda para tu placa', c)
     d=json.loads(await ev("""(()=>{ const o={}; closeShop&&closeShop(); state='play'; const r=makeRemote(2,'Ana'); r.uid='x1'; r.pos.copy(player.pos); r.pos.x+=2; r.target.copy(r.pos); mp.remotes.set('x1',r);
-      plParse(r,{pz:[11,5,6,7], pf:[-120,30,40]}); o.st=r.plS; o.pf=r.pf; o.me=[Math.round(wardrobe.foto.y*100),Math.round(wardrobe.foto.p*100),Math.round(wardrobe.foto.z*100)];
+      plParse(r,{pq:[11,5,6,7], pf:[-120,30,40]}); o.st=r.plS; o.pf=r.pf; o.me=[Math.round(wardrobe.foto.y*100),Math.round(wardrobe.foto.p*100),Math.round(wardrobe.foto.z*100)];
       let shot=null; const P0=plushPhoto; plushPhoto=(obj,ang)=>{ if(obj===r.obj) shot=ang; return P0(obj,ang); }; __run(1); plushPhoto=P0; o.shot=shot; mp.remotes.delete('x1'); scene.remove(r.obj); return JSON.stringify(o); })()"""))
     ok(d['st']=={'fr':'arcoiris','ft':'brillos','st':'negra','sk':'corona'} and d['pf']['y']==-1.2 and d['shot'] and d['shot']['z']==.4, 'la placa de tus amigos sale con su marco, su letra, su franja, su sticker y su foto con el ángulo que escogieron', d)
+    e=json.loads(await ev("""(()=>{ const o={}; wardrobe.placa={fr:'arcoiris',ft:'brillos',st:'negra'}; const R0=mp.room; let pay=null; mp.room={presence:p=>{ pay=p; return Promise.resolve(); }}; mp.lastPayload=''; sendPresence(true); mp.room=R0;
+      o.pq=pay&&pay.pq; const r=makeRemote(4,'Eva'); plParse(r,JSON.parse(JSON.stringify(pay))); o.st=r.plS&&r.plS.fr; scene.remove(r.obj); return JSON.stringify(o); })()"""))
+    ok(e['pq'] and len(e['pq'])==4 and e['st']=='arcoiris', 'v288: tu placa sí viaja en la presencia (antes el muelle la tapaba) y tus amigos la leen', e)
     ok(not errs, 'sin errores', errs[:3])
     print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
 asyncio.run(m())

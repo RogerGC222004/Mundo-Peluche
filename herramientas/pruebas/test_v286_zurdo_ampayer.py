@@ -51,9 +51,12 @@ async def m():
     ok(p['ump'] and abs(abs(p['side'])-.95)<.05 and ((p['side']>0)==(p['bs']>0)) and p['leave']=='k' and p['still'] and p['notPl'] and p['gone'] and p['run']=='run' and p['jump']>.1,
        'partido: el bateador de la CPU batea de su lado; si lo ponchan se va triste a la banca; el que anota brinca y festeja', p)
     # 6) opciones y ventana del partido; en inglés
-    o=json.loads(await ev("""(()=>{ const out={z:!!ui('optBbZ'), u:!!ui('optBbU'), oh:!!ui('bbOH')}; ui('optBbZ').click(); out.on=settings.bbZurdo===true; ui('optBbZ').click(); out.off=settings.bbZurdo===false;
-      I18N.set('en'); out.en=[I18N.t('Zurdo'),I18N.t('Béisbol: ampáyer')]; I18N.set('es'); return JSON.stringify(out); })()"""))
-    ok(o['z'] and o['u'] and o['oh'] and o['on'] and o['off'] and o['en']==['Left-handed','Baseball: umpire'], 'opciones «juegas zurdo» y «ampáyer» (y en la ventana del partido); en inglés', o)
+    o=json.loads(await ev("""(()=>{ const out={z:!ui('optBbZ'), u:!ui('optBbU'), oh:!!ui('bbOH'), ou:!!ui('bbOU')}; state='play'; bbmOvOpen(); out.open=!ui('bbOv').hidden;
+      const h=v=>ui('bbOH').querySelector('[data-v="'+v+'"]'), u=v=>ui('bbOU').querySelector('[data-v="'+v+'"]');
+      h(1).click(); out.on=settings.bbZurdo===true; h(0).click(); out.off=settings.bbZurdo===false;
+      u(0).click(); out.uoff=settings.bbUmp===false && u(0).getAttribute('aria-pressed')==='true'; u(1).click(); out.uon=settings.bbUmp===true && u(1).getAttribute('aria-pressed')==='true';
+      I18N.set('en'); out.en=[I18N.t('Zurdo'),I18N.t('Con ampáyer'),I18N.t('Sin ampáyer')]; I18N.set('es'); bbmOvClose(false); state='play'; return JSON.stringify(out); })()"""))
+    ok(o['z'] and o['u'] and o['oh'] and o['ou'] and o['open'] and o['on'] and o['off'] and o['uoff'] and o['uon'] and o['en']==['Left-handed','With umpire','No umpire'], 'mano y ampáyer se escogen en la ventana del partido (ya no en Ajustes); en inglés', o)
     ok(not errs, 'sin errores', errs[:3])
     print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
 asyncio.run(m())
