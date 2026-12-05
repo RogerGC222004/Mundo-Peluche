@@ -4,6 +4,7 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## Última versión publicada
+- **v292** (4 dic 2026): «¿El doble?» dentro del aviso de monedas (30 s, ✕; `adOffer`/`coinNote`) en 23 formas de ganar monedas y en las ventanas de resultados (feria, minijuegos grandes, «¡A dibujar!», béisbol, misiones y ventana nueva del fútbol `fbResOpen`; `adDoubleBtn`). Tablas de surf y motos con anuncios (`shopAdMini`). Estrellas fugaces: 15 al día (`shDay*`) y estrellas-juguete en la isla (`SHT`, `shToy*`). Lluvias de meteoritos cada hora; 15 fragmentos y 15 piedras de volcán al día; 3 auroras. Arreglos: cuevas (sin entrar al aterrizar, cofre sólido, sin sonidos de afuera, sin aurora adentro), pixel art en el espacio, planetas gemelos (B/C/D), vidrios y letrero en el cuarto del Michi, menú en filas en tabletas, aviso de equipo lento sin tapar el logo, privacidad «Máximo 30 al día» y `privacidad.html` en español e inglés. Lista completa: 157; 156 bien y test_pier_mp falló por tiempo (con 9 s de espera pasa). Prueba nueva: test_v292_doble.py (13).
 - **v291** (4 dic 2026): estación arreglada, Michi galáctico + Perrito galáctico (mascota), relieve variado y formas diamante/dado/nube, líquidos por tipo, 6 biomas nuevos, eventos (volcán, aurora, géiseres, meteoritos, planeta dorado) y cuevas con cofre diario. Lista completa: 156 pruebas; 155 bien y test_v286_zurdo_ampayer falló una vez al azar (sola sale bien 2 de 2).
 - **v282** (30 nov 2026): Fútbol con amigos en línea. Web, artifact y app-v282 (.aab). Lista completa: 125 pruebas, todas bien (103 min en total; las más lentas: test_fair 399 s, test_cuco_mp 157 s, test_v255_idioma 155 s).
 - **v281** (30 nov 2026): Cancha de fútbol (estadio, partido 11 vs 11 contra la CPU) y «Otros jugadores sencillos». Web, artifact y app-v281 (.aab). Lista completa: 124 pruebas, todas bien (test_v212_objetos falló una vez al azar y repetida sale bien).
@@ -47,8 +48,11 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Falta: béisbol (−935,−1204), 3/6/9 entradas.
 
 ## Esperando a Roger
-- Ideas de creadores de contenido: contactar después del lanzamiento a producción (~5 dic). Faltan enlaces de dos creadores.
-- Cuestionario de acceso a producción en Play (~5 dic).
+- Acceso a producción en Play: el 4 dic iba en el día 13 de 14 con 12 verificadores. Cuando se prenda el botón, Roger manda captura de las preguntas; las respuestas ya están en un documento suyo (no en el repo).
+- La app sigue con anuncios de prueba (`pruebas:true`): prender los reales lo decide Roger después.
+- Ideas de creadores de contenido: contactar después del lanzamiento a producción. Faltan enlaces de dos creadores.
+- Pendiente opcional: test_pier_mp espera 6 s y a veces el corcho del amigo aún no cae (subir a ~9 s).
+- Ideas guardadas para cuevas: lucecita, murciélagos, cristales musicales, eco y cuevas en el Libro.
 
 ## En borrador (281, sin publicar) — fútbol por partes
 - Parte 1 hecha: «Otros jugadores sencillos» (Opciones; también con ultra ligero). Los demás = peluche base de su color dibujado como copias (SPL, splTick en frame()). 25 jugadores: 1219 → 32 dibujos. Prueba test_v281_sencillos.py.
