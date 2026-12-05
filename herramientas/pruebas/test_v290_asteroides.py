@@ -67,12 +67,12 @@ async def m():
       const bak=INV.slice(); for(let i=0;i<INV.length;i++) INV[i]={k:'mi:carbon',n:99}; o.full=spaceActions()[0].label; for(let i=0;i<INV.length;i++) INV[i]=bak[i]; invChanged();
       astSave.d='2000-1-1'; VN.day='ayer'; VN.t=0; __run(.2); o.back=VN.V[2].on; o.glow=VN.glow.geometry.drawRange.count; return o; })())"""))
     ok(a['need']==2 and a['full']=='Tu inventario está lleno' and a['back'] and a['glow']==7, 'con mejor pico, menos golpes; con el inventario lleno no se pica; al día siguiente vuelven a salir', a)
-    # 9. vender: el Topo y Cometín (pestaña «Vender») compran el polvo de estrella (15) y el cristal lunar (45)
+    # 9. vender: el Topo y Cometín (pestaña «Vender») compran el polvo de estrella (8) y el cristal lunar (30)
     a=json.loads(await ev("""JSON.stringify((()=>{ exitSpace(true); __run(.3); for(const k of ['polvo','clunar']) invTake(k,invCount(k)); invAdd('polvo',4); invAdd('clunar',2);
       const o={sell:[ITEMS.polvo.sell,ITEMS.clunar.sell]}; mineTab='sell'; openFishOv('mine'); o.topo=ui('fishSay').textContent; closeFishOv(false);
       stnTab='vender'; openFishOv('stn'); o.com=ui('fishSay').textContent; o.tabs=[...ui('fishBody').querySelectorAll('.chip')].map(c=>c.textContent); const c0=coins; ui('fishBody').querySelector('.fish-all').click(); o.paid=coins-c0; o.left=invCount('polvo')+invCount('clunar'); closeFishOv(false); stnTab='cosas'; return o; })())"""))
-    ok(a['sell']==[15,45] and '150' in a['topo'] and '150' in a['com'] and a['tabs']==['Mascotas','Cosas','Trajes','Cohetes','Vender'] and a['paid']==150 and a['left']==0,
-       'vender: el Topo y Cometín (pestaña «Vender») compran el polvo de estrella (15) y el cristal lunar (45)', a)
+    ok(a['sell']==[8,30] and '92' in a['topo'] and '92' in a['com'] and a['tabs']==['Mascotas','Cosas','Trajes','Cohetes','Vender'] and a['paid']==92 and a['left']==0,
+       'vender: el Topo y Cometín (pestaña «Vender») compran el polvo de estrella (8) y el cristal lunar (30)', a)
     # 10. el mapa del espacio: el cinturón (con su nombre) y el asteroide que visitaste
     a=json.loads(await ev("""JSON.stringify((()=>{ openMapBtn(); spmSet(true); spmFit(); drawMap(true); const B=spmBox(); const o={w:Math.round(B.x1-B.x0), list:spmList().map(e=>e.P.key), bar:[...ui('spmBar').querySelectorAll('span')].map(s=>s.textContent)}; closeMap(); return o; })())"""))
     ok(a['w']>60000 and 'ast1' in a['list'] and 'Asteroide Chispa' in a['bar'], 'el mapa del espacio muestra el cinturón y el asteroide que visitaste (se puede viajar a él)', a)

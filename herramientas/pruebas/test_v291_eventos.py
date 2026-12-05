@@ -62,8 +62,8 @@ async def m():
       if(g){ SP.pos.copy(S.c).addScaledVector(g.d,surfR(S,g.d)); SP.vel.set(0,0,0); let mh=0; __run(16,()=>{ mh=Math.max(mh,SP.hv); }); o.maxH=Math.round(mh); }
       { const d=SP.pos.clone().sub(S.c).normalize(), t=new THREE.Vector3(1,0,0).addScaledVector(d,-d.x).normalize(); const w=d.clone().addScaledVector(t,40/S.R).normalize(); SP.pos.copy(S.c).addScaledVector(w,surfR(S,w)); SP.hv=0; SP.vy=0; __run(1); }
       const sv=evLoad(); sv.au={d:'',k:[]}; const c0=coins; EV.still=0; EV.auDone=false; let hudQ=''; __run(7,i=>{ SP.vel.set(0,0,0); if(i===10) hudQ=EV.hud; }); o.coins=coins-c0; o.hudQ=hudQ; o.aur=EV_AURM.visible;
-      const c1=coins; stick.y=-1; __run(.5); stick.y=0; __run(6,()=>{ SP.vel.set(0,0,0); }); o.again=coins-c1; return o; })())"""))
-    ok(a['gey']>0 and a.get('maxH',0)>10 and a['coins']==30 and a['again']==0 and a['aur'] and ('aurora' in a['hudQ']),
+      const c1=coins; stick.y=-1; __run(.5); stick.y=0; __run(6,()=>{ SP.vel.set(0,0,0); }); o.again=coins-c1; sv.au={d:today(),k:['a','b','c']}; EV.still=0; EV.auDone=false; stick.y=-1; __run(.5); stick.y=0; const c2=coins; __run(6,()=>{ SP.vel.set(0,0,0); }); o.tope=coins-c2; o.hudT=evHudTxt(SURF.S); sv.au={d:'',k:[]}; return o; })())"""))
+    ok(a['gey']>0 and a.get('maxH',0)>10 and a['coins']==30 and a['again']==0 and a['tope']==0 and a['aur'] and ('aurora' in a['hudQ']),
        'géiseres: el chorro te lanza por los aires; aurora: cortinas en el cielo y 30 monedas por mirarla quieto (una vez al día)', a)
     # 5. planeta dorado: el mismo para todos (sale de la fecha), 200 monedas la primera vez del día; brilla desde el espacio y sale en el mapa
     a=json.loads(await ev("""JSON.stringify((()=>{ const G=evGoldP(), day=evDay(); EV.goldDay=-1; const G2=evGoldP(); const L=[]; for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++) for(let k=-2;k<=2;k++){ const P=planetAt(i,j,k); if(P) L.push(P); }

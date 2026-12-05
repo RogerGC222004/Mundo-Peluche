@@ -78,17 +78,17 @@ async def m():
       __run(320,()=>{ state='play'; if(BBM.ph==='play' && lp!=='play') plays++; lp=BBM.ph; maxR=Math.max(maxR,BBM.runners.length); halves.add(BBM.inn+(BBM.top?'T':'B')); if(window.__bbmE) return true; return bbmMyJob()==='bat' || BBM.ph==='end'; });
       const h=BBM.teams[1].bat; return JSON.stringify({plays, maxR, halves:[...halves], azulesAlBat:h, err:window.__bbmE||null}); })()"""))
     ok(s['plays']>=2 and s['azulesAlBat']>=2 and '1B' in s['halves'] and not s['err'], 'la CPU juega sola (pelotas en juego, outs, cambio de entrada) sin errores', s)
-    # 8) qué lanzador lanza en cada entrada (3 entradas: LI, LR, LC) y el final: ganas → +40 monedas
+    # 8) qué lanzador lanza en cada entrada (3 entradas: LI, LR, LC) y el final: ganas → +80 monedas
     e=json.loads(await ev("""(()=>{ bbmEnd(true); state='play'; bbmStart({team:1, d:1, N:3, role:'LC'}); BBM.teams.forEach(T=>T.order=BBM_ORDER.slice()); const pits={}; __run(2,()=>{ state='play'; }); bbBtn('M',true); bbBtn('M',false);
       __run(120,()=>{ state='play'; pits[BBM.inn+(BBM.top?'T':'B')]=BBM.pit; return !BBM.fast || BBM.ph==='end'; }); const o={pits, job:bbmMyJob(), ph:BBM.ph, inn:BBM.inn, top:BBM.top};
       if(BBM.ph!=='end'){ BBM.teams[0].runs=1; BBM.teams[1].runs=3; BB_FX.score=[1,3]; BBM.teams[0].line=[0,0]; BBM.teams[1].line=[1,1,1]; bbmOut(); bbmOut(); bbmOut(); __run(6,()=>{ state='play'; return BBM.ph==='end'; }); }
       o.fin=BBM.ph; o.sc=BB_FX.score.slice(); return JSON.stringify(o); })()"""))
     await pg.wait_for_timeout(2200)
     co=json.loads(await ev("JSON.stringify(__coins)"))
-    sc=e['sc']; esp=40 if sc[1]>sc[0] else 20 if sc[1]==sc[0] else 10
+    sc=e['sc']; esp=80 if sc[1]>sc[0] else 50 if sc[1]==sc[0] else 30
     ok(e['pits'].get('1B')=='LI' and e['pits'].get('2B')=='LR1' and (e['ph']=='end' or (e['job']=='pitch' and e['inn']==3 and e['top']==False and e['pits']['3B']=='LC')),
        'en 3 entradas lanzan LI (1ª), LR (2ª) y LC (3ª): «Adelantar» para cuando le toca al cerrador', e)
-    ok(e['fin']=='end' and co[-1:]==[esp], 'al terminar: «¡Ganaste!» y monedas (40 ganando, 20 empate, 10 perdiendo)', [e['fin'], sc, co])
+    ok(e['fin']=='end' and co[-1:]==[esp], 'al terminar: «¡Ganaste!» y monedas (80 ganando, 50 empate, 30 perdiendo)', [e['fin'], sc, co])
     # 2.3) el resumen al final: carreras por entrada, «Otra vez» empieza igual
     z=json.loads(await ev("""(()=>{ __run(5,()=>{ state='play'; return !ui('bbSt').hidden; }); const o={open:!ui('bbSt').hidden, t:ui('bbStT').textContent, go:ui('bbStGo').textContent, out:ui('bbStOut').textContent,
       lines:BBM.teams.map(T=>T.line.reduce((a,b)=>a+(b||0),0)), runs:BBM.teams.map(T=>T.runs), rows:ui('bbStBox').querySelectorAll('tr').length, me:ui('bbStMe').textContent};
