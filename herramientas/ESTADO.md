@@ -47,11 +47,16 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Fútbol con amigos en línea (FB.N): todo por la presencia. El líder (quien empezó; si se va, el uid más chico) manda fbm (partido: fase, reloj, marcador, reinicio, balón, dueño, lugares hu, 21 de la CPU e, teletransportes tp). Los demás (espejo) mandan fbp: patada k, «lo tengo» c, Cambiar s, falta f, balón b. Cada jugada con seq; Cambiar al mismo tiempo: el primero gana (claimT 1.2 s) y el otro recibe el siguiente libre. fbm/fbp siempre van (null si no hay) porque la presencia se junta con la anterior. Con amigos la pausa no detiene el partido. Prueba test_v282_futbol_red.py (2 teléfonos).
 - Falta: béisbol (−935,−1204), 3/6/9 entradas.
 
+## v293 (borrador, sin publicar; GAME_VERSION sigue '292')
+- Aviso de «versión distinta» entre amigos: los regalos del piso (drPresence/drParse) usaban la clave «gv» y pisaban la versión del juego; ahora usan «dg» (r.dg). Ojo: entre alguien con la 292 y alguien con la 293 los regalos del piso no se completan (claves distintas); el aviso de versión les dice que actualicen. Prueba nueva: test_v293_version.py (8; falla con la 292, pasa con el arreglo). test_v262_regalo bien.
+- test_pier_mp espera 9 s (antes 6) para que el corcho del amigo termine de caer.
+- Máquina de pruebas de este chat (8 GB, sin swap): las pruebas de 2 jugadores con mp_base (test_pier_mp, test_book_mp) se caen por memoria («Target crashed», también con la 292). En calidad Mínima test_pier_mp pasó 5/5 en 1 de 3 intentos.
+- Antes de publicar: NEWS['293'] y notas de Play (en Play está la 292).
+
 ## Esperando a Roger
 - Acceso a producción en Play: el 4 dic iba en el día 13 de 14 con 12 verificadores. Cuando se prenda el botón, Roger manda captura de las preguntas; las respuestas ya están en un documento suyo (no en el repo).
 - La app sigue con anuncios de prueba (`pruebas:true`): prender los reales lo decide Roger después.
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción. Faltan enlaces de dos creadores.
-- Pendiente opcional: test_pier_mp espera 6 s y a veces el corcho del amigo aún no cae (subir a ~9 s).
 - Ideas guardadas para cuevas: lucecita, murciélagos, cristales musicales, eco y cuevas en el Libro.
 
 ## En borrador (281, sin publicar) — fútbol por partes
@@ -112,7 +117,7 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 
 - v288 (borrador): OBJETOS ESPECIALES en Personalizar → «✨ Objetos especiales» (cat especiales, slot «esp» en wardrobe.eq; va en OUT_SLOTS, así viaja en «ou»). Botas saltarinas (súper salto vy=14, ~4.5 m), botas veloces (turbo 4 s ×1.85, espera 2 s), bote de burbujas (7 burbujas en un InstancedMesh, se revientan al tocarlas) y paraguas (vy mínimo −2.3). Botoncito al final de las acciones táctiles (espAction en scanActions) y tecla B. espAllowed: no en minijuegos grandes, fútbol, béisbol, coche, nadar, modo libre, espacio. Botas medidas por pie (espFootBox en el espacio de la rodilla); el Cubito usa cajas (kbox/kspring/kwing) a la medida de su zapato. Varita/bote/paraguas en las manos con reachArm (espPose); de cubitos con el Cubito y 1.12× con Chibi/Amigurumi. Presencia eo=[paraguas, soplidos, turbo, súper saltos]. Prueba: test_v288_objetos (13).
 - v288: ARREGLO: la placa viajaba en «pz», que el muelle (pierPresence) pisaba: los amigos no veían marco/letra/franja. Ahora va en «pq».
-- OJO (viejo, sin tocar): drPresence manda «gv» y pisa gv: GAME_VERSION (el aviso de versión distinta no funciona).
+- (Arreglado en v293: drPresence mandaba «gv» y pisaba gv: GAME_VERSION.)
 
 - v288 (borrador): BOTAS DE GECKO (es_gecko, 400): patita de verdad (planta + 5 deditos + almohadillas: gkfoot/gkpad; Cubito: kgkfoot/kgkpad a la medida de su zapato); los deditos se abren 1.2x al estar pegado (gkSX). Modo gecko con el botoncito/B (ESP.gkOn). Pared = si al caminar los choques te empujan de frente 0.15 s (espGkTry con gkX0/gkZ0 antes de los choques). Pegado (ESP.gk m=w): f sube/baja, s de lado; cada cuadro se empuja .12 hacia la pared y si los choques te regresan, sigue la pared (n se ajusta: troncos redondos); si no: arriba -> espMantle (si hay piso), de lado -> te detienes. Árboles/palmeras (top+60): solo hasta 3.2*r. Techo = groundAt encima de tu cabeza (espCeilTop, grueso ESP_CT=.3): de panza hacia arriba (m=c), te detienes en la orilla; de techo a pared al chocar. Saltar te despega. Cámara derecha, se pone enfrente de la pared. Presencia eo[4]=0/1/2. En el mundo casi no hay techos (solo cerca del castillo); en el modo libre habría muchos pero ahí los objetos están apagados. Prueba: test_v288_gecko (13).
 - v288: patita de gecko con 3 deditos en 3D (gordos, levantados) y almohadillas abultadas; objetos especiales también en el modo libre (no al probar un minijuego: FREE.play/run/ride); su botoncito sale aunque los botones sean los de construir.

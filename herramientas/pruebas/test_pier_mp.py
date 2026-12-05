@@ -18,7 +18,7 @@ async def m():
     for X in (A,B): await X.evaluate("(()=>{ const [x,z]=__PI.pW(0,40); __PI.P().pos.set(x,__PI.PIER.Y,z); })()")
     await A.evaluate("__PI.takeBucket(__PI.PIER.buckets[0])"); await A.evaluate("__PI.hold(5)")   # (v262: el pez de la mano sale de tu inventario)
     await A.evaluate("__PI.startFishing(__PI.PIER.rods[2])"); await A.evaluate("__PI.setDoor(true)")
-    await B.wait_for_timeout(6000)
+    await B.wait_for_timeout(9000)   # (v293: con 6 s a veces el corcho del amigo aún no terminaba de caer)
     v=json.loads(await B.evaluate("JSON.stringify(__PI.rem())")); z=v[0][1] if v else None
     ok(z and z[0]==1 and v[0][2], 'Beto ve a Ana cargando el balde', v)
     ok(z and z[2]==2 and z[3]>=1, 'Beto ve a Ana pescando en la caña 2', z)
