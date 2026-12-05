@@ -80,6 +80,11 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ const {P,c}=__cave(2); surfPrep(P); const col=new THREE.Color(), col2=new THREE.Color(), d=c.m, e=__rim(c,1.6); groundColor(P,d,surfBase(P,d),-1e9,0,0,col,1,true); groundColor(P,e,surfBase(P,e),-1e9,0,0,col2,1,true);
       const L=x=>x.r+x.g+x.b; const r={oscuro:+(L(col)/L(col2)).toFixed(2)}; const h=__cave(3); const S=__at(h.P,h.c.m.clone().multiplyScalar(1).addScaledVector(h.c.f,20/h.P.R).normalize()); __run(1); r.ladera=!!pcvList(S)[h.c.n].vis; r.hint=PCV.hint?Math.round(PCV.hint.dist):-1; EV.hud=''; __toff=0; r.hud=evHudTxt(SURF.S); return r; })())"""))
     ok(a['oscuro']<.6 and a['ladera'] and 0<=a['hint']<60, 'los huecos enormes se ven oscuros desde el espacio; la entrada de ladera se ve y la barra te señala la cueva cercana', a)
+    # 9. (v292) en la cueva la aurora no da monedas (no la ves); el planeta dorado cambia a medianoche de cada quien
+    a=json.loads(await ev("""JSON.stringify((()=>{ const r=__cave(0,P=>P.type==='hielo')||__cave(1,P=>P.type==='hielo')||__cave(3,P=>P.type==='hielo'); const {P,c}=r; const RN=Date.now; let off=60-evWin(P,EV_AUR,53).x; Date.now=()=>RN()+off*1000;
+      const S=__at(P,__rim(c,3)); pcvPrep(c,S); pcvEnter(c); __run(1.2); const sv=evLoad(); sv.au={d:'',k:[]}; const c0=coins; __run(7,()=>{ SP.vel.set(0,0,0); }); const o={cueva:!!PCV.in, aurora:!!(EV.aw&&EV.aw.on), monedas:coins-c0}; pcvExit(); __run(1); Date.now=RN;
+      const d=new Date(); o.dia=evDay()===Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5); return o; })())"""))
+    ok(a['cueva'] and a['aurora'] and a['monedas']==0 and a['dia'], 'adentro de la cueva la aurora no da monedas; el planeta dorado cambia a medianoche', a)
     # 8. en inglés
     a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=['Cofres del espacio abiertos: 3/5','Entrar a la cueva','Salir de la cueva','Abrir cofre','Cofre vacío (vuelve mañana)','¡Cofre abierto!','Geoda','Gorro de hongo brillante','🕳 Cueva','Cueva en'].map(t=>txl(t)); I18N.set('es'); return r; })())"""))
     ok(a==['Space chests opened: 3/5','Enter the cave','Leave the cave','Open chest','Empty chest (come back tomorrow)','Chest opened!','Geode','Glowing mushroom hat','🕳 Cave','Cave on'], 'en inglés', a)
