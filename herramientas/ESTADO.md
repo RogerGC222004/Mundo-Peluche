@@ -50,7 +50,15 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 ## v293 (borrador, sin publicar; GAME_VERSION sigue '292')
 - Aviso de «versión distinta» entre amigos: los regalos del piso (drPresence/drParse) usaban la clave «gv» y pisaban la versión del juego; ahora usan «dg» (r.dg). Ojo: entre alguien con la 292 y alguien con la 293 los regalos del piso no se completan (claves distintas); el aviso de versión les dice que actualicen. Prueba nueva: test_v293_version.py (8; falla con la 292, pasa con el arreglo). test_v262_regalo bien.
 - test_pier_mp espera 9 s (antes 6) para que el corcho del amigo termine de caer.
-- Máquina de pruebas de este chat (8 GB, sin swap): las pruebas de 2 jugadores con mp_base (test_pier_mp, test_book_mp) se caen por memoria («Target crashed», también con la 292). En calidad Mínima test_pier_mp pasó 5/5 en 1 de 3 intentos.
+- Arreglos de la revisión del 5 dic (en borrador):
+  - Código de progreso completo: SAVE_KEYS + Motos, SoloRec, NumRec, Conchas; mergeSaves une Fut/Beis (lo mayor), Surf/Motos (todas), Tutorial, SoloRec (carrera y laberinto: tiempo más corto), NumRec, Conchas y de la ropa placa/foto/stp/rk/stk. Códigos viejos siguen sirviendo.
+  - Presencia: barrida del fútbol fl→fsl; hangar del cohete hp→hgp (r.hgp; va en null al salir); bloques del Pogo pb→pgb (el globo de pintura no les llegaba a los amigos desde v267).
+  - Gorro de hongo brillante con su propio tipo (k:'mushglow', geometría 'mushcapGl'); 'mushroom' vuelve a ser el de siempre.
+  - Destello al llegar de un viaje (estaba dentro del comentario de v256).
+  - Inglés: «Palanca» = Stick en la ayuda (data-en en la etiqueta; el traductor lo respeta) y Lever en mecanismos; las cajas de texto traducen su letrero (placeholder/aria-label), nunca lo escrito.
+  - Pruebas nuevas: test_v293_arreglos.py (9) y test_v293_presencia_mp.py (9, 2 jugadores). Ajustadas: test_v267_pogo (pgb), test_v289_estacion (hgp), test_v291_cuevas (mushglow) y 5 con la carpeta de un chat viejo (test_v201_mp, test_v206_fila, test_v231_menu, test_v246_en_linea, test_v282_futbol_red).
+  - Queda para después: código que ya no se usa (dustPuff, actualizador viejo, lapCheck).
+- Máquina con 8 GB: antes de las pruebas de 2 jugadores, prender swap (fallocate 6G).
 - Antes de publicar: NEWS['293'] y notas de Play (en Play está la 292).
 
 ## Guía del juego (5 dic 2026)

@@ -105,7 +105,7 @@ Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
 ### Controles en el teléfono (el juego es solo para horizontal y para teléfono)
 | Control | Qué hace |
 |---|---|
-| Palanca (abajo a la izquierda) | Caminar; más de la mitad = correr |
+| Palanca (abajo a la izquierda; en inglés «Stick») | Caminar; más de la mitad = correr |
 | Deslizar en la mitad derecha | Mirar alrededor |
 | Saltar | Saltar · en el mar, subir |
 | Tirarse | Tirarse hacia adelante · en el mar, bajar |
@@ -280,7 +280,7 @@ Detalles de los avatares:
 | Colores especiales (neón, etc.) | 75–200 |
 | Texturas (metálico, oro, brillantina, galaxia…) | 100–190 |
 
-- Piezas que **solo se ganan** (no se compran): el **Gorro de hongo brillante** (uno por avatar; premio raro de los cofres de las cuevas de los planetas) y la **Corona de caramelo dorada** (los 10 dulces escondidos de la Isla Dulce).
+- Piezas que **solo se ganan** (no se compran): el **Gorro de hongo brillante** (uno por avatar; premio raro de los cofres de las cuevas de los planetas; en el Frijolito tiene su propio tipo `mushglow`, aparte de los gorros de hongo de siempre `mushroom`) y la **Corona de caramelo dorada** (los 10 dulces escondidos de la Isla Dulce).
 - Hay 18 piezas «de dulce» (marcadas `dulce`): ropa con tema de la Isla Dulce.
 - En la tienda: «✨ Nuevo», «Lo mío», «Me alcanza», tocar para probarse, fotos 3D sin fondo de cada prenda, y botones ▶ para conseguirla con anuncios.
 
@@ -533,7 +533,7 @@ Arena y Coral (150) · Cielo y Menta (180) · Limón (200) · Flores y Cuadritos
 
 ### Motos acuáticas (4, con Tortu)
 Coral y Océano (350), Lima (420), Galaxia (500). Se compra una vez; te espera junto a la tienda de Tortu (del lado contrario al barco). **Todos la ven, pero solo su dueño la maneja.** Solo anda en el mar.
-- Código: `JSK`, `JSK_D`, `jskSave` (ojo: no entra al código de progreso, sección 24).
+- Código: `JSK`, `JSK_D`, `jskSave` (desde v293 entran al código de progreso, sección 24).
 
 ### Conchas (12; 4 rarezas)
 | Rareza | Conchas (precio de venta con Tortu) |
@@ -1049,8 +1049,18 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
 
 - Todo se guarda en el dispositivo (`localStorage`, claves `mundoPeluche…`). Copia de seguridad automática en el mismo dispositivo.
 - **Mi progreso:** «🔑 Tu código» (empieza con `MP1-`, comprimido) para pasarlo a otro teléfono; «📥 Cargar un código» **se une** con lo que ya tienes. En claude.ai también hay **nube** (un documento privado por persona).
-- Lo que viaja en el código (`SAVE_KEYS`, 30): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres.
-- **Error conocido (revisión del 5 dic, sin arreglar):** al **unir** (`mergeSaves`), en un teléfono nuevo se pierden Fut, Beis, Surf y Tutorial, y de la ropa se pierden el perfil (marco, letra, franja, foto, stickers comprados y pegados) y el cohete de colores. Las **motos** no están en `SAVE_KEYS`. Tampoco van los récords de Tú solo, el récord de ¡Al número! ni la colección de conchas. Detalle en el archivo de la revisión que tiene Roger.
+- Lo que viaja en el código (`SAVE_KEYS`, 34): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293).
+- **Cómo se unen dos teléfonos** (`mergeSaves`, arreglado en v293; antes en un teléfono nuevo se perdían varias cosas):
+  | Qué | Cómo se une |
+  |---|---|
+  | Fútbol y béisbol (`Fut`, `Beis`) | lo mayor de cada estadística y de cada cuenta (partidos, goles…) |
+  | Surf y motos (`Surf`, `Motos`) | todas las compradas de los dos; la que traes puesta, la de este teléfono si tiene |
+  | Tutoriales vistos (`Tutorial`) | los vistos en cualquiera de los dos |
+  | Récords de Tú solo (`SoloRec`) | el mejor: en carrera y laberinto el tiempo más corto; en los demás, el más alto |
+  | Récord de ¡Al número! (`NumRec`) | el más alto |
+  | Conchas (`Conchas`) | lo mayor de cada concha; las que ya recogiste hoy, las de este teléfono |
+  | De la ropa (`Ropa`) | todo lo comprado de los dos; perfil (marco, letra, franja), foto, stickers pegados y cohete de colores del teléfono que ya tenía ropa; stickers comprados: lo mayor de cada uno |
+- Un código viejo (sin esas cosas) sigue funcionando: lo que no trae, no se borra.
 - Lo que es de cada dispositivo a propósito: opciones para papás, tiempo jugado, idioma, avisos ya vistos, cofres y límites del día.
 
 Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `decodeSave`, `cloudSave`, `reloadWith`.
@@ -1059,18 +1069,18 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 ## 25. Cuidados al cambiar el código (lo que más errores ha causado)
 
-1. **Un `//` a media línea se come el resto del código** de esa línea. Pasó en v215b, v220, v229, v232, v256 (el destello al viajar), v279 y v292. Usar `/* */` o poner el comentario al final de la línea; después de cada cambio, buscar líneas con `//` seguido de código y correr `node --check` sobre el `<script>` más grande.
-2. **Nombres que se pisan en la presencia** (lo que se manda a los amigos). Cada parte junta sus claves en un solo objeto; si dos usan la misma, gana la última y la otra se pierde sin avisar. Pasó con `gv` (versión vs. regalos, arreglado en v293) y siguen `fl` (barrida del fútbol vs. banderas del espacio), `hp` (pose en la casita vs. hangar) y `pb` (globo de pintura vs. Pogo). **Antes de usar una clave nueva, revisar esta lista:**
+1. **Un `//` a media línea se come el resto del código** de esa línea. Pasó en v215b, v220, v229, v232, v256 (el destello al llegar de un viaje; arreglado en v293), v279 y v292. Usar `/* */` o poner el comentario al final de la línea; después de cada cambio, buscar líneas con `//` seguido de código y correr `node --check` sobre el `<script>` más grande.
+2. **Nombres que se pisan en la presencia** (lo que se manda a los amigos). Cada parte junta sus claves en un solo objeto; si dos usan la misma, gana la última y la otra se pierde sin avisar. Pasó con `gv` (versión vs. regalos → los regalos usan `dg`), `fl` (barrida del fútbol → `fsl`), `hp` (hangar del cohete → `hgp`) y `pb` (bloques rotos del Pogo → `pgb`); todos arreglados en v293. **Antes de usar una clave nueva, revisar esta lista:**
 
 | Quién | Claves |
 |---|---|
-| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo mn pq ps pf fl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu cu sh dk pz tz pt sn sx bl bs ai |
+| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo mn pq ps pf fsl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu cu sh dk pz tz pt sn sx bl bs ai |
 | `obPresence` (objetos creados) | oa ob ol |
 | `fnPresence` (Modo libre en sala) | fa fb fd fe fg fh fk fm fo fq fs fw fy fz pi |
 | `mgPresence` (feria) | mg hk |
-| `arenaPresence` (minijuegos grandes) | az ag rt pb dw |
+| `arenaPresence` (minijuegos grandes) | az ag rt pgb dw |
 | `housePresence` (casita) | hb hg hq hp hl hh hx hlk hlc hs |
-| `spacePresence` (espacio) | sp bt rk fl pv rs hp |
+| `spacePresence` (espacio) | sp bt rk fl pv rs hgp |
 | `vehPresence` (vehículos) | vh vs vp |
 | `wiPresence` (Isla Invierno) | wsn sb sbh |
 | `numPresence` (¡Al número!) | nbh nbt |
@@ -1081,21 +1091,22 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `minePresence` (mina) | mi |
 | Capa de red | rm |
 
-   También pasa al leer: dos lectores que escriben el mismo dato del amigo (`r.hp` lo escriben `houseParse` y `parseSpace`).
+   También pasa al leer: dos lectores que escriben el mismo dato del amigo (pasaba con `r.hp`; desde v293 el hangar se lee en `r.hgp`).
 3. **Lo nuevo que se guarda debe ir en el código de progreso:** agregarlo a `SAVE_KEYS` **y** a `mergeSaves` (si no, se pierde al cambiar de teléfono).
-4. La presencia solo manda lo que cambió: lo que deja de aplicar hay que mandarlo en `null`.
+4. La sala **junta** lo nuevo con lo anterior: lo que deja de aplicar hay que mandarlo en `null` (si no se manda, el amigo sigue viendo lo último; por eso `hgp` va en `null` al salir del hangar).
 5. Materiales de fieltro comparten programa (`feltPQ`): uno con shader extra necesita su propia llave.
 6. Todo lo que se mueve fuera del reparto por cuadros puede quedar a medias (v278: bolas de nieve flotando).
 7. En claude.ai algo puede funcionar y en la web no (PeerJS): probar las dos.
 8. Al probar el archivo crudo, anteponer `<style>[hidden]{display:none!important}</style>`.
 9. **Todo se dibuja con código** (fieltro, texturas en lienzo, sonidos sintetizados; sin archivos externos más que three.js) y **sin emojis**: los botones usan dibujitos (`EMI_SVG`, `EMI_EMO`, `PACT_KW`); un emoji nuevo necesita su dibujito. Todo lo que se ve choca solo (choques automáticos `AC`), salvo lo marcado con `noCol`.
 10. **Rendimiento ante todo** (el Huawei Y6s es lento): juntar piezas quietas (`BATCH`, `mergeStatic`), copias para lo repetido (`instanced`, `ICULL`, `ICV`, `ICS`), esconder lo lejano (`LEJOS`, `AREA`), repartir lo pesado en varios cuadros con presupuesto de tiempo, `userData.noBatch` en lo que se mueve. Medir dibujos, triángulos y los peores cuadros antes y después.
-11. Pruebas: una por una, nunca en paralelo. En una máquina de 8 GB, las de 2 jugadores necesitan memoria de reserva (swap). 5 pruebas usaban la carpeta de un chat viejo (ver pendientes).
+11. Pruebas: una por una, nunca en paralelo. En una máquina de 8 GB, las de 2 jugadores necesitan memoria de reserva (swap). Las pruebas no deben usar carpetas de un chat (se arreglaron 5 que usaban una vieja en v293).
+12. **Inglés:** el diccionario es de una sola palabra → una traducción. Si la misma palabra en español va distinta en otro lugar (como «Palanca»: «Stick» en los controles y «Lever» en los mecanismos), la etiqueta lleva `data-en="…"` con su inglés exacto. De las cajas de texto (`textarea`) se traduce el letrero (`placeholder`, `aria-label`), nunca lo que escribe el jugador.
 
 ---
 
 ## 26. Pendientes conocidos (al 5 dic 2026)
 
-- **Errores de la revisión del 5 dic** (sin arreglar): código de progreso incompleto, barrida del fútbol que no ven los amigos, pose en la casita que no ven los amigos, gorros de hongo normales que brillan, destello al viajar, `pb` compartido, «Palanca» en inglés dice «Lever», 3 textos sin traducir en «Guardar progreso», código que ya no se usa (`dustPuff`, actualizador viejo, `lapCheck`), 5 pruebas con la carpeta de un chat viejo. Detalle en el archivo de la revisión que tiene Roger (`Errores_revision_5dic.md`).
+- **Errores de la revisión del 5 dic:** arreglados en el borrador de v293 (código de progreso, barrida del fútbol, pose en la casita, gorros de hongo, destello al llegar, globo de pintura y Pogo, inglés, 5 pruebas). Queda solo el código que ya no se usa (`dustPuff`, actualizador viejo, `lapCheck`), que se dejó para después.
 - **Ideas guardadas (no hacer sin el «listo» de Roger):** extras de las cuevas (lucecita, murciélagos, cristales musicales, eco, cuevas en el Libro), los 6 personajes de Roger (Sukia, Yukina, Midnight, Roger, Maori, Marie), códigos secretos para cosméticos, colaboraciones con creadores (después de producción), Google Play Juegos (guardado en la nube), crayones de verdad, botón de salto (área más grande).
 - **Decisiones que no se vuelven a proponer:** premios por calificar, cambiar el día/noche, versiones tipo 1.0.0, controles de computadora nuevos.

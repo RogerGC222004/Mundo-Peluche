@@ -106,7 +106,7 @@ async def m():
     ok(r==[False,'false'], '💾 al volver a abrir el juego sigue como lo dejó el adulto (%s)'%r)
 
     # E) versión web
-    out='/tmp/claude-0/-home-claude/71ba1456-fe89-5ecb-af02-76c832933a55/scratchpad/web246/index.html'
+    out='/tmp/web246/index.html'   # v293: carpeta temporal propia
     os.makedirs(os.path.dirname(out),exist_ok=True)
     subprocess.run(['node','/home/claude/mundo-peluche/herramientas/build.js',JUEGO,out],check=True,capture_output=True)
     w=open(out,encoding='utf-8').read()

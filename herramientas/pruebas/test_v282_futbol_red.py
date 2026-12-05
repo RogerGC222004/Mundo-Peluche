@@ -1,7 +1,7 @@
 # v282: fútbol con amigos en línea: el líder lleva el partido, los demás se unen por la placa, ven el mismo balón y marcador,
 # sus patadas llegan al líder, «Cambiar» al mismo tiempo nunca deja a dos en el mismo peluche y, si el líder se va, otro toma su lugar.
 import asyncio, re, sys, json, os
-os.chdir('/tmp/claude-0/-home-claude/71ba1456-fe89-5ecb-af02-76c832933a55/scratchpad')
+os.chdir(os.path.dirname(os.path.abspath(__file__)))   # v293: su propia carpeta (antes, la de un chat viejo)
 exec(open('test_book_mp.py').read().split('async def m():')[0])
 page_html=page_html.replace("function wiMapDraw(g){","window.__G=s=>eval(s); function wiMapDraw(g){",1)
 async def m():
