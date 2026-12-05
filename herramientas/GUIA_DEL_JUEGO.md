@@ -1,0 +1,1101 @@
+# Guía del juego · Mundo Peluche (Plush'N'Play)
+
+**Para qué sirve:** es el mapa de todo lo que tiene el juego: cuántas cosas hay, cuánto valen, cómo funcionan y qué límites tienen. Cualquier chat que trabaje en el juego puede consultarla cuando dude, en vez de adivinar.
+
+**Hecha sobre:** el borrador del 5 de diciembre de 2026 (v293 sin publicar; lo publicado es la v292). Los números se sacaron del juego mismo (sus listas internas, leídas en el navegador) y del código. Lo que viene de notas viejas y no se pudo volver a medir dice «(según notas)».
+
+**Cómo se mantiene al día:** en cada versión nueva, actualizar la sección que cambió (y la tabla «El juego en números»). Si algo de aquí contradice al juego, gana el juego: corrige la guía.
+
+**Cómo leer los nombres en el código:** al final de cada parte va «Código:» con las palabras para buscarla en `fuente/mundo-peluche.html` (por ejemplo `DES`, `desUpdate`).
+
+---
+
+## Índice
+
+1. El juego en números
+2. Menú, modos y controles
+3. Opciones, calidades y estilos visuales
+4. Monedas: cómo se ganan, anuncios y límites del día
+5. Tu peluche: los 4 avatares y la tienda (Personalizar)
+6. Gestos, globos de pintura, pantallas de carga y perfil
+7. Objetos especiales, traje de astronauta y cohetes de colores
+8. Mascotas
+9. Inventario, cofres, cosas en el piso, mapa y banderas
+10. La isla principal, lugar por lugar
+11. El mar, la playa y lo de abajo del agua
+12. Las islas flotantes y las islas lejanas (Invierno, Selva, Dulce)
+13. Las zonas nuevas de la isla grande (Valle, Desierto, Meseta, Bosque, áreas verdes)
+14. Pesca, mina, huerto y lo que se vende
+15. Vehículos: coches, aviones, globos, barco, Cuco, taller y motos
+16. Minijuegos grandes (16) y juegos de la feria (7)
+17. Estadios: fútbol y béisbol
+18. El espacio: cohete, planetas, estación, cinturón, cuevas y eventos
+19. La casita
+20. Modo libre, Mis creaciones y Crear mapa
+21. Jugar con amigos (salas)
+22. Logros, misiones del día, novedades y guía de bienvenida
+23. Para papás, privacidad, anuncios y la app de Android
+24. Guardado y código de progreso
+25. Cuidados al cambiar el código (lo que más errores ha causado)
+26. Pendientes conocidos
+
+---
+
+## 1. El juego en números
+
+| Cosa | Cuántas | Notas |
+|---|---|---|
+| Avatares (tipos de cuerpo) | 4 | Frijolito, Chibi, Amigurumi, Cubito (gratis) |
+| Artículos en la tienda (en total) | 3,962 | Contando los de los 4 avatares, gestos, pinturas, perfil, objetos especiales, trajes y cohetes |
+| Mascotas | 24 | 22 con monedas (240 a 720) y 2 con estrellas fugaces |
+| Objetos especiales | 17 | Arco, bandera, linterna, jetpack y 13 más |
+| Gestos | 13 | 2 gratis |
+| Globos de pintura | 20 | 1 gratis |
+| Pantallas de carga | 15 | 1 gratis |
+| Cosas del perfil | 71 | 24 marcos, 12 letras, 15 franjas, 20 stickers |
+| Peces | 122 | 110 de mar y 12 de agua dulce |
+| Minerales | 10 | Del carbón al cristal arcoíris |
+| Cultivos del huerto | 8 | Del rábano a la sandía |
+| Conchas | 12 | 4 rarezas, 3 de cada una |
+| Tablas de surf | 20 | 150 a 600 monedas |
+| Motos acuáticas | 4 | 350 a 500 monedas |
+| Picos de la mina | 5 | Madera (gratis) a diamante (2,000) |
+| Minijuegos grandes | 16 | Con Tú solo / CPU / Jugadores |
+| Juegos de la feria | 7 | Canasta, Bateo, Baile, Topos, Hockey, Rueda de la fortuna, Carrusel |
+| Estadios | 2 | Fútbol (11 contra 11) y béisbol (14 por equipo) |
+| Lugares de viaje rápido | 43 | En el mapa |
+| Islas flotantes | 6 | Jardín, Granja, Gran Árbol, Hongos, Nubes, Tesoro |
+| Islas lejanas | 3 | Invierno, Selva Aventura, Dulce |
+| Vecindarios (casitas) | 3 | Hasta 3 casitas tuyas |
+| Piezas de la casita | 779 | Jardín 333, Casa 296, Construir 150 |
+| Piezas de vehículos (taller) | 364 | En 10 grupos; hasta 3 vehículos tuyos |
+| Biomas de planetas | 28 | + el planeta Isla Peluche |
+| Formas de planeta nuevas | 3 | Diamante, dado y nube (además de la esfera) |
+| Líquidos de los planetas | 7 | Agua, leche, espeso, slime, lodo, lava y mercurio |
+| Logros | 26 | 3 medallas cada uno |
+| Misiones posibles | 12 | Salen 3 al día, iguales para todos |
+| Cosas en «Física» del Modo libre | 69 | Pelotas, juguetes, aparatos, luces y botones |
+| Formas de bloque del Modo libre | 15 | Con 6 materiales |
+| Sustancias del Modo libre | 7 | Agua, slime, lodo, miel, pintura, espuma y arena |
+| Estilos visuales | 5 | Peluche, Pixel art, Caricatura, Neón y Crayones |
+| Calidades | 5 + ultra ligero | Mínima, Baja (de fábrica), Media, Alta, Máxima |
+| Idiomas | 2 | Español e inglés |
+| Anuncios con premio al día | 30 como máximo | Solo si alguien toca ▶ |
+
+Código: `SHOP`, `SHOP_CATS`, `PETS`, `ESP_DEF`, `GESTS`, `PAINTS`, `PL_DEF`, `FISH_RAW`, `ORES`, `CROPS`, `SHL_T`, `TBL_BOARDS`, `JSK_D`, `PICKS`, `AR_SPOTS`, `MINIS`, `TELEPORTS`, `FI`, `BARRIOS`, `DK_`, `VPARTS_RAW`, `PTYPES`, `PT_NEW`, `SHAPES_NEW`, `LIQ_K`, `LOGROS`, `QPOOL`, `FREE_PHYS`, `FREE_SHAPES`, `FREE_MATS`, `SU_T`.
+
+---
+
+## 2. Menú, modos y controles
+
+### Menú principal
+| Botón | Qué hace |
+|---|---|
+| Jugar | Abre los modos: **Un jugador**, **+ Multijugador**, **Minijuegos**, **Modo libre** y **Crear mapa** (`soloBtn`, `mpBtn`, `mgBtn`, `freeBtn`, `mapBtn`) |
+| Personalizar | La tienda y el ropero (sección 5) |
+| Mi progreso | Código de progreso y nube (sección 24) |
+| Logros | Solo desde el menú principal (`lgBtn`) |
+| Opciones | Sección 3 |
+| Controles | Ayuda de botones |
+| ✨ Novedades | Lo nuevo de la versión (`NEWS[GAME_VERSION]`) |
+| ¡Instala el juego! | Solo en la web (en la app no sale) |
+
+Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
+
+### Controles en el teléfono (el juego es solo para horizontal y para teléfono)
+| Control | Qué hace |
+|---|---|
+| Palanca (abajo a la izquierda) | Caminar; más de la mitad = correr |
+| Deslizar en la mitad derecha | Mirar alrededor |
+| Saltar | Saltar · en el mar, subir |
+| Tirarse | Tirarse hacia adelante · en el mar, bajar |
+| Gestos | Ruedita con tus gestos y globos de pintura |
+| Saludar | Atajo del gesto que escojas (con el Chibi, al principio, sentarse) |
+| Botoncitos redondos con dibujito | Acciones del lugar (hasta 5 a la vez); lo que traes en la mano va en el verde |
+| Barra de objetos | 5 espacios abajo; la mochila abre el inventario |
+| 🗺️ Mapa | Botón fijo arriba (junto a «3ª persona») |
+| 3ª persona | Cambia entre primera y tercera persona |
+| Pausa | Pausa, misiones del día, opciones, salir de la sala, menú |
+
+- En coche: Acelerar, Frenar, Luces (la palanca gira). En avión o helicóptero: más potencia/subir y menos potencia/bajar.
+- Todos los botones se mueven y cambian de tamaño en **Opciones → Botones en pantalla** (21 elementos: palanca, Gestos, Saludar, Tirarse, Saltar, Luces, Frenar, Acelerar, botones del vehículo, barra de objetos, Acción 1 a 5, Pausa y Cambiar cámara). «Restablecer» regresa al acomodo de fábrica (el de v277).
+- Hay teclas de computadora (WASD, Shift, Espacio, E/R, 1–5, M, V, P/Esc), pero **Roger decidió que el juego es solo para teléfono**: no se agregan controles de computadora nuevos salvo que él lo pida.
+
+### Al abrir el juego
+- Pantalla de carga «Cosiendo la isla…» con tu peluchito que brinca (de tu color), la pantalla de carga que escogiste y un consejo que cambia cada 4 s. Si algo falla: «¡Ups! Algo se descosió» y «Volver a intentar».
+- Si el teléfono va lento, sugiere el Modo ultra ligero.
+
+### Día y noche, clima
+- Un día dura **30 minutos**: 15 de día y 15 de noche, igual para todos (`DAY_LEN` 1800 s). Roger decidió no cambiarlo.
+- 6 climas: Despejado, Nublado, Lluvia, Tormenta eléctrica, Nieve y Niebla (`WEATHERS`). Se pueden apagar en Opciones («Clima»).
+- La lluvia y la nieve mojan y cubren el piso; bajo techo no (mapa de techos `ROOF`). En la isla, el clima de las últimas 3 horas decide cuánta nieve o agua hay (`WX`, `wxDet`). Con nieve se hacen bolas y muñecos (máximo 3 muñecos; el siguiente reemplaza al más viejo; todos en la sala los ven). Con tormenta sube la marea en la playa (`TIDE`), pero las entradas de los minijuegos, el muelle y el cohete quedan secos.
+
+Código: `state`, `startPlay`, `scanActions`, `pactSlots`, `toolActions`, `LAYOUT_ITEMS`, `DAY_LEN`, `WEATHERS`, `WX`, `ROOF`, `TIDE`.
+
+---
+
+## 3. Opciones, calidades y estilos visuales
+
+### Opciones (en el orden en que salen)
+| Grupo | Opciones |
+|---|---|
+| Idioma | Español / English (se guarda; si no hay, el del teléfono: es* → español, otro → inglés) |
+| Pantalla | Pantalla completa · Campo de visión (65 de fábrica) · **Calidad** (Mínima, Baja, Media, Alta, Máxima) · **Estilo visual** · Otros jugadores sencillos · Modo ultra ligero · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Sombras · Clima · Distancia de visión (190 de fábrica) |
+| Audio | Silenciar todo · Volumen general (80) · Música (60) · Efectos (80) |
+| Controles | Sensibilidad de la cámara · Invertir eje vertical · Cámara al empezar (3ª o 1ª persona) · Correr siempre · Botones en pantalla |
+| Para papás | Sección 23 |
+| Interfaz | Balanceo al caminar · Ver mi nombre · Mostrar coordenadas · Mostrar FPS · Empezar en pantalla completa · Mostrar ayudas en pantalla |
+
+- **Calidad de fábrica: Baja.** Mínima y Baja son para teléfonos lentos; Máxima tiene efectos de luz (si el teléfono no puede, avisa).
+- **Modo ultra ligero:** más sencillo y sin adornos de fondo que se mueven; el juego se vuelve a abrir al cambiarlo.
+- **Otros jugadores sencillos:** los demás se ven como peluches base de su color (25 jugadores: de 1,219 a 32 dibujos).
+- **Límite de FPS «Automático»** (de fábrica): baja si más del 25 % de los cuadros llegan tarde y prueba subir cada 20 s.
+- En la app de Play no salen «Copiar ubicación», «Mostrar coordenadas» ni el diagnóstico.
+
+### Estilos visuales (solo cambian cómo lo ves tú)
+| Estilo | Ajustes propios |
+|---|---|
+| Peluche | El normal; no cuesta nada extra |
+| Pixel art | Tamaño de cuadritos (Chicos, Medianos, **Grandes** de fábrica) y 6 filtros: Natural, Atardecer pastel, 16 bits, Retro, Otoño cálido, Noche azul |
+| Caricatura | Orillas de dibujo animado |
+| Neón | Lo claro y de color brilla; los carteles se ven como letreros de luz |
+| Crayones | Tipo de trazo: Crayón suave, Crayón fuerte o Dibujo de niño |
+
+Los letreros siempre se pueden leer. En teléfonos viejos que no pueden, sale «Tu teléfono no puede mostrar este estilo». En Baja y Mínima, Caricatura y Neón usan una versión ligera.
+
+Código: `DEFAULTS`, `settings`, `applySettings`, `SCRHZ`, `SPL` (sencillos), `vstyle`, `pxSize`, `pxFilter`, `crTrazo`, `I18N`.
+
+---
+
+## 4. Monedas: cómo se ganan, anuncios y límites del día
+
+Las monedas se guardan en `mundoPelucheMonedas`. En la v124 los precios se multiplicaron ×5 (por eso hay datos viejos con números chicos: el juego los convierte; un guardado de antes de la v124 vale ×5).
+
+### Premios fijos
+| Dónde | Premio | Cada cuánto |
+|---|---|---|
+| Bienvenida (jugador nuevo, guía con manitas) | 100 | Una vez |
+| Terminar el tutorial de la casita (Almohadita) | 200 | Una vez |
+| Terminar el tutorial del taller (Llantita) | 200 | Una vez |
+| Cofre de la pirámide (Desierto) | 100 | 1 al día |
+| Cofre de la Isla del Tesoro (isla flotante) | 90 | 1 al día |
+| Cuevita del cañón | 75 | 1 al día |
+| Tesoro del templo (Isla Selva) | 70 | 1 al día |
+| Cofre escondido de la mina | 60 | 1 al día |
+| Cofre del barco hundido | 12 a 25 (y a veces una concha) | Cada 30 min (por jugador) |
+| Botellas en la orilla | Monedas, un regalito o un mapa del tesoro (22 %) | Cada 6–12 min |
+| Planeta dorado del día | 200 | 1 al día |
+| Aurora en un planeta (quedarte quieto 5 s) | 30 | 3 al día |
+| Cofres de las cuevas de los planetas | 20–60 (+ a veces estrella, geoda o gorro) | 5 al día |
+| Los 10 dulces escondidos (Isla Dulce) | 100 + Corona de caramelo dorada | Una vez |
+| A alguien le gustó tu casita | 5 | 1 por persona al día |
+| Imán o aspiradora del vehículo | 1 por moneda encontrada | Hasta 10 al día |
+| Misiones del día | 40 a 90 cada una | 3 al día |
+| Medallas de logros | 50 (bronce), 150 (plata), 400 (oro) | Una vez cada una |
+
+### Premios por jugar
+| Juego | Premio |
+|---|---|
+| Minijuegos grandes con jugadores | 1er lugar: 2 × (14 + 3 × jugadores) · 2º: 20 · 3º: 14 · los demás: 8 |
+| Minijuegos grandes contra la CPU | Lo mismo × 0.35 (fácil), × 0.5 (normal) o × 0.7 (difícil); mínimo 3 |
+| Minijuegos grandes tú solo | Según tu marca, hasta 30; +5 si rompes tu récord. «¡Al número!» tú solo: 2 por acierto |
+| Juegos de la feria | Canasta: 1 por canasta (+3 con 10 y +3 con 15) · Bateo: tus puntos (+4 con 8 golpes) · Baile: puntos ÷ 9 · Topos: golpes × 0.6 · Hockey: ganar 12, empatar 6, perder 4 (si el rival se va: 6 / 3) · Rueda de la fortuna y Carrusel: son paseos, sin monedas |
+| Partido de fútbol o de béisbol | Ganar 80 · empatar 50 · perder 30 |
+
+### Vender
+Ver la sección 14: peces (Tortu), minerales y cosas del espacio (Topo y Michi galáctico), cosechas (Fresita), frutas (puesto de la Selva), dulces (Dulcería), conchas (Tortu).
+
+### Anuncios con premio
+- **Nunca sale un anuncio solo**: solo si alguien toca un botón ▶. **Máximo 30 al día** (`ADS.MAX`).
+- **«▶ ¿El doble?»** sale en todos lados donde ganas monedas, sin límite aparte: dentro del aviso de monedas (dura 30 s, con ✕; un toque no lo quita) o dentro de la ventana de resultados (dice «✓ Doblado» al usarlo). Los demás avisos duran 10 s y se quitan con un toque.
+- **En la tienda:** 1 anuncio por cada 100 monedas del precio (máximo 4) para ropa, mascotas, piezas de casitas y de coches, tablas de surf y motos. **Sin anuncios:** picos de la mina, casas listas y semillas.
+- Al entrenar en los estadios: «▶ Ver un video para ×2» lo que subiste.
+- En la web no hay anuncios de verdad: en su lugar sale un «ratito de juego» (`ADS`, v178). Para probar los de prueba: `?anuncios=prueba` o 5 toques a la versión en el menú. La app sigue con anuncios de prueba (`pruebas:true` en `app/config.json`) hasta que Roger decida.
+- Un adulto los puede apagar (Para papás → Anuncios con premio).
+
+### Límites del día (se reinician a medianoche)
+| Qué | Límite |
+|---|---|
+| Anuncios ▶ | 30 |
+| Estrellas fugaces | 15 (después, las de la isla son de juguete) |
+| Auroras con premio | 3 |
+| Fragmentos de meteorito | 15 |
+| Piedras de volcán | 15 |
+| Cofres de cuevas en planetas | 5 en total |
+| Monedas del imán/aspiradora del vehículo | 10 |
+| Cofres fijos de la isla | 1 cada uno |
+
+Código: `addCoins`, `coinNote`, `adOffer`, `adDoubleBtn`, `ADS`, `shopAdMini`, `arResult`, `cpuCoinK`, `endMini`, `fbEndResult`, `bbmEndFx`, `openChest`, `wrkOpen`, `jiChestOpen`, `tutEnd`, `hOwnerLikes`, `BOT` (botellas), `EV` (eventos), `PCV` (cuevas).
+
+---
+
+## 5. Tu peluche: los 4 avatares y la tienda (Personalizar)
+
+Se escoge en **Personalizar → Cuerpo** (gratis, se cambia cuando quieras). La tienda **solo muestra la ropa del avatar que traes puesto**; cada avatar tiene su propia ropa. Lo que compras lo ven todos en la sala.
+
+| Avatar | Cómo es | Qué se personaliza |
+|---|---|---|
+| **Frijolito** | El peluche frijol original (en inglés «Beanlet») | Color (el de tu perfil), Colores especiales, Texturas y su ropa |
+| **Chibi** | Cabeza enorme, cuerpo chico, estilo anime; tela lisa; lleva boca | Piel, ojos, peinado, color de cabello, cejas, boca, mejillas, orejitas, ropa, gorros y accesorios |
+| **Amigurumi** | Tejido de estambre, más alto y delgado, con naricita | Igual que el Chibi (sin boca) |
+| **Cubito** | Todo de cubitos de 3 cm (cabello, ropa y zapatos en relieve; la cara en pixel art plano) | 2 estilos (redondeado o cuadrado; de lejos siempre cuadrado), 16 tonos de piel, 8 caras, 6 peinados, 10 colores de cabello, ropa, gorros y accesorios |
+
+Detalles de los avatares:
+- El Chibi y el Cubito parpadean (cada 2–6 s) y, quietos 2.5 s, mecen los brazos y miran alrededor.
+- Las faldas y vestidos del Cubito se mueven con las piernas y llevan un short debajo; las capas también se mueven.
+- «Sacar la lengua» es solo del Frijolito; «Sentarse» es del Chibi.
+- Manos sin dedos (redondas). Con el Cubito, los objetos de la mano (arco, linterna, pico, objetos especiales) son de cubitos y se agarran con el puño.
+- Tu peluche se mancha con sustancias (lodo, miel, pintura, slime, arena mojada, espuma) en el punto exacto donde lo tocan; se quita con el tiempo o en el agua; los amigos lo ven (sección 20).
+
+### Cuántas cosas hay por avatar
+| Sección | Frijolito | Chibi | Amigurumi | Cubito |
+|---|---|---|---|---|
+| Piel / tono | — (usa tu color) | 100 (6 gratis) | 100 (6 gratis) | 16 (gratis) |
+| Ojos / cara | — | 100 (5 gratis) | 100 (4 gratis) | 8 caras (gratis) |
+| Peinado | — | 100 (4 gratis) | 100 (4 gratis) | 6 (gratis) |
+| Color de cabello | — | 100 (5 gratis) | 100 (5 gratis) | 10 (gratis) |
+| Cejas | — | 100 (4 gratis) | 100 (4 gratis) | — |
+| Boca | — | 100 (4 gratis) | — | — |
+| Mejillas | — | 100 (4 gratis) | 100 (4 gratis) | — |
+| Orejitas | — | 100 (4 gratis) | 100 (4 gratis) | — |
+| Arriba | Sudaderas 61 · Camisas 64 · Suéteres 64 | 100 (4 gratis) | 100 (4 gratis) | 140 (44 gratis) |
+| Abajo | — | 100 (4 gratis) | 100 (4 gratis) | 140 (44 gratis) |
+| Zapatos | Zapatos 62 · Calcetines 58 | 100 (4 gratis) | 100 (4 gratis) | 120 (24 gratis) |
+| Gorros | Gorras 87 | 111 (4 gratis) | 111 (4 gratis) | 111 (4 gratis) |
+| Accesorios | Gafas 56 · Guantes 59 | 110 (4 gratis) | 110 (4 gratis) | 110 (4 gratis) |
+| Especial | Colores especiales 48 · Texturas 49 | — | — | Estilo (2) |
+
+### Precios
+| Sección | Precio (monedas) |
+|---|---|
+| Ropa del Chibi, Amigurumi y Cubito | De 0 a 110 según la pieza (arriba hasta 100, abajo y zapatos hasta 80, gorros y accesorios hasta 110, piel y cabello hasta 60, ojos hasta 80, cejas y boca hasta 40, mejillas hasta 50) |
+| Sudaderas (Frijolito) | 50–100 |
+| Camisas | 30–80 |
+| Suéteres | 55–100 |
+| Gorras | 0–150 |
+| Guantes | 20–75 |
+| Calcetines | 15–40 |
+| Zapatos | 25–90 |
+| Gafas | 40–80 |
+| Colores especiales (neón, etc.) | 75–200 |
+| Texturas (metálico, oro, brillantina, galaxia…) | 100–190 |
+
+- Piezas que **solo se ganan** (no se compran): el **Gorro de hongo brillante** (uno por avatar; premio raro de los cofres de las cuevas de los planetas) y la **Corona de caramelo dorada** (los 10 dulces escondidos de la Isla Dulce).
+- Hay 18 piezas «de dulce» (marcadas `dulce`): ropa con tema de la Isla Dulce.
+- En la tienda: «✨ Nuevo», «Lo mío», «Me alcanza», tocar para probarse, fotos 3D sin fondo de cada prenda, y botones ▶ para conseguirla con anuncios.
+
+Código: `SHOP`, `SHOP_CATS`, `SHOP_BY`, `SLOT_OF`, `OUT_SLOTS`, `wardrobe`, `applyOutfit`, `avatarShape`, `chibiClothes`, `cbLook`, `CB_HAT`, `itemPhoto`, `renderShop`, `shopKeep`, `grantItem`.
+
+---
+
+## 6. Gestos, globos de pintura, pantallas de carga y perfil
+
+### Gestos (13; se ponen en la ruedita)
+| Gesto | Precio |
+|---|---|
+| Saludar, Sentarse | Gratis |
+| Pensar | 180 |
+| Aplaudir, Abrazo | 210 |
+| Sacar la lengua (solo Frijolito), Vuelta de peluche, Comer una manzana, Siesta | 240 |
+| Saltar la cuerda | 270 |
+| Bailecito feliz, Celebrar, Baile robot | 300 |
+
+Para hacer un gesto hay que estar quieto en el suelo. El botón «Saludar» es un atajo al gesto que escojas.
+
+### Globos de pintura (20; se lanzan desde la ruedita y dejan una mancha)
+Estrella (gratis) · Flor, Corazón, Carita feliz, Huellita, Pececito, Hongo, Nube, Rayo, Sandía, Trébol, Notas musicales (150) · Arcoíris, Cohete, Gatito, Mariposa, Luna, Planeta (180) · Dinosaurio, Frijolito (210).
+
+### Pantallas de carga (15)
+Clásica (gratis) · Atardecer en la playa, Noche estrellada, Feria, Lluvia de dulces, Bosque de hongos, Muñeco de nieve, Fondo del mar, Jardín, Tormenta, Galletas, Lluvia (120) · Castillo de pastel, Espacio y planetas, La isla y sus vecinas (150). En la tienda se ven como póster.
+
+### Perfil (antes «placa»; 71 cosas)
+Sobre cada peluche sale una placa con la **foto real de tu peluche** y tu nombre. La misma foto sale en las tarjetas del béisbol.
+
+| Cosa | Cuántas | Precios |
+|---|---|---|
+| Marcos | 24 (blanco gratis) | 20 a 120 (galaxia y arcoíris, 120) |
+| Letras | 12 (redondita gratis) | 40 a 100 (brillos, arcoíris, neón: 100) |
+| Franjas | 15 (crema gratis) | 20 a 100 |
+| Stickers | 20 (incluye «Sin sticker») | 10 a 60; **se compran por pieza** (cada compra suma 1) |
+
+- «📸 Tomar foto»: escoges el ángulo (girar, subir/bajar, acercar).
+- «✏️ Acomodar stickers»: hasta **10** pegados, con tamaño y giro.
+- Tu propia placa solo se ve si prendes «Ver mi nombre» (o en un partido de béisbol).
+- Con «Otros jugadores sencillos», las placas de los demás usan un dibujito.
+
+Código: `GESTS`, `GEST_DEF`, `PAINTS`, `PBALL`, `LC_BG`, `PL_DEF`, `PLATE`, `plateTexture`, `plushPhoto`, `PLF`, `PLS`, `PL_MAXSTK`.
+
+---
+
+## 7. Objetos especiales, traje de astronauta y cohetes de colores
+
+### Objetos especiales (17; Personalizar → ✨ Objetos especiales)
+Se compran una vez, **van al inventario** y se usan **con el objeto en la mano** (botoncito redondo). No funcionan en minijuegos grandes, fútbol, béisbol, coche, nadando ni en el espacio; sí en el Modo libre (no al probar un minijuego).
+
+| Objeto | Precio | Qué hace |
+|---|---|---|
+| Bandera | 100 | Plántala y regresa ahí desde el mapa (también en planetas) |
+| Linterna | 100 | Alumbra de noche y en la mina; la luz se detiene en las paredes |
+| Arco | 150 | Te engancha a las cosas; sirve para subir a las islas flotantes (dianas rojas y blancas) |
+| Lanzador de confeti | 150 | Lluvia de confeti en abanico |
+| Pelota para tu mascota | 150 | La lanzas y tu mascota te la trae en la boca |
+| Bote de burbujas | 200 | 7 burbujas que se revientan al tocarlas |
+| Paraguas | 200 | Bajas planeando despacito |
+| Globo de mano | 200 | Te eleva 2.2 s y bajas flotando |
+| Brocha mágica | 200 | Deja huellitas de colores 8 s |
+| Varita de chispitas | 200 | Rastro de estrellitas |
+| Bumerán | 250 | Da una vuelta y regresa a tu mano; revienta burbujas |
+| Cajita musical | 250 | Toca 8 notas (filita de notas; los amigos lo oyen) |
+| Trompetita | 250 | Toca 8 notas |
+| Botas saltarinas | 300 | Modo saltarín: tus saltos son súper saltos (~4.5 m) |
+| Botas veloces | 300 | Turbo prendido o apagado, sin límite |
+| Botas de gecko | 400 | Caminas por paredes y techos (patitas de gecko) |
+| Jetpack | 60 estrellas fugaces (con el Michi galáctico) | Mantén «Saltar» en el aire para subir; 3.2 s de combustible que se recarga en el piso; hasta 13 m sobre el piso |
+
+- Quien jugaba antes de la v289 recibió gratis el arco, la bandera y la linterna una vez.
+- Los amigos ven tus objetos (presencia `eo`, 13 números).
+
+### Traje de astronauta (Personalizar → Astronauta; para los 4 avatares)
+| Traje | Precio |
+|---|---|
+| Traje de astronauta | 200 monedas |
+| Clásico, Galaxia, Lunar, Solar | 15 estrellas fugaces cada uno (solo con el Michi galáctico; en la tienda se prueban pero no se compran) |
+
+El traje tapa ropa, gorro, peinado y orejitas (quedan gafas, cara y lo de la mano). Con el jetpack en la mano se esconde la mochila del traje.
+
+### Cohetes de colores (4; con el Michi galáctico)
+Cohete caramelo, Cohete cometa, Cohete de peluche y Cohete dorado: **20 estrellas** cada uno. Tus amigos ven el tuyo.
+
+Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTRO`, `astroBuild`, `RK_SKINS`, `rkSkin`, `stnBuySuit`, `stnBuyRk`.
+
+---
+
+## 8. Mascotas
+
+**24 mascotas.** Se compran en Personalizar → Mascotas, se les pone nombre y te siguen (también nadando, en el carrito y en la patineta). Tus amigos ven tu mascota y su nombre.
+
+| Precio | Mascotas |
+|---|---|
+| 240 | Pollito |
+| 270 | Ranita, Patito, Ratoncito |
+| 300 | Cerdito, Caracol |
+| 330 | Conejito, Gatito, Perrito, Mariquita, Hámster |
+| 360 | Zorrito |
+| 390 | Pingüino, Abejita |
+| 420 | Tortuguita, Búho, Ovejita |
+| 450 | Koala, Lorito |
+| 480 | Osito panda |
+| 660 | Unicornio |
+| 720 | Dragoncito |
+| 40 estrellas | **Estrellita** (estrella gordita que brilla; solo con el Michi galáctico) |
+| 50 estrellas | **Perrito galáctico** (con el Michi; también corre por la estación aunque ya lo tengas) |
+
+- Con la **Pelota para tu mascota** (objeto especial) tu mascota la persigue y te la trae.
+- Todas las criaturas del juego llevan **ojitos saltones** (como ositos de gomita), visibles solo de cerca. Regla de Roger para todo animal nuevo.
+
+Código: `PETS`, `PET_BY` (aquí se ajustan los precios ×0.6 de la lista original), `pets`, `petFollow`, `makePetInst`, `parsePet`, `googlyEyes`.
+
+---
+
+## 9. Inventario, cofres, cosas en el piso, mapa y banderas
+
+### Inventario
+- **25 espacios:** 5 en la barra de abajo + 20 adentro (la mochila de la barra lo abre). Montones de hasta **99**; herramientas y objetos creados, 1 por espacio.
+- Lo que va al inventario: herramientas (mapa, arco, bandera, linterna, libro de planetas), objetos especiales, objetos que creaste (`o:`), peces (`pz:`), minerales (`mi:`), semillas (`se:`), cosechas (`co:`), frutas (`fr:`), dulces (`du:`), conchas (`cc:`), estrellas fugaces, polvo de estrella, cristal lunar, piedras de volcán, fragmentos de meteorito, geodas, gemas de la cueva, cristales mágicos y el mapa del tesoro.
+- Tocar algo y luego otro espacio lo mueve. El espacio 1 de la barra es el mapa.
+- Los dulces escondidos de la Isla Dulce son una colección «N/10» arriba del inventario (no ocupan espacio).
+
+### Cosas en el piso (regalar)
+- Si el inventario está lleno, lo nuevo **cae al piso 15 minutos** (aunque te vayas). Máximo **40 cosas tuyas** en el piso; si pones más, se va la más vieja.
+- En una sala, lo que tiras **lo ven todos y cualquiera lo recoge** (así se regalan cosas). Un objeto creado que te regalan llega como copia a Mis creaciones (si tienes menos de 10).
+- El mapa del tesoro no se tira ni se guarda en cofres.
+
+### Cofres (muebles de la casita)
+| Cofre | Lugares | Precio |
+|---|---|---|
+| Cofre chico | 10 | 30 |
+| Cofre mediano | 20 | 60 |
+| Cofre grande | 30 | 100 |
+
+Solo el dueño los abre. «Sacar todo» / «Guardar todo»; mantener presionado pasa todos los de un tipo. Lo que no cupo al cambiar al inventario nuevo (v262) quedó en un «cofre grande de regalo».
+
+### Mapa
+- Botón fijo 🗺️. Usa toda la pantalla. Los botones dorados son para **viajar** (43 lugares); los muy juntos se agrupan con un número (tocarlo acerca).
+- «Más»: tus casitas, la leyenda y tus banderas. «🌌 Planetas»: mapa del espacio (sección 18). «📖 Fichas»: el Libro de planetas.
+- En el Modo libre es «Mapa de tu planicie» (tocar = ir ahí).
+- Una línea guía con flechitas lleva a la placa de un minijuego si llevas un rato cerca sin pisarla (solo hasta que lo juegues una vez).
+
+### Banderas
+Con la bandera en la mano la plantas; desde el mapa («Mis banderas») regresas ahí. Se guardan las últimas 12. En planetas, los amigos de la sala también las ven.
+
+Código: `INV`, `INV_N`, `invAdd`, `invDrop`, `ITEMS`, `itTool`, `DR` (piso; `DR_MAX` 40), `drPresence`, `CF` (cofres), `DK_` (`chest:'c'|'m'|'g'`), `drawMap`, `TELEPORTS`, `teleportTo`, `mapClusters`, `MGG` (línea guía), `flags`.
+
+---
+
+## 10. La isla principal, lugar por lugar
+
+La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó Roger). El centro (castillo, feria, parque, lagos) no se movió; el muelle, el aeropuerto, los minijuegos del mar y las islas lejanas se mudaron a la orilla nueva. Los 43 lugares del viaje rápido están en el mapa.
+
+### Personajes
+| Personaje | Dónde | Qué hace |
+|---|---|---|
+| Tortu | Casita del muelle | Compra peces y conchas; catálogo; vende tablas de surf y motos |
+| Topo | Entrada de la mina | Vende picos; compra minerales, gemas, cristales y cosas del espacio |
+| Fresita | Isla Granja | Vende semillas y compra cosechas |
+| Almohadita | Editor de la casita | Tutorial de la casita |
+| Llantita | Taller de vehículos | Tutorial del taller |
+| Michi galáctico | Estación espacial | Canje de estrellas y compra cosas del espacio |
+| Cuco | Junto al muelle | Tortuga gigante para pasear |
+| Perrito galáctico | Estación espacial | Corre por ahí; también es mascota |
+
+### Inicio: el Castillo de pastel (donde apareces)
+- Muralla redonda de pastel con **4 puertas, 4 torres**, un **segundo piso** (paseo sobre la muralla, se sube por 2 escaleras) y una plaza de glaseado de chocolate llena de dulces (cerezas, chispitas, huellas y manchas de chocolate). Barandales de bastones de caramelo unidos por serpientes de gomita.
+- Apareces sobre una **plataforma de galleta**.
+- En el segundo piso hay **portales**: arcos de mini bombones que llevan a los lugares del mapa.
+- Adentro de la muralla está el **cartel de las Misiones del día** (de chocolate y galleta), donde se reclaman.
+- Al lado: el lago del castillo (con cascada, nenúfares) y arriba la Isla Jardín (flotante).
+- Código: `CAKE`, `START`, `startSpot`, `QB`, `QB_STYLE='c'`.
+
+### Feria (cerca del castillo)
+- 7 juegos (sección 16). De noche se prende con foquitos. Los demás jugadores se ven sentados en los paseos.
+- Código: `FAIR`, `MINIS`, `endMini`.
+
+### Parque de juegos y trampolín
+- Arena con relieve, **columpios, resbaladilla, pasamanos, animales con resorte y sube y baja** (el sube y baja se mueve solo con 2 personas, con la misma hora para todos).
+- **Trampolín gigante** con red, postes acolchados y puerta de cremallera (se abre y cierra desde adentro, o desde afuera si no hay nadie; de fábrica abierta). Mantén «Saltar» al caer para ir más alto; puedes pasar por encima de la red.
+- Código: `PARK`, `TR`, `PG_KINDS` (swing, slide, bars, ride, see…).
+
+### Pista de carreras y coches
+- **5 coches** para manejar (Acelerar, Frenar, Luces, Claxon; puertas que se abren). Ya no hay vueltas cronometradas: se maneja libre por toda la isla (`lapCheck` empieza con `return`).
+- Hay un taller de vehículos en la pista (sección 15).
+- Código: `cars`, `TRACK`, `iDrive`, `updateCarVisual`.
+
+### Aeropuerto (orilla nueva, estilo del valle)
+- Plataforma de tapetes suaves, pista con carriles de arcoíris, helipuertos con orilla de arcoíris, edificio y torre de bloques de colores.
+- **2 aviones** (azul con amarillo; rosa con blanco) y **2 helicópteros** (naranja con morado; turquesa con rosa). Avión: acelerar y joystick arriba para despegar. Helicóptero: Subir/Bajar y joystick.
+- Código: `AIRPORT`, `aircraft`, `AIR_TYPES`, `iPilot`.
+
+### Globos aerostáticos
+- **6 globos** junto al lago, uno por jugador. Joystick para avanzar, Subir y Bajar para la altura. Si uno se queda solo más de 3 minutos, regresa a su lugar. Logro «Globero».
+- Código: `BL_ST`, `BL`, `blExit`.
+
+### Cuco, la tortuga gigante
+- Tortuga de orejas rojas de peluche, del tamaño de unos 3 coches. Camina en tierra y nada en el agua. **Caben 5 peluches**: el primero que se sube la guía; los demás van sentados en el caparazón.
+- Con un pez en la mano, «Darle el pez a Cuco»: se agacha y se lo come (corazones).
+- En la casita de Tortu hay una pecera con un **mini Cuco**. Logro «Amigo de Cuco».
+- Código: `CU`, `cucoUpdate`, `feedCuco`, `cucoPresence`.
+
+### Montañas, río, mirador, cañón y cascada (el relieve de v119–v120)
+- **Mirador de la cima nevada** (bancas, muñecos de nieve cerca, pinos con nieve) · **cima verde** con banca y bandera · caminitos a las cimas.
+- **El río**: nace en un estanque, tiene rápidos, una **cascada** y una poza (se nada). Piedras para cruzar brincando.
+- **Arco de piedra** en la meseta. **Cuevita del cañón**: cúpula de roca con cristales que brillan y un **cofre de 75 monedas al día**.
+- **Estanque de la montaña** (viaje «Montañas»).
+- Código: `RL_DATA`, `RX`, `RL_RIVER_CTRL`, `RL_PLUNGE`, `RL_POND`, `riverLevelAt`.
+
+### Vecindarios (casitas)
+- **3 vecindarios de 4 terrenos.** En una placa cargas tu casita. Ver sección 19.
+- Código: `BARRIOS`, `HS`.
+
+### Cohete
+- Plataforma junto a la playa (orilla nueva). Te subes y despegas al espacio (sección 18).
+- Código: `RK`, `islandRocket`, `enterSpace`.
+
+### Mina (entrada en la ladera, cerca del castillo)
+- Sección 14.
+
+### Isla flotante «Granja» y el huerto
+- Sección 12 y 14.
+
+### Animalitos y ambiente
+- Animalitos de peluche y gomitas vivientes con ojitos saltones; pájaros en V de día, peces que brincan, mariposas en las flores, pétalos de día y luciérnagas de noche, sombras de nubes y viento.
+- Los animalitos y otros peluches no se atraviesan (empujoncitos). La cámara no se mete en árboles ni rocas.
+- Código: `googlyEyes`, ambiente vivo (sección del código «Ambiente vivo»).
+
+---
+
+## 11. El mar, la playa y lo de abajo del agua
+
+### Nadar
+- En el mar: mantén Saltar para subir y Tirarse para bajar. Mientras más hondo, más oscuro. «Subir a la superficie» te sube rápido.
+- Olas: olas grandes al azar; a veces «¡Viene una serie!» (2 o 3 olas con espuma; una puede traer tubo para surfear). Hay delfines y gaviotas.
+- Con tormenta sube la marea en la playa (hasta ~18 m tierra adentro).
+
+### Muelle y casita de Tortu
+- Muelle de madera con la casita azul de techo de paja al final. **10 cañas fijas** (5 por lado), cada una con su balde. Lo que pescas va a tu **inventario** (si está lleno, al balde; si no hay balde, al piso). Ver pesca en la sección 14.
+- **Tortu** (un peluchito disfrazado de tortuga) tiene 5 pestañas: **Vender peces · Catálogo de peces · 🏄 Tablas de surf · 🐚 Conchas · 🚤 Motos acuáticas**.
+- Escalerita al mar junto al muelle (para lanzar la tabla).
+- Código: `PIER`, `pierActions`, `openFishOv`, `fishOv`.
+
+### Surf (20 tablas, se compran con Tortu: 150 a 600)
+Arena y Coral (150) · Cielo y Menta (180) · Limón (200) · Flores y Cuadritos (260) · Nubecitas (280) · Ola grande, Corazones y Sandía (300) · Estrellitas y Palmeras (320) · Fuego (350) · Rayo (360) · Dulce (380) · Arcoíris (400) · Tigre (420) · Galaxia (500) · Atardecer (600).
+- Se compra una vez; la lanzas al mar y te subes. Va atada con una cuerdita; si la dejas sola mucho rato, regresa con Tortu. En las olas grandes puedes meterte al tubo. Los amigos ven tu tabla.
+- Código: `TBL`, `TBL_BOARDS`, `tblSave`.
+
+### Motos acuáticas (4, con Tortu)
+Coral y Océano (350), Lima (420), Galaxia (500). Se compra una vez; te espera junto a la tienda de Tortu (del lado contrario al barco). **Todos la ven, pero solo su dueño la maneja.** Solo anda en el mar.
+- Código: `JSK`, `JSK_D`, `jskSave` (ojo: no entra al código de progreso, sección 24).
+
+### Conchas (12; 4 rarezas)
+| Rareza | Conchas (precio de venta con Tortu) |
+|---|---|
+| Común | Almeja rosa (3), Caracolito café (4), Concha abanico (5) |
+| Poco común | Concha de nácar (10), Caracol rayado (12), Dólar de arena (15) |
+| Rara | Caracol dorado (30), Concha arcoíris (35), Concha con perla (40) |
+| Muy rara | Caracola gigante (100), Concha de cristal (120), Nautilo dorado (150) |
+- Salen en la arena cada 20 minutos (14 a la vez; **26 después de una tormenta**, y más raras). Cada quien junta las suyas. Se venden o se ponen de **adorno en tu casita** («🏠 A mi casita»; esos adornos no se compran).
+
+### Botellas con mensaje
+Cada 6–12 minutos llega una botella a la orilla cerca de ti: trae monedas, un regalito o (22 %) un **mapa del tesoro**. Con el mapa en la mano ves hacia dónde ir y sale una X en tu mapa; el **cofre está en lo hondo del mar** y **el primero que lo abre se lo lleva** (en una sala). El mapa del tesoro no se tira ni se guarda en cofres.
+
+### Ballenas
+Una mamá ballena y su bebé nadan del lado derecho de la tienda de Tortu (lado contrario al barco) y echan chorro.
+
+### Barco de vela (Embarcadero)
+- Sale del muelle de Tortu; caben muchos; uno maneja desde el timón (adelante sube la vela, atrás la baja o va en reversa, a los lados gira). Lleva a las **islas lejanas** (sección 12). Una ola puede tirarte al agua.
+- Código: `SH`, `shipPresence`, `shipOnDeck`.
+
+### Abajo del agua
+- Zonas con nombre: arrecife, bosque de algas, **Cuevas Coral** (domos de roca con puerta, túneles para cruzar nadando, arcos de piedra), el talud hacia lo hondo, el **mar hondo** y **mar abierto**.
+- **Barco hundido**: su cofre da 12–25 monedas (35 % de las veces también una concha) y se vuelve a llenar a los 30 minutos (por jugador).
+- Animales del mar de peluche (solo para ver), plantas y corales que se mecen.
+- Código: `UW_ZONES`, `WRECK`, `WRK`, `wrkOpen`, `zoneName`.
+
+---
+
+## 12. Las islas flotantes y las islas lejanas
+
+### Islas flotantes (6)
+| Isla | Qué tiene |
+|---|---|
+| Isla Jardín | Sobre el lago del castillo |
+| Isla Granja | El **huerto de Fresita** (sección 14) |
+| Isla del Gran Árbol | Un árbol enorme |
+| Isla de los Hongos | Hongos para rebotar |
+| Isla de las Nubes | Nubes |
+| Isla del Tesoro | **Cofre de 90 monedas al día** |
+
+- Se sube con el **arco**: dispárale a las **dianas rojas y blancas**; la cuerda te jala. Debajo de cada isla hay un cartel «Necesitas un objeto especial para subir… ¿Cuál será?» que solo sale si no tienes el arco.
+- Logros «Islas en el cielo» (llegar a 2, 4 y 6 distintas) y «Arquero».
+- Código: `FI`, `FI_GROUND`, `fiArrive`, `FI_CHEST`, `fiSignBuild`.
+
+### Islas lejanas (se llega en barco; cada una mide ~1 km)
+El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se arman poco a poco al acercarte («Cargando…»).
+
+**Isla Invierno** (al sur, del lado de las montañas nevadas)
+- Muelle, pinos, **lago congelado para patinar**, **trineo con tiempo**, **guerra de bolas de nieve**, muñecos de nieve que ven todos (hasta 3 cada quien), **cueva de hielo con un cristal mágico** (una vez al día: lo guardas, lo regalas o se lo vendes al Topo en 50), la **cabaña de troncos** con chimenea y **chocolate caliente** («Ya no tienes frío»), **auroras de noche** y pingüinos.
+- Código: `WI`, `WI2`, `wiCocoa`.
+
+**Isla Selva Aventura** (al este)
+- Volcán dormido con mirador, río con cascada y laguna, selva, playa blanca, muelle tiki, campamento con casas de campaña y fogata.
+- **Tirolesa**, **puentes colgantes con casitas**, **lianas** sobre la poza, **templo con palancas y cofre (70 monedas al día)**, **cueva junto a la cascada con una gema** (una vez al día; vale 40 con el Topo).
+- **Frutas para juntar** (coco, mango, plátano) y un puestito para venderlas (coco 5, mango 4, plátano 3). Tucanes, monitos, ranitas y mariposas.
+- Código: `JI`, `JI2`, `jiChestOpen`, `JI_FRUITS`.
+
+**Isla Dulce** (al oeste, más allá del aeropuerto)
+- Montaña de Pastel (betún que escurre, rampas de galleta, velas, la cereza y mirador), río de chocolate, lago de limonada, bosque de dulces, playa de azúcar, muelle de galleta y arco de caramelo.
+- **Tobogán de helado** del pastel a la poza de chocolate, **nubes de algodón que rebotan**, pueblito de galleta con la **Dulcería** (ropa y gorros de dulce), **árboles de dulces** para juntar y vender (paleta 4, chicle 3, algodón de azúcar 5), la **rueda de dona** (la vuelta dura un poco más de un minuto) y el **carrusel de dulces**.
+- **10 dulces escondidos**: al juntarlos todos, 100 monedas y la **Corona de caramelo dorada**.
+- Código: `DI`, `DI2`, `DI_WHEEL`, `DI_HOUSES`.
+
+---
+
+## 13. Las zonas nuevas de la isla grande
+
+| Zona | Dónde |
+|---|---|
+| Desierto Canela | Arriba a la izquierda |
+| Meseta Champiñón | Arriba |
+| Valle de los minijuegos | Arriba a la derecha |
+| Bosque Frondoso | Abajo a la derecha |
+| Áreas verdes y Lago de los patitos | Abajo y a la izquierda |
+
+### Valle de los minijuegos
+- Piso de **tapetes de foami con letras y números** (piezas de 2 m tipo rompecabezas), caminos blancos con cercas, **arco de entrada**, plaza con **fuente de agua de verdad**, bancas de bloques, banderines, foquitos de feria y un **tablero con tus récords**. Árboles gigantes de bloques, torres, filas de colores, arbustos de cubitos, cubos de letras y letreros con flecha a cada minijuego.
+- Aquí están **¡A dibujar!, Carritos chocones, Escondidas, ¡Al número! y Canasta de frutas**, cada uno decorado con bloques. También el aeropuerto tiene este estilo.
+- Código: `VALLE`, `valleIn`, `valleDecor`, `VBLK`, `valleBoardDraw`.
+
+### Desierto Canela
+- **Dunas** suaves en hileras, **arena de verdad** (granitos, brillitos, ondas de viento, granitos que vuelan con ráfagas), **huellas** y te hundes un poco.
+- **~1,000 cactus de peluche** con carita (3 tipos), **oasis** con palmeras, **ruinas**, **pirámide** de 18 escalones con túnel y cuarto: **cofre de 100 monedas al día**.
+- **Camello** junto al oasis: «Montar el camello», corre hasta 8.5 m/s; no entra al agua ni a la pirámide; se queda donde te bajas (regresa a casa si te alejas más de 90 m).
+- **Remolinos** (1–2, a la misma hora para todos): te levantan girando ~4 m; «Tirarse» para salir; borran las huellas.
+- **Animalitos**: lagartija, fénec, escorpión, tortuguita (casi de tu tamaño, no huye y se choca), serpiente, liebre y halcón volando. Solo huyen si llegas corriendo; algunos curiosos se acercan.
+- La tabla de arena **se quitó** en la v276 (aún quedan textos de ella en el diccionario).
+- Código: `DES`, `desUpdate`, `desPyramid`, `DES_KEY`, `desCamelPlace`, `CALM`.
+
+### Meseta Champiñón
+- Meseta alta de piedra pastel con bordillo, **3 subidas**: escalera, rampa de 3 tramos con descansos y puente, y **espiral** alrededor de un hongo colosal.
+- **Mirador**: hongo de 31 m con escalera de 13 hongos y 3 trampolines.
+- **Hongos de todos tamaños**: miles de chiquitos, medianos que se pisan (algunos trampolín, algunos «árbol» de 8–11 m), y **58 colosales** con trampolín al pie. Suelo de micelio gris-lila. **Brillan de noche**; esporas de luz.
+- **Peluchitos hongo** (hasta 12; 8 en Mínima, 6 en ultra ligero): pasean en grupitos, saludan, se esconden si llegas corriendo, te siguen si te quedas quieto (máximo 3) y brillan de noche.
+- Código: `MES`, `MES_GL`, `MF`, `mesGround`, `mesCollide`.
+
+### Bosque Frondoso
+- **205 árboles gigantes**, piso muy frondoso con helechos y matitas, troncos caídos que se caminan.
+- **Casa del árbol**: escalera en espiral, plataforma redonda con barandal de cuerda y red, casita de tablas con techo de dos aguas, puerta, 3 ventanas, mesita y farolito; 3 árboles vecinos con plataformas y **puentes colgantes** que se mecen.
+- **Arroyo** con agua de verdad (se nada): nace en un **manantial**, tiene una **cascadita** y una pocita; piedras para cruzar.
+- **Estanque** con muelle y **4 cañas**: aquí salen los **12 peces de agua dulce** (sección 14).
+- **Fogata** con 4 troncos-banca; luciérnagas de noche.
+- **Animales**: venados (comen pasto), conejos, ardillas (trepan si llegas corriendo) y búhos (duermen de día; de noche te miran).
+- Código: `FOR`, `FORA`, `FOR_WATER`, `pondDock`.
+
+### Áreas verdes
+- Praderas de flores, caminos que unen las zonas, **picnic** (mesa, bancas, manteles, canasta, letrero) y el **Lago de los patitos** (mamá pata y 5 patitos nadando en fila).
+- Código: `GREEN3`, `GRN`, `grnTick`, `NV_PATHS`.
+
+---
+
+## 14. Pesca, mina, huerto y lo que se vende
+
+### Pesca
+- **Mar** (10 cañas del muelle de Tortu) y **agua dulce** (4 cañas del estanque del Bosque).
+- **122 peces**: 110 de mar y 12 de agua dulce, de peluche, con 3 rarezas. Tortu los compra y tiene el **catálogo** (los que ya atrapaste).
+
+| Rareza | De mar | De agua dulce | Venta |
+|---|---|---|---|
+| Común | 41 (sardina, pez payaso, caballito de mar, pulpito…) | 4 (pez dorado, mojarra, langostino de río, ajolote) | 4–15 |
+| Rara | 42 (salmón, pez león, langosta, tiburón bebé, nautilo…) | 5 (perca, trucha, cangrejo de río, bagre, carpa koi) | 20–60 |
+| Muy rara | 27 (tiburones, orca, narval, ballena azul bebé, celacanto, **kraken de peluche**…) | 3 (lucio, pez gato gigante, **koi dorada**) | 70–250 |
+
+- Los más caros (250): tiburón ballena, narval, ballena azul bebé, celacanto, pez remo, kraken de peluche y koi dorada (muy rara: peso 0.6).
+- Ojo: hay **dos «Pez dorado»** (uno de mar y otro de agua dulce, ambos de 4).
+- Puedes llevar un pez en la mano (para darle a Cuco o regalarlo).
+- Código: `FISH_RAW`, `FISH_SEA_N` (110), `pickFish`, `PIER.rods`, `updateRods`.
+
+### Mina (5 pisos bajo la isla; entrada en la ladera)
+- El **Topo** está en la entrada: vende picos y compra minerales, gemas, cristales y cosas del espacio. Usa un casco con luz.
+- Cada pico nuevo te deja **romper la roca que tapa la rampa al piso siguiente**; hay elevador en cada piso. Carrito sobre rieles, luciérnagas, estalactitas, hongos que brillan.
+- Las **vetas brillan**; al picar una ya picada sale un relojito con lo que falta para que vuelva a salir. **Cofre escondido de 60 monedas al día.**
+
+| Pico | Precio | Abre |
+|---|---|---|
+| De madera | Gratis | Piso 1 |
+| De piedra | 150 | Piso 2 |
+| De hierro | 450 | Piso 3 |
+| De oro | 1,000 | Piso 4 |
+| De diamante | 2,000 | Piso 5 |
+
+| Mineral | Piso desde | Venta |
+|---|---|---|
+| Carbón | 1 | 1 |
+| Cobre | 1 | 2 |
+| Hierro | 2 | 3 |
+| Plata | 2 | 5 |
+| Oro | 3 | 8 |
+| Amatista | 3 | 10 |
+| Esmeralda | 4 | 10 |
+| Rubí | 4 | 12 |
+| Diamante | 5 | 18 |
+| Cristal arcoíris | 5 | 45 |
+
+- Los picos **no** se consiguen con anuncios.
+- Código: `ME`, `CV`, `ORES`, `PICKS`, `mine`, `mineBuyPick`, `VEINS`, `MVT`.
+
+### Huerto de Fresita (Isla Granja)
+- **9 surcos.** Fresita vende semillas en paquetes de 5. Siembras, **riegas (la tierra queda mojada 15 minutos)** y las plantas **crecen en tiempo real aunque cierres el juego**, pero solo mientras la tierra está mojada (si se seca, se pausa; nunca se mueren). Cada quien ve su propio huerto.
+
+| Cultivo | Semilla (cada una) | Tiempo mojado para crecer | Venta |
+|---|---|---|---|
+| Rábano | 2 | 3 min | 5 |
+| Zanahoria | 3 | 5 min | 8 |
+| Lechuga | 4 | 8 min | 11 |
+| Tomate | 6 | 15 min | 18 |
+| Maíz | 8 | 20 min | 24 |
+| Fresa | 10 | 25 min | 30 |
+| Calabaza | 15 | 40 min | 50 |
+| Sandía | 20 | 60 min | 70 |
+
+- Las semillas **no** se consiguen con anuncios.
+- Código: `CROPS`, `FARM`, `FARM_N` (9), `farmGrow`, `farmBuy`.
+
+### Quién compra qué
+| Vendedor | Dónde | Compra |
+|---|---|---|
+| Tortu | Muelle | Peces y conchas |
+| Topo | Entrada de la mina | Minerales, gema de la cueva (40), cristal mágico (50), polvo de estrella (8), cristal lunar (30), geoda (100) |
+| Michi galáctico | Estación espacial | Polvo de estrella, cristal lunar, piedras de volcán (25), fragmentos de meteorito (35) y geodas |
+| Fresita | Isla Granja | Cosechas |
+| Puestito de la selva | Isla Selva | Frutas |
+| Dulcería | Isla Dulce | Dulces |
+
+---
+
+## 15. Vehículos: coches, aviones, globos, barco, Cuco, taller y motos
+
+| Vehículo | Cuántos | Cómo se maneja |
+|---|---|---|
+| Coches | 5 | Acelerar / Frenar (reversa) / Luces / Claxon; puertas |
+| Aviones | 2 | Acelerar y joystick arriba para despegar |
+| Helicópteros | 2 | Subir / Bajar + joystick |
+| Globos | 6 | Joystick + Subir / Bajar |
+| Barco de vela | 1 | Desde el timón |
+| Cuco | 1 | El primero que se sube lo guía |
+| Moto acuática | 1 por dueño | Solo su dueño |
+| Camello | 1 | Joystick (Desierto) |
+| Cohete | 1 | Sección 18 |
+| Vehículos que armas | Hasta 3 diseños | Taller |
+
+### Taller de vehículos (Llantita)
+- Talleres en **la playa** (junto al muelle de Tortu; de aquí salen las lanchas), en **los vecindarios** y en **la pista**. El vehículo se puede estacionar en tu casita.
+- **364 piezas en 10 grupos:**
+
+| Grupo | Piezas | Precio | Ejemplos |
+|---|---|---|---|
+| Bases | 38 | 25–180 | Tabla de madera, go-kart, metal, grande, redonda, galleta |
+| Ruedas | 38 | 12–120 | Llanta chica, mediana, grande, de monstruo, de dona, de galleta |
+| Agua | 36 | 20–200 | Flotador, pontón, boya de patito, salvavidas, motor de lancha, vela |
+| Aire | 38 | 15–300 | Alas, cola de avión, hélices |
+| Motor | 35 | 25–240 | Motor chico y grande, pedales, cohete, motor de caramelo, de cuerda |
+| Asiento | 36 | 10–150 | Asiento, banca doble, sillón, volante, manubrio, timón |
+| Cuerpo | 41 | 5–90 | Bloques, placas, rampas, cofre, puertas |
+| Adorno | 42 | 8–45 | Faros, luz trasera, sirena, antena, banderita, escape |
+| Especial ⚡ | 30 | 30–200 | Trampolín, imán, pala, grúa, cañón de confeti, regadera, aspiradora de monedas, carrito de helados |
+| Tema | 30 | 20–70 | Timón pirata, antena espacial, paleta gigante, pinito, torreta de policía, sirena de bomberos |
+
+- Se arma **por pasos** (base → llantas → asiento → motor → carrocería → adornos), con fantasmas que enseñan dónde va cada pieza, llantas que se ponen solas en par, **plantillas** (las piezas que falten se compran solas), mover, pintar, deshacer y probar (si rueda, flota o vuela).
+- **Piezas especiales ⚡**: botón ⭐ con efecto (22 efectos: salto, turbo, confeti, burbujas, chispas, estrellas, fuegos, nieve, agua, hojas, pétalos, tierra, piñata, palomitas, arcoíris, helado, música, radio, invisible, escudo, huellas, freno), imán o aspiradora de monedas (hasta 10 al día), claxon, sirena y luces que alumbran.
+- Para entrar al agua necesita flotadores; para volar, llantas para despegar y alas (o globos).
+- Tutorial de Llantita (te regala piezas para empezar; +200 al terminar).
+- Los demás ven tu vehículo (presencia `vh`, `vs`, `vp`).
+- Código: `VE`, `VPARTS_RAW`, `VP_BY`, `vehBuy`, `vehPack`, `VFX_LIST`, `TUT_VEH`.
+
+---
+
+## 16. Minijuegos grandes (16) y juegos de la feria (7)
+
+### Cómo se entra
+- **En el mundo:** viaja a su lugar y párate en su **placa dorada**. Botones «🤖 Jugar contra la CPU» (ventanita: cuántos peluches de la CPU, dificultad Fácil/Normal/Difícil y, en el Pogo, cuánto dura).
+- **Desde el menú (Jugar → Minijuegos):** cada uno con **«Tú solo»**, **«CPU»** y **«Jugadores»** (este último pide «Jugar en línea»). En «Jugadores» entras a una fila; cuando hay al menos 2, cualquiera toca «¡Todo listo!». Al terminar regresas a la lista.
+- **Todos tienen CPU** (regla de Roger). Cada uno tiene 2 carteles: uno con dibujo de cómo se juega y otro con instrucciones. Durante una partida, los que juegan no usan inventario y los demás no pueden entrar (paredes invisibles).
+- Premios: sección 4. Los récords de «Tú solo» se guardan en el teléfono.
+
+| # | Minijuego | Dónde | Cómo se juega | Tú solo |
+|---|---|---|---|---|
+| 0 | Plataformas flotantes | Playa, sobre el mar | 5 pisos de baldosas; la que pisas se pone roja y cae en 1.5 s; si caes llegas al piso de abajo; al agua, fuera. Gana quien aguante | ✓ (cuánto aguantas) |
+| 1 | Papa caliente | Playa (orilla nueva) | Explota a los 20 s; tócale a otro para pasarla (no se la regresas luego luego). Al quedar fuera ves la partida | — |
+| 2 | Rebote sobre pelotas | Playa, sobre el mar | Plataforma redonda; empuja a los demás al agua | — |
+| 3 | Carrera de obstáculos | Playa, sobre el agua | Camino de piezas, barredoras, pistones; llega primero | ✓ (tiempo) |
+| 4 | Laberinto | Prado cerca del castillo | De setos, nuevo cada partida; busca el arco ¡SALIDA!; solo en 1ª persona | ✓ (tiempo) |
+| 5 | Carritos chocones | Valle | Aguja al frente y **5 globos** atrás; pícale los globos a los demás; Turbo cada 2 s; gana el último con globos (o el que tenga más a los 3 min) | — |
+| 6 | Banda en el aire | Prado del centro (muy alto) | El piso corre hacia atrás cada vez más rápido; esquiva huecos y pasa por las aberturas de los muros | ✓ (cuánto aguantas) |
+| 7 | Canasta de frutas | Valle | Caen frutas (primero su sombra); manzana dorada 3, sandía 2, las demás 1 | ✓ (frutas) |
+| 8 | Pinta el piso | Prado del centro | Tu rodillo pinta de tu color; cubetas ★ pintan un círculo grande; 1 minuto | ✓ (%) |
+| 9 | Cazadores de perlas | Playa, en el mar (7 m de hondo) | Almejas que se abren y cierran; junta más perlas en 90 s | ✓ (perlas) |
+| 10 | Cojines musicales | Prado del suroeste | Al parar la música salen cojines (uno menos que jugadores); el que se queda sin cojín sale | — |
+| 11 | Escondidas | Valle | Uno busca: cuenta 20 s sin ver y luego tiene 100 s; arbustos que se sacuden, setos y cajas | — |
+| 12 | ¡A dibujar! | Valle | Una figura suave en el papel (número, letra o animalito); síguela en 25 s; gana el % más parecido | — |
+| 13 | ¡Al número! | Valle | Operación (suma, resta, multiplicación o división); párate en la casilla correcta antes de 30 s; 12 rondas; caes a una alberca de pelotitas (se pueden lanzar) | ✓ (aciertos) |
+| 14 | Pogo saltarín | Prado del este | Brinca en tu pogo; 560 plataformas (normales, que se mueven, que se rompen, nubes; trampolines, resortes, globos); 2–4 caminos; torre de ~3 km; 3, 5 o 10 min (se escoge antes) | ✓ (altura, por duración) |
+| 15 | Sigue los colores | Prado, cerca de Pinta el piso | 9×4 casillas de 4 m; el camino se ilumina (vista desde arriba y aro rosa); si pisas mal, a las pelotitas; 30 s sin avanzar = fuera; ida y vuelta, cada vez más difícil | ✓ (vueltas) |
+
+- Correr en los minijuegos: palanca a más de la mitad. En el aire no pierdes velocidad. Solo salen los botones que sirven (Turbo, Embestida, Brinco alto…).
+- Código: `AR_SPOTS`, `AR`, `MG_PADS`, `MGQ_INFO`, `arResult`, `SOLO_REC`, `CPU`, `MGQ` (fila), `MENU_MG`, `POG`, `COL`, `NUM`.
+
+### Juegos de la feria (7)
+| Juego | Cómo | Monedas |
+|---|---|---|
+| Canasta | Lanza cuando la rayita esté en lo verde | 1 por canasta (+3 con 10, +3 con 15) |
+| Bateo | Batea justo cuando llega la pelota (1 a 3 puntos por golpe) | Tus puntos (+4 con 8 golpes) |
+| Baile | Flechas a tiempo; perfecto da más; combos | Puntos ÷ 9 |
+| Topos | 9 agujeros; si golpeas uno vacío te mareas | Golpes × 0.6 |
+| Hockey de mesa | 2 jugadores de verdad; cada uno pisa una placa; gana quien meta 5 goles (o más a los 2 min) | 12 / 6 / 4 |
+| Rueda de la fortuna | Paseo; gira igual para todos | — |
+| Carrusel | Paseo | — |
+
+Código: `MINIS`, `FAIR`, `endMini`.
+
+---
+
+## 17. Estadios: fútbol y béisbol
+
+### Cancha de fútbol (al sur del Mirador)
+- Estadio de 150 × 110 m, cancha de 90 × 58 con porterías de 8.4 × 3 m, 19 filas de gradas (se suben), túnel, marcador, torres de luz (de noche hay luz de estadio y 4 sombritas por jugador).
+- **Partido 11 contra 11** contra la CPU o con amigos: **2 tiempos de 10 minutos**, medio tiempo de ~20 s con cambio de lado, saques, tiros de esquina, faltas (barrida al rival antes que al balón; en tu área es penal).
+- Placa dorada al salir del túnel: «Jugar contra la CPU» → equipo (Rojo/Azul) y dificultad.
+- **Botones con balón:** Pase (azul), Pase largo (amarillo), Tiro (rojo, cargar y soltar), Correr (verde; doble toque = regate). **Sin balón:** Presionar, **Cambiar** (a un compañero de la CPU de tu equipo), Barrida, Correr. Cabezazos automáticos.
+- **Portero:** en tu área chica y sin balón, el botón rojo se vuelve **Tapar** (deslizar desde el botón = lanzarte; tocar = agacharte). Siempre hay un portero de la CPU; si te cambias al portero y sales del área grande, otro corre a la portería.
+- Con amigos: el que empieza lleva el partido; si se va, toma su lugar el siguiente; dos personas nunca quedan con el mismo jugador. Sin pausa con amigos. Entrar y salir a media partida (la CPU te reemplaza). Si te alejas 5 s del estadio, el partido termina.
+- **Juego libre** con amigos (sin partido): un balón para todos y un solo portero de la CPU.
+- **Estadísticas (1 a 99, empiezan en 50):** Velocidad, Tiro, Pase, Regate, Defensa y Reflejos (portero). Se suben **entrenando** («🏋️ Entrenar» en la placa, solo y sin sala): un ejercicio por estadística; sube +3/+2/+1/+0 según cómo te vaya; «▶ ×2» con anuncio. Se ven en «📊 Mis estadísticas».
+- Premio del partido: ganar 80, empatar 50, perder 30.
+- Código: `STAD`, `FB`, `FB.M`, `FB.N`, `fbTick`, `fbKeeperTick`, `fbSwitch`, `fbRulesTick`, `FBST`, `fbTrOpen`, `FB_DIFF`.
+
+### Campo de béisbol (junto al Bosque Frondoso)
+- Estadio cerrado (se entra y sale por el túnel), barda de 88–100 m, 14 filas de gradas, 2 dugouts, 2 bullpens, 6 torres de luz, marcador.
+- **3 prácticas**: bateo (la CPU lanza), lanzamiento (la CPU batea) y fildeo (la CPU te batea).
+- **Partido** contra la CPU o con amigos: **3, 6 o 9 entradas** (si hay empate, hasta 2 entradas extra). **14 por equipo**; escoges tu posición: 1B, 2B, 3B, CC (campocorto), R (receptor), JD, JC, JI, BD (bateador designado), LI (lanzador inicialista), LR1, LR2, LR3 (relevistas) y LC (cerrador).
+  - Quién lanza: 3 entradas = LI, LR1, LC · 6 = LI ×3, LR1, LR2, LC · 9 = LI ×5, LR1–LR3, LC.
+- **Batear apuntando:** mueves un circulito azul con la palanca; elevada o rodando según dónde le pegas. **Toque de bola** y **robar base** (en 1ª o 2ª). Diestro o zurdo, con o sin **ampáyer** (en la ventana del partido).
+- **Lanzar:** Rápida, Curva o Lenta; mantén y suelta en lo verde; la palanca apunta. El receptor puede pedir el lanzamiento.
+- «Adelantar» cuando no te toca. Cámara que sigue la pelota y un letrero que dice qué pasó. Barra del duelo (como en la tele) con el perfil de cada jugador; con amigos, pantalla de «Listo» antes de cada turno lanzador contra bateador (a los 45 s sigue solo).
+- **Alineación automática:** 4º el de más poder; 1º–3º los 3 más rápidos del resto; 5º–9º por poder.
+- **Estadísticas (1 a 99):** al bat Poder, Contacto, Vista, Velocidad, Defensiva; lanzando Velocidad, Control, Movimiento, Resistencia. **Entrenar** en el home, el montículo o los jardines (9 ejercicios).
+- **Juego libre** con amigos: una pelota para todos; si empieza un partido, «¿te unes?» (10 s).
+- Premio del partido: ganar 80, empatar 50, perder 30.
+- Código: `BBS`, `BBG`, `BBM`, `BBN`, `BBF`, `BBST`, `BBM_ROLES`, `bbmLineup`, `BBTR_INFO`, `BBU`.
+
+---
+
+## 18. El espacio
+
+### Cohete y vuelo
+- Te subes al cohete de la playa y despegas. En el espacio: «Saltar» acelera y «Tirarse» frena. Los amigos pueden ir de **pasajeros** (el piloto manda).
+- **Planetas de tamaño real** (estilo No Man's Sky): la Luna de queso mide ~8 km; hay planetas chicos, medianos y colosales; entre planetas hay 100–200 km. Al entrar a la atmósfera hay niebla de su color; vuelas bajito y **aterrizas donde quieras**; para volver, sube hasta salir de la atmósfera.
+- **Mordidas**: le puedes dar mordidas a los planetas y **las ven todos**.
+- **Planeta Isla Peluche** (~10 km): pintado con el mapa real de la isla, con nubes.
+- El arco no funciona en el espacio. En el espacio siempre es de noche.
+
+### Planetas
+- **28 biomas** (cada planeta tiene **uno solo**): pastel, galleta, sandía, queso, helado, chocolate, gomita, algodón de azúcar, pan, malvavisco, caramelo, bosque, arena, hielo, lava, agua, cristal, hongos, nubes, roca, metal, pantano, tela, flores, otoño, juguetes, playa tropical y noche de luciérnagas (+ el planeta isla).
+- **Relieve mezclado:** llanuras, colinas, cordilleras, mesetas, cañones con río y cráteres.
+- **Formas:** esfera, diamante, dado y nube.
+- **7 líquidos:** agua, leche, espeso (chocolate, miel, malteada…), slime, lodo, lava y mercurio; cada bioma tiene el suyo (leche de fresa, jugo de sandía, queso derretido, agua de oasis…).
+- **Especies:** de 1 a 10 por planeta (forma, tamaño, colores). Se descubren y salen en el **Libro de planetas** (fichas). Logro «Naturalista».
+- **Banderas** en planetas para volver; los de la sala las ven.
+- **Mapa del espacio** (en el mapa, «🌌 Planetas»): los planetas que exploraste, la isla, la estación y el cinturón; tocar uno = viajar.
+
+### Eventos (con el reloj, iguales para todos)
+| Evento | Qué pasa | Límite |
+|---|---|---|
+| Volcán | Lanza **piedras de volcán** (se venden en 25) | 15 al día |
+| Aurora | Quédate quieto 5 s debajo: 30 monedas | 3 al día (no dentro de cuevas) |
+| Géiseres | Te lanzan por el aire | — |
+| Lluvia de meteoritos | Cada hora; deja **fragmentos de meteorito** (35) | 15 al día |
+| Planeta dorado | Uno al día (cambia a tu medianoche): aterriza y ganas 200 | 1 al día |
+Desde el espacio se ven brillos alrededor de los planetas con evento.
+
+### Cuevas en los planetas
+- **Huecos** en el suelo (chico en embudo, mediano con rampa en espiral, enorme con escalones; siempre se bajan caminando) y **entradas en las laderas**. Botón «Salir de la cueva» te deja en la orilla.
+- **Cofre**: 20–60 monedas siempre; 1 de cada 4 trae una estrella fugaz; 1 de cada 8 una **geoda** (100); 1 de cada 20 el **Gorro de hongo brillante**. **5 cofres al día en total.**
+
+### Estación espacial (~1 km) y el Michi galáctico
+- Se entra volando a su **hangar** (luces azules) o con «🛰️ Entrar al hangar». Adentro: 4 plataformas, el cuarto con ventanas a la isla, móvil de planetitas y el **Michi galáctico** (gatito verde marciano que dice «miau»; antes era «Cometín»).
+- **Tienda del Michi:** Mascotas (Estrellita 40 ⭐, Perrito galáctico 50 ⭐) · Cosas (jetpack 60 ⭐) · Trajes (15 ⭐ cada uno) · Cohetes (20 ⭐ cada uno) · **Vender** (polvo de estrella, cristal lunar, piedras de volcán, meteoritos, geodas).
+- El **Perrito galáctico** corre por la estación y se puede acariciar.
+
+### Lluvia de estrellas
+- Cada **30 minutos** (en :00 y :30), dura **10 minutos** (chip con cuánto falta).
+- En el espacio cruzan hasta 6 estrellas cerca de tu cohete: tócalas. En la isla **caen 3** (a los 2, 5 y 8 minutos) en un lugar igual para todos, con aviso «👀 Ver» y ⭐ en el mapa.
+- **15 al día.** Después, las que caen en la isla son **estrellas-juguete**: las cargas con las manos arriba, las lanzas o las sueltas; desaparecen al acabar la lluvia.
+- Las estrellas son cosas del inventario (no se venden) y se canjean con el Michi. Logro «Cazaestrellas».
+
+### Cinturón de asteroides (alrededor de la isla)
+- **7 asteroides** grandes donde aterrizas; cada uno con vetas brillantes (en 1–2 campos). Se pican con el pico de la mina: **polvo de estrella** (8) y **cristal lunar** (30). Las vetas cambian cada día.
+
+Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `STY`, `SHAPES_NEW`, `LIQ_K`, `REL_BIAS`, `QT`, `ATM`, `knownBites`, `flags`, `SPM`, `EV`, `evGoldP`, `PCV`, `PCV_HATS`, `STN`, `HG`, `SHW` (lluvia), `SHT` (estrellas-juguete), `BELT`, `ASTS`, `VN`, `astSave`.
+
+---
+
+## 19. La casita
+
+- **3 vecindarios × 4 terrenos.** En la placa de un terreno libre cargas tu casita; si alguien ya cargó la suya ahí, buscas otro. Todos ven las casas de la sala.
+- **Casita inicial gratis** (6 × 5 cuadros, puerta, ventanas y techo de dos aguas).
+- **Editor** (vista desde arriba): pisos, muros, puertas, ventanas, techos, remates, escaleras y pisos de arriba. Herramientas: deshacer/rehacer (30 pasos), arrastrar para poner varias, **rellenar** un cuarto cerrado con piso, **pintar** (300 materiales: 100 de muros, 100 de pisos y 100 de techos), mover, esconder el techo, caminar adentro y fantasmas de ayuda (dónde cabe cada pieza).
+- **779 piezas** en 3 pestañas: **Construir** (150; 15 a 75 monedas), **Casa** (296; muebles, cocina y baño, diversión, decoración, cositas para las mesas, adornos para la ventana, cofres) y **Jardín** (333; cercas, suelos, plantas y árboles, luces, patio). Precios de 0 a 100 por pieza.
+- **Casas listas** para comprar (se arman con piezas normales; **sin anuncios**). **3 diseños** guardados por jugador.
+- **Usar tu casa:** sentarte, acostarte, bañarte, leer; prender tele, lámpara y cocina; abrir refri, ventanas y puertas.
+- **Timbre** (al dueño le suena), **candado** (solo tú abres las puertas), **me gusta** (+5 monedas al dueño, 1 por persona al día), **la casa más querida** de cada vecindario en el letrero del cruce, **ocultar casas** (solo tú dejas de verlas), lista de casas en el mapa.
+- Tu **mascota pasea** por tu casa cuando estás adentro. Tu vehículo se puede **estacionar** en tu casita. **Cofres** para guardar cosas (sección 9). **Conchas** de adorno.
+- Tutorial de **Almohadita** (te regala piezas; +200 al terminar).
+- Código: `HS`, `DK_`, `HPRICE`, `HINV0`, `HINV4`, `FURN`, `TUT_CASA`, `housePresence`, `HLIKED`.
+
+---
+
+## 20. Modo libre, Mis creaciones y Crear mapa
+
+### Modo libre (Jugar → Modo libre)
+- Una **planicie solo para ti** (radio ~70 m) donde pones lo que quieras enfrente de tu peluche (fantasmita en el puntero; verde cabe, rojo no). Lo que hagas **se guarda**.
+- **Límites:** solo o en tus mapas, **1,000 piezas y 100 con física**; en una sala con amigos, **500 y 50**.
+- Barra con dibujitos: Objetos, Quitar (bote), Pintar (brocha), Lugar (sol y nube), Borrar todo (escoba). Botones al construir: Poner · Girar · Listo. Mapa «de tu planicie».
+
+| Pestaña | Qué hay |
+|---|---|
+| 🧱 Bloques | **15 formas** (cubo, medio bloque, losa, rampa, columna, arco, escalón, pared delgada, esquina de rampa, techo triangular, cilindro, cúpula, cuarto de bloque, vidrio, bloque que brilla) × **6 materiales** (fieltro, madera, piedra, ladrillo, galleta, dulce) y colores |
+| ⚽ Física | Pelotas (playa, goma, tela, boliche, balón de fútbol, básquet, canica gigante), caja, barril, resorte, rueda, dado, espuma, hielo, globo, cojín, tabla, gelatina, cañones (tú disparas y automático), ventilador, imán, botón, tubo de pelotas, piñata (con palos y dulces que te comes), globo de agua, canasta de básquet, portería, campana, banda transportadora, teletransportadores (en pareja), catapulta, molino, piano de piso (8 notas), caja sorpresa (pollito), máquina de burbujas, máquina de sustancias, saco de boxeo, dominó, fila de 8 dominós, bolo, bolos (10), torre de bloques, bloques |
+| 🎡 Parque | Que se mueven: columpio (péndulo de verdad; empujar e impulsarse), sube y baja, carrusel, puerta, elevador · **Juguetes (10):** trompo, pelota saltarina, resorte que baja escalones, carrito de cuerda, avioncito de papel, papalote, bumerán, globo con helio, cohete de agua, lanzadora de discos · 🛹 Vehículos: carrito y patineta |
+| 🌳 Naturaleza | 💧 Agua: alberca (con escalerita; se nada), charco, tobogán de agua · 🌸 Plantas: árbol, árbol de flores, palmera, arbusto, flores, pasto alto (se mecen con el viento) |
+| 💡 Luces y botones | Farol, foco de color, tira de luces, botón, palanca, placa para pisar, temporizador (1/2/3/5/10 s) · **6 canales de color** conectan botones con puertas, elevadores, luces, cañones y tubos |
+| 🪣 Sustancias | Cubeta: agua, slime, lodo, miel, pintura, espuma y arena · chorro chico/mediano/grande o **bola** |
+| 📦 Mis creaciones | Tus minijuegos, criaturas y objetos |
+| Nieve | Bola de nieve y muñeco de nieve (se derrite si no hay nieve) |
+
+- **Pintar:** 12 colores; un bloque toma el color; las piezas del taller pasan a su siguiente tela.
+- **Lugar:** piso (pasto, arena, nieve, dulce, espacio), hora (como la isla, día, atardecer, noche) y clima (como la isla, soleado, nublado, lluvia, tormenta, nieve, niebla). Espacio = siempre noche y despejado. La lluvia de verdad junta agua.
+- **Sustancias de verdad:** corren, se mezclan (agua + pintura, agua + lodo, slime + pintura, pintura + pintura), hacen capas por peso, **se nada** en ellas (agua y pintura normal; slime, miel y lodo despacio; espuma no), hasta 10 m de alto en toda la planicie, olas y corrientes, cascadas por las orillas, **capa que escurre por las paredes**, la pintura se seca y se agrieta, el lodo se seca y agrieta, la arena se moja y se vuelve lodo, la espuma hace burbujas. Las cosas con física flotan o se hunden según su peso. Tu peluche y las cosas **se manchan** donde las toca la sustancia.
+- **Máquina de sustancias:** 4 salidas (goteo, manguera de 20 m, regadera y fuente), cada una con su sustancia, color y cuánto echa (poquito, normal, mucho, diluvio), todas a la vez; «llenar hasta» se apaga sola a la altura escogida.
+- **Agarrar y lanzar** cosas con física (arriba de la cabeza; mantener = más fuerte). El arco engancha cosas con física y «Jalar».
+- **Construir con amigos:** sala de **hasta 6**; cada sala **empieza vacía**; el mundo lo lleva quien la crea; **cada quien quita solo lo suyo**; al salir te puedes llevar una **copia** («Mundo de X» en Mis creaciones → Mundo completo). Sin salas públicas si un adulto puso «Solo salas privadas».
+- Los objetos especiales funcionan aquí (no al probar un minijuego).
+
+### Mis creaciones (Jugar → Crear mapa)
+| Creación | Límite | Cómo |
+|---|---|---|
+| 🎯 Minijuegos (mapas tipo «obby») | 10 mapas | Inicio, Meta, lava, estrellas, plataformas, bloques y física; editor desde arriba; probar y récord |
+| 🏝️ Mundo completo | (es un mapa) | Puedes meter hasta **5 minijuegos tuyos** adentro (300 piezas cada uno; se juegan con su placa ▶ JUGAR y su récord), criaturas que caminan solas y objetos para recoger |
+| 🐾 Criaturas | 12 (y 12 puestas por mundo) | 10 pestañas: cuerpo (4), ojos (5), orejas (5), cabeza (6), patas (0/2/4/6), cola (5), alas (4), colores, tamaño (chiquita a gigante) y cómo se porta (pasea, te sigue, huye, brinca, vuela, quieta) + velocidad |
+| 🎒 Objetos | 10 | Pieza (10), mango (5), adorno (7), colores, tamaño (3) y qué hace: solo cargar, lanzar (rebota y regresa), empujar o luz. Salen en tu inventario y se llevan en la mano |
+
+Código: `FREE`, `FREE_SOLO`, `FREE_NET`, `FREE_SHAPES`, `FREE_MATS`, `FREE_PHYS`, `FNET`, `fnPresence`, `SU`, `SU_T`, `FU`, `WV`, `ST` (manchas), `MED` (editor de mapas), `MGI_MAX`, `CR_OPTS`, `CR_MAX`, `OB_OPTS`, `OB_MAX`, `MAPS_MAX`.
+
+---
+
+## 21. Jugar con amigos (salas)
+
+- **«Jugar en línea» viene apagado.** Un adulto lo prende resolviendo una operación (suma o resta de 4 cifras, o multiplicación o división de 3). La primera vez sale un aviso de seguridad (usa un apodo, no des datos, sal y avisa a un adulto si algo te hace sentir mal).
+- **Salas con código de 6 letras o números.** Públicas (aparecen en «Salas activas») o privadas. Todos deben tener la **misma versión**; si no, sale un aviso una vez («X tiene la versión N…»; arreglado en v293).
+- Lo que ven los demás: tu peluche, ropa, perfil, mascota, gestos, pinturas, objetos especiales, vehículos, tabla, moto, cohete, casita, banderas en planetas, manchas, lo que traes en la mano y las cosas que tiras al piso.
+- **Filas de minijuegos** con desconocidos (si el adulto lo permite), fútbol y béisbol con amigos, Construir con amigos (Modo libre).
+- En la **web** las salas usan PeerJS (con TURN); en **claude.ai**, las salas de claude.ai (hay que abrir el juego desde la invitación). Probar las dos cuando se cambie algo del multijugador.
+- Lo que manda cada jugador (la «presencia») no puede pasar de 4 KB; si se pasa, se recorta lo menos importante.
+- Código: `mp`, `joinRoom`, `leaveRoom`, `sendPresence`, `presFit`, `PRES_MAX`, `PRES_TRIM`, `updateRemotes`, `net_peer.js`, `lobbyAnnounce`.
+
+---
+
+## 22. Logros, misiones del día, novedades y guía de bienvenida
+
+### Logros (26; botón 🏆 en el menú principal)
+Cada uno con 3 medallas: **bronce 50, plata 150, oro 400 monedas**.
+
+| Logro | Bronce / Plata / Oro |
+|---|---|
+| Pescador (peces) | 10 / 50 / 200 |
+| Acuario (tipos de peces) | 10 / 40 / 100 |
+| Minero (minerales) | 10 / 60 / 250 |
+| Pico de oro (mejorar el pico) | 1 / 2 / 4 |
+| Hortelano (cosechas) | 5 / 30 / 100 |
+| Saltarín (rebotes en el trampolín) | 20 / 150 / 600 |
+| Rey de la feria (juegos de la feria) | 5 / 25 / 100 |
+| Campeón (ganar minijuegos grandes) | 1 / 5 / 20 |
+| Islas en el cielo (islas flotantes distintas) | 2 / 4 / 6 |
+| Viajero (islas grandes) | 1 / 2 / 3 |
+| Astronauta (viajes en cohete) | 1 / 5 / 20 |
+| Explorador del espacio (planetas) | 1 / 5 / 15 |
+| Naturalista (especies) | 5 / 25 / 100 |
+| Amigo de las mascotas (tener mascotas) | 1 / 5 / 12 |
+| A la moda (prendas) | 5 / 30 / 100 |
+| Inventor (creaciones) | 1 / 5 / 15 |
+| Constructor (piezas en el Modo libre) | 10 / 100 / 500 |
+| Ahorrador (monedas jugando, sin premios) | 500 / 5,000 / 25,000 |
+| Caminante (metros a pie) | 1,000 / 10,000 / 50,000 |
+| Conductor (metros en vehículos) | 2,000 / 20,000 / 100,000 |
+| Globero (subir a un globo) | 1 / 10 / 30 |
+| Amigo de Cuco (pasear sobre Cuco) | 1 / 5 / 20 |
+| Arquero (llegar a una isla flotante con el arco) | 3 / 20 / 80 |
+| Constante (días distintos) | 3 / 15 / 50 |
+| Cazaestrellas (estrellas fugaces) | 10 / 50 / 150 |
+| Cumplidor (misiones del día) | 1 / 10 / 50 |
+
+### Misiones del día
+**3 al día, las mismas para todos** (salen de la fecha; cambian a medianoche). Se ven en la pausa y se reclaman en el cartel dentro del castillo.
+
+| Misión | Cuánto pide | Premio |
+|---|---|---|
+| Pescar | 3–5 peces | 50–80 |
+| Sacar minerales | 4–8 | 50–80 |
+| Cosechar | 2–4 | 50–80 |
+| Juegos de la feria | 2–4 | 50–80 |
+| Rebotar en el trampolín | 15–30 | 40–60 |
+| Caminar | 500–1,000 m | 40–60 |
+| Recorrer en vehículo | 1,000–2,000 m | 50–80 |
+| Subir a un globo | 1–2 | 50–80 |
+| Ganar monedas | 150–300 | 50–90 |
+| Llegar a una isla flotante con el arco | 1–3 | 50–80 (solo si tienes el arco) |
+| Pasear sobre Cuco | 1 | 60 |
+| Viajar al espacio | 1 | 70 |
+
+### Novedades
+- «¿Qué hay de nuevo?» sale **una vez** al abrir una versión nueva (`NEWS[GAME_VERSION]`, clave `mundoPelucheNovedades`). Solo muestra la entrada de la versión actual: si se saltan versiones, todo va en la de la que se publica. Textos cortos, en español e inglés (I18N). **Roger aprueba el texto antes de publicar.**
+
+### Guía de bienvenida
+- Para jugadores nuevos: guía con **manitas** que señalan (caminar, mapa, minijuego, Personalizar y misiones) y **100 monedas** de regalo. Línea guía a la placa de un minijuego.
+
+Código: `LOGROS`, `LG`, `lgAdd`, `QPOOL`, `qToday`, `QB`, `NEWS`, `GUIA`, `TUT`, `MGG`.
+
+---
+
+## 23. Para papás, privacidad, anuncios y la app de Android
+
+### Opciones → Para papás (todo cambio pide la operación de adulto)
+| Opción | Qué hace |
+|---|---|
+| Jugar en línea | Apagado de fábrica |
+| Solo salas privadas | Esconde salas públicas y filas con desconocidos |
+| Ocultar apodos de otros | Los demás se ven como «Peluche 1», «Peluche 2»… |
+| Tiempo jugado | Hoy y últimos 7 días |
+| Recordatorio de descanso | Apagado, 30, 45 o 60 min (espera a que termines lo que haces) |
+| Límite de juego por día | Sin límite, 30 min, 1 h, 1 h 30, 2 h (aviso 5 min antes; te deja terminar un minijuego o de manejar hasta 10 min; un adulto puede dar +15, +30 o sin límite hoy) |
+| Anuncios con premio | Prender o apagar los botones ▶ |
+| Privacidad y anuncios | Explicación sencilla, opciones de privacidad de Google (Europa) y la política |
+| Enviar comentarios | Abre el correo a MundoPelucheTJ@gmail.com con la versión |
+| Califica Mundo Peluche | Lleva a Play Store (**sin premio**: Google lo prohíbe) |
+
+### Privacidad
+- No pide cuenta, nombre real, correo ni fotos. El progreso se guarda en el dispositivo.
+- La app está marcada para niños y no usa el identificador de publicidad (`tagForUnderAgeOfConsent`, `childDirected`).
+- Política en `privacidad.html` (español e inglés). Si cambian los anuncios o los datos, se actualiza con la fecha del día que se publica.
+
+### App de Android
+- Capacitor; se arma en GitHub Actions al cambiar `fuente/`, `app/` o la versión web. Release `app-vN` con .aab (firma 935B…A5B6) y .apk (firma B4EC…47D2). La versión de la app = `GAME_VERSION` (número entero, sin 1.0.0).
+- En la app no salen «Actualizar el juego», «Instala el juego», copiar ubicación ni coordenadas. El botón Atrás pregunta antes de salir.
+- Solo horizontal. Icono navideño desde v277.
+- Anuncios de AdMob en modo prueba (`pruebas:true`) hasta que Roger decida; antes de prenderlos, crear el mensaje de Europa (GDPR) en AdMob.
+- **En Play:** prueba cerrada con 12 verificadores; la última versión subida es la **292**; se espera el acceso a producción.
+
+Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `app/config.json`, `app/preparar-android.js`.
+
+---
+
+## 24. Guardado y código de progreso
+
+- Todo se guarda en el dispositivo (`localStorage`, claves `mundoPeluche…`). Copia de seguridad automática en el mismo dispositivo.
+- **Mi progreso:** «🔑 Tu código» (empieza con `MP1-`, comprimido) para pasarlo a otro teléfono; «📥 Cargar un código» **se une** con lo que ya tienes. En claude.ai también hay **nube** (un documento privado por persona).
+- Lo que viaja en el código (`SAVE_KEYS`, 30): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres.
+- **Error conocido (revisión del 5 dic, sin arreglar):** al **unir** (`mergeSaves`), en un teléfono nuevo se pierden Fut, Beis, Surf y Tutorial, y de la ropa se pierden el perfil (marco, letra, franja, foto, stickers comprados y pegados) y el cohete de colores. Las **motos** no están en `SAVE_KEYS`. Tampoco van los récords de Tú solo, el récord de ¡Al número! ni la colección de conchas. Detalle en el archivo de la revisión que tiene Roger.
+- Lo que es de cada dispositivo a propósito: opciones para papás, tiempo jugado, idioma, avisos ya vistos, cofres y límites del día.
+
+Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `decodeSave`, `cloudSave`, `reloadWith`.
+
+---
+
+## 25. Cuidados al cambiar el código (lo que más errores ha causado)
+
+1. **Un `//` a media línea se come el resto del código** de esa línea. Pasó en v215b, v220, v229, v232, v256 (el destello al viajar), v279 y v292. Usar `/* */` o poner el comentario al final de la línea; después de cada cambio, buscar líneas con `//` seguido de código y correr `node --check` sobre el `<script>` más grande.
+2. **Nombres que se pisan en la presencia** (lo que se manda a los amigos). Cada parte junta sus claves en un solo objeto; si dos usan la misma, gana la última y la otra se pierde sin avisar. Pasó con `gv` (versión vs. regalos, arreglado en v293) y siguen `fl` (barrida del fútbol vs. banderas del espacio), `hp` (pose en la casita vs. hangar) y `pb` (globo de pintura vs. Pogo). **Antes de usar una clave nueva, revisar esta lista:**
+
+| Quién | Claves |
+|---|---|
+| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo mn pq ps pf fl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu cu sh dk pz tz pt sn sx bl bs ai |
+| `obPresence` (objetos creados) | oa ob ol |
+| `fnPresence` (Modo libre en sala) | fa fb fd fe fg fh fk fm fo fq fs fw fy fz pi |
+| `mgPresence` (feria) | mg hk |
+| `arenaPresence` (minijuegos grandes) | az ag rt pb dw |
+| `housePresence` (casita) | hb hg hq hp hl hh hx hlk hlc hs |
+| `spacePresence` (espacio) | sp bt rk fl pv rs hp |
+| `vehPresence` (vehículos) | vh vs vp |
+| `wiPresence` (Isla Invierno) | wsn sb sbh |
+| `numPresence` (¡Al número!) | nbh nbt |
+| `drPresence` (cosas en el piso) | dr pk dg |
+| `seaPresence` (mar) | js tq tqc tqg |
+| `fbPresence` (fútbol) | fbm fbp ffb |
+| `bbnPresence` (béisbol) | bbm bbp bbf |
+| `minePresence` (mina) | mi |
+| Capa de red | rm |
+
+   También pasa al leer: dos lectores que escriben el mismo dato del amigo (`r.hp` lo escriben `houseParse` y `parseSpace`).
+3. **Lo nuevo que se guarda debe ir en el código de progreso:** agregarlo a `SAVE_KEYS` **y** a `mergeSaves` (si no, se pierde al cambiar de teléfono).
+4. La presencia solo manda lo que cambió: lo que deja de aplicar hay que mandarlo en `null`.
+5. Materiales de fieltro comparten programa (`feltPQ`): uno con shader extra necesita su propia llave.
+6. Todo lo que se mueve fuera del reparto por cuadros puede quedar a medias (v278: bolas de nieve flotando).
+7. En claude.ai algo puede funcionar y en la web no (PeerJS): probar las dos.
+8. Al probar el archivo crudo, anteponer `<style>[hidden]{display:none!important}</style>`.
+9. **Todo se dibuja con código** (fieltro, texturas en lienzo, sonidos sintetizados; sin archivos externos más que three.js) y **sin emojis**: los botones usan dibujitos (`EMI_SVG`, `EMI_EMO`, `PACT_KW`); un emoji nuevo necesita su dibujito. Todo lo que se ve choca solo (choques automáticos `AC`), salvo lo marcado con `noCol`.
+10. **Rendimiento ante todo** (el Huawei Y6s es lento): juntar piezas quietas (`BATCH`, `mergeStatic`), copias para lo repetido (`instanced`, `ICULL`, `ICV`, `ICS`), esconder lo lejano (`LEJOS`, `AREA`), repartir lo pesado en varios cuadros con presupuesto de tiempo, `userData.noBatch` en lo que se mueve. Medir dibujos, triángulos y los peores cuadros antes y después.
+11. Pruebas: una por una, nunca en paralelo. En una máquina de 8 GB, las de 2 jugadores necesitan memoria de reserva (swap). 5 pruebas usaban la carpeta de un chat viejo (ver pendientes).
+
+---
+
+## 26. Pendientes conocidos (al 5 dic 2026)
+
+- **Errores de la revisión del 5 dic** (sin arreglar): código de progreso incompleto, barrida del fútbol que no ven los amigos, pose en la casita que no ven los amigos, gorros de hongo normales que brillan, destello al viajar, `pb` compartido, «Palanca» en inglés dice «Lever», 3 textos sin traducir en «Guardar progreso», código que ya no se usa (`dustPuff`, actualizador viejo, `lapCheck`), 5 pruebas con la carpeta de un chat viejo. Detalle en el archivo de la revisión que tiene Roger (`Errores_revision_5dic.md`).
+- **Ideas guardadas (no hacer sin el «listo» de Roger):** extras de las cuevas (lucecita, murciélagos, cristales musicales, eco, cuevas en el Libro), los 6 personajes de Roger (Sukia, Yukina, Midnight, Roger, Maori, Marie), códigos secretos para cosméticos, colaboraciones con creadores (después de producción), Google Play Juegos (guardado en la nube), crayones de verdad, botón de salto (área más grande).
+- **Decisiones que no se vuelven a proponer:** premios por calificar, cambiar el día/noche, versiones tipo 1.0.0, controles de computadora nuevos.

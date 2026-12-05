@@ -53,6 +53,9 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Máquina de pruebas de este chat (8 GB, sin swap): las pruebas de 2 jugadores con mp_base (test_pier_mp, test_book_mp) se caen por memoria («Target crashed», también con la 292). En calidad Mínima test_pier_mp pasó 5/5 en 1 de 3 intentos.
 - Antes de publicar: NEWS['293'] y notas de Play (en Play está la 292).
 
+## Guía del juego (5 dic 2026)
+- `herramientas/GUIA_DEL_JUEGO.md`: todo lo que tiene el juego (cuántas cosas hay, precios, cómo funcionan, límites, nombres en el código y la lista de claves de la presencia). Consultarla antes de cambiar algo y actualizar la sección que cambie en cada versión.
+
 ## Esperando a Roger
 - Acceso a producción en Play: el 4 dic iba en el día 13 de 14 con 12 verificadores. Cuando se prenda el botón, Roger manda captura de las preguntas; las respuestas ya están en un documento suyo (no en el repo).
 - La app sigue con anuncios de prueba (`pruebas:true`): prender los reales lo decide Roger después.
