@@ -81,9 +81,9 @@ async def m():
     ok(r['falta']['kind']=='free' and r['falta']['team']==1 and r['penal']['kind']=='pen' and abs(abs(r['penal']['bx'])-35.6)<.2, 'barrida al rival: tiro libre; si es en tu área, penal desde el punto penal %s'%r)
     r=json.loads(await ev("""(()=>{ window.__mon=0; const oA=addCoins; addCoins=n=>{ __mon+=n; }; window.__oA=oA; __run(3); FB.goalT=0; FB.M.t=600; const d0=FB.M.dir.slice(); __run(.2); fbHudTick(); const a={ph:FB.M.ph, reloj:STAD_FX.clock}; __run(21); a.mitad2=FB.M.half; a.lado=FB.M.dir[0]===-d0[0]; __run(2); FB.goalT=0; FB.M.t=600; __run(.2); a.fin=FB.M.ph; return JSON.stringify(a); })()"""))
     await pg.wait_for_timeout(3200)
-    r2=json.loads(await ev("""(()=>{ __run(8); const a={sigue:!!FB.M, monedas:__mon, ents:FB.ents.length}; addCoins=__oA; return JSON.stringify(a); })()"""))
-    ok(r['ph']=='half' and r['reloj']=='10:00' and r['mitad2']==2 and r['lado'] and r['fin']=='end' and not r2['sigue'] and r2['monedas']>=10 and r2['ents']==1, 'a los 10 min medio tiempo, luego cambian de lado; al final, resultado, monedas y se vuelve a la práctica %s %s'%(r,r2))
-    r=json.loads(await ev("""(()=>{ const [x,z]=FB.plate; player.pos.set(x,STAD.h+.08,z); __run(.3); const a=fbActions(); const lab=a&&a[0].label; a[0].run(); const ov=!ui('fbOv').hidden;
+    r2=json.loads(await ev("""(()=>{ __run(8); const ov=document.getElementById('onlineOv'); const a={sigue:!!FB.M, monedas:__mon, ents:FB.ents.length, ventana:!!(ov && !ov.hidden && ov.querySelector('.fb-res-x') && ov.querySelector('.res-ad'))}; addCoins=__oA; return JSON.stringify(a); })()"""))
+    ok(r['ph']=='half' and r['reloj']=='10:00' and r['mitad2']==2 and r['lado'] and r['fin']=='end' and not r2['sigue'] and r2['monedas']>=10 and r2['ents']==1 and r2['ventana'], 'a los 10 min medio tiempo, luego cambian de lado; al final, resultado, monedas (con su ventana, ✕ y «¿El doble?») y se vuelve a la práctica %s %s'%(r,r2))
+    r=json.loads(await ev("""(()=>{ onlineClose(); const [x,z]=FB.plate; player.pos.set(x,STAD.h+.08,z); __run(.3); const a=fbActions(); const lab=a&&a[0].label; a[0].run(); const ov=!ui('fbOv').hidden;
       FB.pick={t:1,d:0}; ui('fbGo').onclick(); __run(.3); const r={lab, ov, cierra:ui('fbOv').hidden, partido:!!FB.M, equipo:FB.me&&FB.me.team, facil:FB.diff===0};
       const t0=FB.M.t; state='pause'; for(let i=0;i<5;i++) frame(); r.pausa=FB.M.t===t0; state='play';
       player.pos.set(x,STAD.h+.08,z); FB.M.ph='play'; FB.M.sp=null; __run(.2); const b=fbActions(); r.salir=b&&b[0].label; b[0].run(); r.salio=!FB.M;

@@ -41,7 +41,7 @@ async def m():
     r=await ev(TARJETA)
     ok(r['vis'] and r['adult'], '🔒 «Privacidad y anuncios» está en Para papás y primero pide la operación de adulto')
     t=r['txt']
-    ok('nunca personalizados' in t and 'Máximo 10' in t and 'identificador de publicidad' in t and 'Anuncios con premio' in t, '📄 explica con palabras simples: solo con ▶, máximo 10, nunca personalizados, sin identificador, y cómo apagarlos')
+    ok('nunca personalizados' in t and 'Máximo 30' in t and 'identificador de publicidad' in t and 'Anuncios con premio' in t, '📄 explica con palabras simples: solo con ▶, máximo 30, nunca personalizados, sin identificador, y cómo apagarlos')
     ok('(web)' in t and not r['btn'], '🌐 en la web dice que no hay anuncios de verdad y no sale el botón de opciones de Google')
     r=await ev("(()=>{ document.querySelector('#onlineOv .pv-go').click(); return [window.__pvLast, document.getElementById('onlineOv').hidden]; })()")
     ok(r[0]=='https://rogergc222004.github.io/Mundo-Peluche/privacidad.html' and r[1], '🔗 «Leer la política» abre la página de privacidad del juego')

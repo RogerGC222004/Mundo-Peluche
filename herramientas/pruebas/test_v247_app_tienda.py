@@ -30,7 +30,7 @@ ESTADO=r"""(async()=>{ const T=()=>new Promise(r=>setTimeout(r,60)); const o={};
   const oc=ui('optCoords').closest('.opt'); o.coordsRow=!oc.hidden; o.coordsOn=!!settings.coords;
   o.adsOk=ADS.ok();
   openShop(); shopCat='gorras'; renderShop(); await T(); const it=SHOP.find(x=>x.cat==='gorras' && x.price>coins+5) || SHOP.find(x=>x.price>0); try{ shopAdRender('r:'+it.id, it.price); }catch(e){} o.shopAd=!ui('shopAdBtn').hidden; o.shopShort=shopShort(it.price,'r:'+it.id); ui('shop').hidden=true;
-  ui('adOffer').hidden=true; adOffer(20); o.offer=!ui('adOffer').hidden; ui('adOffer').hidden=true;
+  TOAST_AD.slice().forEach(adToastDrop); adOffer(20); o.offer=!!document.querySelector('.toast-ad'); TOAST_AD.slice().forEach(adToastDrop);
   return o; })()"""
 async def m():
   async with async_playwright() as p:

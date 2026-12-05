@@ -24,7 +24,7 @@ async def m():
     await pg.wait_for_function("(()=>{const l=document.getElementById('loader'); return !l || l.hidden || getComputedStyle(l).display==='none';})()", polling=250, timeout=180000)
     await ev("""(()=>{ startGame(); window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); updateSky(.05); scene.updateMatrixWorld(); } }; __run(1); return 1; })()""")
     # 1. terminas un minijuego desde el menú y en seguida empiezas otro: ya no te saca a la lista
-    await ev("(()=>{ mgqLocal(7,0,1); __run(30,()=>AR.G[7].ph===3); __run(2); AR.G[7].ms=0; __run(3); ui('arRes').click(); ui('toMenuBtn').click(); __run(.3); mgqLocal(9,0,1); __run(2); return 1; })()")
+    await ev("(()=>{ mgqLocal(7,0,1); __run(30,()=>AR.G[7].ph===3); __run(2); AR.G[7].ms=0; __run(3); ui('arResX').click(); ui('toMenuBtn').click(); __run(.3); mgqLocal(9,0,1); __run(2); return 1; })()")
     await pg.wait_for_timeout(7000)
     r=await ev("(()=>{ __run(.5); return [AR.me.a, state]; })()")
     ok(r==[9,'play'], '1 si empiezas otro minijuego justo al terminar uno, ya no te regresa al menú %s'%r)

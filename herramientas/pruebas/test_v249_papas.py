@@ -109,7 +109,7 @@ async def m():
     r=await ev(r"""(async()=>{ const o={}; o.antes=ADS.ok(); ui('papAds').click(); await __W(); __ADULT(true); await __W(); o.ok=ADS.ok(); o.sw=ui('papAds').getAttribute('aria-checked');
       openShop(); shopCat='gorras'; renderShop(); await __W(); const it=SHOP.find(x=>x.cat==='gorras' && x.price>coins+5) || SHOP.find(x=>x.price>0); try{ shopAdRender('r:'+it.id, it.price); }catch(e){}
       o.shopAd=!ui('shopAdBtn').hidden; o.short=shopShort(it.price,'r:'+it.id); ui('shop').hidden=true;
-      ui('adOffer').hidden=true; adOffer(20); o.offer=!ui('adOffer').hidden; ui('adOffer').hidden=true;
+      TOAST_AD.slice().forEach(adToastDrop); adOffer(20); o.offer=!!document.querySelector('.toast-ad'); TOAST_AD.slice().forEach(adToastDrop);
       o.guardado=JSON.parse(localStorage.getItem('mundoPeluchePapas')).ads; return o; })()""")
     ok(r['antes'] and not r['ok'] and r['sw']=='false' and r['guardado']==False, '📺 un adulto puede apagar los anuncios con premio (queda guardado)')
     ok(not r['shopAd'] and not r['offer'] and 'anuncio' not in r['short'], '🚫 con los anuncios apagados no hay ningún botón ▶ (tienda, «¿el doble?», avisos)')
