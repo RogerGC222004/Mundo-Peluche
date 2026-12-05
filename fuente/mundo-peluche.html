@@ -33762,6 +33762,7 @@ function planetAt(i,j,k){ const key=i+','+j+','+k; if(planets.has(key)) return p
   // v290: su tamaño de verdad (de ancho): diminutos 3–8 km, pequeños y medianos 10–40 km, grandes 40–80 km y colosales 80–150 km
   const big = rad<45 ? 1500+(rad-22)/23*2500 : rad<130 ? 5000+(rad-45)/85*15000 : rad<260 ? 20000+(rad-130)/130*20000 : 40000+(rad-260)/220*35000;
   let name=''; const ns=2+((R()*2)|0); for(let s=0;s<ns;s++) name+=SYL[(R()*SYL.length)|0]; name=name[0].toUpperCase()+name.slice(1); if(R()<.2) name+=' '+['II','III','Mayor','Menor','Azul'][(R()*5)|0];
+  { const h=hash3(i,j,k), G=[[i,j,k],[-i,-j,k],[-i,j,-k],[i,-j,-k]].filter(([a,b,c2],n)=>!n || hash3(a,b,c2)===h).map(q=>q.join(',')); if(G.length>1){ G.sort(); const n=G.indexOf(key); if(n>0) name+=' '+'BCD'[n-1]; } }   // v292: los «gemelos» (misma semilla) con nombre distinto
   const P=mkPlanet({key, c, R:Math.round(big), R0:rad, type, shape, name, seed:hash3(i,j,k)+1}); planets.set(key,P); return P; }
 // alrededor de un punto: los planetas de las celdas cercanas (más la isla y la luna)
 function nearbyPlanets(p,rc=2){ const out=[HOME,MOON,...ASTS], ci=Math.floor(p.x/SPACE_CELL), cj=Math.floor(p.y/SPACE_CELL), ck=Math.floor(p.z/SPACE_CELL);
@@ -36214,12 +36215,14 @@ function pcvOut(c){ const S=PCV.S; PCV.in=null; if(PCV.ig) PCV.ig.visible=false;
 // caminando adentro: el piso de la cueva, sin salirte por las paredes, y la cámara siempre adentro
 function pcvGround(d){ const c=PCV.in, l=PCV.ig.worldToLocal(_pcvA.copy(SP.pos)); return (c.fh(l.x,l.z)+c.rO)/Math.max(.5,d.dot(c.m)); }
 function pcvKeepIn(p){ const c=PCV.in, g=PCV.ig; if(!c || !g) return; const l=g.worldToLocal(_pcvA.copy(p)), r=Math.hypot(l.x,l.z), lim=c.rw(Math.atan2(l.z,l.x))*.9-.9;
-  if(r>lim){ l.x*=lim/r; l.z*=lim/r; p.copy(g.localToWorld(l)); } }
+  if(r>lim){ l.x*=lim/r; l.z*=lim/r; }
+  const dx=l.x-c.ch[0], dz=l.z-c.ch[1], dc=Math.hypot(dx,dz); if(dc<1.05){ const k=dc>1e-4?1.05/dc:0; l.x=c.ch[0]+(k?dx*k:1.05); l.z=c.ch[1]+dz*k; }   // (v292: el cofre es sólido)
+  p.copy(g.localToWorld(l)); }
 function pcvCam(cw){ const c=PCV.in, g=PCV.ig; if(!c || !g) return; const l=g.worldToLocal(_pcvB.copy(cw)), r=Math.hypot(l.x,l.z), lim=c.rw(Math.atan2(l.z,l.x))*.86-.6;
   if(r>lim){ l.x*=lim/r; l.z*=lim/r; } l.y=THREE.MathUtils.clamp(l.y,c.fh(l.x,l.z)+.5,Math.max(1.4,c.dome(l.x,l.z)*.9-.6)); cw.copy(g.localToWorld(l)); }
 // afuera: si llegas a la boca, entras (también hay botón)
 function pcvNearMouth(){ if(PCV.in || PCV.tr || !PCV.S || !PCV.hint) return null; const c=PCV.hint.c; return c && !c.off && SP.pos.distanceTo(_pcvA.copy(c.l).add(PCV.S.c))<c.mr+2.6 ? c : null; }
-function pcvAuto(){ if(PCV.cool>0 || PCV.tr || !PCV.hint || SP.hv>1.5 || SP.seat || SP.anim) return; const c=PCV.hint.c; if(!c || c.off) return;
+function pcvAuto(){ if(PCV.cool>0 || PCV.tr || !PCV.hint || SP.hv>1.5 || SP.seat || SP.anim || SP.vel.length()<.6) return; const c=PCV.hint.c; if(!c || c.off) return;   // (v292: solo si llegas caminando; parado encima, el botón)
   if(SP.pos.distanceTo(_pcvA.copy(c.l).add(PCV.S.c))<(c.ty===3?1.5:c.mr*.75)) pcvEnter(c); }
 function pcvChestNear(){ const c=PCV.in; if(!c || !c.chest) return false; return SP.pos.distanceTo(c.chest.getWorldPosition(_pcvB))<2.6; }
 // el cofre: siempre monedas; a veces una estrella fugaz, una geoda o (muy de vez en cuando) el gorro de hongo brillante
@@ -45918,7 +45921,7 @@ function pxRender(S,cam){ pxInit(); const F0=PX_FILTERS[+settings.pxFilter|0]||P
     // revuelve al girar), (3) lo que sobra se recorre al final con suavidad. Lo que mira la cámara (a la distancia del peluche; en 1ª persona,
     // a 12 m) se queda quieto: así los cuadritos ya no tiemblan al caminar ni al voltear (ni con el movimiento de la cabeza).
     const fw=_vsR.set(0,0,-1).applyQuaternion(cam.quaternion), uv0=_vsS.set(0,1,0).applyQuaternion(cam.quaternion);
-    const foc=camMode==='first' && S===scene ? 12 : Math.max(1, cam.position.distanceTo(_vsQ.copy(player.pos).setY(player.pos.y+1)));
+    const sp=typeof SP!=='undefined' && SP.on && S!==scene, foc=camMode==='first' ? 12 : sp ? Math.min(400,Math.max(1, cam.position.distanceTo(SP.mode==='walk'?SP.pos:myRocket.g.position))) : Math.max(1, cam.position.distanceTo(_vsQ.copy(player.pos).setY(player.pos.y+1)));   // (v292: en el espacio, a la distancia de tu avatar o tu cohete; antes usaba el de la isla y no se veía nada)
     const ref=_vsU.copy(cp).addScaledVector(fw,foc), ap=2*Math.tan(cam.fov*Math.PI/360)/h;
     let yw=Math.atan2(-fw.x,-fw.z), pt=Math.asin(Math.max(-1,Math.min(1,fw.y))); const cpt=Math.max(.25,Math.cos(pt));
     yw=Math.round(yw*cpt/ap)*ap/cpt; pt=Math.round(pt/ap)*ap;
