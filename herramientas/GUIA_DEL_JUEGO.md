@@ -1038,7 +1038,7 @@ Código: `LOGROS`, `LG`, `lgAdd`, `QPOOL`, `qToday`, `QB`, `NEWS`, `GUIA`, `TUT`
 - Capacitor; se arma en GitHub Actions al cambiar `fuente/`, `app/` o la versión web. Release `app-vN` con .aab (firma 935B…A5B6) y .apk (firma B4EC…47D2). La versión de la app = `GAME_VERSION` (número entero, sin 1.0.0).
 - En la app no salen «Actualizar el juego», «Instala el juego», copiar ubicación ni coordenadas. El botón Atrás pregunta antes de salir.
 - Solo horizontal. Icono navideño desde v277.
-- Anuncios de AdMob en modo prueba (`pruebas:true`) hasta que Roger decida; antes de prenderlos, crear el mensaje de Europa (GDPR) en AdMob.
+- Anuncios de AdMob apagados en la app (`pruebas:true`: sin botones ▶) hasta que Roger decida. Mensaje de Europa (GDPR) en AdMob: **publicado** el 6 dic (32 idiomas, inglés predeterminado, «No consentir» en todos los países). Falta vincular la app a Google Play en AdMob (se puede cuando el juego sea público).
 - **En Play:** prueba cerrada con 12 verificadores; la última versión subida es la **292**; se espera el acceso a producción.
 
 Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `app/config.json`, `app/preparar-android.js`.
