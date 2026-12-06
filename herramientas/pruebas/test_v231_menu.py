@@ -25,7 +25,7 @@ async def m():
     await ev("(()=>{ ui('installBtn').hidden=false; return 1; })()")
     a=await ev(BOX%json.dumps(['playBtn','shopBtn','saveBtn','optionsBtn','controlsBtn']))
     await ev("(()=>{ ui('playBtn').click(); return 1; })()"); await pg.wait_for_timeout(400)
-    c=await ev(BOX%json.dumps(['soloBtn','mpBtn','mgBtn','freeBtn','mapBtn','modesBack'])); await pg.screenshot(path='/tmp/claude-0/-home-claude/71ba1456-fe89-5ecb-af02-76c832933a55/scratchpad/perf/f231_menu_modos.png')
+    c=await ev(BOX%json.dumps(['soloBtn','mpBtn','mgBtn','freeBtn','mapBtn','modesBack'])); await pg.screenshot(path='/tmp/f231_menu_modos.png')
     await ev("(()=>{ ui('modesBack').click(); return 1; })()"); await pg.wait_for_timeout(400); d=await ev(BOX%json.dumps(['playBtn']))
     ok(a[0] and not a[1], 'en el menú principal se ve «¡Instala el juego!» sin taparle nada a los botones %s'%a)
     ok(not c[0], 'al escoger el modo de juego se esconde y deja libre «Volver» %s'%c)

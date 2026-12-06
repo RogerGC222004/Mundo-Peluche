@@ -1,6 +1,6 @@
 # v201: dos jugadores de verdad en una sala: gestos, lengua (con giro de cabeza), globos de pintura y boca 3D del Chibi se ven en el otro.
 import asyncio, re, sys, json, os
-os.chdir('/tmp/claude-0/-home-claude/71ba1456-fe89-5ecb-af02-76c832933a55/scratchpad')
+os.chdir(os.path.dirname(os.path.abspath(__file__)))   # v293: su propia carpeta (antes, la de un chat viejo)
 exec(open('test_book_mp.py').read().split('async def m():')[0])
 page_html=page_html.replace("function wiMapDraw(g){","window.__G=s=>eval(s); function wiMapDraw(g){",1)
 async def m():
