@@ -4,6 +4,7 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## Última versión publicada
+- **v293** (5 dic 2026): arreglos de la revisión del 5 dic (código de progreso completo, claves de presencia fsl/hgp/pgb, aviso de versión con dg, gorro de hongo brillante aparte, destello al llegar, inglés). Web, artifact (versión 1796539211-034a) y app-v293. Lista completa: 160; 159 bien y test_v223_parejo falló una vez al azar (1 material de 857; repetida sale bien, también con la 292).
 - **v292** (4 dic 2026): «¿El doble?» dentro del aviso de monedas (30 s, ✕; `adOffer`/`coinNote`) en 23 formas de ganar monedas y en las ventanas de resultados (feria, minijuegos grandes, «¡A dibujar!», béisbol, misiones y ventana nueva del fútbol `fbResOpen`; `adDoubleBtn`). Tablas de surf y motos con anuncios (`shopAdMini`). Estrellas fugaces: 15 al día (`shDay*`) y estrellas-juguete en la isla (`SHT`, `shToy*`). Lluvias de meteoritos cada hora; 15 fragmentos y 15 piedras de volcán al día; 3 auroras. Arreglos: cuevas (sin entrar al aterrizar, cofre sólido, sin sonidos de afuera, sin aurora adentro), pixel art en el espacio, planetas gemelos (B/C/D), vidrios y letrero en el cuarto del Michi, menú en filas en tabletas, aviso de equipo lento sin tapar el logo, privacidad «Máximo 30 al día» y `privacidad.html` en español e inglés. Lista completa: 157; 156 bien y test_pier_mp falló por tiempo (con 9 s de espera pasa). Prueba nueva: test_v292_doble.py (13).
 - **v291** (4 dic 2026): estación arreglada, Michi galáctico + Perrito galáctico (mascota), relieve variado y formas diamante/dado/nube, líquidos por tipo, 6 biomas nuevos, eventos (volcán, aurora, géiseres, meteoritos, planeta dorado) y cuevas con cofre diario. Lista completa: 156 pruebas; 155 bien y test_v286_zurdo_ampayer falló una vez al azar (sola sale bien 2 de 2).
 - **v282** (30 nov 2026): Fútbol con amigos en línea. Web, artifact y app-v282 (.aab). Lista completa: 125 pruebas, todas bien (103 min en total; las más lentas: test_fair 399 s, test_cuco_mp 157 s, test_v255_idioma 155 s).
@@ -47,7 +48,7 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Fútbol con amigos en línea (FB.N): todo por la presencia. El líder (quien empezó; si se va, el uid más chico) manda fbm (partido: fase, reloj, marcador, reinicio, balón, dueño, lugares hu, 21 de la CPU e, teletransportes tp). Los demás (espejo) mandan fbp: patada k, «lo tengo» c, Cambiar s, falta f, balón b. Cada jugada con seq; Cambiar al mismo tiempo: el primero gana (claimT 1.2 s) y el otro recibe el siguiente libre. fbm/fbp siempre van (null si no hay) porque la presencia se junta con la anterior. Con amigos la pausa no detiene el partido. Prueba test_v282_futbol_red.py (2 teléfonos).
 - Falta: béisbol (−935,−1204), 3/6/9 entradas.
 
-## v293 (borrador, sin publicar; GAME_VERSION sigue '292')
+## v293 (publicada el 5 dic)
 - Aviso de «versión distinta» entre amigos: los regalos del piso (drPresence/drParse) usaban la clave «gv» y pisaban la versión del juego; ahora usan «dg» (r.dg). Ojo: entre alguien con la 292 y alguien con la 293 los regalos del piso no se completan (claves distintas); el aviso de versión les dice que actualicen. Prueba nueva: test_v293_version.py (8; falla con la 292, pasa con el arreglo). test_v262_regalo bien.
 - test_pier_mp espera 9 s (antes 6) para que el corcho del amigo termine de caer.
 - Arreglos de la revisión del 5 dic (en borrador):
@@ -59,7 +60,7 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
   - Pruebas nuevas: test_v293_arreglos.py (9) y test_v293_presencia_mp.py (9, 2 jugadores). Ajustadas: test_v267_pogo (pgb), test_v289_estacion (hgp), test_v291_cuevas (mushglow) y 5 con la carpeta de un chat viejo (test_v201_mp, test_v206_fila, test_v231_menu, test_v246_en_linea, test_v282_futbol_red).
   - Queda para después: código que ya no se usa (dustPuff, actualizador viejo, lapCheck).
 - Máquina con 8 GB: antes de las pruebas de 2 jugadores, prender swap (fallocate 6G).
-- Antes de publicar: NEWS['293'] y notas de Play (en Play está la 292).
+- En Play: Roger sube la 293 (notas en la conversación).
 
 ## Guía del juego (5 dic 2026)
 - `herramientas/GUIA_DEL_JUEGO.md`: todo lo que tiene el juego (cuántas cosas hay, precios, cómo funcionan, límites, nombres en el código y la lista de claves de la presencia). Consultarla antes de cambiar algo y actualizar la sección que cambie en cada versión.

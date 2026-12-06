@@ -2,7 +2,7 @@
 
 **Para qué sirve:** es el mapa de todo lo que tiene el juego: cuántas cosas hay, cuánto valen, cómo funcionan y qué límites tienen. Cualquier chat que trabaje en el juego puede consultarla cuando dude, en vez de adivinar.
 
-**Hecha sobre:** el borrador del 5 de diciembre de 2026 (v293 sin publicar; lo publicado es la v292). Los números se sacaron del juego mismo (sus listas internas, leídas en el navegador) y del código. Lo que viene de notas viejas y no se pudo volver a medir dice «(según notas)».
+**Hecha sobre:** la v293 (publicada el 5 de diciembre de 2026). Los números se sacaron del juego mismo (sus listas internas, leídas en el navegador) y del código. Lo que viene de notas viejas y no se pudo volver a medir dice «(según notas)».
 
 **Cómo se mantiene al día:** en cada versión nueva, actualizar la sección que cambió (y la tabla «El juego en números»). Si algo de aquí contradice al juego, gana el juego: corrige la guía.
 
@@ -1107,6 +1107,6 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 ## 26. Pendientes conocidos (al 5 dic 2026)
 
-- **Errores de la revisión del 5 dic:** arreglados en el borrador de v293 (código de progreso, barrida del fútbol, pose en la casita, gorros de hongo, destello al llegar, globo de pintura y Pogo, inglés, 5 pruebas). Queda solo el código que ya no se usa (`dustPuff`, actualizador viejo, `lapCheck`), que se dejó para después.
+- **Errores de la revisión del 5 dic:** arreglados en la v293 (código de progreso, barrida del fútbol, pose en la casita, gorros de hongo, destello al llegar, globo de pintura y Pogo, inglés, 5 pruebas). Queda solo el código que ya no se usa (`dustPuff`, actualizador viejo, `lapCheck`), que se dejó para después.
 - **Ideas guardadas (no hacer sin el «listo» de Roger):** extras de las cuevas (lucecita, murciélagos, cristales musicales, eco, cuevas en el Libro), los 6 personajes de Roger (Sukia, Yukina, Midnight, Roger, Maori, Marie), códigos secretos para cosméticos, colaboraciones con creadores (después de producción), Google Play Juegos (guardado en la nube), crayones de verdad, botón de salto (área más grande).
 - **Decisiones que no se vuelven a proponer:** premios por calificar, cambiar el día/noche, versiones tipo 1.0.0, controles de computadora nuevos.
