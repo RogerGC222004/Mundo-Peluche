@@ -66,7 +66,7 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - `herramientas/GUIA_DEL_JUEGO.md`: todo lo que tiene el juego (cuántas cosas hay, precios, cómo funcionan, límites, nombres en el código y la lista de claves de la presencia). Consultarla antes de cambiar algo y actualizar la sección que cambie en cada versión.
 
 ## Esperando a Roger
-- Acceso a producción en Play: el 4 dic iba en el día 13 de 14 con 12 verificadores. Cuando se prenda el botón, Roger manda captura de las preguntas; las respuestas ya están en un documento suyo (no en el repo).
+- Acceso a producción en Play: solicitud enviada el 6 dic (Google dice «7 días o menos»; avisa por correo). Al aprobarse: decidir anuncios reales (`pruebas:true` → reales) y subir la versión a Producción.
 - La app sigue con anuncios de prueba (`pruebas:true`): prender los reales lo decide Roger después.
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción. Faltan enlaces de dos creadores.
 - Ideas guardadas para cuevas: lucecita, murciélagos, cristales musicales, eco y cuevas en el Libro.
