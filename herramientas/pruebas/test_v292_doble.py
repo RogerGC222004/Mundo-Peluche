@@ -33,7 +33,7 @@ async def m():
     ok(r['n1']==1 and r['t1'].startswith('¡100 monedas en el cofre') and r['toast1'] and r['x'] and 'doble' in r['btn'] and r['n2']==1 and r['t2'].startswith('⚓') and r['toast2'] and r['t3'].startswith('🌌') and r['tm'],
        '🪙 el aviso del premio trae dentro «¿El doble?» y la ✕ (con el mensaje del premio, salga antes o después)', r)
     # 2. un toque no lo cierra; la ✕ sí; el anuncio da las monedas otra vez y cierra el aviso; los avisos normales siguen igual
-    r=json.loads(await ev("""(()=>{ __clr(); const o={}; let A=adOffer(50,'🧰 ¡Cofre abierto! +50 monedas'); A.el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); A.el.querySelector('.ta-t').click(); o.sigue=A.el.isConnected;
+    r=json.loads(await ev("""(()=>{ __clr(); const o={}; let A=adOffer(50,'🗝 ¡Cofre abierto! +50 monedas'); A.el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); A.el.querySelector('.ta-t').click(); o.sigue=A.el.isConnected;
       A.el.querySelector('.ta-x').click(); o.cierraX=!A.el.isConnected; flashNote('Hola'); o.normal=!ui('toast').hidden && TOAST_MS===10000; return JSON.stringify(o); })()"""))
     r2=json.loads(await ev("""(async()=>{ __clr(); const c0=coins; const A=adOffer(40,'🎯 ¡Misión cumplida! +40 monedas'); A.el.querySelector('.ta-ad').click(); await new Promise(r=>setTimeout(r,60));
       return JSON.stringify({mas:coins-c0, fuera:!A.el.isConnected, msg:ui('toast').textContent}); })()"""))

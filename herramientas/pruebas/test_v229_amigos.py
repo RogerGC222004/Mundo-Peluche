@@ -69,7 +69,7 @@ async def m():
     r=await ev(B,"""(()=>{ const d=FREE.dyn.find(q=>q.id==='trompo'); player.pos.set(d.root.position.x,FREE.Y+.05,d.root.position.z-1); player.facing=0; player.vel.set(0,0,0); __S(1); const A=toyActions(); const lab=A&&A[0].label; A&&A[0].run(); return lab; })()""")
     await sync(6)
     ta=await ev(A,"FREE.dyn.find(q=>q.id==='trompo').ts"); tb=await ev(B,"FREE.dyn.find(q=>q.id==='trompo').ts")
-    ok(r=='🌀 Hacer girar' and ta==1 and tb==1, 'Beto hace girar el trompo: gira para los dos %s'%[r,ta,tb])
+    ok(r=='🌪 Hacer girar' and ta==1 and tb==1, 'Beto hace girar el trompo: gira para los dos %s'%[r,ta,tb])
     r=await ev(B,"""(()=>{ const d=FREE.dyn.find(q=>q.id==='cohete'); player.pos.set(d.root.position.x,FREE.Y+.05,d.root.position.z-1); player.facing=0; player.vel.set(0,0,0); __S(1); for(let i=0;i<3;i++){ toyActions()[0].run(); } const L=toyActions(); const labs=L.map(a=>a.label); L[1].run(); return labs; })()""")
     hA=hB=0
     for i in range(14):

@@ -52,7 +52,7 @@ async def m():
     # 4) turbo sin límite
     e=json.loads(await ev("""(()=>{ const o={}; wardrobe.own.push('es_veloz','es_paraguas'); EH('veloz'); applyOutfit(plush,wardrobe.eq); o.parts=plush.userData.espParts.length;
       o.k0=espSpeedK(); o.a0=espAction().label; espUse(); o.k1=espSpeedK(); o.a1=espAction().label; o.eo=espPres(); __run(10); o.k2=espSpeedK(); espUse(); o.k3=espSpeedK(); return JSON.stringify(o); })()"""))
-    ok(e['parts']==6 and e['k0']==1 and e['a0']=='👟 Turbo' and e['k1']==1.85 and e['a1']=='👟 Quitar turbo' and e['eo'][2]==1 and e['k2']==1.85 and e['k3']==1,
+    ok(e['parts']==6 and e['k0']==1 and e['a0']=='⚡ Turbo' and e['k1']==1.85 and e['a1']=='⚡ Quitar turbo' and e['eo'][2]==1 and e['k2']==1.85 and e['k3']==1,
        'botas veloces: el turbo se prende y se apaga, sin límite de tiempo (corres casi el doble)', e)
     # 5) burbujas
     f=json.loads(await ev("""(()=>{ const o={}; EH('burbujas'); applyOutfit(plush,wardrobe.eq); o.parts=plush.userData.espParts.length; player.pos.set(30,terrainH(30,30),30); player.facing=0; player.grounded=true; __run(.2);
@@ -65,7 +65,7 @@ async def m():
     g=json.loads(await ev("""(()=>{ const o={}; EH('paraguas'); applyOutfit(plush,wardrobe.eq); o.a0=espAction().label; espUse(); o.a1=espAction().label; __run(.1); o.vis=plush.userData.espRig.umb.visible;
       player.pos.set(30,terrainH(30,30)+12,30); player.grounded=false; player.vy=0; let mn=0; __run(1.5,()=>{ mn=Math.min(mn,player.vy); }); o.vmin=+mn.toFixed(2); o.eo=espPres()[0];
       player.busy=true; __run(.1); o.closed=!ESP.open; player.busy=false; player.pos.set(30,terrainH(30,30),30); player.grounded=true; __run(.3); o.vis2=plush.userData.espRig.umb.visible; return JSON.stringify(o); })()"""))
-    ok(g['a0']=='☂️ Abrir paraguas' and g['a1']=='☂️ Cerrar paraguas' and g['vis'] and g['vmin']>=-2.31 and g['eo']==1 and g['closed'] and not g['vis2'],
+    ok(g['a0']=='☂️ Abrir paraguas' and g['a1']=='🌂 Cerrar paraguas' and g['vis'] and g['vmin']>=-2.31 and g['eo']==1 and g['closed'] and not g['vis2'],
        'paraguas: lo abres (se ve arriba de tu cabeza), bajas despacito y se cierra solo al nadar', g)
     # 7) no en partidos ni minijuegos
     h=json.loads(await ev("""(()=>{ const o={}; ESP.open=true; BBG.mode='bat'; o.act=espAction(); __run(.1); o.closed=!ESP.open; BBG.mode='bat'; espUse(); o.still=!ESP.open; BBG.mode=null;

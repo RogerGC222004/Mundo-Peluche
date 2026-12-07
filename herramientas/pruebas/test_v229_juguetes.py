@@ -70,7 +70,7 @@ async def m():
       __CLR(); __AT(-10,-10); freeAddStatic({k:'b',a:0,b:2},FREE.X+.5,FREE.Y,FREE.Z+.5,0); d=freeAddDyn('slinky',FREE.X+.5,FREE.Y+1,FREE.Z+.5); __S(10); player.pos.set(FREE.X+.5,FREE.Y+1.05,FREE.Z-.2); player.facing=0; toyActions()[0].run(); __S(150); out.push([+(d.root.position.y-FREE.Y).toFixed(2), +(d.root.position.z-FREE.Z).toFixed(1), d.ts]);
       __CLR(); __AT(-10,-10); d=freeAddDyn('avion',FREE.X,FREE.Y,FREE.Z); player.pos.set(FREE.X,FREE.Y+.05,FREE.Z-1); player.facing=0; __AIM(); freeGrab(d); __S(2); freeRelease(.8); let air=0; for(let i=0;i<200;i++){ __S(1); if(d.ts===1) air++; } out.push([+Math.hypot(d.root.position.x-player.pos.x,d.root.position.z-player.pos.z).toFixed(1), +(air*.033).toFixed(1)]);
       return out; })()""")
-    ok(r[0][0]=='🌀 Hacer girar' and r[0][1]==1 and r[0][2]==2 and r[0][3]>1, 'trompo: «Hacer girar», gira y al final se cae de lado %s'%r[0])
+    ok(r[0][0]=='🌪 Hacer girar' and r[0][1]==1 and r[0][2]==2 and r[0][3]>1, 'trompo: «Hacer girar», gira y al final se cae de lado %s'%r[0])
     ok(r[1]>=6, 'pelota saltarina: rebota %s veces desde 3 m'%r[1])
     ok(3<r[2][0]<4.2 and r[2][1]<2.5, 'carrito de cuerda: avanza solo y al chocar con un bloque da la vuelta %s'%r[2])
     ok(r[3][0]<.3 and r[3][1]>1.5 and r[3][2]==0, 'resorte: baja del bloque al piso dando maromas y se para %s'%r[3])
