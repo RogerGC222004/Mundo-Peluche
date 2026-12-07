@@ -40,7 +40,7 @@ async def m():
     r=await ev("(()=>{ const out=[]; for(let i=0;i<6;i++){ __S(10,3); out.push(+WX.s.toFixed(2)); } return out; })()")
     ok(r[0]<r[2]<r[5] and r[5]>.8, '❄️ Modo libre con «Nieve»: la nieve se va juntando poco a poco %s'%r)
     r=await ev("""(()=>{ __S(4); const a=freeActions(); return [a&&a[0]&&a[0].label, a&&a[1]&&a[1].label, +WXU.V[0].x.toFixed(2)]; })()""")
-    ok(r[0]=='❄️ Hacer bola de nieve' and r[1]=='❄️ Hacer muñeco de nieve' and r[2]>.8, '⛄ con nieve: «%s» y «%s»'%(r[0],r[1]))
+    ok(r[0]=='🌨 Hacer bola de nieve' and r[1]=='❄️ Hacer muñeco de nieve' and r[2]>.8, '⛄ con nieve: «%s» y «%s»'%(r[0],r[1]))
     r=await ev("""(()=>{ freeActions()[0].run(); __S(3); const d=FREE.hold, held=!!d && d.P.id==='bolanieve'; freeThrowStart(); FREE.chg.t-=900; freeThrowEnd(); let gone=false; for(let i=0;i<80 && !gone;i++){ __S(1); gone=!FREE.dyn.includes(d); }
       return [held, gone]; })()""")
     ok(r[0] and r[1], '🤾 la bola de nieve se agarra, se lanza y se deshace al pegar fuerte %s'%r)
@@ -69,8 +69,8 @@ async def m():
     # F) la isla con nieve
     r=await ev("""(()=>{ weatherOfSlot=k=>'snow'; const g=groundAt(0,30,1); player.pos.set(0,g,30); player.vel.set(0,0,0); player.grounded=true; for(let i=0;i<40;i++) __S(1,.5); for(let i=0;i<20;i++) __S(1,.1);
       scanActions(); const a=wxActions(); const l=[a&&a[0]&&a[0].label, a&&a[1]&&a[1].label]; a[1].run(); const sm=WX.sm.length; a[0].run(); const b2=wxThrowActions(); const lt=b2&&b2[0].label; b2[0].run(); const balls=WI2.balls.length; return [l, sm, lt, balls, +WX.s.toFixed(2)]; })()""")
-    ok(r[0]==['❄️ Hacer bola de nieve','❄️ Hacer muñeco de nieve'], '⛄ en la isla con nieve: %s'%r[0])
-    ok(r[1]==1 and r[2]=='❄️ Lanzar bola de nieve' and r[3]>=1, '❄️ se hace el muñeco y la bola se lanza como en la Isla Invierno')
+    ok(r[0]==['🌨 Hacer bola de nieve','❄️ Hacer muñeco de nieve'], '⛄ en la isla con nieve: %s'%r[0])
+    ok(r[1]==1 and r[2]=='🌬 Lanzar bola de nieve' and r[3]>=1, '❄️ se hace el muñeco y la bola se lanza como en la Isla Invierno')
     r=await ev("""(()=>{ const n0=WX.prints.L.length; for(let i=0;i<30;i++){ player.pos.x+=.1; player.pos.y=groundAt(player.pos.x,player.pos.z,player.pos.y+.3); player.grounded=true; wxPrintsTick(.05); } return [n0, WX.prints.L.length]; })()""")
     ok(r[1]>=5, '👣 al caminar en la nieve quedan huellas (%d)'%r[1])
     r=await ev("""(()=>{ weatherOfSlot=k=>'clear'; WX.s=0; WX.w=0; for(let i=0;i<10;i++) __S(1,.5); return [WX.sm.length, WXU.V[0].x]; })()""")

@@ -48,7 +48,7 @@ async def m():
     # 3. la moto: junto a la tienda, del lado contrario al barco; solo su dueño la maneja
     r=await ev("""(()=>{ const s=jskSlot(myUid), [lx,lz]=pL(s.x,s.z); const [x,z]=pW(-7.3,lz); player.pos.set(x,groundAt(x,z,PIER.Y+2),z); player.vel.set(0,0,0); __run(.8);
       const a=(jskActions()||[])[0]; return [+lx.toFixed(1), SHIP_DOCK[0]>0, lz>PIER.PZ0 && lz<PIER.PZ1, tblWaterAt(s.x,s.z)!==null, a&&a.label, !!JSK.mesh && JSK.mesh.visible]; })()""")
-    ok(r[0]<-8 and r[1] and r[2] and r[3] and r[4]=='🚤 Subirse a mi moto' and r[5], '3 tu moto flota junto a la plataforma de Tortu, del lado contrario al barco, y te subes desde la orilla %s'%r)
+    ok(r[0]<-8 and r[1] and r[2] and r[3] and r[4]=='🛥 Subirse a mi moto' and r[5], '3 tu moto flota junto a la plataforma de Tortu, del lado contrario al barco, y te subes desde la orilla %s'%r)
     r=await ev("""(()=>{ (jskActions()||[])[0].run(); const k=player.pg&&player.pg.k, R=JSK.ride; let mx=0; __run(3,()=>{ keys.KeyW=true; keys.ShiftLeft=true; mx=Math.max(mx,R.v); }); keys.KeyW=false; keys.ShiftLeft=false;
       const pr=seaPresence().js, lab=(jskActions()||[])[0].label; return [k, +mx.toFixed(1), JSON.stringify(pr), lab, JSK.mesh.position.distanceTo(new THREE.Vector3(R.x,JSK.mesh.position.y,R.z))<.01, player.pos.y>R.y+.2 && player.pos.y<R.y+.5]; })()""")
     ok(r[0]=='jet' and r[1]>12 and r[2]=='[0,1]' and r[3]=='Bajarse' and r[4] and r[5], '3b manejas la moto por el mar (hasta %s m/s) sentado adentro, en su hueco; los demás te ven en ella %s'%(r[1],r))
