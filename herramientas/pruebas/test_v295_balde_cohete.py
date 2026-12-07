@@ -47,6 +47,7 @@ async def m():
       openFishOv('bucket',b); o.bucketSell=[...ui('fishBody').querySelectorAll('button')].some(x=>x.textContent.startsWith('Vender')); closeFishOv(false);
       const V=FOR.gavin; player.pos.copy(b.pos); takeBucket(b); player.pos.set(V.fx,V.y,V.fz); __run(.2); o.gact=(pondActions()||[]).map(a=>a&&a.label); pondActions()[0].run(); o.gt=[ui('fishTitle').textContent, [...ui('fishTabs').querySelectorAll('button')].filter(x=>!x.hidden).map(x=>x.dataset.tab)];
       const c0=coins, btn=[...ui('fishBody').querySelectorAll('button')].find(x=>x.textContent.startsWith('Vender todo')); o.sellBtn=!!btn; btn&&btn.click(); o.sold=[b.items.length, coins-c0>0, V.flap>0]; closeFishOv(false);
+      player.pos.set(V.x+40,V.y,V.z); camera.position.set(V.fx,V.y+2,V.fz); gavinTick(.05,1); gavinTick(.05,1); V.waveCD=0; player.pos.set(V.fx,V.y,V.fz); gavinTick(.05,1); gavinTick(.3,1.3); o.wave=[V.wave>0, +V.wings[1].rotation.z.toFixed(1)]; V.blinkT=-1; gavinTick(.02,2); o.blink=+V.eyes.scale.y.toFixed(2); gavinTick(.3,2.3); o.open=V.eyes.scale.y; gavinSnd('kiak'); gavinSnd('bell');
       o.plat=+(groundAt(V.x,V.z,V.y+.5)-V.y).toFixed(2); camera.position.set(V.fx,V.y+2,V.fz); const dk=sky.dayK; sky.dayK=0; gavinTick(.05,1); o.night=V.glow.visible && V.lamp.visible; sky.dayK=1; gavinTick(.05,1); o.day=!V.glow.visible; sky.dayK=dk; camera.position.set(V.x+200,V.y+5,V.z); gavinTick(.05,1); o.farHide=!V.g.visible && !V.glow.visible;
       player.pos.set(V.x,V.y,V.z+.1); o.gfar=(pondActions()||[]).map(a=>a&&a.label)[0]!=='Hablar con Gavin'; fishMode='shop'; openFishOv('shop'); o.tortuTabs=[...ui('fishTabs').querySelectorAll('button')].filter(x=>!x.hidden).length; closeFishOv(false); player.pos.copy(b.home); dropBucket(); b.o.position.copy(b.home); b.pos.copy(b.home);
       player.pos.set(b.pos.x+.3,b.pos.y,b.pos.z); o.bact=(pondActions()||[]).map(a=>a&&a.label);
@@ -59,6 +60,7 @@ async def m():
     ok(not f['bucketSell'] and f['gact'][0]=='Hablar con Gavin' and f['gact'][1]=='Dejar el balde' and f['gt'][0]=='Gavin, la gaviota del estanque' and f['gt'][1]==['sell','dex'], 'el balde ya no vende; llevas el balde con Gavin (la gaviota del puesto del estanque): «Hablar con Gavin» abre «Vender peces» y el catálogo', f)
     ok(f['sellBtn'] and f['sold']==[0,True,True] and f['gfar'] and f['tortuTabs']==5 and f['bact']==['Tomar el balde','Ver el balde (0/30)'], 'Gavin te compra todo lo del balde (aletea); Tortu sigue con sus 5 pestañas; junto a un balde del estanque: «Tomar el balde» y «Ver el balde»', f)
     ok(f['plat']==.1 and f['night'] and f['day'] and f['farHide'], 'el puesto de Gavin: la tarima se pisa, el farolito brilla de noche (de día no) y de lejos Gavin no se dibuja', f)
+    ok(f['wave'][0] and f['wave'][1]>2 and f['blink']<.2 and f['open']==1, 'Gavin te saluda con el ala al acercarte y parpadea', f)
     ok(f['pier'] and f['pierGot']==1 and f['carried'] and f['carGot']==1 and f['saved']==14, 'en el muelle también va a su balde; si cargas un balde, va al tuyo; se guardan los 14', f)
     ok(not errs, 'sin errores en la página', errs[:3])
     await b.close()
