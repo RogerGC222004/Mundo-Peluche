@@ -521,7 +521,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - Con tormenta sube la marea en la playa (hasta ~18 m tierra adentro).
 
 ### Muelle y casita de Tortu
-- Muelle de madera con la casita azul de techo de paja al final. **10 cañas fijas** (5 por lado), cada una con su balde. Lo que pescas va a tu **inventario** (si está lleno, al balde; si no hay balde, al piso). Ver pesca en la sección 14.
+- Muelle de madera con la casita azul de techo de paja al final. **10 cañas fijas** (5 por lado), cada una con su balde. Lo que pescas va al **balde** de tu caña (o al que cargas); si no hay balde o no cabe, a tu inventario. Ver pesca en la sección 14.
 - **Tortu** (un peluchito disfrazado de tortuga) tiene 5 pestañas: **Vender peces · Catálogo de peces · 🏄 Tablas de surf · 🐚 Conchas · 🚤 Motos acuáticas**.
 - Escalerita al mar junto al muelle (para lanzar la tabla).
 - Código: `PIER`, `pierActions`, `openFishOv`, `fishOv`.
@@ -634,7 +634,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - **205 árboles gigantes**, piso muy frondoso con helechos y matitas, troncos caídos que se caminan.
 - **Casa del árbol**: escalera en espiral, plataforma redonda con barandal de cuerda y red, casita de tablas con techo de dos aguas, puerta, 3 ventanas, mesita y farolito; 3 árboles vecinos con plataformas y **puentes colgantes** que se mecen.
 - **Arroyo** con agua de verdad (se nada): nace en un **manantial**, tiene una **cascadita** y una pocita; piedras para cruzar.
-- **Estanque** con muelle y **4 cañas**: aquí salen los **12 peces de agua dulce** (sección 14).
+- **Estanque** con muelle, **4 cañas** y 4 baldes (v295): aquí salen los **12 peces de agua dulce** (sección 14).
 - **Fogata** con 4 troncos-banca; luciérnagas de noche.
 - **Animales**: venados (comen pasto), conejos, ardillas (trepan si llegas corriendo) y búhos (duermen de día; de noche te miran).
 - Código: `FOR`, `FORA`, `FOR_WATER`, `pondDock`.
@@ -648,7 +648,8 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 ## 14. Pesca, mina, huerto y lo que se vende
 
 ### Pesca
-- **Mar** (10 cañas del muelle de Tortu) y **agua dulce** (4 cañas del estanque del Bosque).
+- **Mar** (10 cañas del muelle de Tortu) y **agua dulce** (4 cañas del estanque del Bosque). **Cada caña tiene su balde** (14 en total; los 4 del estanque desde v295).
+- **Desde v295 lo que pescas va al balde más cercano** (el de tu caña o el que cargas), no al inventario. Si el balde está lleno (30 lugares: pez chico 1, mediano 2, grande 5) sale «🪣 Tu balde está lleno» y **no te deja pescar**. En el balde: **«Vender todo»** y **«A mi inventario»** (sacar). Si alguien se llevó el balde, el pez va a tu inventario (y si está lleno, al piso).
 - **122 peces**: 110 de mar y 12 de agua dulce, de peluche, con 3 rarezas. Tortu los compra y tiene el **catálogo** (los que ya atrapaste).
 
 | Rareza | De mar | De agua dulce | Venta |
@@ -869,13 +870,13 @@ Desde el espacio se ven brillos alrededor de los planetas con evento.
 - **Cofre**: 20–60 monedas siempre; 1 de cada 4 trae una estrella fugaz; 1 de cada 8 una **geoda** (100); 1 de cada 20 el **Gorro de hongo brillante**. **5 cofres al día en total.**
 
 ### Estación espacial (~1 km) y el Michi galáctico
-- Se entra volando a su **hangar** (luces azules) o con «🛰️ Entrar al hangar». Adentro: 4 plataformas, el cuarto con ventanas a la isla, móvil de planetitas y el **Michi galáctico** (gatito verde marciano que dice «miau»; antes era «Cometín»).
+- Se entra volando a su **hangar** (luces azules) o con «🛰️ Entrar al hangar». **Desde v295:** junto a una «H» libre sale «🚀 Llamar a mi cohete» (el botón de al lado de «Tirarse»): tu cohete llega desde donde esté; si un amigo tiene su cohete en esa H, no sale. Ya no hay botón para volver a la isla (se vuelve con el mapa o en tu cohete). Adentro no llueve ni nieva (ni se moja el peluche). Adentro: 4 plataformas, el cuarto con ventanas a la isla, móvil de planetitas y el **Michi galáctico** (gatito verde marciano que dice «miau»; antes era «Cometín»).
 - **Tienda del Michi:** Mascotas (Estrellita 40 ⭐, Perrito galáctico 50 ⭐) · Cosas (jetpack 60 ⭐) · Trajes (15 ⭐ cada uno) · Cohetes (20 ⭐ cada uno) · **Vender** (polvo de estrella, cristal lunar, piedras de volcán, meteoritos, geodas).
 - El **Perrito galáctico** corre por la estación y se puede acariciar.
 
 ### Lluvia de estrellas
 - Cada **30 minutos** (en :00 y :30), dura **10 minutos** (chip con cuánto falta).
-- En el espacio cruzan hasta 6 estrellas cerca de tu cohete: tócalas. En la isla **caen 3** (a los 2, 5 y 8 minutos) en un lugar igual para todos, con aviso «👀 Ver» y ⭐ en el mapa.
+- En el espacio cruzan hasta 6 estrellas cerca de tu cohete: tócalas. En la isla **caen 3** (a los 2, 5 y 8 minutos) en un lugar igual para todos, con aviso «👀 Ver» y ⭐ en el mapa. **Desde v295** ese aviso solo sale si estás en la isla (en el espacio, los planetas o la estación no); el chip con cuánto falta sí se ve.
 - **15 al día.** Después, las que caen en la isla son **estrellas-juguete**: las cargas con las manos arriba, las lanzas o las sueltas; desaparecen al acabar la lluvia.
 - Las estrellas son cosas del inventario (no se venden) y se canjean con el Michi. Logro «Cazaestrellas».
 
@@ -1125,10 +1126,9 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 ## 26. Pendientes conocidos (al 6 dic 2026)
 
 - **three.js r160 → r187 (para después del lanzamiento, en un chat nuevo):** cargar three.js como módulo (en claude.ai, web, app y pruebas), quitar los interruptores (colores con `colorSpace` en ~165 lugares; luces nuevas: reajustar sol, luna, noche, lámparas, cuevas y espacio con fotos), aviso para teléfonos sin WebGL 2 (r163+). Por etapas, con Opus · Extra alto para las luces.
-- **Prueba `test_v291_eventos`:** la lluvia de meteoritos falla (no ve ninguno «en camino»); falla igual con r128: parece depender de la hora real.
-- **Inglés:** el botón «Pausa» de arriba a la izquierda sigue en español (el diccionario sí tiene «Pause»).
+- **Revisión de íconos (6 dic, v295):** de los 255 íconos, 15 pueden confundir (cofre con caja de herramientas, 3 íconos de herramientas parecidos, tenis para «Turbo», letrero de obra para «partida en curso», estrella para «reglas», dado para «color original», bola de cristal para «Cargar bola», 🔢/📊 para estadísticas, resorte/yoyo, casita en avisos para papás, flecha de girar para «Normal», rombo, cubeta para sustancias y balde). Roger decide cuáles cambiar.
 - **AdMob:** vincular la app a Google Play cuando el juego sea público; luego el archivo app-ads.txt.
 
-- **Errores de la revisión del 5 dic:** arreglados en la v293 (código de progreso, barrida del fútbol, pose en la casita, gorros de hongo, destello al llegar, globo de pintura y Pogo, inglés, 5 pruebas). Queda solo el código que ya no se usa (`dustPuff`, actualizador viejo, `lapCheck`), que se dejó para después.
+- **Errores de la revisión del 5 dic:** arreglados en la v293 (código de progreso, barrida del fútbol, pose en la casita, gorros de hongo, destello al llegar, globo de pintura y Pogo, inglés, 5 pruebas). El código que ya no se usaba (`dustPuff`, actualizador viejo de puertas, `lapCheck`) se quitó en la v295; la prueba de meteoritos se arregló (ahora espera hasta 8 ciclos) y «Pausa» en inglés no era error (sí dice «Pause»).
 - **Ideas guardadas (no hacer sin el «listo» de Roger):** extras de las cuevas (lucecita, murciélagos, cristales musicales, eco, cuevas en el Libro), los 6 personajes de Roger (Sukia, Yukina, Midnight, Roger, Maori, Marie), códigos secretos para cosméticos, colaboraciones con creadores (después de producción), Google Play Juegos (guardado en la nube), crayones de verdad, botón de salto (área más grande).
 - **Decisiones que no se vuelven a proponer:** premios por calificar, cambiar el día/noche, versiones tipo 1.0.0, controles de computadora nuevos.

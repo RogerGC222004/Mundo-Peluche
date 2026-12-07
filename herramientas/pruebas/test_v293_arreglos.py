@@ -49,8 +49,8 @@ async def m():
        and r['conchas']['s']=={'caracol':3,'estrella':1} and r['fut']=={'s':{'vel':71,'tiro':64},'c':{'g':5,'w':3,'gol':9}} and r['beis']['s']=={'pod':80}
        and r['surf']['o']==[1,3] and r['surf']['e']==3 and r['tut']=={'pesca':1,'cohete':1},
        '1 código de progreso a un teléfono vacío: llegan motos de agua, récords de Tú solo y de ¡Al número!, conchas, fútbol, béisbol, surf y tutoriales')
-    ok(r['placa']=={'m':2,'l':'R','f':1} and r['foto']=='f1' and r['stp']==[['s1',.2,.3]] and r['rk']=='rojo' and r['stk']=={'s1':2,'s2':1},
-       '1 y de tu ropa: el perfil (marco, letra, franja), la foto, los stickers pegados y comprados, y el cohete de colores %s'%{k:r[k] for k in ('placa','foto','rk','stk')})
+    ok(r.get('placa')=={'m':2,'l':'R','f':1} and r.get('foto')=='f1' and r.get('stp')==[['s1',.2,.3]] and r.get('rk')=='rojo' and r.get('stk')=={'s1':2,'s2':1},
+       '1 y de tu ropa: el perfil (marco, letra, franja), la foto, los stickers pegados y comprados, y el cohete de colores %s'%{k:r.get(k) for k in ('placa','foto','rk','stk')})
 
     # 1b. juntar dos teléfonos: se queda lo mejor de cada uno (en carrera y laberinto, el tiempo más corto)
     r=json.loads(await ev("""(()=>{ const A={SoloRec:JSON.stringify({carrera1:41.5, lab2:70, num:9}), NumRec:'17', Fut:JSON.stringify({s:{vel:71,tiro:50},c:{g:5}}), Motos:JSON.stringify({o:[0],e:0}), Conchas:JSON.stringify({g:['9:x'], s:{caracol:3}})};

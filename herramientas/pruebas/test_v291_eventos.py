@@ -50,7 +50,7 @@ async def m():
        and a['label']=='Recoger piedra de volcán' and a['icon']=='volcan' and a['got']==1 and not a['again'] and not a['again2'] and a['off'] and not a['glowOff'] and '⏱' in a['hudOff'],
        'volcán: en todos los planetas de lava (y algunos de roca), con cráter; hace erupción con el reloj, deja piedras que recoges una vez (botón con su dibujo); después avisa cuánto falta', a)
     # 3. lluvia de meteoritos: caen, dejan cráteres con fragmentos; se acaban un rato después
-    a=json.loads(await ev("""JSON.stringify((()=>{ const P=__find(P=>P.type==='bosque'); __phase(P,EV_MET,77,40); const S=__walk(P,__dry(P,3)); let inc=0; __run(30,()=>{ if(EV.inc.length) inc++; });
+    a=json.loads(await ev("""JSON.stringify((()=>{ const P=__find(P=>P.type==='bosque'); __phase(P,EV_MET,77,40); const S=__walk(P,__dry(P,3)); let inc=0; for(let tr=0; tr<8 && !inc; tr++){ if(tr){ __toff+=EV_MET.per; __phase(P,EV_MET,77,40); EV.scan=0; } __run(30,()=>{ if(EV.inc.length) inc++; }); }
       const o={hud:EV.hud, frag:EV.all.filter(i=>i.k==='meteo').length, inc, cr:EV.cr.count, vis:EV.mv.some(m=>m.o.visible)||inc>0};
       const it=EV.items.find(i=>i.k==='meteo'); if(it){ SP.pos.copy(S.c).addScaledVector(it.d,surfR(S,it.d)); SP.vel.set(0,0,0); __run(.6); const ac=evAction(); o.label=ac&&ac.label; o.icon=ac&&pactIcon(ac); const n0=invCount('meteo'); ac.run(); o.got=invCount('meteo')-n0; }
       __phase(P,EV_MET,77,400); EV.scan=0; __run(.6); o.after=EV.all.length>0 && EV.hud.includes('☄'); __phase(P,EV_MET,77,1000); EV.scan=0; __run(.6); o.gone=EV.all.length===0 && !EV.hud.includes('☄');
