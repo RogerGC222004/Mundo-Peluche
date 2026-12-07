@@ -635,9 +635,10 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - **Casa del árbol**: escalera en espiral, plataforma redonda con barandal de cuerda y red, casita de tablas con techo de dos aguas, puerta, 3 ventanas, mesita y farolito; 3 árboles vecinos con plataformas y **puentes colgantes** que se mecen.
 - **Arroyo** con agua de verdad (se nada): nace en un **manantial**, tiene una **cascadita** y una pocita; piedras para cruzar.
 - **Estanque** con muelle, **4 cañas** y 4 baldes (v295): aquí salen los **12 peces de agua dulce** (sección 14).
+- **Puesto de Gavin** (v295): en la orilla, junto a la entrada del muelle del estanque, un puestito con toldo de rayas azules y letrero. Lo atiende **Gavin**, una gaviota de peluche (blanca, alas grises, pico amarillo, pañoleta azul): te mira, se mece y aletea cuando le vendes. «Hablar con Gavin» abre **Vender peces** (compra **todos** los peces, a los mismos precios que Tortu: los de tu inventario y los del balde que cargas) y el **Catálogo de peces**. Solo se dibuja a menos de 70 m (+6 dibujos por cuadro de cerca).
 - **Fogata** con 4 troncos-banca; luciérnagas de noche.
 - **Animales**: venados (comen pasto), conejos, ardillas (trepan si llegas corriendo) y búhos (duermen de día; de noche te miran).
-- Código: `FOR`, `FORA`, `FOR_WATER`, `pondDock`.
+- Código: `FOR`, `FORA`, `FOR_WATER`, `pondDock`, `FOR.gavin`, `gavinTick`, `nearGavin` (la ventana es `openFishOv('gavin')`).
 
 ### Áreas verdes
 - Praderas de flores, caminos que unen las zonas, **picnic** (mesa, bancas, manteles, canasta, letrero) y el **Lago de los patitos** (mamá pata y 5 patitos nadando en fila).
@@ -649,8 +650,8 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 
 ### Pesca
 - **Mar** (10 cañas del muelle de Tortu) y **agua dulce** (4 cañas del estanque del Bosque). **Cada caña tiene su balde** (14 en total; los 4 del estanque desde v295).
-- **Desde v295 lo que pescas va al balde más cercano** (el de tu caña o el que cargas), no al inventario. Si el balde está lleno (30 lugares: pez chico 1, mediano 2, grande 5) sale «🪣 Tu balde está lleno» y **no te deja pescar**. En el balde: **«Vender todo»** y **«A mi inventario»** (sacar). Si alguien se llevó el balde, el pez va a tu inventario (y si está lleno, al piso).
-- **122 peces**: 110 de mar y 12 de agua dulce, de peluche, con 3 rarezas. Tortu los compra y tiene el **catálogo** (los que ya atrapaste).
+- **Desde v295 lo que pescas va al balde más cercano** (el de tu caña o el que cargas), no al inventario. Si el balde está lleno (30 lugares: pez chico 1, mediano 2, grande 5) sale «🪣 Tu balde está lleno» y **no te deja pescar**. En el balde solo se **saca** («A mi inventario»); para vender, **llevas el balde** con Tortu o con **Gavin**. Si alguien se llevó el balde, el pez va a tu inventario (y si está lleno, al piso).
+- **122 peces**: 110 de mar y 12 de agua dulce, de peluche, con 3 rarezas. Tortu los compra y tiene el **catálogo** (los que ya atrapaste). **Gavin** (puesto del estanque, v295) también compra todos los peces y tiene el catálogo.
 
 | Rareza | De mar | De agua dulce | Venta |
 |---|---|---|---|

@@ -44,7 +44,10 @@ async def m():
       const inv=()=>INV.reduce((n,S)=>n+(S&&S.k.startsWith('pz:')?S.n:0),0);
       const r=pr[0]; player.pos.set(r.stand[0],r.Y,r.stand[1]); fishBait=0; o.act=(pondActions()||[]).map(a=>a&&a.label); const i0=inv(); startFishing(r); const b=PIER.buckets[player.fish.b]; o.pb=b.pond; catchIt(); o.got=b.items.length; o.inv=inv()-i0; o.note=ui('toast').textContent;
       const small=FISH.find(x=>x.s===0).id; while(bucketUsed(b)<BUCKET_CAP) b.items.push(small); startFishing(r); o.full=[!!player.fish, ui('toast').textContent];
-      openFishOv('bucket',b); const c0=coins, btn=[...ui('fishBody').querySelectorAll('button')].find(x=>x.textContent.startsWith('Vender todo')); o.sellBtn=!!btn; btn&&btn.click(); o.sold=[b.items.length, coins-c0>0]; closeFishOv(false);
+      openFishOv('bucket',b); o.bucketSell=[...ui('fishBody').querySelectorAll('button')].some(x=>x.textContent.startsWith('Vender')); closeFishOv(false);
+      const V=FOR.gavin; player.pos.copy(b.pos); takeBucket(b); player.pos.set(V.fx,V.y,V.fz); __run(.2); o.gact=(pondActions()||[]).map(a=>a&&a.label); pondActions()[0].run(); o.gt=[ui('fishTitle').textContent, [...ui('fishTabs').querySelectorAll('button')].filter(x=>!x.hidden).map(x=>x.dataset.tab)];
+      const c0=coins, btn=[...ui('fishBody').querySelectorAll('button')].find(x=>x.textContent.startsWith('Vender todo')); o.sellBtn=!!btn; btn&&btn.click(); o.sold=[b.items.length, coins-c0>0, V.flap>0]; closeFishOv(false);
+      player.pos.set(V.x,V.y,V.z+.1); o.gfar=(pondActions()||[]).map(a=>a&&a.label)[0]!=='Hablar con Gavin'; fishMode='shop'; openFishOv('shop'); o.tortuTabs=[...ui('fishTabs').querySelectorAll('button')].filter(x=>!x.hidden).length; closeFishOv(false); player.pos.copy(b.home); dropBucket(); b.o.position.copy(b.home); b.pos.copy(b.home);
       player.pos.set(b.pos.x+.3,b.pos.y,b.pos.z); o.bact=(pondActions()||[]).map(a=>a&&a.label);
       const pr0=PIER.rods.find(x=>!x.pond); const [sx,sz]=pW(...pr0.stand); player.pos.set(sx,PIER.Y,sz); startFishing(pr0); const b2=PIER.buckets[player.fish.b]; o.pier=!b2.pond; const n2=b2.items.length; catchIt(); o.pierGot=b2.items.length-n2;
       const b3=PB[2]; b3.items.length=0; player.pos.copy(b3.pos); takeBucket(b3); const r3=pr[0]; player.pos.set(r3.stand[0],r3.Y,r3.stand[1]); startFishing(r3); o.carried=player.fish.b===b3.i; catchIt(); o.carGot=b3.items.length; dropBucket();
@@ -52,7 +55,8 @@ async def m():
     ok(f['n']==14 and f['np']==4 and f['near']==[True]*4, 'v295: 4 baldes nuevos en el estanque del bosque, uno junto a cada caña (14 en total)', f)
     ok(f['act'][0].startswith('Pescar con') and f['pb'] and f['got']==1 and f['inv']==0 and 'al balde' in f['note'], 'lo que pescas en el estanque cae en el balde de tu caña (no en tu inventario)', f)
     ok(not f['full'][0] and 'Tu balde está lleno' in f['full'][1], 'con el balde lleno sale el aviso «Tu balde está lleno» y no te deja pescar', f)
-    ok(f['sellBtn'] and f['sold'][0]==0 and f['sold'][1] and f['bact']==['Tomar el balde','Ver el balde (0/30)'], 'en el balde: «Vender todo» (lo vacía y te da monedas); junto a un balde del estanque: «Tomar el balde» y «Ver el balde»', f)
+    ok(not f['bucketSell'] and f['gact'][0]=='Hablar con Gavin' and f['gact'][1]=='Dejar el balde' and f['gt'][0]=='Gavin, la gaviota del estanque' and f['gt'][1]==['sell','dex'], 'el balde ya no vende; llevas el balde con Gavin (la gaviota del puesto del estanque): «Hablar con Gavin» abre «Vender peces» y el catálogo', f)
+    ok(f['sellBtn'] and f['sold']==[0,True,True] and f['gfar'] and f['tortuTabs']==5 and f['bact']==['Tomar el balde','Ver el balde (0/30)'], 'Gavin te compra todo lo del balde (aletea); Tortu sigue con sus 5 pestañas; junto a un balde del estanque: «Tomar el balde» y «Ver el balde»', f)
     ok(f['pier'] and f['pierGot']==1 and f['carried'] and f['carGot']==1 and f['saved']==14, 'en el muelle también va a su balde; si cargas un balde, va al tuyo; se guardan los 14', f)
     ok(not errs, 'sin errores en la página', errs[:3])
     await b.close()
