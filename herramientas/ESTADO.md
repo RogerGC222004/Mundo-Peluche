@@ -55,7 +55,9 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Etapa 2: r140 → r150 (0.150.1). Fotos iguales; 12 pruebas clave bien. Se descubrió que con r128 el suelo del modo ultra ligero no se dibuja (error de shader); con r150 sí.
 - Roger probó la r140 en sus teléfonos: «luce bien». Plan: etapas con revisión rápida (fotos + errores de WebGL + ~12 pruebas clave) y las 160 pruebas solo al final.
 - Etapa 3: r150 → r159 (0.159.0). Interruptores: ColorManagement apagado, useLegacyLights. Fotos iguales (mismo brillo), modo ultra bien, 16 pruebas clave bien. Arreglados también 2 shaders que ya fallaban desde la etapa 1 en zonas sin foto (mapa de islas lejanas y dibujo del suelo de planetas: usaban mapTexelToLinear).
-- Falta: las 160 pruebas, prueba en teléfonos y publicar como v294. Siguientes etapas: ~r150 y ~r159 (cambian colores y luces: usar los interruptores de compatibilidad).
+- Lista completa con r159: 159/160. Falla test_v291_eventos (lluvia de meteoritos: no llega a ver ninguno «en camino»), pero falla IGUAL con r128 y r150: no es por three.js; parece depender de la hora real. Pendiente revisarla aparte.
+- Artifact de prueba (r159): https://claude.ai/artifact/DpjYY2bwYiAZx8CZkNkuBU (sin juego en línea).
+- Falta: que Roger pruebe la r159 en sus teléfonos; luego juntar con borrador y publicar como v294 (novedades + notas de Play antes). Siguientes etapas: ~r150 y ~r159 (cambian colores y luces: usar los interruptores de compatibilidad).
 - Las pruebas necesitan la misma versión de three.js que el juego en `threerepo/build/three.min.js` (en trabajo hay copia de r128 como `three.min.r128.js`; ahora tiene r150).
 
 ## v293 (publicada el 5 dic)
