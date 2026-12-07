@@ -33,7 +33,7 @@ async def m():
     r=json.loads(await ev("""(()=>{ weatherOfSlot=window.__wos; WI2.ball=false; WX.s=0; const K=DES.camel; arWarp(K.x+1.6,groundAt(K.x+1.6,K.z,999)+.1,K.z,0); __run(.5); scanActions(); %s const ico=[...document.querySelectorAll('#pacts .pact use')].map(u=>u.getAttribute('href'));
       desCamelStart(); __run(1); scanActions(); const big2=[...document.querySelectorAll('#actions .act')].filter(b=>!b.hidden && !ui('actions').hidden).map(b=>b.textContent.trim()), ic2=document.querySelectorAll('#pacts .pact').length; stopPlay(); __run(1);
       return JSON.stringify({...s, ico, big2, ic2}); })()"""%SNAP))
-    ok(r['big']==[] and r['ic']==['Montar el camello'] and r['ico']==['#emi-huella'], 'junto al camello sale el botoncito «Montar el camello» con su dibujito %s'%[r['big'],r['ic'],r['ico']])
+    ok(r['big']==[] and r['ic']==['Montar el camello'] and r['ico']==['#emi-camello'], 'junto al camello sale el botoncito «Montar el camello» con su dibujito %s'%[r['big'],r['ic'],r['ico']])
     ok(r['big2']==[] and r['ic2']==1, 'montado en el camello, «Bajarse» también es un botoncito (ya no hay botones en medio) %s'%[r['big2'],r['ic2']])
     # 4. al cambiar de idioma los botoncitos también cambian
     r=json.loads(await ev("""(async()=>{ weatherOfSlot=k=>'snow'; arWarp(0,groundAt(0,30,999)+.1,30,0); for(let i=0;i<10;i++) __run(.5); scanActions(); I18N.set('en'); await new Promise(r=>setTimeout(r,150)); scanActions(); const en=[...document.querySelectorAll('#pacts .pact')].map(b=>b.textContent.trim()); I18N.set('es'); await new Promise(r=>setTimeout(r,150)); scanActions(); const es=[...document.querySelectorAll('#pacts .pact')].map(b=>b.textContent.trim()); weatherOfSlot=window.__wos; return JSON.stringify({en,es}); })()"""))
