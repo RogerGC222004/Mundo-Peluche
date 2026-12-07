@@ -48,13 +48,14 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Fútbol con amigos en línea (FB.N): todo por la presencia. El líder (quien empezó; si se va, el uid más chico) manda fbm (partido: fase, reloj, marcador, reinicio, balón, dueño, lugares hu, 21 de la CPU e, teletransportes tp). Los demás (espejo) mandan fbp: patada k, «lo tengo» c, Cambiar s, falta f, balón b. Cada jugada con seq; Cambiar al mismo tiempo: el primero gana (claimT 1.2 s) y el otro recibe el siguiente libre. fbm/fbp siempre van (null si no hay) porque la presencia se junta con la anterior. Con amigos la pausa no detiene el partido. Prueba test_v282_futbol_red.py (2 teléfonos).
 - Falta: béisbol (−935,−1204), 3/6/9 entradas.
 
-## Proyecto: subir three.js por etapas (rama `three-r140`, sin publicar; ya va en r150)
+## Proyecto: subir three.js por etapas (rama `three-r140`, sin publicar; ya va en r159)
 - Etapa 1: r128 → r140 (la r138 tenía un error con texturas copiadas, arreglado en r140). Detalle de lo que cambió en la guía (sección 25, punto 13).
 - Fotos r128 vs r140 en 12 vistas: casi iguales (lo distinto son bots que se mueven). WebGL: 27 % menos llamadas por cuadro. Compila ~26 shaders más al empezar.
 - Lista completa con r140: 155/160 a la primera; al repetir: test_v289_estacion, test_v238b_manchas y test_v223_parejo bien; test_mine_mp bien con 9 s de espera (antes 6 s); test_pier_mp falla igual con r128 (ya era inestable).
 - Etapa 2: r140 → r150 (0.150.1). Fotos iguales; 12 pruebas clave bien. Se descubrió que con r128 el suelo del modo ultra ligero no se dibuja (error de shader); con r150 sí.
 - Roger probó la r140 en sus teléfonos: «luce bien». Plan: etapas con revisión rápida (fotos + errores de WebGL + ~12 pruebas clave) y las 160 pruebas solo al final.
-- Falta: etapa 3 (~r159), luego las 160 pruebas, prueba en teléfonos y publicar como v294. Siguientes etapas: ~r150 y ~r159 (cambian colores y luces: usar los interruptores de compatibilidad).
+- Etapa 3: r150 → r159 (0.159.0). Interruptores: ColorManagement apagado, useLegacyLights. Fotos iguales (mismo brillo), modo ultra bien, 16 pruebas clave bien. Arreglados también 2 shaders que ya fallaban desde la etapa 1 en zonas sin foto (mapa de islas lejanas y dibujo del suelo de planetas: usaban mapTexelToLinear).
+- Falta: las 160 pruebas, prueba en teléfonos y publicar como v294. Siguientes etapas: ~r150 y ~r159 (cambian colores y luces: usar los interruptores de compatibilidad).
 - Las pruebas necesitan la misma versión de three.js que el juego en `threerepo/build/three.min.js` (en trabajo hay copia de r128 como `three.min.r128.js`; ahora tiene r150).
 
 ## v293 (publicada el 5 dic)

@@ -1102,7 +1102,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 10. **Rendimiento ante todo** (el Huawei Y6s es lento): juntar piezas quietas (`BATCH`, `mergeStatic`), copias para lo repetido (`instanced`, `ICULL`, `ICV`, `ICS`), esconder lo lejano (`LEJOS`, `AREA`), repartir lo pesado en varios cuadros con presupuesto de tiempo, `userData.noBatch` en lo que se mueve. Medir dibujos, triángulos y los peores cuadros antes y después.
 11. Pruebas: una por una, nunca en paralelo. En una máquina de 8 GB, las de 2 jugadores necesitan memoria de reserva (swap). Las pruebas no deben usar carpetas de un chat (se arreglaron 5 que usaban una vieja en v293).
 12. **Inglés:** el diccionario es de una sola palabra → una traducción. Si la misma palabra en español va distinta en otro lugar (como «Palanca»: «Stick» en los controles y «Lever» en los mecanismos), la etiqueta lleva `data-en="…"` con su inglés exacto. De las cajas de texto (`textarea`) se traduce el letrero (`placeholder`, `aria-label`), nunca lo que escribe el jugador.
-13. **three.js (desde v294 es la r150; antes r128).** Se sube por etapas (r128→r140→~r150→~r159); cada etapa en su rama, con las 160 pruebas, fotos de antes y después y prueba en teléfonos. Lo que cambió y cómo se resolvió en el juego:
+13. **three.js (desde v294 es la r159; antes r128).** r159 es la última que trae `build/three.min.js`; para pasar de r160 hay que cambiar cómo se carga (módulos) y desde r163 ya no hay WebGL 1. Se sube por etapas (r128→r140→~r150→~r159); cada etapa en su rama, con las 160 pruebas, fotos de antes y después y prueba en teléfonos. Lo que cambió y cómo se resolvió en el juego:
    - Niebla: el nombre en los shaders es `vFogDepth` (antes `fogDepth`); los reemplazos de la niebla aceptan los dos.
    - Ya no existen `sRGBToLinear` ni `mapTexelToLinear` en los shaders: se usan `MP_GLSL_S2L` (función `mpS2L`) y `MP_T2L(x)` (en r137+ no hace nada: el teléfono pasa las texturas a lineal).
    - Texturas de un canal: `LUM_FMT` (Red en WebGL 2; Luminance ya no se acepta). Los shaders deben leer `.r`.
@@ -1113,6 +1113,11 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
    - r144+: MeshLambertMaterial ilumina por pixel (el modo ultra ligero lo usa; además arregló el suelo del modo ultra, que con r128 no se dibujaba por un error de shader).
    - r149+: lo transparente de dos caras se dibujaría 2 veces; `forceSinglePass` siempre verdadero (parche en `Material.prototype`), como antes.
    - r147+: PointLight/SpotLight con `decay` 2 por defecto: siempre poner el `decay` al crear luces (el juego ya lo hace).
+   - r151+: la coordenada de la textura principal es `vMapUv` (antes `vUv`): usar `MP_MUV` en los parches de shaders. InstancedMesh: se recorta como antes, con la esfera de su figura (parche en `Frustum.intersectsObject`).
+   - r152+: `ColorManagement.enabled=false` (al inicio del juego) para que los colores no se conviertan solos. `encoding` sigue funcionando (three.js lo pasa a `colorSpace`).
+   - r154+: el trozo `encodings_fragment` se llama `colorspace_fragment` (el agua elige el que exista).
+   - r155+: `renderer.useLegacyLights=true` (luces como siempre). La luz de ambiente (`lightProbe`) solo existe si la escena tiene una: el juego pone una vacía al empezar (`scene.userData.mpProbe`) y `pxShadow` la revisa con `#ifdef USE_LIGHT_PROBES`.
+   - r159+: `mpUR(atributo,n)` para subir solo una parte (antes `updateRange`, que llenaba la consola de avisos).
    - Al subir otra etapa, revisar la guía de migración de three.js y buscar errores de WebGL en la consola (las pruebas solo ven errores de JavaScript).
 
 ---

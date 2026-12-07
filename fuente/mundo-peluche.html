@@ -8171,9 +8171,10 @@ I18N.start();
 })();
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.150.1/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js"></script>
 <script>
 window.__mpMain=() => {
+if(THREE.ColorManagement && 'enabled' in THREE.ColorManagement) THREE.ColorManagement.enabled=false;   // v294: three.js r152+ convierte solo los colores a lineal; el juego ya los maneja a su manera (como en r128)
 const GAME_VERSION='293';
 // ======================================================================================
 // ---------------- v242: ÍCONOS DIBUJADOS EN LUGAR DE EMOJIS ----------------
@@ -8291,6 +8292,7 @@ const WXU={V:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,64,-1e4),new THRE
     if(std) L.fragmentShader=L.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n#ifndef NO_WX\nroughnessFactor=mix(roughnessFactor,0.34,wxK);\n#endif'); }
   const d=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1,THREE.RGBAFormat); d.needsUpdate=true; WXU.T[0]=d; })();
 const renderer = new THREE.WebGLRenderer({canvas, antialias:!MIN_Q, powerPreference:'high-performance'});
+if('useLegacyLights' in renderer) renderer.useLegacyLights=true;   // v294: three.js r155+ calcula la luz de otra forma; así las luces se ven como siempre
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -8299,10 +8301,11 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 // Sombras con puntitos (pixel art): el trozo de las luces revisa una marca escondida en la luz de ambiente (lightProbe[8]);
 // sin la marca no cambia nada (así no hay que volver a armar todos los materiales al cambiar de estilo).
 // (gl_FragCoord se pasa desde afuera: este trozo también entra en los sombreadores de vértices, donde no existe)
+const MP_PROBE_IF=THREE.ShaderChunk.lights_pars_begin.includes('USE_LIGHT_PROBES');   // v294: en three.js r15x la luz de ambiente (lightProbe) solo existe si la escena tiene una
 THREE.ShaderChunk.lights_pars_begin+=`
-float pxShadow(float s, vec2 fc){ if(lightProbe[8].x<0.000005) return s; if(s>0.985) return s; vec2 a=floor(fc);
+float pxShadow(float s, vec2 fc){ ${MP_PROBE_IF?'\n#ifdef USE_LIGHT_PROBES\n':''}if(lightProbe[8].x<0.000005) return s; if(s>0.985) return s; vec2 a=floor(fc);
   float b=fract(dot(floor(a*0.5),vec2(0.5,floor(a.y*0.5)*0.75)))*0.25+fract(dot(a,vec2(0.5,a.y*0.75)));
-  if(s<0.02) return mod(a.x+a.y,2.0)*0.45; return step(b,s); }`;
+  if(s<0.02) return mod(a.x+a.y,2.0)*0.45; return step(b,s);${MP_PROBE_IF?'\n#endif\n  return s;':''} }`;
 THREE.ShaderChunk.lights_fragment_begin=THREE.ShaderChunk.lights_fragment_begin.replace('? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;',
   '? pxShadow( getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ), gl_FragCoord.xy ) : 1.0;');
 // Lo muy iluminado ya no se «quema» a blanco parejo: las luces altas se suavizan y se ve el volumen y la tela en lo claro
@@ -8323,6 +8326,9 @@ const LUM_FMT=(+THREE.REVISION>=137 && renderer.capabilities.isWebGL2)?THREE.Red
 { const SRC=THREE.Source||((new THREE.Texture()).source||{}).constructor; if(THREE.Texture.prototype.hasOwnProperty('source')||(new THREE.Texture()).source){ const _tcp=THREE.Texture.prototype.copy; THREE.Texture.prototype.copy=function(src){ _tcp.call(this,src); if(this.source===src.source) this.source=new SRC(src.image); return this; }; } }   // v294: cada copia de textura con su propio espacio en la tarjeta de video, como en three.js viejo (desde r138 las copias lo compartían y daba errores)
 const mpScreenRT=rt=>{ if(+THREE.REVISION>=137 && renderer.capabilities.isWebGL2){ rt.isXRRenderTarget=true; rt.texture.internalFormat='RGBA8'; } return rt; };   // v294: fotos y estilos que se dibujan en una textura: three.js nuevo las guardaría en lineal; así se guardan igual que en la pantalla (como antes) y no hace falta otra versión de cada material
 if('forceSinglePass' in new THREE.Material()) Object.defineProperty(THREE.Material.prototype,'forceSinglePass',{get(){ return true; }, set(v){}, configurable:true});   // v294: desde r149 lo transparente de dos caras se dibujaba 2 veces; como antes, una sola
+const MP_MUV=+THREE.REVISION>=151?'vMapUv':'vUv';   // v294: desde r151 la coordenada de la textura principal se llama vMapUv
+const mpUR=(at,n)=>{ if(at.addUpdateRange){ at.clearUpdateRanges(); at.addUpdateRange(0,n); } else { at.updateRange.offset=0; at.updateRange.count=n; } };   // v294: subir solo una parte de los datos (three.js r159+ usa addUpdateRange)
+if(THREE.InstancedMesh.prototype.computeBoundingSphere){ const F=THREE.Frustum.prototype, f0=F.intersectsObject, sp=new THREE.Sphere(); F.intersectsObject=function(o){ if(o.isInstancedMesh){ const g=o.geometry; if(g.boundingSphere===null) g.computeBoundingSphere(); sp.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); return this.intersectsSphere(sp); } return f0.call(this,o); }; }   // v294: desde r151 lo repetido (InstancedMesh) se recorta con su propia esfera, que no se actualiza si se mueve; como antes, con la de su figura
 const MP_GLSL_T2L='#ifndef MP_T2L\n#define MP_T2L(x) '+(+THREE.REVISION>=137?'(x)':'mapTexelToLinear(x)')+'\n#endif\n';
 THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying float fogWY;\n#endif';   // v294: vFogDepth, el nombre de three.js nuevo (antes fogDepth)
 THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tfogWY = dot( viewMatrix[1].xyz, mvPosition.xyz - viewMatrix[3].xyz );\n#endif';
@@ -8357,6 +8363,7 @@ const UMW={skip:false};
 // limpiar (en el Huawei esas limpiezas son tirones). Para 2 o 3 números da lo mismo con raíz cuadrada; con otros casos se usa la original.
 { const H=Math.hypot; Math.hypot=function(a,b,c,d,e,f){ if(d===undefined){ if(c===undefined){ if(b!==undefined) return Math.sqrt(a*a+b*b); return NaN; } return Math.sqrt(a*a+b*b+c*c); } if(e===undefined) return Math.sqrt(a*a+b*b+c*c+d*d); return f===undefined?H(a,b,c,d,e):H(a,b,c,d,e,f); }; }   // v278: sin «arguments» (con él, CADA llamada dejaba basura: ~900 lugares la usan). El juego siempre la llama con 2 o 3 números; si falta uno da NaN, como la original
 const scene = new THREE.Scene();
+if(MP_PROBE_IF){ scene.userData.mpProbe=new THREE.LightProbe(); scene.add(scene.userData.mpProbe); }   // v294: la luz de ambiente vacía siempre puesta (como en r128): así al cambiar a pixel art no se vuelven a armar todos los materiales
 const SKY = 0xcfe7f2;
 scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(SKY, 60, 190);
@@ -8477,7 +8484,7 @@ function felt(hex, speck='rgba(0,0,0,0.10)', rep=1){ const sp=parseSpeck(speck);
   m.onBeforeCompile=sh=>{ sh.uniforms.rimK=FELT_RIM; sh.uniforms.feltSpk=spkU;
     sh.vertexShader='#ifdef FELT_VA\nattribute vec3 feltSpk; varying vec3 vFeltSpk;\n#endif\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef FELT_VA\nvFeltSpk=feltSpk;\n#endif');
     sh.fragmentShader=MP_GLSL_S2L+'uniform float rimK;\n#ifdef FELT_VA\nvarying vec3 vFeltSpk;\n#else\nuniform vec3 feltSpk;\n#endif\n'+sh.fragmentShader
-      .replace('#include <map_fragment>',`{ vec4 fx=texture2D(map,vUv);
+      .replace('#include <map_fragment>',`{ vec4 fx=texture2D(map,${MP_MUV});
         #ifdef FELT_VA
           vec3 fb=diffuseColor.rgb*vColor; vec3 fs=vFeltSpk;
         #elif defined(USE_COLOR)
@@ -9326,7 +9333,7 @@ varying float vSand; varying vec3 vSandP; uniform float uSandT; uniform vec3 uFe
 float sHash(vec2 c){ return texture2D(uSandN,(c+.5)/64.).g; }
 float sNoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return texture2D(uSandN,(i+f+.5)/64.).r; }`)
       .replace('#include <map_fragment>',`#ifdef USE_MAP
-  vec4 texelColor=MP_T2L(texture2D(map,vUv));
+  vec4 texelColor=MP_T2L(texture2D(map,${MP_MUV}));
   if(vSand>.01){ vec2 p=vSandP.xz-uSandO; float dist=length(cameraPosition-vSandP), nb=sNoise(p*.3)*.65+sNoise(p*.07+3.)*.35;
     float wv=sNoise(p*.85+5.)*2.4, rip=sin(dot(p,vec2(.82,.57))*(6.4+nb*2.2)+nb*15.+wv); rip=smoothstep(-.35,1.,rip)*(.55+.45*sNoise(p*.11+9.))*(1.-smoothstep(28.,85.,dist));   // ondas del viento (onduladas, no parejas)
     float gr=(sHash(floor(p*24.))-.5)*.085+(sHash(floor(p*61.)+3.)-.5)*.06; gr*=1.-smoothstep(6.,28.,dist);   // granitos
@@ -10060,7 +10067,7 @@ function makeWaterMat(o){
         #if TUBE
         gl_FragColor.rgb=mix(gl_FragColor.rgb,preFog,.55+.35*clamp(vK*1.5,0.0,1.0));   // la ola gigante conserva su color de agua aunque esté lejos
         #endif
-        #include <encodings_fragment>
+        #include <${THREE.ShaderChunk.colorspace_fragment!==undefined?'colorspace_fragment':'encodings_fragment'}>
       }`,
     defines:{RIP_LOOP:MIN_Q?0:RIP_N, WATER_DETAIL:MIN_Q?0:1, WATER_VTF:renderer.capabilities.maxVertexTextures>0?1:0, FLOW:o.flow?1:0, TUBE:o.tube?1:0}, transparent:true, depthWrite:false, side:THREE.DoubleSide, fog:true});
 }
@@ -10325,9 +10332,9 @@ function icullApply(r,cx,cy,cz,R0){ const m=r.m, N=r.N;
   icCap(r,n); const a=m.instanceMatrix.array, M=r.M; let x0=1e9, y0=1e9, z0=1e9, x1=-1e9, y1=-1e9, z1=-1e9, rm=0;
   for(let k=0;k<n;k++){ const i=idx[k], s=i*16, d=k*16; for(let q=0;q<16;q++) a[d+q]=M[s+q];
     const x=r.X[i], y=r.Y[i], z=r.Z[i]; if(x<x0) x0=x; if(x>x1) x1=x; if(y<y0) y0=y; if(y>y1) y1=y; if(z<z0) z0=z; if(z>z1) z1=z; if(r.R[i]>rm) rm=r.R[i]; }
-  const IM=m.instanceMatrix; IM.needsUpdate=true; IM.updateRange.offset=0; IM.updateRange.count=Math.max(16,n*16);
+  const IM=m.instanceMatrix; IM.needsUpdate=true; mpUR(IM,Math.max(16,n*16));
   if(r.C && m.instanceColor){ const c=m.instanceColor.array, C=r.C; for(let k=0;k<n;k++){ const s=idx[k]*3, d=k*3; c[d]=C[s]; c[d+1]=C[s+1]; c[d+2]=C[s+2]; }
-    const IC=m.instanceColor; IC.needsUpdate=true; IC.updateRange.offset=0; IC.updateRange.count=Math.max(3,n*3); }
+    const IC=m.instanceColor; IC.needsUpdate=true; mpUR(IC,Math.max(3,n*3)); }
   m.count=nm; if(r.hideEmpty) m.visible=nm>0;   // v271: los grupos sin nada cerca ni se revisan al dibujar
   if(n){ r.bs.center.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); r.bs.radius=Math.hypot(x1-x0,y1-y0,z1-z0)/2+rm+.5; } else { r.bs.center.set(0,-1e5,0); r.bs.radius=-1e9; }   // (radio negativo: three.js no lo dibuja ni le hace sombra)
   icullSph(r); }
@@ -15085,7 +15092,7 @@ function splTick(){ let any=false; const L=SPL.list; L.length=0; for(const r of 
     if(!r.splC) r.splC=(r.obj.userData.body && r.obj.userData.body.material && r.obj.userData.body.material.color) ? r.obj.userData.body.material.color.clone() : new THREE.Color(PLUSH_COLORS[r.color|0].hex);
     const near=root.position.distanceToSquared(camera.position)<225;   /* la boquita, solo de cerca (a menos de 15 m): de lejos no se ve y tiene muchos triangulitos */
     for(const [m,kind] of r.splP){ if(kind==='m' && !near) continue; if(!splShown(m,root)) continue; const lo=r.fbe && !near, G=splGroup(kind==='b'?(lo?splLoGeo(fjBodyGeoLo(),12,9):fjBodyGeoLo()):(lo && kind==='p')?splLoGeo(m.geometry):m.geometry,kind); splGrow(G,G.n+1); if(kind==='m'){ SPL_M.copy(m.parent.matrixWorld).multiply(SPL_T).multiply(m.matrix).toArray(G.im.instanceMatrix.array,G.n*16); } else m.matrixWorld.toArray(G.im.instanceMatrix.array,G.n*16); if(G.im.instanceColor) r.splC.toArray(G.im.instanceColor.array,G.n*3); G.n++; } }
-  for(const G of SPL.G.values()){ const im=G.im; im.count=G.n; im.visible=G.n>0; if(G.n){ im.instanceMatrix.updateRange.offset=0; im.instanceMatrix.updateRange.count=G.n*16; im.instanceMatrix.needsUpdate=true; if(im.instanceColor){ im.instanceColor.updateRange.offset=0; im.instanceColor.updateRange.count=G.n*3; im.instanceColor.needsUpdate=true; } } } }
+  for(const G of SPL.G.values()){ const im=G.im; im.count=G.n; im.visible=G.n>0; if(G.n){ mpUR(im.instanceMatrix,G.n*16); im.instanceMatrix.needsUpdate=true; if(im.instanceColor){ mpUR(im.instanceColor,G.n*3); im.instanceColor.needsUpdate=true; } } } }
 // Perfil del jugador (apodo y color), guardado en este navegador
 let profile={name:'', color:0};
 try{ const s=JSON.parse(localStorage.getItem('mundoPelucheJugador')||'null'); if(s){ profile.name=String(s.name||'').slice(0,16); profile.color=Number.isInteger(s.color)?s.color:0; } }catch(e){}
@@ -33992,7 +33999,7 @@ function homeIslandTex(){ if(homeIslTex) return homeIslTex; const q=settings.qua
 function homeMat(){ const isl=homeIslandTex(), m=new THREE.MeshStandardMaterial({map:planetTex(HOME), roughness:.7});
   m.onBeforeCompile=s=>{ s.uniforms.islMap={value:isl}; s.uniforms.hRW={value:new THREE.Vector2(HOME.R,MAP_W)};
     s.vertexShader='varying vec3 vLp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vLp=position;');
-    s.fragmentShader='uniform sampler2D islMap;\nuniform vec2 hRW;\nvarying vec3 vLp;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  { vec3 p=normalize(vLp); float r=acos(clamp(p.y,-1.,1.))*hRW.x; vec2 xz=p.xz/max(1e-5,length(p.xz))*r; float k=1.-smoothstep(hRW.y*.86,hRW.y,max(abs(xz.x),abs(xz.y)));\n    if(k>0.){ vec4 ic=mapTexelToLinear(texture2D(islMap,vec2((hRW.y-xz.x)/(2.*hRW.y),(hRW.y+xz.y)/(2.*hRW.y)))); diffuseColor.rgb=mix(diffuseColor.rgb,ic.rgb,k); } }'); };
+    s.fragmentShader=MP_GLSL_T2L+'uniform sampler2D islMap;\nuniform vec2 hRW;\nvarying vec3 vLp;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  { vec3 p=normalize(vLp); float r=acos(clamp(p.y,-1.,1.))*hRW.x; vec2 xz=p.xz/max(1e-5,length(p.xz))*r; float k=1.-smoothstep(hRW.y*.86,hRW.y,max(abs(xz.x),abs(xz.y)));\n    if(k>0.){ vec4 ic=MP_T2L(texture2D(islMap,vec2((hRW.y-xz.x)/(2.*hRW.y),(hRW.y+xz.y)/(2.*hRW.y)))); diffuseColor.rgb=mix(diffuseColor.rgb,ic.rgb,k); } }'); };
   m.customProgramCacheKey=()=>'homePlanet'; return m; }
 // de cerca, la esfera con más caras (la orilla del planeta se ve redondita)
 const HI_SEG={min:[96,64], low:[128,90], mid:[176,120], high:[200,140], max:[240,170]};
@@ -34016,7 +34023,7 @@ function* cmGen(P,W){ const H=W/2, N=W*H, HT=new Float32Array(N), LQ=new Float32
 // la esfera con su mapa de colores (y encima la tela de su tipo, igual que el suelo de lejos)
 function planetMatCM(P){ const sh=!!P.t.shiny, pat=planetTex(P), ga=gAvgOf(P.type);
   const m=new THREE.MeshStandardMaterial({map:P.cm, roughness:sh?.3:.92, metalness:P.type==='metal'?.7:0, envMap:sh?toyEnv:null, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:P.type==='lava'?.35:0});
-  m.onBeforeCompile=s=>{ s.uniforms.patMap={value:pat}; s.uniforms.gAvg={value:ga}; s.fragmentShader='uniform sampler2D patMap;\nuniform vec3 gAvg;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n  diffuseColor.rgb*=mapTexelToLinear(texture2D(patMap,vUv)).rgb*gAvg;'); };
+  m.onBeforeCompile=s=>{ s.uniforms.patMap={value:pat}; s.uniforms.gAvg={value:ga}; s.fragmentShader='uniform sampler2D patMap;\nuniform vec3 gAvg;\n'+s.fragmentShader.replace('#include <map_fragment>',MP_GLSL_T2L+'#include <map_fragment>\n  diffuseColor.rgb*=MP_T2L(texture2D(patMap,'+MP_MUV+')).rgb*gAvg;'); };
   m.customProgramCacheKey=()=>'planetCM'; return m; }
 // el planeta al que te acercas se pinta unos milisegundos por cuadro (se guardan los últimos 6)
 function cmTick(P){ if(!P || P.home || !P.mesh || P.cm || P.R/Math.max(1,P.c.distanceTo(camera.position))<.03) return;
@@ -34250,7 +34257,7 @@ function groundMat(S){ const k=S.type; if(gMatC[k]) return gMatC[k]; const sh=!!
   if(k==='lava'){ m.emissive.set('#ff5a1a'); m.emissiveMap=lavaGlowTex(); m.emissiveIntensity=1; }   // grietas que brillan
   const ga=gAvgOf(k); m.onBeforeCompile=sh=>{ sh.uniforms.macroMap={value:mac}; sh.uniforms.macroK={value:QT_MAC}; sh.uniforms.gAvg={value:ga};
     sh.vertexShader='attribute vec2 aMacro;\nvarying vec2 vMacro;\nvarying float vVD;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vMacro=aMacro; vVD=-mvPosition.z;');
-    sh.fragmentShader='uniform sampler2D macroMap;\nuniform vec2 macroK;\nuniform vec3 gAvg;\nvarying vec2 vMacro;\nvarying float vVD;\n'+sh.fragmentShader.replace('#include <map_fragment>',MP_GLSL_T2L+'vec4 texelColor=MP_T2L(texture2D(map,vUv));\n  vec4 macC=MP_T2L(texture2D(macroMap,vMacro));\n  diffuseColor*=macC*mix(texelColor,vec4(gAvg,1.),smoothstep(macroK.x,macroK.y,vVD));'); };   // (la tela grande del planeta siempre; la fina de cerca, y de lejos su promedio)
+    sh.fragmentShader='uniform sampler2D macroMap;\nuniform vec2 macroK;\nuniform vec3 gAvg;\nvarying vec2 vMacro;\nvarying float vVD;\n'+sh.fragmentShader.replace('#include <map_fragment>',MP_GLSL_T2L+'vec4 texelColor=MP_T2L(texture2D(map,'+MP_MUV+'));\n  vec4 macC=MP_T2L(texture2D(macroMap,vMacro));\n  diffuseColor*=macC*mix(texelColor,vec4(gAvg,1.),smoothstep(macroK.x,macroK.y,vVD));'); };   // (la tela grande del planeta siempre; la fina de cerca, y de lejos su promedio)
   m.customProgramCacheKey=()=>'gMacro'; return gMatC[k]=m; }
 let lavaGT=null;
 function lavaGlowTex(){ if(lavaGT) return lavaGT; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'), R=rngOf(4242); g.fillStyle='#000'; g.fillRect(0,0,N,N);
@@ -46028,7 +46035,7 @@ function vsCan(){ if(VSX.can==null) VSX.can=!!(renderer.capabilities.isWebGL2 ||
 function vsInit(){ if(VSX.quad) return;
   VSX.dep = vsCan();
   VSX.scene=new THREE.Scene(); VSX.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1); VSX.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2)); VSX.quad.frustumCulled=false; VSX.scene.add(VSX.quad);
-  PX.probe=new THREE.LightProbe(); scene.add(PX.probe); }
+  PX.probe=scene.userData.mpProbe||new THREE.LightProbe(); if(!PX.probe.parent) scene.add(PX.probe); }
 function vsTarget(w,h,dep,lin){ const f=lin?THREE.LinearFilter:THREE.NearestFilter, t=new THREE.WebGLRenderTarget(w,h,{minFilter:f, magFilter:f, depthBuffer:!!dep, stencilBuffer:false, format:THREE.RGBAFormat});
   t.texture.generateMipmaps=false; t.texture.encoding=THREE.sRGBEncoding; mpScreenRT(t); if(dep && VSX.dep){ t.depthTexture=new THREE.DepthTexture(w,h); t.depthTexture.type=THREE.UnsignedIntType; } return t; }
 function vsFree(t){ if(t){ if(t.depthTexture) t.depthTexture.dispose(); t.dispose(); } return null; }
