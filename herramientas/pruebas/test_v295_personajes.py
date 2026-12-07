@@ -1,4 +1,5 @@
 # v295: personajes más bonitos. Ronda 1: Tortu (panza con placas, orilla del caparazón, colita, garritas, campanita; parpadea solo con los ojitos del peluchito),
+# Ronda 2: Tucán (frutas, Isla Selva), Cubito de gomita (dulces, Isla Dulce), colita continua y parpadeo del Michi, Perrito que ladra.
 # Topo (ojitos que parpadean, overol, bigotes, lámpara que se prende de noche, mesita con piedras y carretilla; muchas menos piezas) y Fresita (detrás de su mostrador, semillitas en filas, canasta).
 import asyncio, os, json
 from playwright.async_api import async_playwright
@@ -30,6 +31,15 @@ async def m():
     ok(r['tw'], 'Tortu saluda cuando le vendes (con la campanita)', r)
     ok(r['topoPiezas']<=7 and r['lamp']==[True,True] and r['day'] and r['topoBlink'], 'el Topo: en pocas piezas, parpadea y la lámpara de su casco se prende de noche', r)
     ok(.8<r['behind']<1.1 and r['frePiezas']<=4 and r['freBlink'], 'Fresita atiende detrás de su mostrador, en pocas piezas, y parpadea', r)
+    q=json.loads(await ev("""(()=>{ const o={}; player.pos.set(JI.x,terrainH(JI.x,JI.z)+1,JI.z); for(let k=0;k<6;k++) __run(.5); const V=JI2.tucan; o.tucan=!!V;
+      if(V){ const fx=Math.sin(V.ry)*3, fz=Math.cos(V.ry)*3; player.pos.set(V.x+fx,terrainH(V.x+fx,V.z+fz),V.z+fz); camera.position.set(V.x+fx,V.y0+1,V.z+fz); V.waveCD=0; V.near=false; __run(.3); o.tw=V.wave>0; invAdd('fr:mango',2); const c0=coins; jiSell(); __run(.1); o.ts=[V.sold>0, coins-c0===8]; V.blinkT=-1; __run(.05); o.tb=V.eyes.scale.y<.2; }
+      player.pos.set(DI.x,terrainH(DI.x,DI.z)+1,DI.z); for(let k=0;k<6;k++) __run(.5); const D=DI2.gomita; o.gomita=!!D;
+      if(D){ const fx=Math.sin(D.ry)*3, fz=Math.cos(D.ry)*3; player.pos.set(D.x+fx,terrainH(D.x+fx,D.z+fz),D.z+fz); camera.position.set(D.x+fx,D.y0+1,D.z+fz); invAdd('du:paleta',1); diSell(); __run(.15); o.gs=D.sold>0 && Math.abs(D.head.scale.y-1)>.005; D.blinkT=-1; __run(.05); o.gb=D.eyes.scale.y<.2; }
+      stnGo(); __run(.5); const N=STN.npc.userData; o.cola=N.tail.children.some(m=>m.isMesh && m.geometry.attributes.position.count>150); N.blinkT=-1; __run(.05); o.mb=N.eyes.every(e=>e.scale.y<.2);
+      const I=DOG.inst; player.pos.set(I.x+1,STN_Y,I.z); stnDogPet(); o.dog=DOG.pet>0; o.cuco=CU.blinkT!==undefined; return JSON.stringify(o); })()"""))
+    ok(q['tucan'] and q['tw'] and q['ts']==[True,True] and q['tb'], 'el Tucán atiende las frutas de la Isla Selva: te saluda, se alegra cuando le vendes y parpadea', q)
+    ok(q['gomita'] and q['gs'] and q['gb'], 'el Cubito de gomita atiende los dulces de la Isla Dulce: tiembla cuando le vendes y parpadea', q)
+    ok(q['cola'] and q['mb'] and q['dog'] and q['cuco'], 'el Michi galáctico tiene colita continua y parpadea; el Perrito galáctico ladra al acariciarlo; Cuco parpadea', q)
     ok(not errs, 'sin errores en la página', errs[:3])
     print('RESUMEN %d bien de %d'%(sum(RES),len(RES))); await b.close()
 asyncio.run(m())

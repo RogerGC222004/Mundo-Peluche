@@ -444,9 +444,11 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 | Fresita | Isla Granja | Vende semillas y compra cosechas. v295: atiende detrás de su mostrador (parada en un cajón), semillitas en filas, corona de hojas con tallito, canasta de verduras; parpadea y te saluda |
 | Almohadita | Editor de la casita | Tutorial de la casita |
 | Llantita | Taller de vehículos | Tutorial del taller |
-| Michi galáctico | Estación espacial | Canje de estrellas y compra cosas del espacio |
-| Cuco | Junto al muelle | Tortuga gigante para pasear; voltea a verte cuando te acercas |
-| Perrito galáctico | Estación espacial | Corre por ahí; también es mascota |
+| Michi galáctico | Estación espacial | Canje de estrellas y compra cosas del espacio. Saluda y maúlla; v295: colita de gatito continua (un tubito curvo con la puntita clara) que se mueve, y parpadea |
+| Cuco | Junto al muelle | Tortuga gigante para pasear; voltea a verte cuando te acercas y parpadea |
+| Perrito galáctico | Estación espacial | Corre por ahí; también es mascota. v295: ladra bajito cuando lo acaricias |
+| Tucán (v295) | Puesto de frutas de la Isla Selva | Atiende el puesto (le vendes cocos, mangos y plátanos). Tucán de peluche negro con pecho amarillo, anillo azul en los ojos y picote naranja con punta negra; parpadea, te mira, te saluda con el ala y aletea cuando le vendes |
+| Cubito de gomita (v295) | Puesto de dulces de la Isla Dulce | Atiende el puesto (le vendes paletas, chicles y algodones). Cubito rosa fresa con puntitos blancos de azúcar, ojitos ovalados y sonrisa; parpadea, te saluda con su bracito y tiembla como gelatina cuando le vendes |
 
 ### Inicio: el Castillo de pastel (donde apareces)
 - Muralla redonda de pastel con **4 puertas, 4 torres**, un **segundo piso** (paseo sobre la muralla, se sube por 2 escaleras) y una plaza de glaseado de chocolate llena de dulces (cerezas, chispitas, huellas y manchas de chocolate). Barandales de bastones de caramelo unidos por serpientes de gomita.
@@ -717,8 +719,8 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 | Topo | Entrada de la mina | Minerales, gema de la cueva (40), cristal mágico (50), polvo de estrella (8), cristal lunar (30), geoda (100) |
 | Michi galáctico | Estación espacial | Polvo de estrella, cristal lunar, piedras de volcán (25), fragmentos de meteorito (35) y geodas |
 | Fresita | Isla Granja | Cosechas |
-| Puestito de la selva | Isla Selva | Frutas |
-| Dulcería | Isla Dulce | Dulces |
+| Tucán (puesto de la selva) | Isla Selva | Frutas |
+| Cubito de gomita (puesto de dulces) | Isla Dulce | Dulces |
 
 ---
 
