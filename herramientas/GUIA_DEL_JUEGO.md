@@ -2,7 +2,7 @@
 
 **Para qué sirve:** es el mapa de todo lo que tiene el juego: cuántas cosas hay, cuánto valen, cómo funcionan y qué límites tienen. Cualquier chat que trabaje en el juego puede consultarla cuando dude, en vez de adivinar.
 
-**Hecha sobre:** la v293 (publicada el 5 de diciembre de 2026). Los números se sacaron del juego mismo (sus listas internas, leídas en el navegador) y del código. Lo que viene de notas viejas y no se pudo volver a medir dice «(según notas)».
+**Hecha sobre:** la v294 (publicada el 6 de diciembre de 2026). Los números se sacaron del juego mismo (sus listas internas, leídas en el navegador) y del código. Lo que viene de notas viejas y no se pudo volver a medir dice «(según notas)».
 
 **Cómo se mantiene al día:** en cada versión nueva, actualizar la sección que cambió (y la tabla «El juego en números»). Si algo de aquí contradice al juego, gana el juego: corrige la guía.
 
