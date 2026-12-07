@@ -1122,7 +1122,12 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 ---
 
-## 26. Pendientes conocidos (al 5 dic 2026)
+## 26. Pendientes conocidos (al 6 dic 2026)
+
+- **three.js r160 → r187 (para después del lanzamiento, en un chat nuevo):** cargar three.js como módulo (en claude.ai, web, app y pruebas), quitar los interruptores (colores con `colorSpace` en ~165 lugares; luces nuevas: reajustar sol, luna, noche, lámparas, cuevas y espacio con fotos), aviso para teléfonos sin WebGL 2 (r163+). Por etapas, con Opus · Extra alto para las luces.
+- **Prueba `test_v291_eventos`:** la lluvia de meteoritos falla (no ve ninguno «en camino»); falla igual con r128: parece depender de la hora real.
+- **Inglés:** el botón «Pausa» de arriba a la izquierda sigue en español (el diccionario sí tiene «Pause»).
+- **AdMob:** vincular la app a Google Play cuando el juego sea público; luego el archivo app-ads.txt.
 
 - **Errores de la revisión del 5 dic:** arreglados en la v293 (código de progreso, barrida del fútbol, pose en la casita, gorros de hongo, destello al llegar, globo de pintura y Pogo, inglés, 5 pruebas). Queda solo el código que ya no se usa (`dustPuff`, actualizador viejo, `lapCheck`), que se dejó para después.
 - **Ideas guardadas (no hacer sin el «listo» de Roger):** extras de las cuevas (lucecita, murciélagos, cristales musicales, eco, cuevas en el Libro), los 6 personajes de Roger (Sukia, Yukina, Midnight, Roger, Maori, Marie), códigos secretos para cosméticos, colaboraciones con creadores (después de producción), Google Play Juegos (guardado en la nube), crayones de verdad, botón de salto (área más grande).
