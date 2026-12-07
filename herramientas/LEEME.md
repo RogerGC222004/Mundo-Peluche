@@ -14,8 +14,10 @@
 - `pruebas/` — pruebas automáticas con Playwright (Chromium con SwiftShader, sin tarjeta de video).
   Desde la v255 el juego arranca en el idioma del navegador: corre las pruebas con `LANG=es_MX.UTF-8 LANGUAGE=es_MX`
   (si no, Chromium sale en inglés y las pruebas que buscan textos en español fallan). `test_v255_idioma.py` prueba el inglés.
-  - Necesitan three.js r128 en `threerepo/build/three.min.js` junto a los scripts
-    (`npm pack three@0.128.0` y copiar `build/three.min.js`).
+  - Necesitan three.js en `threerepo/build/three.min.js` junto a los scripts, la MISMA versión que usa el juego
+    (desde v294: r140). npm está bloqueado aquí; se baja de GitHub con git:
+    `git init t && cd t && git remote add o https://github.com/mrdoob/three.js.git && git config core.sparseCheckout true &&
+    echo build/three.min.js > .git/info/sparse-checkout && git fetch --depth 1 --filter=blob:none o tag r140 && git checkout r140`.
   - Leen el juego desde `/home/claude/mundo-peluche.html` (cambiar la ruta si hace falta).
   - Multijugador: `test_real_mp.py` define la sala simulada (BUS); `test_fair.py` y `test_book_mp.py` la reutilizan.
   - Por zona: `test_pier`, `test_feed`, `test_pier_mp`, `test_pets`, `test_pets_mp`, `test_fi` (islas, globo, huerto),

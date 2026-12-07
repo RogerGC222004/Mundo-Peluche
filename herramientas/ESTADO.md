@@ -48,6 +48,13 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Fútbol con amigos en línea (FB.N): todo por la presencia. El líder (quien empezó; si se va, el uid más chico) manda fbm (partido: fase, reloj, marcador, reinicio, balón, dueño, lugares hu, 21 de la CPU e, teletransportes tp). Los demás (espejo) mandan fbp: patada k, «lo tengo» c, Cambiar s, falta f, balón b. Cada jugada con seq; Cambiar al mismo tiempo: el primero gana (claimT 1.2 s) y el otro recibe el siguiente libre. fbm/fbp siempre van (null si no hay) porque la presencia se junta con la anterior. Con amigos la pausa no detiene el partido. Prueba test_v282_futbol_red.py (2 teléfonos).
 - Falta: béisbol (−935,−1204), 3/6/9 entradas.
 
+## Proyecto: subir three.js por etapas (rama `three-r140`, sin publicar)
+- Etapa 1: r128 → r140 (la r138 tenía un error con texturas copiadas, arreglado en r140). Detalle de lo que cambió en la guía (sección 25, punto 13).
+- Fotos r128 vs r140 en 12 vistas: casi iguales (lo distinto son bots que se mueven). WebGL: 27 % menos llamadas por cuadro. Compila ~26 shaders más al empezar.
+- Lista completa con r140: 155/160 a la primera; al repetir: test_v289_estacion, test_v238b_manchas y test_v223_parejo bien; test_mine_mp bien con 9 s de espera (antes 6 s); test_pier_mp falla igual con r128 (ya era inestable).
+- Falta: que Roger pruebe en el Huawei y el Doogee (artifact de prueba), y después publicar como v294. Siguientes etapas: ~r150 y ~r159 (cambian colores y luces: usar los interruptores de compatibilidad).
+- Las pruebas necesitan la misma versión de three.js que el juego en `threerepo/build/three.min.js` (en trabajo hay copia de r128 como `three.min.r128.js`).
+
 ## v293 (publicada el 5 dic)
 - Aviso de «versión distinta» entre amigos: los regalos del piso (drPresence/drParse) usaban la clave «gv» y pisaban la versión del juego; ahora usan «dg» (r.dg). Ojo: entre alguien con la 292 y alguien con la 293 los regalos del piso no se completan (claves distintas); el aviso de versión les dice que actualicen. Prueba nueva: test_v293_version.py (8; falla con la 292, pasa con el arreglo). test_v262_regalo bien.
 - test_pier_mp espera 9 s (antes 6) para que el corcho del amigo termine de caer.

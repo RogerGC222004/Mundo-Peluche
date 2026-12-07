@@ -27,7 +27,7 @@ async def m():
       if i==0: ok(acc[0] and acc[0].startswith('Picar'), 'Ana pica la veta', acc)
     g=json.loads(await eb_("(()=>{ const r=[...mp.remotes.values()][0]; return JSON.stringify([r.mi, r.miSwing<5]); })()"))
     ok(g[1], 'Beto ve a Ana dar los golpes con el pico', g)
-    await ea_("caveLeave()"); await A.wait_for_timeout(6000)
+    await ea_("caveLeave()"); await A.wait_for_timeout(9000)   # v294: con three.js r140 las 2 páginas tardan un poco más en SwiftShader (compila más shaders al empezar)
     f=json.loads(await eb_("(()=>{ const r=[...mp.remotes.values()][0]; return JSON.stringify([r.pos.y.toFixed(1), r.mi, r.obj.userData.mg.helmet.visible]); })()"))
     ok(float(f[0])>0 and f[1] is None and not f[2], 'Ana sale: Beto la ve afuera y ya sin casco', f)
     ok(not ea and not eb, 'sin errores', [ea[:3], eb[:3]])

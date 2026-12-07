@@ -5,8 +5,8 @@ let h=fs.readFileSync(src,'utf8');
 const net=fs.readFileSync(path.join(__dirname,'net_peer.js'),'utf8');
 const rep=(a,b)=>{ if(!h.includes(a)) throw new Error('No encontré: '+a.slice(0,80)); h=h.replace(a,b); };
 rep('<meta name="claude:viewport-fit-sides" content="cover">\n','');
-rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>',
-    '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>\n<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>\n<script>\n'+net+'</script>');
+rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.140.0/three.min.js"></script>',
+    '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.140.0/three.min.js"></script>\n<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>\n<script>\n'+net+'</script>');
 rep(`const roomPromise = (window.claude && typeof window.claude.use==='function')
   ? window.claude.use('room').catch(()=>null) : Promise.resolve(null);`,
     `const roomPromise = Promise.resolve(window.__fakeNet || peerNet);`);
@@ -45,7 +45,7 @@ fs.writeFileSync(path.join(dir,'manifest.webmanifest'), JSON.stringify({
 fs.writeFileSync(path.join(dir,'sw.js'), `// Mundo Peluche ${ver}: guarda el juego en el dispositivo para que abra rápido y sin internet.
 const CACHE='mundo-peluche-${ver}';
 const CORE=['./','./manifest.webmanifest','./icono-48.png','./icono-180.png','./icono-192.png','./icono-512.png'];
-const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/0.140.0/three.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
 self.addEventListener('install',e=>{ e.waitUntil((async()=>{ const c=await caches.open(CACHE);
   for(const u of CORE){ try{ await c.add(new Request(u,{cache:'reload'})); }catch(err){} }
   for(const u of LIBS){ try{ if(!(await c.match(u))) await c.put(u, await fetch(u,{mode:'no-cors'})); }catch(err){} }

@@ -8171,7 +8171,7 @@ I18N.start();
 })();
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.140.0/three.min.js"></script>
 <script>
 window.__mpMain=() => {
 const GAME_VERSION='293';
@@ -8317,15 +8317,21 @@ const FX={on:false, ok:null, w:0, h:0};   // efectos de la calidad Máxima (ver 
 // Neblina según la altura (v119): lo alto (las montañas) casi no tiene neblina y se ve desde lejos; abajo todo queda igual que antes.
 // Las cosas (árboles, casas…) se desvanecen igual al llegar a la distancia de visión, así nada aparece de golpe; el suelo no (TERRAIN_FOG).
 // Con neblina de clima, en la cueva o bajo el agua la cuenta de siempre (se reconoce porque cambia la proporción entre near y far).
-THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\n\tvarying float fogDepth;\n\tvarying float fogWY;\n#endif';
-THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\n\tfogDepth = - mvPosition.z;\n\tfogWY = dot( viewMatrix[1].xyz, mvPosition.xyz - viewMatrix[3].xyz );\n#endif';
-THREE.ShaderChunk.fog_pars_fragment=THREE.ShaderChunk.fog_pars_fragment.replace('varying float fogDepth;','varying float fogDepth;\n\tvarying float fogWY;');
-THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('float fogFactor = smoothstep( fogNear, fogFar, fogDepth );',
-  `float fogFactor = smoothstep( fogNear, fogFar, fogDepth );
+// v294 (three.js nuevo): desde r137 los shaders ya no traen la cuenta de sRGB a lineal ni la de las texturas (el teléfono la hace solo); estas dos sirven con three.js viejo y nuevo
+const MP_GLSL_S2L='vec4 mpS2L(vec4 v){ return vec4(mix(pow(v.rgb*0.9478672986+vec3(0.0521327014),vec3(2.4)),v.rgb*0.0773993808,vec3(lessThanEqual(v.rgb,vec3(0.04045)))),v.a); }\n';
+const LUM_FMT=(+THREE.REVISION>=137 && renderer.capabilities.isWebGL2)?THREE.RedFormat:THREE.LuminanceFormat;   // v294: texturas de un solo canal (profundidad del agua, mareas…); three.js nuevo ya no acepta Luminance en WebGL 2 (los shaders leen .r: da lo mismo)
+{ const SRC=THREE.Source||((new THREE.Texture()).source||{}).constructor; if(THREE.Texture.prototype.hasOwnProperty('source')||(new THREE.Texture()).source){ const _tcp=THREE.Texture.prototype.copy; THREE.Texture.prototype.copy=function(src){ _tcp.call(this,src); if(this.source===src.source) this.source=new SRC(src.image); return this; }; } }   // v294: cada copia de textura con su propio espacio en la tarjeta de video, como en three.js viejo (desde r138 las copias lo compartían y daba errores)
+const mpScreenRT=rt=>{ if(+THREE.REVISION>=137 && renderer.capabilities.isWebGL2){ rt.isXRRenderTarget=true; rt.texture.internalFormat='RGBA8'; } return rt; };   // v294: fotos y estilos que se dibujan en una textura: three.js nuevo las guardaría en lineal; así se guardan igual que en la pantalla (como antes) y no hace falta otra versión de cada material
+const MP_GLSL_T2L='#ifndef MP_T2L\n#define MP_T2L(x) '+(+THREE.REVISION>=137?'(x)':'mapTexelToLinear(x)')+'\n#endif\n';
+THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying float fogWY;\n#endif';   // v294: vFogDepth, el nombre de three.js nuevo (antes fogDepth)
+THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tfogWY = dot( viewMatrix[1].xyz, mvPosition.xyz - viewMatrix[3].xyz );\n#endif';
+THREE.ShaderChunk.fog_pars_fragment=THREE.ShaderChunk.fog_pars_fragment.replace(/\bfogDepth\b/g,'vFogDepth').replace('varying float vFogDepth;','varying float vFogDepth;\n\tvarying float fogWY;');   // v294: sirve con three.js viejo (fogDepth) y nuevo (vFogDepth)
+THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace(/\bfogDepth\b/g,'vFogDepth').replace('float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );',
+  `float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
 		{ float fk = fogNear / ( fogFar * 0.32 ), hk = smoothstep( 18.0, 90.0, fogWY ) * smoothstep( 0.55, 0.95, fk ) * ( 1.0 - step( 1.05, fk ) );
-		  float hz = 1.0 - exp( - fogDepth / ( fogFar * 11.0 ) );
+		  float hz = 1.0 - exp( - vFogDepth / ( fogFar * 11.0 ) );
 		  #ifndef TERRAIN_FOG
-		  hz = max( hz, smoothstep( fogFar * 0.8, fogFar, fogDepth ) );
+		  hz = max( hz, smoothstep( fogFar * 0.8, fogFar, vFogDepth ) );
 		  #endif
 		  fogFactor = mix( fogFactor, hz, hk ); }`);
 
@@ -8469,7 +8475,7 @@ function felt(hex, speck='rgba(0,0,0,0.10)', rep=1){ const sp=parseSpeck(speck);
   m.userData.feltPQ=true; m.userData.feltSpk=sp.c; const spkU={value:new THREE.Vector3(...sp.c)};
   m.onBeforeCompile=sh=>{ sh.uniforms.rimK=FELT_RIM; sh.uniforms.feltSpk=spkU;
     sh.vertexShader='#ifdef FELT_VA\nattribute vec3 feltSpk; varying vec3 vFeltSpk;\n#endif\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef FELT_VA\nvFeltSpk=feltSpk;\n#endif');
-    sh.fragmentShader='uniform float rimK;\n#ifdef FELT_VA\nvarying vec3 vFeltSpk;\n#else\nuniform vec3 feltSpk;\n#endif\n'+sh.fragmentShader
+    sh.fragmentShader=MP_GLSL_S2L+'uniform float rimK;\n#ifdef FELT_VA\nvarying vec3 vFeltSpk;\n#else\nuniform vec3 feltSpk;\n#endif\n'+sh.fragmentShader
       .replace('#include <map_fragment>',`{ vec4 fx=texture2D(map,vUv);
         #ifdef FELT_VA
           vec3 fb=diffuseColor.rgb*vColor; vec3 fs=vFeltSpk;
@@ -8478,7 +8484,7 @@ function felt(hex, speck='rgba(0,0,0,0.10)', rep=1){ const sp=parseSpeck(speck);
         #else
           vec3 fb=diffuseColor.rgb; vec3 fs=feltSpk;
         #endif
-        diffuseColor.rgb=sRGBToLinear(vec4(fb*fx.r+fs*fx.g+vec3(fx.b),1.0)).rgb; }`)
+        diffuseColor.rgb=mpS2L(vec4(fb*fx.r+fs*fx.g+vec3(fx.b),1.0)).rgb; }`)
       .replace('#include <color_fragment>','')
       .replace('#include <tonemapping_fragment>',(ULTRA?'#include <tonemapping_fragment>':'{ float fr=1.0-clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0); gl_FragColor.rgb+=fr*fr*fr*rimK*(diffuseColor.rgb*0.7+0.3); }\n#include <tonemapping_fragment>')); };
   m.customProgramCacheKey=()=>'feltPQ'; return m; }
@@ -8998,7 +9004,7 @@ function valleWrite(){ const V=VALLE, B=V.base; if(!B) return; const N=V.N, S=V.
   if(V.tex){ V.tex.needsUpdate=true; } }
 valleBuild(); relang(valleWrite);
 // para la tarjeta de video: la textura de celdas, las letras (7×7) y los 8 colores del foami
-(function valleTex(){ const V=VALLE; V.tex=new THREE.DataTexture(V.cells,V.N,V.N,THREE.LuminanceFormat); V.tex.magFilter=V.tex.minFilter=THREE.NearestFilter; V.tex.generateMipmaps=false; V.tex.needsUpdate=true;
+(function valleTex(){ const V=VALLE; V.tex=new THREE.DataTexture(V.cells,V.N,V.N,LUM_FMT); V.tex.magFilter=V.tex.minFilter=THREE.NearestFilter; V.tex.generateMipmaps=false; V.tex.needsUpdate=true;
   const cv=document.createElement('canvas'); cv.width=cv.height=512; const g=cv.getContext('2d'), cs=512/7; g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle';
   const ft=g.fillText.bind(g), CF=CanvasRenderingContext2D.prototype.fillText; [...MAT_GLYPHS].forEach((ch,i)=>{ const x=(i%7+.5)*cs, y=(Math.floor(i/7)+.55)*cs; g.font='900 '+Math.round(cs*.82)+'px Sniglet, Nunito, Arial Black, sans-serif'; CF.call(g,ch,x,y); });   // (sin traducir: son letras sueltas)
   V.glyph=new THREE.CanvasTexture(cv); V.glyph.anisotropy=4;
@@ -9314,11 +9320,12 @@ let GROUND_MAT=null; const TERRAIN_LOD=[]; const SAND_U={t:{value:0}};   // v276
   mat.customProgramCacheKey=()=>'terrSand'; mat.onBeforeCompile=sh=>{ sh.uniforms.uSandT=SAND_U.t; sh.uniforms.uFeltAvg={value:FELT_AVG}; sh.uniforms.uSandN={value:SAND_N}; sh.uniforms.uSandO={value:new THREE.Vector2(Math.round(DES.pyr.x),Math.round(DES.pyr.z))};
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSand; varying float vSand; varying vec3 vSandP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSand=aSand; vSandP=position;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+${MP_GLSL_T2L}
 varying float vSand; varying vec3 vSandP; uniform float uSandT; uniform vec3 uFeltAvg; uniform sampler2D uSandN; uniform vec2 uSandO; float sSpark=0.;
 float sHash(vec2 c){ return texture2D(uSandN,(c+.5)/64.).g; }
 float sNoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return texture2D(uSandN,(i+f+.5)/64.).r; }`)
       .replace('#include <map_fragment>',`#ifdef USE_MAP
-  vec4 texelColor=texture2D(map,vUv); texelColor=mapTexelToLinear(texelColor);
+  vec4 texelColor=MP_T2L(texture2D(map,vUv));
   if(vSand>.01){ vec2 p=vSandP.xz-uSandO; float dist=length(cameraPosition-vSandP), nb=sNoise(p*.3)*.65+sNoise(p*.07+3.)*.35;
     float wv=sNoise(p*.85+5.)*2.4, rip=sin(dot(p,vec2(.82,.57))*(6.4+nb*2.2)+nb*15.+wv); rip=smoothstep(-.35,1.,rip)*(.55+.45*sNoise(p*.11+9.))*(1.-smoothstep(28.,85.,dist));   // ondas del viento (onduladas, no parejas)
     float gr=(sHash(floor(p*24.))-.5)*.085+(sHash(floor(p*61.)+3.)-.5)*.06; gr*=1.-smoothstep(6.,28.,dist);   // granitos
@@ -9508,7 +9515,7 @@ const farRelief=(()=>{ const E=COAST3_MAX+260, N=ULTRA?72:MIN_Q?128:168;   // (v
   m.onBeforeCompile=sh=>{ sh.uniforms.uFarK=FAR_U.k; sh.uniforms.uFarCut=FAR_U.cut;
     sh.vertexShader='uniform vec2 uFarK;\n'+sh.vertexShader.replace('#include <project_vertex>',
       'vec4 mvPosition=modelViewMatrix*vec4(transformed,1.0);\n{ float d=length(mvPosition.xyz); gl_Position=projectionMatrix*vec4(mvPosition.xyz*((uFarK.x+uFarK.y*log(1.0+d*.01))/max(d,.001)),1.0); }');
-    sh.fragmentShader='uniform float uFarCut;\n'+sh.fragmentShader.replace('void main() {','void main() {\n\tif(fogDepth<uFarCut) discard;   // lo de cerca lo dibuja el suelo de verdad'); };
+    sh.fragmentShader='uniform float uFarCut;\n'+sh.fragmentShader.replace('void main() {','void main() {\n\tif(vFogDepth<uFarCut) discard;   // lo de cerca lo dibuja el suelo de verdad'); };
   m.customProgramCacheKey=()=>'farRelief';
   const mesh=new THREE.Mesh(geo,m); mesh.frustumCulled=false; mesh.renderOrder=-.5; mesh.matrixAutoUpdate=false; mesh.userData.noBatch=true;
   mesh.onBeforeRender=(r,sc,cam)=>{ const f=cam.far; FAR_U.k.value.set(f*.3, f*.65/Math.log(41)); FAR_U.cut.value=f*.97; };
@@ -9539,7 +9546,7 @@ function depthTexture(N,cx,cz,E,level,fast){
     if(fast){ let mn=9, mx=-9; for(const [i,j] of [[bi,bj],[i1-1,bj],[bi,j1-1],[i1-1,j1-1],[(bi+i1)>>1,(bj+j1)>>1]]){ const c=coastC(X(i),Z(j)); if(c<mn) mn=c; if(c>mx) mx=c; }
       const span=B*st/ISLAND_R2; if(mn>1.16+span) fill=255; else if(mx<.84-span && !wet(X(bi)-st,Z(bj)-st,X(i1)+st,Z(j1)+st)) fill=0; }
     for(let j=bj;j<j1;j++) for(let i=bi;i<i1;i++) data[j*N+i]=fill>=0?fill:one(X(i),Z(j)); }
-  const t=new THREE.DataTexture(data,N,N,THREE.LuminanceFormat); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true;
+  const t=new THREE.DataTexture(data,N,N,LUM_FMT); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true;
   return {tex:t, rect:new THREE.Vector4(cx-E,cz-E,2*E,2*E)};
 }
 // Ondas al tocar el agua (anillos que se abren): x, z, momento y fuerza
@@ -9560,7 +9567,7 @@ const SWELL={C:8, G:450, P:25, LIFE:110, PROB:.24, GAP:70, R:5800,   /* v271: el
   uA:Array.from({length:SWN},()=>new THREE.Vector4()), uB:Array.from({length:SWN},()=>new THREE.Vector4()), uC:Array.from({length:SWN},()=>new THREE.Vector4()),
   pier:new THREE.Vector4(0,0,1,0), hasPier:false, k:1, ku:{value:1}, isl:null};
 // v199: marea de tormenta (con tormenta eléctrica el mar sube por la arena); u es lo que recibe la tarjeta de video
-const TIDE={h:0, u:{value:0}, told:false, L:34, KF:22, keep:null, dep:null, cur:null, m0:(()=>{ const t=new THREE.DataTexture(new Uint8Array([0]),1,1,THREE.LuminanceFormat); t.needsUpdate=true; return t; })(), m:{value:null}}; TIDE.m.value=TIDE.m0;
+const TIDE={h:0, u:{value:0}, told:false, L:34, KF:22, keep:null, dep:null, cur:null, m0:(()=>{ const t=new THREE.DataTexture(new Uint8Array([0]),1,1,LUM_FMT); t.needsUpdate=true; return t; })(), m:{value:null}}; TIDE.m.value=TIDE.m0;
 // v265: la marea ya no inunda toda la playa: el mapa TIDE.cur dice cuánto sube en cada lugar (1 = mar abierto; baja a 0 en los primeros metros de arena; 0 tierra adentro, en las lagunas y junto a las entradas de los minijuegos, el muelle y el cohete)
 function tideMaskAt(M,x,z){ const R=M.rect, N=M.N, fx=THREE.MathUtils.clamp((x-R.x)/R.z*N-.5,0,N-1), fz=THREE.MathUtils.clamp((z-R.y)/R.w*N-.5,0,N-1), i=Math.min(N-2,fx|0), j=Math.min(N-2,fz|0), a=fx-i, b=fz-j, D=M.data;
   return ((D[j*N+i]*(1-a)+D[j*N+i+1]*a)*(1-b)+(D[(j+1)*N+i]*(1-a)+D[(j+1)*N+i+1]*a)*b)/255; }
@@ -9576,7 +9583,7 @@ function* tideMaskGen(dep,k){   // (por partes, unos milisegundos por cuadro, pa
   for(let j=N-1;j>=0;j--){ for(let i=N-1;i>=0;i--){ const q=j*N+i; let d=D[q]; if(!d) continue; if(i<N-1) d=Math.min(d,D[q+1]+c1); if(j<N-1){ d=Math.min(d,D[q+N]+c1); if(i<N-1) d=Math.min(d,D[q+N+1]+c2); if(i>0) d=Math.min(d,D[q+N-1]+c2); } D[q]=d; } if(j%32===0) yield; }
   const keep=(TIDE.keep||[]).filter(P=>P[0]>R.x-60 && P[0]<R.x+R.z+60 && P[1]>R.y-60 && P[1]<R.y+R.w+60), out=new Uint8Array(N*N);
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const q=j*N+i; let m=1-ss(0,TIDE.L,D[q]); if(m>0 && m<1) for(const P of keep){ const d=Math.hypot(R.x+(i+.5)*cell-P[0],R.y+(j+.5)*cell-P[1]); if(d<P[2]+TIDE.KF) m*=ss(P[2],P[2]+TIDE.KF,d); } out[q]=Math.round(m*255); if(i===N-1 && j%24===23) yield; }
-  const t=new THREE.DataTexture(out,N,N,THREE.LuminanceFormat); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; return {tex:t, data:out, N, rect:R}; }
+  const t=new THREE.DataTexture(out,N,N,LUM_FMT); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; return {tex:t, data:out, N, rect:R}; }
 // azar que sale igual en todos los equipos (solo cuentas con enteros)
 const swH=(a,b,c)=>{ let h=Math.imul((a|0)^0x9e3779b9,0x85ebca6b)^Math.imul((b|0)+0x7f4a7c15,0xc2b2ae35)^Math.imul((c|0)+0x165667b1,0x27d4eb2f); h^=h>>>15; h=Math.imul(h,0x85ebca6b); h^=h>>>13; h=Math.imul(h,0xc2b2ae35); h^=h>>>16; return (h>>>0)/4294967296; };
 // v197: con lluvia el mar se mueve más y los tubos salen el doble de altos; con tormenta eléctrica, cuatro veces
@@ -14336,7 +14343,7 @@ const AV_PV={...{cuerpo:[[0,1.05,4.3],[0,.72,0]], espalda:[[0,1.05,4.3],[0,.72,0
 function avPortrait(eq,view){ const key=JSON.stringify(eq)+(view||''); if(AV_PORTRAIT[key]) return AV_PORTRAIT[key];
   try{
     if(!avPortraitRig){ const sc=new THREE.Scene(); sc.background=new THREE.Color('#fbf3ea'); sc.add(new THREE.HemisphereLight(0xffffff,0xd8d0c8,1.0)); const d=new THREE.DirectionalLight(0xffffff,.7); d.position.set(2,4,5); sc.add(d);
-      const cam=new THREE.PerspectiveCamera(30,1,.1,20), rt=new THREE.WebGLRenderTarget(128,128); rt.texture.encoding=THREE.sRGBEncoding; const o=makePlush(0); sc.add(o); avPortraitRig={sc,cam,rt,o}; }
+      const cam=new THREE.PerspectiveCamera(30,1,.1,20), rt=mpScreenRT(new THREE.WebGLRenderTarget(128,128)); rt.texture.encoding=THREE.sRGBEncoding; const o=makePlush(0); sc.add(o); avPortraitRig={sc,cam,rt,o}; }
     const R=avPortraitRig; applyOutfit(R.o,eq); poseLimbs(R.o,0,.05,0,false,0,false,null,0,0,false);
     R.o.rotation.y=.45; if(view==='espalda'||view==='aespalda') R.o.rotation.y=Math.PI-.6; const V=AV_PV[view]||AV_PV._; R.cam.position.set(...V[0]); R.cam.lookAt(...V[1]); R.o.updateMatrixWorld(true);
     const prev=renderer.getRenderTarget(), sm=renderer.shadowMap.enabled; renderer.shadowMap.enabled=false; renderer.setRenderTarget(R.rt); renderer.render(R.sc,R.cam); renderer.setRenderTarget(prev); renderer.shadowMap.enabled=sm;
@@ -23015,7 +23022,7 @@ const _phV=new THREE.Vector3(), _phW=new THREE.Vector3();
 function phIsCloth(it){ return !!(it && ((PH_SLOTS.has(it.slot) && !it.gest && !it.paint && !it.lscr) || it.esp || it.astro || it.slot==='body')); }   // (v289: también cuerpos, objetos especiales y trajes)
 function phRigGet(){ if(phRig) return phRig; const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0xd8d0c8,1.05)); const d=new THREE.DirectionalLight(0xffffff,.75); d.position.set(2,4,5); sc.add(d);
   const d2=new THREE.DirectionalLight(0xffffff,.3); d2.position.set(-3,1.5,-1); sc.add(d2);
-  const cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,50), rt=new THREE.WebGLRenderTarget(PH_SZ,PH_SZ); rt.texture.encoding=THREE.sRGBEncoding;
+  const cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,50), rt=mpScreenRT(new THREE.WebGLRenderTarget(PH_SZ,PH_SZ)); rt.texture.encoding=THREE.sRGBEncoding;
   const src=document.createElement('canvas'); src.width=src.height=PH_SZ;
   return phRig={sc,cam,rt,src,px:new Uint8Array(PH_SZ*PH_SZ*4),occ:new THREE.MeshBasicMaterial({colorWrite:false}),hid:new THREE.MeshBasicMaterial({visible:false}),o:null}; }
 const phVis=m=>{ for(let q=m;q;q=q.parent) if(!q.visible) return false; return true; };
@@ -23124,7 +23131,7 @@ function itemPhoto2(it){ const av=phAvOf(it), key=phKeyOf(it), c0=phGet(key); if
 const AV_PORT2={}; let avPort2=null;
 function avPortraitUrl(eq,view){ const key=JSON.stringify(eq)+(view||''); if(AV_PORT2[key]!==undefined) return AV_PORT2[key]; let url='';
   try{ if(!avPortraitRig) avPortrait({},'_'); const R=avPortraitRig;
-    if(!avPort2){ const c=document.createElement('canvas'); c.width=c.height=PH_SZ; avPort2={rt:new THREE.WebGLRenderTarget(PH_SZ,PH_SZ), px:new Uint8Array(PH_SZ*PH_SZ*4), src:c, tint:null}; avPort2.rt.texture.encoding=THREE.sRGBEncoding; }
+    if(!avPort2){ const c=document.createElement('canvas'); c.width=c.height=PH_SZ; avPort2={rt:mpScreenRT(new THREE.WebGLRenderTarget(PH_SZ,PH_SZ)), px:new Uint8Array(PH_SZ*PH_SZ*4), src:c, tint:null}; avPort2.rt.texture.encoding=THREE.sRGBEncoding; }
     applyOutfit(R.o,eq); poseLimbs(R.o,0,.05,0,false,0,false,null,0,0,false); R.o.rotation.y=(view==='espalda'||view==='aespalda')?Math.PI-.6:.45; const V=AV_PV[view]||AV_PV._; R.cam.position.set(...V[0]); R.cam.lookAt(...V[1]); R.o.updateMatrixWorld(true);
     const P=avPort2, prev=renderer.getRenderTarget(), sm=renderer.shadowMap.enabled, bg=R.sc.background, cc=renderer.getClearColor(new THREE.Color()), ca=renderer.getClearAlpha();
     try{ R.sc.background=null; renderer.shadowMap.enabled=false; renderer.setClearColor(0x000000,0); renderer.setRenderTarget(P.rt); renderer.clear(); renderer.render(R.sc,R.cam); renderer.readRenderTargetPixels(P.rt,0,0,PH_SZ,PH_SZ,P.px); }
@@ -23859,7 +23866,7 @@ const foamTex=spriteTex((g,s)=>{ const R=TK.rng(55); for(let i=0;i<70;i++){ cons
 function fiPool(I,a){ const ca=Math.cos(a), sa=Math.sin(a), off=I.R-2.6, cx=I.x+ca*off, cz=I.z+sa*off, ra=2.7, rt=1.8, E=3.2, N=32;
   const lvl=I.top(cx,cz)+.06, data=new Uint8Array(N*N);
   for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const x=-E+2*E*(i+.5)/N, z=-E+2*E*(j+.5)/N, u=x*ca+z*sa, v=-x*sa+z*ca, q=(u/ra)**2+(v/rt)**2, dep=.9*(1-q)-.05; data[j*N+i]=Math.round(THREE.MathUtils.clamp((dep+2)/12,0,1)*255); }
-  const dt=new THREE.DataTexture(data,N,N,THREE.LuminanceFormat); dt.magFilter=dt.minFilter=THREE.LinearFilter; dt.generateMipmaps=false; dt.needsUpdate=true;
+  const dt=new THREE.DataTexture(data,N,N,LUM_FMT); dt.magFilter=dt.minFilter=THREE.LinearFilter; dt.generateMipmaps=false; dt.needsUpdate=true;
   const m=makeWaterMat({A:WATER.lakeA, depth:{tex:dt, rect:new THREE.Vector4(cx-E,cz-E,2*E,2*E)}, shallow:'#a4e2ee', deep:'#3a8ec4', deepD:.8, detail:waterTex, tile:4, foam:.55, opacity:.93}); m.userData.lake=true; waterMats.push(m);
   // elipse con varios anillos (para que las ondas se muevan)
   const pos=[], idx=[], S=28, RG=6; pos.push(0,0,0);
@@ -24197,7 +24204,7 @@ const RIVER=(()=>{
     if(Math.hypot(x-RL_POND.x,z-RL_POND.z)<RL_POND.R+6) lv=RL_POND.lvl; else if(Math.hypot(x-RL_PLUNGE.x,z-RL_PLUNGE.z)<RL_PLUNGE.R+6) lv=RL_PLUNGE.lvl;
     else { const n=RL_RIVER.near(x,z,rn); if(n.d<RL_RIVER_W) lv=rlBedAt(n.s)+.75; }
     data[j*W+i]=lv===null?0:Math.round(THREE.MathUtils.clamp((lv-terrainH(x,z)+2)/12,0,1)*255); }
-  const tex=new THREE.DataTexture(data,W,H,THREE.LuminanceFormat); tex.magFilter=tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.needsUpdate=true;
+  const tex=new THREE.DataTexture(data,W,H,LUM_FMT); tex.magFilter=tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.needsUpdate=true;
   const mat=makeWaterMat({A:WATER.lakeA, depth:{tex, rect:new THREE.Vector4(x0,z0,x1-x0,z1-z0)}, shallow:'#8fd3dc', deep:'#3f8fc4', deepD:1.2, detail:waterTex, tile:8, foam:.7, opacity:1, flow:true});
   mat.userData.lake=true; waterMats.push(mat);
   // la cinta del río (sin la cascada, que va aparte)
@@ -24246,7 +24253,7 @@ const FOR_WATER=(()=>{ const S=FOR.stream, P=S.pts, n=P.length, L=S.L, B=S.box, 
   const mark=(cx,cz,R)=>{ const i0=Math.max(0,Math.floor((cx-R-B[0])/st)), i1=Math.min(W-1,Math.ceil((cx+R-B[0])/st)), j0=Math.max(0,Math.floor((cz-R-B[1])/st)), j1=Math.min(H-1,Math.ceil((cz+R-B[1])/st));
     for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const k=j*W+i; if(seen[k]) continue; seen[k]=1; const x=B[0]+(i+.5)*st, z=B[1]+(j+.5)*st, lv=lvAt(x,z); if(lv!==null) data[k]=Math.max(1,Math.round(THREE.MathUtils.clamp((lv-terrainH(x,z)+2)/12,0,1)*255)); } };   // (solo cerca del agua: lo demás queda en 0 y no se dibuja)
   P.forEach(([x,z])=>mark(x,z,S.hw+5)); mark(S.spring.x,S.spring.z,S.spring.R+4); mark(S.plunge.x,S.plunge.z,S.plunge.R+4);
-  const tex=new THREE.DataTexture(data,W,H,THREE.LuminanceFormat); tex.magFilter=tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.needsUpdate=true;
+  const tex=new THREE.DataTexture(data,W,H,LUM_FMT); tex.magFilter=tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.needsUpdate=true;
   const mat=makeWaterMat({A:WATER.lakeA, depth:{tex, rect:new THREE.Vector4(B[0],B[1],W*st,H*st)}, shallow:'#86cfe0', deep:'#2c7cb0', deepD:1.0, detail:waterTex, tile:7, foam:.75, opacity:1, flow:true});
   mat.userData.lake=true; waterMats.push(mat);
   const dirAt=i=>{ const a=P[Math.max(0,i-1)], b=P[Math.min(n-1,i+1)]; let dx=b[0]-a[0], dz=b[1]-a[1]; const l=Math.hypot(dx,dz)||1; return [dx/l,dz/l]; };
@@ -28453,7 +28460,7 @@ const HOWTO=(()=>{ const F='Sniglet, Nunito, sans-serif', W=512, H=512;
   function board(kind,col,draw){ let c=document.createElement('canvas'); c.width=c.height=64; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4;
     { const q=c.getContext('2d'); q.fillStyle='#fff6e3'; q.fillRect(0,0,64,64); q.fillStyle=col; q.fillRect(0,0,64,64*70/H); }   // v200: de lejos, papel con su banda de color; el dibujo se pinta al acercarte
     // v280: mientras no se pinta, el cartel es un dibujo chiquito (de lejos se ve igual); el grande se hace al pintarlo (unos 2 MB menos por cada cartel que no has visto de cerca)
-    const paint=()=>{ if(c.width!==W){ c=document.createElement('canvas'); c.width=W; c.height=H; t.image=c; } const q=c.getContext('2d'); q.setTransform(1,0,0,1,0,0); q.drawImage(paper(kind),0,0);   // v228: el papel de fieltro se pinta una sola vez y se copia (antes se volvía a pintar en cada cartel: 100+ ms de tirón al llegar a un minijuego)
+    const paint=()=>{ if(c.width!==W){ c=document.createElement('canvas'); c.width=W; c.height=H; t.dispose(); t.image=c; } const q=c.getContext('2d'); q.setTransform(1,0,0,1,0,0); q.drawImage(paper(kind),0,0);   // v228: el papel de fieltro se pinta una sola vez y se copia (antes se volvía a pintar en cada cartel: 100+ ms de tirón al llegar a un minijuego)
       q.fillStyle=col; q.fillRect(0,0,W,70); label(q,kind,W/2,38,34,'#ffffff');
       try{ TK.stitch(q,[[12,12],[W-12,12],[W-12,H-12],[12,H-12],[12,12]],{dash:18,gap:12,lw:7,col,shadow:'rgba(0,0,0,.22)',hole:'rgba(0,0,0,.25)'}); }catch(e){}
       draw(q); t.needsUpdate=true; };
@@ -30162,7 +30169,7 @@ function hThumb(kid,m){ const k=kid+':'+m; if(HTH.c[k]) return HTH.c[k]; if(!HTH
 function hThumbRender(k){ if(k.startsWith('pf:')) return hThumbRenderP(HPF[+k.slice(3)].P()); const [kid,ms]=k.split(':'), K=HK_BY[kid]; if(!K) return 'x';
   try{
     if(!HTH.rig){ const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0xd8d0c8,1.05)); const d=new THREE.DirectionalLight(0xffffff,.75); d.position.set(3,6,5); sc.add(d);
-      const cam=new THREE.PerspectiveCamera(28,1,.05,200), rt=new THREE.WebGLRenderTarget(128,128); rt.texture.encoding=THREE.sRGBEncoding; HTH.rig={sc,cam,rt}; }
+      const cam=new THREE.PerspectiveCamera(28,1,.05,200), rt=mpScreenRT(new THREE.WebGLRenderTarget(128,128)); rt.texture.encoding=THREE.sRGBEncoding; HTH.rig={sc,cam,rt}; }
     const R=HTH.rig, L0={x:0,y:0,z:0,yaw:0,c:1,s:0,id:-1};
     let p={t:K.t, i:10, j:10, lv:0, r:0, m:+ms, k:K.k||0};
     if(kid==='remate') p={t:HT.HAST_A, i:10, j:10, lv:0, r:0, m:+ms, k:1};
@@ -31191,7 +31198,7 @@ function* wiBuildGen(){
   yield* wiBuild2();   // v140: las actividades
   { const N=MIN_Q?160:256, E=WI.E, data=new Uint8Array(N*N);   // la profundidad, para el color del agua y la espuma en su orilla (igual que depthTexture, pero por partes)
     for(let j=0;j<N;j++){ for(let i=0;i<N;i++){ const x=WI.x-E+2*E*(i+.5)/N, z=WI.z-E+2*E*(j+.5)/N; data[j*N+i]=Math.round(THREE.MathUtils.clamp((SEA_Y-terrainH(x,z)+2)/12,0,1)*255); } if(j%40===39) yield; }
-    const t=new THREE.DataTexture(data,N,N,THREE.LuminanceFormat); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; WI.depth={tex:t, rect:new THREE.Vector4(WI.x-E,WI.z-E,2*E,2*E)}; }
+    const t=new THREE.DataTexture(data,N,N,LUM_FMT); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; WI.depth={tex:t, rect:new THREE.Vector4(WI.x-E,WI.z-E,2*E,2*E)}; }
   WI.done=true;
 }
 const wiMat=(()=>{ const c={}; return (hex,sp)=>c[hex+(sp||'')]||(c[hex+(sp||'')]=felt(hex,sp||'rgba(0,0,0,.12)')); })();
@@ -31672,7 +31679,7 @@ function* jiBuildGen(){
   yield* jiBuild2();   // v142: las actividades
   { const N=MIN_Q?160:256, E=JI.E, data=new Uint8Array(N*N);
     for(let j=0;j<N;j++){ for(let i=0;i<N;i++){ const x=JI.x-E+2*E*(i+.5)/N, z=JI.z-E+2*E*(j+.5)/N; data[j*N+i]=Math.round(THREE.MathUtils.clamp((SEA_Y-terrainH(x,z)+2)/12,0,1)*255); } if(j%40===39) yield; }
-    const t=new THREE.DataTexture(data,N,N,THREE.LuminanceFormat); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; JI.depth={tex:t, rect:new THREE.Vector4(JI.x-E,JI.z-E,2*E,2*E)}; }
+    const t=new THREE.DataTexture(data,N,N,LUM_FMT); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; JI.depth={tex:t, rect:new THREE.Vector4(JI.x-E,JI.z-E,2*E,2*E)}; }
   JI.done=true;
 }
 // ---- el agua: río que corre, poza, laguna y la cascada ----
@@ -31681,7 +31688,7 @@ function jiBuildWater(){ const R=JI_RIVER, P=R.P;
   let bx0=1e9,bz0=1e9,bx1=-1e9,bz1=-1e9; for(const p of P){ bx0=Math.min(bx0,p.x); bz0=Math.min(bz0,p.z); bx1=Math.max(bx1,p.x); bz1=Math.max(bz1,p.z); } bx0-=40; bz0-=40; bx1+=40; bz1+=40;
   const Wd=Math.ceil((bx1-bx0)/2.5), Hd=Math.ceil((bz1-bz0)/2.5), data=new Uint8Array(Wd*Hd);
   for(let j=0;j<Hd;j++) for(let i=0;i<Wd;i++){ const x=bx0+(i+.5)*(bx1-bx0)/Wd, z=bz0+(j+.5)*(bz1-bz0)/Hd, lv=jiWaterLevel(x,z); data[j*Wd+i]=lv===null?0:Math.round(THREE.MathUtils.clamp((lv-terrainH(x,z)+2)/12,0,1)*255); }
-  const tex=new THREE.DataTexture(data,Wd,Hd,THREE.LuminanceFormat); tex.magFilter=tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.needsUpdate=true;
+  const tex=new THREE.DataTexture(data,Wd,Hd,LUM_FMT); tex.magFilter=tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.needsUpdate=true;
   const mat=makeWaterMat({A:WATER.lakeA, depth:{tex, rect:new THREE.Vector4(bx0,bz0,bx1-bx0,bz1-bz0)}, shallow:'#7fd6c8', deep:'#2f8f9a', deepD:1.6, detail:waterTex, tile:8, foam:.7, opacity:1, flow:true});
   mat.userData.lake=true; waterMats.push(mat); JI.waterMat=mat;
   // la cinta del río (sin el escalón de la cascada, sin la poza y sin la laguna)
@@ -32807,7 +32814,7 @@ const VTH={c:{}, q:[]};
 function vThumb(id,col){ const k=id+'|'+col; if(VTH.c[k]) return VTH.c[k]; if(!VTH.q.includes(k)) VTH.q.push(k); return ''; }
 function vThumbRender(k){ const [id,col]=k.split('|'), p=VP_BY[id]; if(!p) return 'x';
   try{ if(!HTH.rig){ const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0xd8d0c8,1.05)); const d=new THREE.DirectionalLight(0xffffff,.75); d.position.set(3,6,5); sc.add(d);
-      const cam=new THREE.PerspectiveCamera(28,1,.05,200), rt=new THREE.WebGLRenderTarget(128,128); rt.texture.encoding=THREE.sRGBEncoding; HTH.rig={sc,cam,rt}; }
+      const cam=new THREE.PerspectiveCamera(28,1,.05,200), rt=mpScreenRT(new THREE.WebGLRenderTarget(128,128)); rt.texture.encoding=THREE.sRGBEncoding; HTH.rig={sc,cam,rt}; }
     const Rg=HTH.rig, g=vehPartMesh(p,col); Rg.sc.add(g); g.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(g); if(box.isEmpty()){ Rg.sc.remove(g); return 'x'; }
     const c=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3()), mx=Math.max(sz.x,sz.y,sz.z,.05);
@@ -33274,7 +33281,7 @@ function* diBuildGen(){
   yield* diBuildCake(); yield;
   { const N=MIN_Q?160:256, E=DI.E, data=new Uint8Array(N*N);
     for(let j=0;j<N;j++){ for(let i=0;i<N;i++){ const x=DI.x-E+2*E*(i+.5)/N, z=DI.z-E+2*E*(j+.5)/N; data[j*N+i]=Math.round(THREE.MathUtils.clamp((SEA_Y-terrainH(x,z)+2)/12,0,1)*255); } if(j%40===39) yield; }
-    const t=new THREE.DataTexture(data,N,N,THREE.LuminanceFormat); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; DI.depth={tex:t, rect:new THREE.Vector4(DI.x-E,DI.z-E,2*E,2*E)}; }
+    const t=new THREE.DataTexture(data,N,N,LUM_FMT); t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; DI.depth={tex:t, rect:new THREE.Vector4(DI.x-E,DI.z-E,2*E,2*E)}; }
   DI.done=true;
 }
 // ---- el agua: el río de chocolate (que corre), su poza y el lago de limonada ----
@@ -33283,7 +33290,7 @@ function diBuildWater(){ const R=DI_RIVER, P=R.P, L=DI_LAKE;
   for(const p of P) ext(p.x,p.z,40); { const [x,z]=diS(L.su,L.sv); ext(x,z,L.R+20); }
   const Wd=Math.ceil((bx1-bx0)/2.5), Hd=Math.ceil((bz1-bz0)/2.5), data=new Uint8Array(Wd*Hd);
   for(let j=0;j<Hd;j++) for(let i=0;i<Wd;i++){ const x=bx0+(i+.5)*(bx1-bx0)/Wd, z=bz0+(j+.5)*(bz1-bz0)/Hd, lv=diWaterLevel(x,z); data[j*Wd+i]=lv===null?0:Math.round(THREE.MathUtils.clamp((lv-terrainH(x,z)+2)/12,0,1)*255); }
-  const tex=new THREE.DataTexture(data,Wd,Hd,THREE.LuminanceFormat); tex.magFilter=tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.needsUpdate=true;
+  const tex=new THREE.DataTexture(data,Wd,Hd,LUM_FMT); tex.magFilter=tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.needsUpdate=true;
   const depth={tex, rect:new THREE.Vector4(bx0,bz0,bx1-bx0,bz1-bz0)};
   const choc=makeWaterMat({A:WATER.lakeA, depth, shallow:'#9a5a2e', deep:'#6a3519', deepD:1.0, detail:waterTex, tile:8, foam:.12, opacity:1, flow:true});
   const lemon=makeWaterMat({A:WATER.lakeA, depth, shallow:'#fff3a6', deep:'#f3cf3e', deepD:2.2, detail:waterTex, tile:8, foam:.6, opacity:1, flow:true});
@@ -34242,7 +34249,7 @@ function groundMat(S){ const k=S.type; if(gMatC[k]) return gMatC[k]; const sh=!!
   if(k==='lava'){ m.emissive.set('#ff5a1a'); m.emissiveMap=lavaGlowTex(); m.emissiveIntensity=1; }   // grietas que brillan
   const ga=gAvgOf(k); m.onBeforeCompile=sh=>{ sh.uniforms.macroMap={value:mac}; sh.uniforms.macroK={value:QT_MAC}; sh.uniforms.gAvg={value:ga};
     sh.vertexShader='attribute vec2 aMacro;\nvarying vec2 vMacro;\nvarying float vVD;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vMacro=aMacro; vVD=-mvPosition.z;');
-    sh.fragmentShader='uniform sampler2D macroMap;\nuniform vec2 macroK;\nuniform vec3 gAvg;\nvarying vec2 vMacro;\nvarying float vVD;\n'+sh.fragmentShader.replace('#include <map_fragment>','vec4 texelColor=mapTexelToLinear(texture2D(map,vUv));\n  vec4 macC=mapTexelToLinear(texture2D(macroMap,vMacro));\n  diffuseColor*=macC*mix(texelColor,vec4(gAvg,1.),smoothstep(macroK.x,macroK.y,vVD));'); };   // (la tela grande del planeta siempre; la fina de cerca, y de lejos su promedio)
+    sh.fragmentShader='uniform sampler2D macroMap;\nuniform vec2 macroK;\nuniform vec3 gAvg;\nvarying vec2 vMacro;\nvarying float vVD;\n'+sh.fragmentShader.replace('#include <map_fragment>',MP_GLSL_T2L+'vec4 texelColor=MP_T2L(texture2D(map,vUv));\n  vec4 macC=MP_T2L(texture2D(macroMap,vMacro));\n  diffuseColor*=macC*mix(texelColor,vec4(gAvg,1.),smoothstep(macroK.x,macroK.y,vVD));'); };   // (la tela grande del planeta siempre; la fina de cerca, y de lejos su promedio)
   m.customProgramCacheKey=()=>'gMacro'; return gMatC[k]=m; }
 let lavaGT=null;
 function lavaGlowTex(){ if(lavaGT) return lavaGT; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'), R=rngOf(4242); g.fillStyle='#000'; g.fillRect(0,0,N,N);
@@ -39197,7 +39204,7 @@ function freeSelName(s){ if(s.k==='s') return 'Cubeta de '+((SU_T[s.a]||{}).n||'
 const FTH={c:{}, q:[], rig:null};
 function freeThumbRender(key){ const [k,a,b]=key.split(':'), sel={k,a:k==='b'?+a:a,b:+b||0};
   try{ if(!FTH.rig){ const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0xd8d0c8,1.05)); const d=new THREE.DirectionalLight(0xffffff,.8); d.position.set(3,6,5); sc.add(d);
-      const cam=new THREE.PerspectiveCamera(28,1,.05,100), rt=new THREE.WebGLRenderTarget(128,128); rt.texture.encoding=THREE.sRGBEncoding; FTH.rig={sc,cam,rt}; }
+      const cam=new THREE.PerspectiveCamera(28,1,.05,100), rt=mpScreenRT(new THREE.WebGLRenderTarget(128,128)); rt.texture.encoding=THREE.sRGBEncoding; FTH.rig={sc,cam,rt}; }
     const R=FTH.rig, o=freeMake(sel); if(!o) return 'x'; R.sc.add(o); o.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(o), c=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3()), mx=Math.max(sz.x,sz.y,sz.z,.3);
     const dir=new THREE.Vector3(.8,.6,1.25).normalize(); R.cam.position.copy(c).addScaledVector(dir,mx*2.1+.2); R.cam.lookAt(c); R.cam.updateMatrixWorld();
@@ -40093,7 +40100,7 @@ const VDEC={board:null, boardT:0, boardKey:''};
   { const y0=terrainH(P.x,P.z);
     for(let k=0;k<16;k++){ const a=k/16*Math.PI*2; blk(P.x+Math.cos(a)*5.4,y0+.45,P.z+Math.sin(a)*5.4,2.1,.9,1.1,-a,COLS[k%8]); }   // la orilla de la fuente
     // v272: agua de verdad (la misma de los estanques: con olitas, brillos y espuma)
-    { const E=5.2, N=16, data=new Uint8Array(N*N).fill(Math.round((1.6+2)/12*255)), dt=new THREE.DataTexture(data,N,N,THREE.LuminanceFormat); dt.needsUpdate=true;
+    { const E=5.2, N=16, data=new Uint8Array(N*N).fill(Math.round((1.6+2)/12*255)), dt=new THREE.DataTexture(data,N,N,LUM_FMT); dt.needsUpdate=true;
       const m=makeWaterMat({A:WATER.lakeA, depth:{tex:dt, rect:new THREE.Vector4(P.x-E,P.z-E,2*E,2*E)}, shallow:'#6fcbea', deep:'#2a78b8', deepD:1.2, detail:waterTex, tile:4, foam:.55, opacity:.95}); m.userData.lake=true; waterMats.push(m);
       const pos=[0,0,0], idx=[], S2=40, RG=6; for(let r=1;r<=RG;r++) for(let k=0;k<S2;k++){ const t=k/S2*Math.PI*2, f=r/RG*4.75; pos.push(Math.cos(t)*f,0,Math.sin(t)*f); }
       for(let k=0;k<S2;k++) idx.push(0,1+(k+1)%S2,1+k); for(let r=1;r<RG;r++) for(let k=0;k<S2;k++){ const A2=1+(r-1)*S2+k, B2=1+(r-1)*S2+(k+1)%S2; idx.push(A2,B2,A2+S2, B2,B2+S2,A2+S2); }
@@ -45910,7 +45917,7 @@ function lejosBegin(){ const now=performance.now(), cam=camera, cp=cam.position;
 // fuertes se redondean como en una cámara de cine en vez de quemarse, el color se aviva un poco y las orillas de la
 // pantalla se oscurecen apenas (viñeta). Solo en Máxima: en las demás calidades no cambia nada.
 function fxSupported(){ if(FX.ok!==null) return FX.ok;
-  try{ const gl=renderer.getContext(); FX.ok=!!(renderer.capabilities.isWebGL2 && (gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')) && THREE.WebGLMultisampleRenderTarget); }catch(e){ FX.ok=false; }
+  try{ const gl=renderer.getContext(); FX.ok=!!(renderer.capabilities.isWebGL2 && (gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))); }catch(e){ FX.ok=false; }   // v294: three.js nuevo ya no trae WebGLMultisampleRenderTarget (se usa samples)
   return FX.ok; }
 function fxAniso(){ const a=renderer.capabilities.getMaxAnisotropy(); if(a<=1) return;   // texturas nítidas aunque se vean de lado (el piso a lo lejos)
   const K=['map','normalMap','roughnessMap','bumpMap','emissiveMap','alphaMap'];
@@ -45954,8 +45961,8 @@ function fxAniso(){ const a=renderer.capabilities.getMaxAnisotropy(); if(a<=1) r
 function fxTarget(w,h,o){ const t=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType, format:THREE.RGBAFormat, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:!!o, stencilBuffer:false}); t.texture.generateMipmaps=false; return t; }
 function fxSize(w,h){ FX.w=w; FX.h=h;
   if(FX.main) FX.main.dispose(); FX.lv.forEach(l=>{ l.a.dispose(); l.b.dispose(); });
-  FX.main=new THREE.WebGLMultisampleRenderTarget(w,h,{type:THREE.HalfFloatType, format:THREE.RGBAFormat, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, stencilBuffer:false});
-  FX.main.samples=4; FX.main.texture.generateMipmaps=false; FX.main.texture.encoding=THREE.sRGBEncoding;   // guarda lo mismo que iría a la pantalla (así el cielo y la niebla se ven igual)
+  { const o={type:THREE.HalfFloatType, format:THREE.RGBAFormat, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, stencilBuffer:false}; if(+THREE.REVISION>=138){ FX.main=new THREE.WebGLRenderTarget(w,h,o); FX.main.samples=4; } else FX.main=new THREE.WebGLMultisampleRenderTarget(w,h,o); }   // v294: suavizado igual en three.js viejo y nuevo
+  FX.main.samples=4; FX.main.texture.generateMipmaps=false; FX.main.texture.encoding=THREE.sRGBEncoding; FX.main.isXRRenderTarget=true;   // guarda lo mismo que iría a la pantalla (así el cielo y la niebla se ven igual). v294: three.js nuevo guarda en lineal lo que se dibuja en texturas; con isXRRenderTarget sigue guardándolo en sRGB, como antes
   FX.lv=[]; let lw=w, lh=h; for(let i=0;i<FX.N;i++){ lw=Math.max(1,lw>>1); lh=Math.max(1,lh>>1); FX.lv.push({a:fxTarget(lw,lh), b:fxTarget(lw,lh), w:lw, h:lh}); } }
 function fxPass(m,out){ FX.quad.material=m; renderer.setRenderTarget(out); renderer.render(FX.scene,FX.cam); }
 function fxRender(S,cam){
@@ -46022,7 +46029,7 @@ function vsInit(){ if(VSX.quad) return;
   VSX.scene=new THREE.Scene(); VSX.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1); VSX.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2)); VSX.quad.frustumCulled=false; VSX.scene.add(VSX.quad);
   PX.probe=new THREE.LightProbe(); scene.add(PX.probe); }
 function vsTarget(w,h,dep,lin){ const f=lin?THREE.LinearFilter:THREE.NearestFilter, t=new THREE.WebGLRenderTarget(w,h,{minFilter:f, magFilter:f, depthBuffer:!!dep, stencilBuffer:false, format:THREE.RGBAFormat});
-  t.texture.generateMipmaps=false; t.texture.encoding=THREE.sRGBEncoding; if(dep && VSX.dep){ t.depthTexture=new THREE.DepthTexture(w,h); t.depthTexture.type=THREE.UnsignedIntType; } return t; }
+  t.texture.generateMipmaps=false; t.texture.encoding=THREE.sRGBEncoding; mpScreenRT(t); if(dep && VSX.dep){ t.depthTexture=new THREE.DepthTexture(w,h); t.depthTexture.type=THREE.UnsignedIntType; } return t; }
 function vsFree(t){ if(t){ if(t.depthTexture) t.depthTexture.dispose(); t.dispose(); } return null; }
 function vsPass(m,out){ VSX.quad.material=m; renderer.setRenderTarget(out); renderer.render(VSX.scene,VSX.cam); }
 // cada 3 s: los puntitos (miden en puntos de la pantalla), las luces y lo que tiene letras (se marca para dibujarlo aparte)

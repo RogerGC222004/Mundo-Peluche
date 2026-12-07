@@ -15,7 +15,7 @@ let h=fs.readFileSync(path.join(tmp,'index.html'),'utf8');
 const rep=(a,b)=>{ if(!h.includes(a)) throw new Error('No encontré: '+a.slice(0,90)); h=h.split(a).join(b); };
 
 // 2) librerías locales
-rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>','<script src="lib/three.min.js"></script>');
+rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.140.0/three.min.js"></script>','<script src="lib/three.min.js"></script>');
 rep('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>',
     '<script src="lib/peerjs.min.js"></script>\n<script>window.__MP_APP='+JSON.stringify({premio:cfg.admobPremio, pruebas:!!cfg.pruebas})+';</script>\n<script src="puente.js"></script>');
 fs.copyFileSync(path.join(NM,'three','build','three.min.js'), path.join(LIB,'three.min.js'));

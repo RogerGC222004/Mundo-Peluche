@@ -1102,6 +1102,15 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 10. **Rendimiento ante todo** (el Huawei Y6s es lento): juntar piezas quietas (`BATCH`, `mergeStatic`), copias para lo repetido (`instanced`, `ICULL`, `ICV`, `ICS`), esconder lo lejano (`LEJOS`, `AREA`), repartir lo pesado en varios cuadros con presupuesto de tiempo, `userData.noBatch` en lo que se mueve. Medir dibujos, triángulos y los peores cuadros antes y después.
 11. Pruebas: una por una, nunca en paralelo. En una máquina de 8 GB, las de 2 jugadores necesitan memoria de reserva (swap). Las pruebas no deben usar carpetas de un chat (se arreglaron 5 que usaban una vieja en v293).
 12. **Inglés:** el diccionario es de una sola palabra → una traducción. Si la misma palabra en español va distinta en otro lugar (como «Palanca»: «Stick» en los controles y «Lever» en los mecanismos), la etiqueta lleva `data-en="…"` con su inglés exacto. De las cajas de texto (`textarea`) se traduce el letrero (`placeholder`, `aria-label`), nunca lo que escribe el jugador.
+13. **three.js (desde v294 es la r140; antes r128).** Se sube por etapas (r128→r140→~r150→~r159); cada etapa en su rama, con las 160 pruebas, fotos de antes y después y prueba en teléfonos. Lo que cambió y cómo se resolvió en el juego:
+   - Niebla: el nombre en los shaders es `vFogDepth` (antes `fogDepth`); los reemplazos de la niebla aceptan los dos.
+   - Ya no existen `sRGBToLinear` ni `mapTexelToLinear` en los shaders: se usan `MP_GLSL_S2L` (función `mpS2L`) y `MP_T2L(x)` (en r137+ no hace nada: el teléfono pasa las texturas a lineal).
+   - Texturas de un canal: `LUM_FMT` (Red en WebGL 2; Luminance ya no se acepta). Los shaders deben leer `.r`.
+   - Copias de textura (`.clone()`): cada una con su propio `Source` (parche a `Texture.prototype.copy`), como en r128.
+   - Lo que se dibuja en una textura (fotos de la tienda, estilos, brillo de Máxima): `mpScreenRT(rt)` y `FX.main.isXRRenderTarget=true` para que se guarde en sRGB como en la pantalla (three.js nuevo lo guardaría en lineal y los colores salían más oscuros o más claros).
+   - Si una textura cambia de tamaño, `t.dispose()` antes de cambiarle la imagen (desde r135 el tamaño no se puede cambiar).
+   - Suavizado del brillo: `WebGLRenderTarget` con `samples=4` (ya no hay `WebGLMultisampleRenderTarget`).
+   - Al subir otra etapa, revisar la guía de migración de three.js y buscar errores de WebGL en la consola (las pruebas solo ven errores de JavaScript).
 
 ---
 
