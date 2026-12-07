@@ -439,13 +439,13 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 ### Personajes
 | Personaje | Dónde | Qué hace |
 |---|---|---|
-| Tortu | Casita del muelle | Compra peces y conchas; catálogo; vende tablas de surf y motos |
-| Topo | Entrada de la mina | Vende picos; compra minerales, gemas, cristales y cosas del espacio |
-| Fresita | Isla Granja | Vende semillas y compra cosechas |
+| Tortu | Casita del muelle | Compra peces y conchas; catálogo; vende tablas de surf y motos. Peluchito con disfraz de tortuga (v295: panza con placas cosidas, orilla del caparazón, colita, garritas); te saluda al entrar y al venderle (suena la campanita del mostrador); parpadea solo con los ojitos del peluchito |
+| Topo | Entrada de la mina | Vende picos; compra minerales, gemas, cristales y cosas del espacio. v295: ojitos ovalados (parpadea), hocico con nariz rosa y bigotes, overol azul con bolsita y tirantes, garritas; la lámpara de su casco se prende de noche; mesita con piedras brillantes y carretilla llena. Te saluda si estás cerca |
+| Fresita | Isla Granja | Vende semillas y compra cosechas. v295: atiende detrás de su mostrador (parada en un cajón), semillitas en filas, corona de hojas con tallito, canasta de verduras; parpadea y te saluda |
 | Almohadita | Editor de la casita | Tutorial de la casita |
 | Llantita | Taller de vehículos | Tutorial del taller |
 | Michi galáctico | Estación espacial | Canje de estrellas y compra cosas del espacio |
-| Cuco | Junto al muelle | Tortuga gigante para pasear |
+| Cuco | Junto al muelle | Tortuga gigante para pasear; voltea a verte cuando te acercas |
 | Perrito galáctico | Estación espacial | Corre por ahí; también es mascota |
 
 ### Inicio: el Castillo de pastel (donde apareces)
