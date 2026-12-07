@@ -391,7 +391,9 @@ Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTR
 | 50 estrellas | **Perrito galáctico** (con el Michi; también corre por la estación aunque ya lo tengas) |
 
 - Con la **Pelota para tu mascota** (objeto especial) tu mascota la persigue y te la trae.
-- Todas las criaturas del juego llevan **ojitos saltones** (como ositos de gomita), visibles solo de cerca. Regla de Roger para todo animal nuevo.
+- **Regla de Roger sobre los ojos:**
+  - Los **animales del mundo** (los que andan sueltos por la isla, el mar, el bosque, el desierto y las islas; también las mascotas) llevan **ojitos saltones** (como ositos de gomita), visibles solo de cerca. Así debe ser todo animal nuevo.
+  - Los **personajes que atienden** (Tortu, Topo, Fresita, Gavin, el Tucán, el Cubito de gomita, el Michi galáctico) **no** son «criaturas»: llevan **ojitos ovalados como los del frijolito** (o los suyos propios, como el Michi), no ojitos saltones.
 
 Código: `PETS`, `PET_BY` (aquí se ajustan los precios ×0.6 de la lista original), `pets`, `petFollow`, `makePetInst`, `parsePet`, `googlyEyes`.
 
