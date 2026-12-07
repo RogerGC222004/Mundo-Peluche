@@ -94,7 +94,7 @@ async def m():
         fuGrab(o); const t2=FREE.hose===o; freeSelect({k:'b',a:0,b:1}); __S(2); const auto=!FREE.hose && !!o.hose && !o.hose.held; freeSelect(null);
         player.pos.set(o.x+2,FREE.Y+.05,o.z); __S(2); const nb=(fuNearActions()||[]).filter(Boolean).map(a=>a.label); fuRoll(o); __S(2);
         return [na, mano, +d.toFixed(2), rope, +L.toFixed(1), n, far, tip, t2, auto, nb, !o.hose && !o.fuR]; })()""")
-    ok(r[0]==['⚙️ Configurar máquina','🚿 Agarrar manguera'] and r[1][:2]==['⏸️ Cerrar manguera','Soltar'], 'junto a la máquina: «Configurar» y «Agarrar manguera»; con ella en la mano: «Cerrar manguera» y «Soltar» %s'%r[:2])
+    ok(r[0]==['⚙️ Configurar máquina','🚿 Agarrar manguera'] and r[1][:2]==['🚱 Cerrar manguera','Soltar'], 'junto a la máquina: «Configurar» y «Agarrar manguera»; con ella en la mano: «Cerrar manguera» y «Soltar» %s'%r[:2])
     ok(19<r[2]<=19.5 and r[3] and 19<r[4]<21.5, 'la manguera se estira hasta 20 m y ya no da más (llegaste a %s m; mide %s m)'%(r[2],r[4]))
     ok(r[5]>15 and r[6]==0, 'al soltarla prendida sigue echando donde quedó (%s cuadritos de miel ahí)'%r[5])
     ok(r[7]==['🚿 Agarrar manguera'] and r[8], 'la puedes volver a agarrar de la punta')

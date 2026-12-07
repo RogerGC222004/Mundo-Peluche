@@ -55,7 +55,7 @@ async def m():
       for(let i=0;i<7;i++){ freeFire(c,true); __S(2); } const shots=FREE.dyn.filter(d=>d.tmp).length; __S(20); const far=Math.max(...FREE.dyn.map(d=>d.root.position.z-FREE.Z));
       const a=freeAddStatic({k:'p',a:'canonA',b:0},FREE.X+6,FREE.Y,FREE.Z,1); const n0=FREE.dyn.length; __S(80); const auto=FREE.dyn.filter(d=>d.src===undefined && d.tmp).length;
       return [lab, shots, +far.toFixed(1), (a.shots||[]).length]; })()""")
-    ok(r[0]=='💥 Disparar' and r[1]==6 and r[2]>5 and r[3]>=1, 'cañón: «Disparar» de cerca; cada uno tiene máximo 6 pelotas (%s), llegan a %s m; el automático dispara solo (%s en 4 s)'%(r[1],r[2],r[3]))
+    ok(r[0]=='💥 Encender el cañón' and r[1]==6 and r[2]>5 and r[3]>=1, 'cañón: «Encender el cañón» (v295) de cerca; cada uno tiene máximo 6 pelotas (%s), llegan a %s m; el automático dispara solo (%s en 4 s)'%(r[1],r[2],r[3]))
     r=await ev("""(()=>{ __CLR(); __AT(0,-6,0); const bt=freeAddStatic({k:'p',a:'boton',b:0},FREE.X,FREE.Y,FREE.Z,0), tb=freeAddStatic({k:'p',a:'tubo',b:0},FREE.X+3,FREE.Y,FREE.Z,0), cn=freeAddStatic({k:'p',a:'canon',b:0},FREE.X-3,FREE.Y,FREE.Z,2), lejos=freeAddStatic({k:'p',a:'tubo',b:0},FREE.X+14,FREE.Y,FREE.Z,0);
       __S(4); const n0=FREE.dyn.length; __AT(0,0,0); __S(4); const a=[(tb.shots||[]).length,(cn.shots||[]).length,(lejos.shots||[]).length]; __S(4); const again=(tb.shots||[]).length;
       __AT(0,-6,0); __S(4); const box=freeAddDyn('caja',FREE.X,FREE.Y+1.5,FREE.Z); __S(30); return [a, again, (tb.shots||[]).length, bt.on]; })()""")
@@ -78,7 +78,7 @@ async def m():
       const left=FREE.dyn.filter(d=>d.P.id==='dulce').length;
       for(let i=0;i<11;i++){ freeStickTake(); freeStickDrop(); } const nS=FREE.sticks.length, inWorld=FREE.sticks.filter(q=>q.g.parent).length;
       return [lab, inHand, B, candies.length, hidden, el, left, FREE.eat, nS, inWorld]; })()""")
-    ok(r[0]=='🪅 Tomar un palo' and r[1] and r[2]==['💥 Golpear','Dejar el palo'] and r[3]==6 and r[4], 'piñata: en su cajita tomas un palo, con 3 golpes suelta 6 dulces y se esconde un rato %s'%r[:5])
+    ok(r[0]=='🪅 Tomar un palo' and r[1] and r[2]==['💥 Usar el palo','Dejar el palo'] and r[3]==6 and r[4], 'piñata: en su cajita tomas un palo, con 3 golpes suelta 6 dulces y se esconde un rato %s'%r[:5])
     ok(r[5]=='🍬 Comer dulce' and r[6]==5 and r[7] is None, 'dulces: «%s» y tu peluche se lo come (quedan %s)'%(r[5],r[6]))
     ok(r[8]==10 and r[9]==10, 'palos: máximo 10 en el mundo; al tomar el 11º desaparece el primero (%s, %s a la vista)'%(r[8],r[9]))
     # 7. guardar: lo que disparan los cañones no se guarda
