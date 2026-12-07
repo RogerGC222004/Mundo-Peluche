@@ -71,8 +71,10 @@ async def m():
       const h=invCount('co:rabano'); const c0=coins; fishMode='farm'; farmTab='sell'; openFishOv('farm'); [...ui('fishBody').querySelectorAll('button')].find(b=>b.textContent.startsWith('Vender todo')).click(); closeFishOv(false);
       return [s1, s2, h, coins-c0, invCount('co:rabano'), invCount('co:tomate')]; })()""")
     ok(r[0]==10 and r[1]==9 and r[2]==1 and r[3]==5+4*18 and r[4]==0 and r[5]==0, '6 semillas compradas al inventario, se plantan desde ahí, la cosecha llega al inventario y Fresita la compra %s'%r)
-    # 7. frutas y dulces: se juntan al inventario y se venden en su puesto
-    r=await ev("""(()=>{ const F=JI_FRUITS.find(f=>f.k==='mango'); F.until=0; jiPick(F); const T=DI_CTREES.find(t=>t.k==='chicle'); T.until=0; diPick(T); const a=[invCount('fr:mango'), invCount('du:chicle')];
+    # 7. frutas y dulces: se juntan al inventario y se venden en su puesto (v295: se sacude el árbol y se juntan caminando sobre lo que cae)
+    r=await ev("""(()=>{ const pick=()=>{ __run(2.5); for(const I of TF.items.slice()){ player.pos.set(I.m.position.x,I.m.position.y,I.m.position.z); __run(.1); } };
+      const p0=player.pos.clone(); player.pos.set(JI.x,terrainH(JI.x,JI.z)+1,JI.z); for(let k=0;k<6;k++) __run(.5); const F=JI_FRUITS.find(f=>f.k==='mango'); F.until=0; tfShake(F); pick();
+      player.pos.set(DI.x,terrainH(DI.x,DI.z)+1,DI.z); for(let k=0;k<6;k++) __run(.5); const T=DI_CTREES.find(t=>t.k==='chicle'); T.until=0; tfShake(T); pick(); player.pos.copy(p0); __run(.2); const a=[invCount('fr:mango'), invCount('du:chicle')];
       const c0=coins; jiSell(); diSell(); return [...a, coins-c0, invCount('fr:coco'), invCount('du:paleta')]; })()""")
     ok(r[0]==5 and r[1]==6 and r[2]==6*5+5*4+5*3+3*4+6*3 and r[3]==0 and r[4]==0, '7 frutas y dulces al inventario; los puestos compran lo del inventario %s'%r)
     # 8. peces: pescar → inventario; en la mano (barra) es «el pez de la mano»; Cuco se come uno; carnada del inventario; Tortu compra del inventario

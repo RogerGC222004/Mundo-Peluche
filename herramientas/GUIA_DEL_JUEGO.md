@@ -590,12 +590,13 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 **Isla Selva Aventura** (al este)
 - Volcán dormido con mirador, río con cascada y laguna, selva, playa blanca, muelle tiki, campamento con casas de campaña y fogata.
 - **Tirolesa**, **puentes colgantes con casitas**, **lianas** sobre la poza, **templo con palancas y cofre (70 monedas al día)**, **cueva junto a la cascada con una gema** (una vez al día; vale 40 con el Topo).
-- **Frutas para juntar** (coco, mango, plátano) y un puestito para venderlas (coco 5, mango 4, plátano 3). Tucanes, monitos, ranitas y mariposas.
+- **Frutas para juntar** (coco, mango, plátano) y un puestito para venderlas (coco 5, mango 4, plátano 3) que atiende el **Tucán**. Tucanes, monitos, ranitas y mariposas.
+- **Árboles que se sacuden (v295):** 4 mangos y 3 matas de plátano junto al campamento, y 4 palmeras con cocos hacia la playa. Las frutas tienen un **contorno luminoso** que late. Junto al árbol sale **«Sacudir el árbol»** (ícono nuevo de árbol meciéndose): tu peluche empuja el tronco, el árbol se mece y caen las frutas (5 mangos, 6 plátanos o 3 cocos). **Se juntan caminando sobre ellas** (si no, se van en 90 s; con el inventario lleno se quedan en el piso y te avisa). El árbol vacío muestra un **relojito junto al tronco** y el botón dice «Vuelven en m:ss» (5 min). El tiempo se guarda (`mundoPelucheArboles`), así que no se reinicia al cerrar el juego. Código: `TF`, `tfDef`, `tfMake`, `tfShake`, `tfItemsTick`, `tfLabel`.
 - Código: `JI`, `JI2`, `jiChestOpen`, `JI_FRUITS`.
 
 **Isla Dulce** (al oeste, más allá del aeropuerto)
 - Montaña de Pastel (betún que escurre, rampas de galleta, velas, la cereza y mirador), río de chocolate, lago de limonada, bosque de dulces, playa de azúcar, muelle de galleta y arco de caramelo.
-- **Tobogán de helado** del pastel a la poza de chocolate, **nubes de algodón que rebotan**, pueblito de galleta con la **Dulcería** (ropa y gorros de dulce), **árboles de dulces** para juntar y vender (paleta 4, chicle 3, algodón de azúcar 5), la **rueda de dona** (la vuelta dura un poco más de un minuto) y el **carrusel de dulces**.
+- **Tobogán de helado** del pastel a la poza de chocolate, **nubes de algodón que rebotan**, pueblito de galleta con la **Dulcería** (ropa y gorros de dulce), **árboles de dulces** para juntar y vender (paleta 4, chicle 3, algodón de azúcar 5) que funcionan igual que los de la Isla Selva desde v295 (brillan, se sacuden, caen 4 paletas, 6 chicles o 3 algodones y se juntan caminando; los compra el **Cubito de gomita**), la **rueda de dona** (la vuelta dura un poco más de un minuto) y el **carrusel de dulces**.
 - **10 dulces escondidos**: al juntarlos todos, 100 monedas y la **Corona de caramelo dorada**.
 - Código: `DI`, `DI2`, `DI_WHEEL`, `DI_HOUSES`.
 
@@ -1130,6 +1131,8 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 - **three.js r160 → r187 (para después del lanzamiento, en un chat nuevo):** cargar three.js como módulo (en claude.ai, web, app y pruebas), quitar los interruptores (colores con `colorSpace` en ~165 lugares; luces nuevas: reajustar sol, luna, noche, lámparas, cuevas y espacio con fotos), aviso para teléfonos sin WebGL 2 (r163+). Por etapas, con Opus · Extra alto para las luces.
 - **Revisión de íconos (6 dic, v295):** de los 255 íconos, 15 pueden confundir (cofre con caja de herramientas, 3 íconos de herramientas parecidos, tenis para «Turbo», letrero de obra para «partida en curso», estrella para «reglas», dado para «color original», bola de cristal para «Cargar bola», 🔢/📊 para estadísticas, resorte/yoyo, casita en avisos para papás, flecha de girar para «Normal», rombo, cubeta para sustancias y balde). Roger decide cuáles cambiar.
+- **Mejorar o cambiar los íconos de todo el juego** para que sean más exactos o arreglarlos (empezando por los 15 marcados en la revisión).
+- **Mejorar los modelos de los peluchitos que atienden y de los animales, uno por uno** (como se hizo con Gavin, Tortu, el Topo y Fresita en v295).
 - **AdMob:** vincular la app a Google Play cuando el juego sea público; luego el archivo app-ads.txt.
 
 - **Errores de la revisión del 5 dic:** arreglados en la v293 (código de progreso, barrida del fútbol, pose en la casita, gorros de hongo, destello al llegar, globo de pintura y Pogo, inglés, 5 pruebas). El código que ya no se usaba (`dustPuff`, actualizador viejo de puertas, `lapCheck`) se quitó en la v295; la prueba de meteoritos se arregló (ahora espera hasta 8 ciclos) y «Pausa» en inglés no era error (sí dice «Pause»).
