@@ -80,7 +80,7 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - `herramientas/GUIA_DEL_JUEGO.md`: todo lo que tiene el juego (cuántas cosas hay, precios, cómo funcionan, límites, nombres en el código y la lista de claves de la presencia). Consultarla antes de cambiar algo y actualizar la sección que cambie en cada versión.
 
 ## Esperando a Roger
-- Acceso a producción en Play: solicitud enviada el 6 dic (Google dice «7 días o menos»; avisa por correo). Al aprobarse: decidir anuncios reales (`pruebas:true` → reales) y subir la versión a Producción. Mensaje GDPR de AdMob ya publicado (6 dic). Pendiente: vincular la app a Google Play en AdMob (cuando sea pública) y revisar en Play Console «Anuncios» y «Seguridad de los datos».
+- Acceso a producción en Play: **aprobado el 7 dic** (26 horas después de pedirlo). El mismo día se envió a revisión la **v294 en Producción** (lanzamiento completo, 178 países y regiones, publicación automática al aprobarse). Falta: cuando ya esté en la tienda, vincular la app en AdMob y poner app-ads.txt; después prender los anuncios reales (`pruebas:true` → `false`) en una actualización. La v295 saldrá como primera actualización.
 - La app sigue con anuncios de prueba (`pruebas:true`): prender los reales lo decide Roger después.
 - Ideas de creadores de contenido: contactar después del lanzamiento a producción. Faltan enlaces de dos creadores.
 - Ideas guardadas para cuevas: lucecita, murciélagos, cristales musicales, eco y cuevas en el Libro.
