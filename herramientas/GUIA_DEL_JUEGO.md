@@ -77,7 +77,7 @@
 | Cosas en «Física» del Modo libre | 69 | Pelotas, juguetes, aparatos, luces y botones |
 | Formas de bloque del Modo libre | 15 | Con 6 materiales |
 | Sustancias del Modo libre | 7 | Agua, slime, lodo, miel, pintura, espuma y arena |
-| Estilos visuales | 5 | Peluche, Pixel art, Caricatura, Neón y Crayones |
+| Estilos visuales | 6 | Peluche, Peluche mejorado (v296), Pixel art, Caricatura, Neón y Crayones |
 | Calidades | 5 + ultra ligero | Mínima, Baja (de fábrica), Media, Alta, Máxima |
 | Idiomas | 2 | Español e inglés |
 | Anuncios con premio al día | 30 como máximo | Solo si alguien toca ▶ |
@@ -156,6 +156,7 @@ Código: `state`, `startPlay`, `scanActions`, `pactSlots`, `toolActions`, `LAYOU
 | Estilo | Ajustes propios |
 |---|---|
 | Peluche | El normal; no cuesta nada extra |
+| Peluche mejorado (v296) | Igual que Peluche, pero con las texturas hechas con IA (fieltro, suelo acolchado y las que se agreguen del catálogo). Se cambian al momento; solo se arman la primera vez que lo escoges. En inglés «Plush enhanced» |
 | Pixel art | Tamaño de cuadritos (Chicos, Medianos, **Grandes** de fábrica) y 6 filtros: Natural, Atardecer pastel, 16 bits, Retro, Otoño cálido, Noche azul |
 | Caricatura | Orillas de dibujo animado |
 | Neón | Lo claro y de color brilla; los carteles se ven como letreros de luz |
@@ -1102,7 +1103,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 3. **Lo nuevo que se guarda debe ir en el código de progreso:** agregarlo a `SAVE_KEYS` **y** a `mergeSaves` (si no, se pierde al cambiar de teléfono).
 4. La sala **junta** lo nuevo con lo anterior: lo que deja de aplicar hay que mandarlo en `null` (si no se manda, el amigo sigue viendo lo último; por eso `hgp` va en `null` al salir del hangar).
 5. Materiales de fieltro comparten programa (`feltPQ`): uno con shader extra necesita su propia llave.
-   - **Texturas hechas con IA (v296, en borrador, a prueba):** Roger hizo con otra IA un **fieltro** nuevo y una **tela acolchada** nueva para el suelo (guardadas en `herramientas/texturas/`). Van dentro del juego como imágenes JPEG (`TEX_IA`, unos 270 KB más: el juego pasa de 6.1 a 6.4 MB). Mientras cargan se ve la textura de antes y luego se cambian solas. **Fieltro:** la imagen de IA cambia el tono de la tela punto por punto y se conserva la pelusita de antes; 512 (256 en Mínima). **Suelo:** cojines y costuras de la IA; 1024 en Media o más, 512 en Baja y Mínima. Qué tanto se marcan: `TEX_IA_K` (fieltro 1.8, suelo 1.7; 1 = como vienen). **Ojo:** la tarjeta de video guarda cada textura con un tamaño fijo; para cambiarle la imagen por una de otro tamaño hay que llamar `dispose()` antes (si no, el cambio falla sin avisar: por eso la 1ª prueba se veía igual). Fresita y casi todos los peluches usan este fieltro (Tortu y el Topo tienen partes con su propia textura). En los colores fuertes la tela se marca más (`FELT_RM`, v296), si no se perdía en el rojo de Fresita.
+   - **Texturas hechas con IA (v296):** solo se ven con el estilo visual **«Peluche mejorado»** (`texIAReg`, `texIASet`; Peluche y los demás estilos usan las de siempre). Roger hizo con otra IA un **fieltro** nuevo y una **tela acolchada** nueva para el suelo (guardadas en `herramientas/texturas/`). Van dentro del juego como imágenes JPEG (`TEX_IA`, unos 270 KB más: el juego pasa de 6.1 a 6.4 MB). Mientras cargan se ve la textura de antes y luego se cambian solas. **Fieltro:** la imagen de IA cambia el tono de la tela punto por punto y se conserva la pelusita de antes; 512 (256 en Mínima). **Suelo:** cojines y costuras de la IA; 1024 en Media o más, 512 en Baja y Mínima. Qué tanto se marcan: `TEX_IA_K` (fieltro 1.8, suelo 1.7; 1 = como vienen). **Ojo:** la tarjeta de video guarda cada textura con un tamaño fijo; para cambiarle la imagen por una de otro tamaño hay que llamar `dispose()` antes (si no, el cambio falla sin avisar: por eso la 1ª prueba se veía igual). Fresita y casi todos los peluches usan este fieltro (Tortu y el Topo tienen partes con su propia textura). En los colores fuertes la tela se marca más (`FELT_RM`, v296), si no se perdía en el rojo de Fresita.
    - **Catálogo de texturas (v296):** `herramientas/texturas/CATALOGO.md` (con las imágenes de ahora en `actuales/`; se arma con `datos.py` y `hacer.py`) y la página «Catálogo de texturas · Mundo Peluche» en claude.ai. Lista 24 texturas por prioridad (alta: caminitos, roca de la mina, pared y cubierta del castillo de pastel, chocolate con chispas, coral cerebro), dónde se usan, su tamaño en el juego, si se piden en gris o en color, y el texto en inglés para la otra IA. Casi todo el juego (~6000 piezas) usa el fieltro; letreros, brillos, flechas, banderas, redes, agua y cielo no conviene cambiarlos.
 6. Todo lo que se mueve fuera del reparto por cuadros puede quedar a medias (v278: bolas de nieve flotando).
 7. En claude.ai algo puede funcionar y en la web no (PeerJS): probar las dos.

@@ -30,18 +30,18 @@ async def m():
     await pg.wait_for_function("(()=>{const l=document.getElementById('loader'); return !l || l.hidden || getComputedStyle(l).display==='none';})()", polling=250, timeout=180000)
 
     # 1. las opciones: 4 estilos; el tamaño y el filtro solo con pixel art; se guardan
-    r=await ev("""(()=>{ openOptions(); const B=[...ui('optVStyle').querySelectorAll('button')], out=[B.map(b=>b.dataset.v), settings.vstyle, ui('optPxRow1').hidden, ui('optPxRow2').hidden];
-      B[1].click(); out.push(settings.vstyle, ui('optPxRow1').hidden, ui('optPxRow2').hidden, settings.pxSize, settings.pxFilter);
+    r=await ev("""(()=>{ openOptions(); const B=[...ui('optVStyle').querySelectorAll('button')], V=k=>ui('optVStyle').querySelector('[data-v="'+k+'"]'), out=[B.map(b=>b.dataset.v), settings.vstyle, ui('optPxRow1').hidden, ui('optPxRow2').hidden];   // v296: los botones se buscan por nombre (se agregó «Peluche mejorado»)
+      V('pixel').click(); out.push(settings.vstyle, ui('optPxRow1').hidden, ui('optPxRow2').hidden, settings.pxSize, settings.pxFilter);
       ui('optPxSize').querySelector('[data-v="0"]').click(); ui('optPxFilter').querySelector('[data-v="3"]').click();
       const sv=JSON.parse(localStorage.getItem('mundoPelucheOpciones')||'{}'); out.push(sv.vstyle, sv.pxSize, sv.pxFilter, ui('optPxFilter').querySelectorAll('button').length);
-      B[3].click(); out.push(settings.vstyle, ui('optPxRow1').hidden, B[3].getAttribute('aria-pressed'));
+      V('neon').click(); out.push(settings.vstyle, ui('optPxRow1').hidden, V('neon').getAttribute('aria-pressed'));
       ui('resetOptions').click(); out.push(settings.vstyle); return out; })()""")
-    ok(r[0]==['peluche','pixel','cari','neon','crayon'] and r[1]=='peluche' and r[2] and r[3], '1a «Estilo visual» tiene Peluche, Pixel art, Caricatura, Neón y Crayones; empieza en Peluche y sin las opciones de pixel %s'%r[:4])
+    ok(r[0]==['peluche','mejor','pixel','cari','neon','crayon'] and r[1]=='peluche' and r[2] and r[3], '1a «Estilo visual» tiene Peluche, Peluche mejorado, Pixel art, Caricatura, Neón y Crayones; empieza en Peluche y sin las opciones de pixel %s'%r[:4])
     ok(r[4]=='pixel' and not r[5] and not r[6] and r[7]=='2' and r[8]=='0', '1b al escoger Pixel art salen «Tamaño de los cuadritos» (Grandes) y «Filtro del pixel art» (Natural) %s'%r[4:9])
     ok(r[9]=='pixel' and r[10]=='0' and r[11]=='3' and r[12]==6, '1c se guarda el estilo, el tamaño (Chicos) y el filtro (Retro); hay 6 filtros %s'%r[9:13])
     ok(r[13]=='neon' and r[14] and r[15]=='true' and r[16]=='peluche', '1d con Neón se esconden las de pixel; «Restablecer» regresa a Peluche %s'%r[13:])
     r=await ev("""(async()=>{ I18N.set('en'); openOptions(); await new Promise(f=>setTimeout(f,400)); const t=[...ui('optVStyle').querySelectorAll('button')].map(b=>b.textContent.trim()); const f=[...ui('optPxFilter').querySelectorAll('button')].map(b=>b.textContent.trim()); I18N.set('es'); optionsEl.hidden=true; return [t,f]; })()""")
-    ok(r[0]==['Plush','Pixel art','Cartoon','Neon','Crayons'] and 'Pastel sunset' in r[1] and 'Blue night' in r[1], '1e en inglés: %s / %s'%(r[0],r[1]))
+    ok(r[0]==['Plush','Plush enhanced','Pixel art','Cartoon','Neon','Crayons'] and 'Pastel sunset' in r[1] and 'Blue night' in r[1], '1e en inglés: %s / %s'%(r[0],r[1]))
 
     r=await ev("""(()=>{ settings.vstyle='neon'; VSX.can=false; openOptions(); const B=k=>ui('optVStyle').querySelector('[data-v="'+k+'"]'); const o=[B('cari').classList.contains('off') && B('crayon').classList.contains('off'), B('neon').getAttribute('aria-disabled'), B('pixel').classList.contains('off'), B('peluche').getAttribute('aria-pressed'), ui('optVNote').hidden];
       settings.vstyle='peluche'; syncOptionsUI(); B('neon').click(); o.push(settings.vstyle, ui('optVNote').hidden, ui('optVNote').textContent.trim()); B('pixel').click(); o.push(settings.vstyle);
