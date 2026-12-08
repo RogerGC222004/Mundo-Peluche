@@ -74,7 +74,7 @@ Texture 1024x1024, straight-on view of a mine tunnel rock wall, covering about 2
 Texture 1024x1024, straight front view of the side of a big layered cake wall. Top 25%: glossy dark chocolate ganache dripping down in rounded drips of different lengths, with a thin line of white cream under it. Middle: a soft pink strawberry cream layer with a slightly uneven, piped texture. Bottom: golden vanilla sponge cake with visible air holes, crumbs and a slightly toasted edge. Realistic and appetizing, like a bakery photo. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
-## Cubierta de chocolate del castillo — Prioridad alta
+## Cubierta de chocolate del castillo — Hecha
 
 ![](actuales/techo_pastel.png)
 
@@ -84,7 +84,7 @@ Texture 1024x1024, straight front view of the side of a big layered cake wall. T
 - **Tamaño en el juego:** Se estira una vez sobre la cubierta
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Hay que rehacerla: la de la ronda pasada tenía un remolino grande en medio y en el piso del castillo se ve repetida. El texto v3 pide que se vea igual en todas partes.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296, versión v3 que se repite bien).
 
 ```
 Seamless tileable texture, 1024x1024, straight top-down view, covering about 2 x 2 meters of a huge flat cake top. Milk chocolate frosting spread evenly: many small random spatula marks and soft ridges going in different directions, all about the same size. IMPORTANT: no big swirl, no circles, no center point, no large shapes and no darker or lighter areas — the texture must look the same everywhere so it can repeat many times on a big floor without anyone noticing the repetition. Chocolate shavings and colorful sugar sprinkles (pink, yellow, blue, green, white) scattered evenly and randomly over the whole image: no clusters and no empty areas. Realistic and appetizing, like a bakery photo. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
@@ -346,7 +346,7 @@ Texture 1024x256 (wide), straight top-down view of one long pale weathered woode
 Square image 512x512, straight front view of a round swirl lollipop: a rainbow spiral (red, orange, yellow, green, blue) on white, glossy hard candy with small reflections and tiny bubbles, centered and filling the whole image. Realistic. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Bastón de caramelo (castillo) — Prioridad baja
+## Bastón de caramelo (castillo) — Hecha
 
 ![](actuales/baston.png)
 
@@ -356,7 +356,7 @@ Square image 512x512, straight front view of a round swirl lollipop: a rainbow s
 - **Tamaño en el juego:** Pequeña
 - **Color:** Color real
 - **Pídela de:** 256 × 1024 (vertical)
-- **Nota:** Hay que rehacerla: las rayas no coincidían en las orillas y en el juego se vería un corte. Pídela cuadrada (más fácil para la IA); si aun así no queda, yo hago las rayas con código y uso tu imagen solo para el brillo del caramelo.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296, versión v3 que se repite bien).
 
 ```
 Seamless tileable texture, 1024x1024, straight front view of a candy cane surface: diagonal stripes at exactly 45 degrees, alternating red and white, all exactly the same width, exactly 4 red and 4 white stripes across the image. The stripes MUST continue perfectly when the image is repeated: a stripe that leaves the right edge enters again at the left edge at the same height, and a stripe that leaves the bottom continues at the top. Glossy hard candy with small reflections, tiny air bubbles and fine pulled-sugar lines along each stripe. Realistic. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
