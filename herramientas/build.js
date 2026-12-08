@@ -37,6 +37,8 @@ rep('<meta name="theme-color" content="#a6d24f">',
 h=h.replace(/\n<\/body>\n<\/html>\n$/, `\n<script>if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>\n</body>\n</html>\n`);
 if(!h.includes("serviceWorker.register('sw.js')")) throw new Error('No pude agregar el service worker');
 for(const f of ['icono-48.png','icono-180.png','icono-192.png','icono-512.png']) fs.copyFileSync(path.join(web,f), path.join(dir,f));
+// v296: las texturas de «Peluche mejorado» van en un archivo aparte junto al juego (se descarga solo si alguien elige ese estilo)
+{ const tj=path.join(path.dirname(path.resolve(src)),'texturas-ia.json'); if(!fs.existsSync(tj)) throw new Error('Falta texturas-ia.json junto al juego'); fs.copyFileSync(tj, path.join(dir,'texturas-ia.json')); }
 fs.writeFileSync(path.join(dir,'manifest.webmanifest'), JSON.stringify({
   name:'Mundo Peluche', short_name:'Mundo Peluche', lang:'es', description:'Un mundo de peluche para explorar, pescar, minar, volar y jugar con amigos.',
   start_url:'./', scope:'./', display:'fullscreen', orientation:'any', background_color:'#cfe7f2', theme_color:'#a6d24f',
