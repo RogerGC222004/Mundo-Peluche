@@ -1001,7 +1001,7 @@ Texture 1024x1024, straight front view of a waffle ice cream cone surface: golde
 Texture 1024x1024, straight view of the surface of a big crystal: smooth flat facets with sharp edges, internal fractures, cloudy inclusions and small sparkles. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Placa dorada para empezar los juegos — Prioridad alta
+## Placa dorada para empezar los juegos — Hecha
 
 ![](actuales/is_boton.png)
 
@@ -1011,12 +1011,13 @@ Texture 1024x1024, straight view of the surface of a big crystal: smooth flat fa
 - **Tamaño en el juego:** Se estira una vez sobre cada placa (1 m)
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en «Peluche mejorado» (v296): las 73 placas.
 
 ```
 Square image 1024x1024, straight top-down view of a round golden floor plate where players stand to start a game, centered and filling the circle. Slightly domed plate of golden fabric-covered padding with soft sheen, a ring of thick dark-gold stitches (dashed) near the edge, and a big glossy red play triangle pointing right in the center, slightly raised like a sewn patch. Outside the circle: plain white. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Tapete de foami (carritos chocones y aeropuerto) — Prioridad alta
+## Tapete de foami (carritos chocones y aeropuerto) — Hecha
 
 ![](actuales/is_puzzle.png)
 
@@ -1026,13 +1027,13 @@ Square image 1024x1024, straight top-down view of a round golden floor plate whe
 - **Tamaño en el juego:** Se repite cada 5 m
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Las rayas blancas del círculo de los carritos chocones las pongo yo encima.
+- **Nota:** Ya está puesta (v296): piso de los carritos chocones (con los círculos blancos encima) y plataforma del aeropuerto.
 
 ```
 Texture 1024x1024, straight top-down view of a kids' play floor made of interlocking EVA foam puzzle tiles, exactly 6 x 6 tiles, each tile a different bright pastel color (pink, yellow, sky blue, mint green, orange, lilac), matte foam with a fine bumpy surface, tight seams with the puzzle tabs clearly visible. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Tapete redondo de arcoíris (cojines musicales y rebote) — Prioridad alta
+## Tapete redondo de arcoíris (cojines musicales y rebote) — Hecha
 
 ![](actuales/is_tapete.png)
 
@@ -1042,6 +1043,7 @@ Texture 1024x1024, straight top-down view of a kids' play floor made of interloc
 - **Tamaño en el juego:** Se estira una vez sobre el piso (20–26 m)
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): Cojines musicales con tus colores y Rebote sobre pelotas más clarita.
 
 ```
 Square image 1024x1024, straight top-down view of a big round quilted rug, centered and filling the circle: 7 concentric rings of felt in rainbow colors (red, orange, yellow, green, blue, indigo, purple from the outside in, with a small yellow center), each ring slightly puffy like a quilt and separated by white dashed stitches. Real felt with fibers and small fuzz. Outside the circle: plain white. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
@@ -1325,7 +1327,7 @@ Image 1024x512 (landscape), straight front view of a blank stadium scoreboard fi
 Image 1024x585 (landscape, 4:7 proportion), straight front view of a flag filling the whole image: three equal vertical stripes, green (#006847) on the left, white in the middle and red (#CE1126) on the right, made of real woven fabric with a fine visible weave, soft folds and gentle waves, a stitched hem along the left edge. The white stripe is completely empty: no emblem, no symbols (the game adds the coat of arms). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## La casita: pared pintada — Prioridad alta
+## La casita: pared pintada — Hecha
 
 ![](actuales/ca_pintura.png)
 
@@ -1335,12 +1337,13 @@ Image 1024x585 (landscape, 4:7 proportion), straight front view of a flag fillin
 - **Tamaño en el juego:** Se repite sobre cada muro
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): las 21 pinturas, cada una con su color.
 
 ```
 Texture 1024x1024, straight front view of a painted plaster wall: smooth matte paint over slightly uneven plaster with soft trowel marks, tiny bumps and a few hairline cracks. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## La casita: alfombra — Prioridad alta
+## La casita: alfombra — Hecha
 
 ![](actuales/ca_alfombra.png)
 
@@ -1350,13 +1353,13 @@ Texture 1024x1024, straight front view of a painted plaster wall: smooth matte p
 - **Tamaño en el juego:** Se repite sobre cada piso
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Las alfombras de rayas, lunares y estrellas conservan su dibujo; la imagen les pone la textura de alfombra.
+- **Nota:** Ya está puesta (v296): las 20 alfombras lisas y las de dibujos.
 
 ```
 Texture 1024x1024, straight top-down view of a short-pile carpet: soft dense fibers with slight changes in pile direction, tiny fuzz and soft footprints. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## La casita: papel tapiz — Prioridad alta
+## La casita: papel tapiz — Hecha
 
 ![](actuales/ca_papel.png)
 
@@ -1366,7 +1369,7 @@ Texture 1024x1024, straight top-down view of a short-pile carpet: soft dense fib
 - **Tamaño en el juego:** Se repite sobre cada muro
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
-- **Nota:** El dibujo de cada papel lo sigo poniendo yo; la imagen le da la textura de papel de verdad.
+- **Nota:** Ya está puesta (v296): todos los papeles tapiz, con su dibujo más nítido.
 
 ```
 Texture 1024x1024, straight front view of plain embossed wallpaper: fine paper grain with a subtle woven linen emboss, very light, no pattern. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
@@ -1522,7 +1525,7 @@ Texture 1024x1024, straight front view of an adobe wall: sun-dried mud bricks co
 Texture 1024x1024, straight view of a cork board: compressed cork granules of different sizes, warm light brown. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Avatar: tela de algodón — Prioridad alta
+## Avatar: tela de algodón — Hecha
 
 ![](actuales/av_algodon.png)
 
@@ -1532,7 +1535,7 @@ Texture 1024x1024, straight view of a cork board: compressed cork granules of di
 - **Tamaño en el juego:** Se repite sobre cada prenda
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Los dibujos de la ropa (rayas, cuadros, lunares, hawaiana, vaca, fresas…) los sigo poniendo yo; la imagen les da la textura de tela de verdad.
+- **Nota:** Ya está puesta (v296): toda la ropa con dibujo (rayas, cuadros, vaca, fresas…), suavecita para que no oscurezca los colores.
 
 ```
 Texture 1024x1024, extreme close-up straight view of plain cotton fabric: visible woven threads crossing over and under, soft fibers and tiny fuzz. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.

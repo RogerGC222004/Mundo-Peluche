@@ -255,3 +255,15 @@ NO=[('Letreros con letras','Ya no hace falta dejarlos así: la IA hace el fondo 
 ('El mapa','Tiene que ser exacto (se dibuja con la forma real de la isla).'),
 ('Redes, abanicos de mar, huellas, charcos','Son «recortes» en blanco y negro (solo dicen qué parte se ve); la IA no los hace bien.'),
 ('Agua, cielo, nubes del cielo, arena del desierto de la isla y los lagos de los planetas','No son imágenes: se calculan con fórmulas en la tarjeta de video.')]
+# ---------- YA PUESTAS (ronda 5) ----------
+HECHAS_R5={
+ 'is_boton':'Ya está puesta en «Peluche mejorado» (v296): las 73 placas.',
+ 'is_puzzle':'Ya está puesta (v296): piso de los carritos chocones (con los círculos blancos encima) y plataforma del aeropuerto.',
+ 'is_tapete':'Ya está puesta (v296): Cojines musicales con tus colores y Rebote sobre pelotas más clarita.',
+ 'ca_pintura':'Ya está puesta (v296): las 21 pinturas, cada una con su color.',
+ 'ca_alfombra':'Ya está puesta (v296): las 20 alfombras lisas y las de dibujos.',
+ 'ca_papel':'Ya está puesta (v296): todos los papeles tapiz, con su dibujo más nítido.',
+ 'av_algodon':'Ya está puesta (v296): toda la ropa con dibujo (rayas, cuadros, vaca, fresas…), suavecita para que no oscurezca los colores.',
+}
+for e in E:
+    if e['k'] in HECHAS_R5: e['p']='hecha'; e['nota']=HECHAS_R5[e['k']]
