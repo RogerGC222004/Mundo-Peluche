@@ -1092,19 +1092,19 @@ Square image 1024x1024, straight top-down view of a round helipad, centered and 
 Square image 1024x1024, straight top-down view of a rocket launch pad: a grid of riveted light gray steel floor plates (4 x 4), scuffed, with dark soot marks in the center, a thick yellow painted ring and a big dark gray painted letter H in the middle. No other letters. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Toalla de playa (embarcadero) — Prioridad media
+## Vela del barco (embarcadero) — Prioridad media
 
-![](actuales/is_toalla.png)
+![](actuales/is_vela.png)
 
-- **Dónde se usa:** La toalla de playa del embarcadero
+- **Dónde se usa:** La vela del barco del embarcadero
 - **Dónde verla:** Embarcadero
 - **Piezas:** 1
-- **Tamaño en el juego:** Se estira una vez sobre la toalla
+- **Tamaño en el juego:** Se estira una vez sobre la vela
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
 
 ```
-Square image 1024x1024, straight top-down view of a beach towel filling the whole image: soft cream terry cloth with visible loops, thin dashed lines running top to bottom, a wide red stripe across the upper third and a big yellow sun printed in the lower half. Slightly wrinkled. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+Square image 1024x1024, straight front view of a boat sail filling the whole image: cream canvas sailcloth with visible weave, thin dashed seams running top to bottom, a wide red stripe across the upper third and a big yellow sun emblem sewn on as a patch in the lower half. Slightly wrinkled. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
 ## Mantel de picnic (cuadros) — Prioridad media
@@ -1323,6 +1323,370 @@ Image 1024x512 (landscape), straight front view of a blank stadium scoreboard fi
 
 ```
 Image 1024x585 (landscape, 4:7 proportion), straight front view of a flag filling the whole image: three equal vertical stripes, green (#006847) on the left, white in the middle and red (#CE1126) on the right, made of real woven fabric with a fine visible weave, soft folds and gentle waves, a stitched hem along the left edge. The white stripe is completely empty: no emblem, no symbols (the game adds the coat of arms). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## La casita: pared pintada — Prioridad alta
+
+![](actuales/ca_pintura.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 21 colores de pintura (y el pizarrón)
+- **Tamaño en el juego:** Se repite sobre cada muro
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight front view of a painted plaster wall: smooth matte paint over slightly uneven plaster with soft trowel marks, tiny bumps and a few hairline cracks. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: alfombra — Prioridad alta
+
+![](actuales/ca_alfombra.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 20 colores de alfombra (y las de dibujos)
+- **Tamaño en el juego:** Se repite sobre cada piso
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+- **Nota:** Las alfombras de rayas, lunares y estrellas conservan su dibujo; la imagen les pone la textura de alfombra.
+
+```
+Texture 1024x1024, straight top-down view of a short-pile carpet: soft dense fibers with slight changes in pile direction, tiny fuzz and soft footprints. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: papel tapiz — Prioridad alta
+
+![](actuales/ca_papel.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** Unos 40 papeles (rayas, lunares, estrellas, flores, corazones, olas, rombos, cuadros…)
+- **Tamaño en el juego:** Se repite sobre cada muro
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+- **Nota:** El dibujo de cada papel lo sigo poniendo yo; la imagen le da la textura de papel de verdad.
+
+```
+Texture 1024x1024, straight front view of plain embossed wallpaper: fine paper grain with a subtle woven linen emboss, very light, no pattern. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: troncos — Prioridad media
+
+![](actuales/ca_troncos.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 4 muros de troncos
+- **Tamaño en el juego:** Se repite sobre cada muro
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight front view of a log cabin wall: exactly 4 horizontal round logs stacked on top of each other, bark removed, visible wood grain and small cracks, darker chinking between the logs. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: azulejo — Prioridad media
+
+![](actuales/ca_azulejo.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** Unos 16 muros y pisos de azulejo y baldosa
+- **Tamaño en el juego:** Se repite sobre cada muro o piso
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight front view of glazed ceramic tiles: exactly 4 x 4 square tiles with glossy glaze, subtle waves in the glaze, tiny bubbles, separated by thin grout lines (the grout lines along the image edges are cut in half so the grid continues when tiled). Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: mármol — Prioridad media
+
+![](actuales/ca_marmol.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 8 mármoles
+- **Tamaño en el juego:** Se repite sobre cada muro o piso
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight view of polished marble: soft cloudy patterns with thin flowing veins, smooth and slightly glossy. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: parquet — Prioridad media
+
+![](actuales/ca_parquet.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 4 pisos de parquet
+- **Tamaño en el juego:** Se repite sobre cada piso
+- **Color:** Color real (el juego le pone el tono de cada uno)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight top-down view of a herringbone parquet floor: small rectangular wood blocks in a herringbone pattern, natural honey wood with visible grain, slightly different shade per block, thin dark gaps. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: hexágonos — Prioridad media
+
+![](actuales/ca_hexagonos.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 5 pisos de hexágonos
+- **Tamaño en el juego:** Se repite sobre cada piso
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight top-down view of a floor of hexagonal ceramic tiles in a honeycomb pattern with thin grout lines, slightly glossy glaze with tiny imperfections. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: tejamanil — Prioridad media
+
+![](actuales/ca_tejamanil.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 20 techos de tejamanil
+- **Tamaño en el juego:** Se repite sobre cada techo
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight front view of a roof covered with wooden shingles: exactly 4 overlapping rows of rectangular wooden shingles of slightly different widths, weathered wood grain, darker gaps between shingles. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: lámina — Prioridad media
+
+![](actuales/ca_lamina.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 8 techos y 1 muro de lámina
+- **Tamaño en el juego:** Se repite sobre cada techo
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight front view of a corrugated metal sheet: vertical corrugations (about 12 ridges), light scratches, a few rivets and small dents. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: concreto — Prioridad baja
+
+![](actuales/ca_concreto.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 2 (muro y piso)
+- **Tamaño en el juego:** Se repite
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight view of a cast concrete wall: smooth concrete with small air holes, faint form marks and soft stains. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: adobe — Prioridad baja
+
+![](actuales/ca_adobe.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 1
+- **Tamaño en el juego:** Se repite
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight front view of an adobe wall: sun-dried mud bricks covered with rough earth plaster, small straw bits, cracks and soft edges, warm terracotta and sand colors. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## La casita: corcho — Prioridad baja
+
+![](actuales/ca_corcho.png)
+
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde verla:** Tu casita (al construir)
+- **Piezas:** 1
+- **Tamaño en el juego:** Se repite
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight view of a cork board: compressed cork granules of different sizes, warm light brown. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Avatar: tela de algodón — Prioridad alta
+
+![](actuales/av_algodon.png)
+
+- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches
+- **Dónde verla:** Tu avatar (vestidor)
+- **Piezas:** Toda la ropa con ese estampado
+- **Tamaño en el juego:** Se repite sobre cada prenda
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+- **Nota:** Los dibujos de la ropa (rayas, cuadros, lunares, hawaiana, vaca, fresas…) los sigo poniendo yo; la imagen les da la textura de tela de verdad.
+
+```
+Texture 1024x1024, extreme close-up straight view of plain cotton fabric: visible woven threads crossing over and under, soft fibers and tiny fuzz. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Avatar: mezclilla — Prioridad media
+
+![](actuales/av_mezclilla.png)
+
+- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches
+- **Dónde verla:** Tu avatar (vestidor)
+- **Piezas:** Toda la ropa con ese estampado
+- **Tamaño en el juego:** Se repite sobre cada prenda
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, extreme close-up straight view of denim fabric: diagonal twill weave, slight fading, a few lighter worn threads. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Avatar: tejido de estambre — Prioridad media
+
+![](actuales/av_tejido.png)
+
+- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches
+- **Dónde verla:** Tu avatar (vestidor)
+- **Piezas:** Toda la ropa con ese estampado
+- **Tamaño en el juego:** Se repite sobre cada prenda
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+- **Nota:** También para el cabello y las orejitas tejidas del avatar estilo amigurumi.
+
+```
+Texture 1024x1024, extreme close-up straight view of hand-knitted fabric: rows of V-shaped knit stitches in fuzzy wool yarn. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Avatar: galaxia — Prioridad media
+
+![](actuales/av_galaxia.png)
+
+- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches
+- **Dónde verla:** Tu avatar (vestidor)
+- **Piezas:** Toda la ropa con ese estampado
+- **Tamaño en el juego:** Se repite sobre cada prenda
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight view of galaxy print fabric: deep space with purple, blue and pink nebula clouds and many tiny stars, printed on soft fabric with a visible fine weave. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Avatar: holográfica — Prioridad media
+
+![](actuales/av_holo.png)
+
+- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches
+- **Dónde verla:** Tu avatar (vestidor)
+- **Piezas:** Toda la ropa con ese estampado
+- **Tamaño en el juego:** Se repite sobre cada prenda
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight view of holographic iridescent fabric: a rainbow sheen of pink, blue, mint and yellow with fine crinkles and shiny highlights. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Avatar: perla — Prioridad media
+
+![](actuales/av_perla.png)
+
+- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches
+- **Dónde verla:** Tu avatar (vestidor)
+- **Piezas:** Toda la ropa con ese estampado
+- **Tamaño en el juego:** Se repite sobre cada prenda
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight view of pearlescent satin fabric: soft white with a pink and blue iridescent sheen, smooth folds. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Avatar: brillantina — Prioridad media
+
+![](actuales/av_brillo.png)
+
+- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches
+- **Dónde verla:** Tu avatar (vestidor)
+- **Piezas:** Toda la ropa con ese estampado
+- **Tamaño en el juego:** Se repite sobre cada prenda
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, extreme close-up straight view of fabric covered in fine glitter: dense sparkling flakes catching the light. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Bordillo de la pista — Prioridad baja
+
+![](actuales/is_bordillo.png)
+
+- **Dónde se usa:** Los bordillos rojo y blanco a los lados de la pista de carreras
+- **Dónde verla:** Pista
+- **Piezas:** 2
+- **Tamaño en el juego:** Se repite a lo largo de la pista
+- **Color:** Color real
+- **Pídela de:** 1024 × 256 (ancha)
+
+```
+Texture 1024x256 (wide), straight top-down view of a race track curb: alternating red and white painted concrete blocks of equal width (4 red and 4 white), slightly rounded edges, worn paint and a few tire marks. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+```
+
+## Línea de meta (cuadros) — Prioridad baja
+
+![](actuales/is_meta.png)
+
+- **Dónde se usa:** La línea de meta a cuadros de la pista de carreras
+- **Dónde verla:** Pista
+- **Piezas:** 1
+- **Tamaño en el juego:** Una sola franja
+- **Color:** Color real
+- **Pídela de:** 1024 × 128 (muy ancha)
+
+```
+Texture 1024x128 (very wide), straight top-down view of a checkered finish line painted on asphalt: 2 rows of black and white squares (16 squares per row), slightly worn paint with asphalt grain showing through. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+```
+
+## Alberca de pelotitas — Prioridad media
+
+![](actuales/is_pelotitas.png)
+
+- **Dónde se usa:** El fondo de las albercas de pelotitas (abajo de las pelotitas de verdad)
+- **Dónde verla:** Pogo saltarín, Inicio
+- **Piezas:** 2
+- **Tamaño en el juego:** Se repite
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight top-down view of a ball pit packed with glossy plastic balls in pastel colors (pink, yellow, sky blue, mint green, orange, lilac), all the same size, tightly packed with small dark gaps. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Pared de bloques (aeropuerto) — Prioridad media
+
+![](actuales/is_bloques.png)
+
+- **Dónde se usa:** Las paredes de bloques de colores del aeropuerto
+- **Dónde verla:** Aeropuerto
+- **Piezas:** Las paredes de la terminal
+- **Tamaño en el juego:** Se repite sobre las paredes
+- **Color:** Color real
+- **Pídela de:** 1024 × 512 (horizontal)
+
+```
+Texture 1024x512 (landscape), straight front view of a wall made of big plastic toy blocks in mixed bright colors (red, yellow, blue, pink, purple, teal, orange, green), 4 columns and 2 rows, glossy plastic with rounded edges and small scratches. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## No conviene cambiar
