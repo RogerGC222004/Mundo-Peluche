@@ -9832,7 +9832,7 @@ function tubeAt(x,z){ let best=null;   /* si hay varios, el que más te tiene ad
   return best; }
 // ---------- v199: lo de alrededor de las olas: el ruido del mar, el aviso de serie, la marea de tormenta, delfines y gaviotas ----------
 function waveExtrasTick(dt){ if(state!=='play' && state!=='pause') return; dt=Math.min(dt,.1);
-  tideTick(dt); waveSoundTick(dt); serieTick(dt); wlifeTick(dt); try{ gullTick(dt); }catch(e){} }
+  tideTick(dt); waveSoundTick(dt); serieTick(dt); wlifeTick(dt); try{ gullTick(dt); }catch(e){} try{ sealTick(dt); }catch(e){} }
 // v296: gaviotas de la isla grande: unas caminan por la orilla de todas las playas y otras vuelan en círculos alrededor de la isla.
 // Todas se dibujan juntas (cuerpo volando, cuerpo caminando, ala derecha y ala izquierda: 4 dibujos en total) y solo las que están cerca de la cámara.
 const GULLS={walk:[], fly:[], I:null, t:0};
@@ -9848,6 +9848,39 @@ function gullInit(){ const NW=MIN_Q?40:75, NF=MIN_Q?40:75, S=new THREE.SphereGeo
     for(let k=0;k<n && GULLS.walk.length<NW;k++){ const aa=a+(k-n/2)*2/d, dd=d-5-rlHash(tries*5+k,905)*12, x=Math.cos(aa)*dd, z=Math.sin(aa)*dd; if(terrainH(x,z)<SEA_Y+.2) continue;
       GULLS.walk.push({x, z, a:aa, d:dd, ph:rlHash(tries*5+k,907)*6.28, sp:.25+rlHash(tries*5+k,909)*.3, s:.85+rlHash(tries*5+k,911)*.3}); } }
   for(let i=0;i<NF;i++){ const a=rlHash(i,921)*Math.PI*2, d=shore(a)||coastRN(a); GULLS.fly.push({cx:Math.cos(a)*(d-30+rlHash(i,923)*80), cz:Math.sin(a)*(d-30+rlHash(i,923)*80), r:18+rlHash(i,925)*40, h:14+rlHash(i,927)*22, ph:rlHash(i,929)*6.28, sp:(rlHash(i,931)<.5?-1:1)*(.18+rlHash(i,933)*.15), s:1.3+rlHash(i,935)*.4}); } }
+// v296: vida en la superficie del mar alrededor de la isla grande: grupitos de delfines que brincan, ballenas que salen a respirar (con su chorrito),
+// tortugas marinas que sacan la cabeza y peces voladores que brincan cerca de ti cuando andas en el mar. Cada tipo se dibuja de un jalón y solo los cercanos.
+const SEAL={I:null, dol:[], wha:[], tur:[], ff:[], ffT:2, t:0};
+function sealInit(){ const G=UWA.G; if(!G || !G.dolphin) return false; const R=(k,s)=>rlHash(k,s), lo=MIN_Q;
+  const deepAt=(a,d0,d1,k)=>{ for(let j=0;j<12;j++){ const d=d0+(d1-d0)*R(k*13+j,951), x=Math.cos(a)*d, z=Math.sin(a)*d; if(terrainH(x,z)<SEA_Y-5) return [x,z]; } return null; };
+  const NP=lo?6:11; for(let i=0;i<NP;i++){ const a=R(i,941)*Math.PI*2, P=deepAt(a,coastRN(a)+60,coastRN(a)+520,i); if(!P) continue; const n=3+(R(i,943)*3|0), pod={cx:P[0], cz:P[1], r:25+R(i,945)*40, sp:(R(i,947)<.5?-1:1)*(.05+R(i,949)*.04), ph:R(i,953)*6.28};
+    for(let k=0;k<n;k++) SEAL.dol.push({pod, ox:(R(i*7+k,955)-.5)*9, oz:(R(i*7+k,957)-.5)*9, jp:R(i*7+k,959)*6.28, s:1.2+R(i*7+k,961)*.4}); }
+  const NW=lo?4:8; for(let i=0;i<NW;i++){ const a=R(i,971)*Math.PI*2, P=deepAt(a,coastRN(a)+300,coastRN(a)+1000,i+50); if(!P) continue; SEAL.wha.push({cx:P[0], cz:P[1], r:120+R(i,973)*140, sp:(R(i,975)<.5?-1:1)*(.008+R(i,977)*.006), ph:R(i,979)*6.28, per:28+R(i,981)*16, s:6+R(i,983)*3}); }
+  const NT=lo?10:20; for(let i=0;i<NT;i++){ const a=R(i,991)*Math.PI*2, P=deepAt(a,coastRN(a)+15,coastRN(a)+160,i+90); if(!P) continue; SEAL.tur.push({cx:P[0], cz:P[1], r:6+R(i,993)*14, sp:(R(i,995)<.5?-1:1)*(.04+R(i,997)*.04), ph:R(i,999)*6.28, s:1+R(i,1001)*.5}); }
+  for(let i=0;i<20;i++) SEAL.ff.push({life:0});
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true, roughness:.85}), mk=(g,n,m)=>{ const im=new THREE.InstancedMesh(g,m||mat,Math.max(1,n)); im.count=0; im.frustumCulled=false; im.castShadow=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); return im; };
+  SEAL.I={dol:mk(G.dolphin,SEAL.dol.length), wha:mk(G.whale,SEAL.wha.length), tur:mk(G.turtle,SEAL.tur.length), ff:mk(G.fish,SEAL.ff.length), sp:mk(new THREE.SphereGeometry(1,7,5),SEAL.wha.length*6,new THREE.MeshBasicMaterial({color:'#eaf6ff', transparent:true, opacity:.75, depthWrite:false}))}; SEAL.I.sp.renderOrder=8;
+  for(let i=0;i<SEAL.ff.length;i++) SEAL.I.ff.setColorAt(i,_slC[i%3]);
+  return true; }
+const _slC=['#9fd0ff','#c8e6ff','#7fb8e8'].map(h=>new THREE.Color(h)), _slM=new THREE.Matrix4(), _slP=new THREE.Vector3(), _slQ=new THREE.Quaternion(), _slE=new THREE.Euler(0,0,0,'YXZ'), _slS=new THREE.Vector3();
+function sealTick(dt){ const c=camera.position, far=Math.hypot(c.x,c.z)>4200 || SP.on || c.y<SEA_Y-1; if(far){ if(SEAL.I) for(const k in SEAL.I) SEAL.I[k].count=0; return; } if(!SEAL.I && !sealInit()) return; SEAL.t+=dt; const t=SEAL.t, I=SEAL.I;
+  const put=(im,i,x,y,z,yaw,pitch,roll,s)=>{ _slE.set(pitch,yaw,roll); _slQ.setFromEuler(_slE); _slP.set(x,y,z); im.setMatrixAt(i,_slM.compose(_slP,_slQ,_slS.setScalar(s))); };
+  const near=(x,z,d)=>Math.abs(x-c.x)<d && Math.abs(z-c.z)<d;
+  let n=0; for(const D of SEAL.dol){ const P=D.pod, a=t*P.sp+P.ph, dir=Math.sign(P.sp), x=P.cx+Math.cos(a)*P.r+D.ox, z=P.cz+Math.sin(a)*P.r+D.oz; if(!near(x,z,260)) continue;   // nadan en grupito y a ratos brincan
+    const jw=Math.sin(t*.9+D.jp), j=jw>.8?Math.sin((jw-.8)/.2*Math.PI*.5):0, ph=Math.cos(t*.9+D.jp); put(I.dol,n++,x,SEA_Y-.42+j*2.6,z,Math.atan2(-Math.sin(a)*dir,Math.cos(a)*dir),j>0?-ph*.9:Math.sin(t*2+D.jp)*.06,0,D.s); }
+  I.dol.count=n;
+  n=0; let ns=0; for(const W of SEAL.wha){ const a=t*W.sp+W.ph, dir=Math.sign(W.sp), x=W.cx+Math.cos(a)*W.r, z=W.cz+Math.sin(a)*W.r; if(!near(x,z,700)) continue; const cyc=((t+W.ph*10)%W.per)/W.per, up=cyc<.3?Math.sin(cyc/.3*Math.PI):0, yaw=Math.atan2(-Math.sin(a)*dir,Math.cos(a)*dir);   // sale a respirar un rato y se vuelve a meter
+    put(I.wha,n++,x,SEA_Y-W.s*.22-3*(1-up),z,yaw,(cyc<.3?Math.cos(cyc/.3*Math.PI)*.08:0),0,W.s);
+    if(up>.5) for(let k=0;k<6;k++){ const f=((t*.9+k/6)%1), hx=x+Math.sin(yaw)*W.s*.8, hz=z+Math.cos(yaw)*W.s*.8; _slE.set(0,0,0); put(I.sp,ns++,hx+Math.sin(k*2.3)*f*.6,SEA_Y+.3+f*W.s*.7,hz+Math.cos(k*2.3)*f*.6,0,0,0,(.3+f*.8)*Math.sin(f*Math.PI)*W.s*.2); } }   // el chorrito de agua
+  I.wha.count=n; I.sp.count=ns;
+  n=0; for(const T of SEAL.tur){ const a=t*T.sp+T.ph, dir=Math.sign(T.sp), x=T.cx+Math.cos(a)*T.r, z=T.cz+Math.sin(a)*T.r; if(!near(x,z,200)) continue; put(I.tur,n++,x,SEA_Y-.22+Math.sin(t*1.3+T.ph)*.05,z,Math.atan2(-Math.sin(a)*dir,Math.cos(a)*dir),-.12,Math.sin(t*.9+T.ph)*.05,T.s); }   // flotan con la cabecita afuera
+  I.tur.count=n;
+  // peces voladores: brincan en grupitos cerca de ti cuando estás en el mar (en lancha, moto o nadando)
+  SEAL.ffT-=dt; if(SEAL.ffT<=0){ SEAL.ffT=4+Math.random()*6; if(c.y<SEA_Y+12 && terrainH(c.x,c.z)<SEA_Y-4){ const ya=Math.random()*6.28, d=14+Math.random()*20, gx=c.x+Math.sin(ya)*d, gz=c.z+Math.cos(ya)*d, hd=Math.random()*6.28; let k=0; for(const F of SEAL.ff){ if(F.life>0) continue; if(k++>=4+(Math.random()*3|0)) break;
+      Object.assign(F,{life:1.4+Math.random()*.5, T:0, x:gx+(Math.random()-.5)*5, z:gz+(Math.random()-.5)*5, hd:hd+(Math.random()-.5)*.4, L:8+Math.random()*5, del:Math.random()*.5}); } } }
+  n=0; for(let i=0;i<SEAL.ff.length;i++){ const F=SEAL.ff[i]; if(F.life<=0) continue; F.T+=dt; if(F.T<F.del) continue; const u=(F.T-F.del)/F.life; if(u>=1){ F.life=0; continue; }
+    put(I.ff,n,F.x+Math.sin(F.hd)*F.L*u,SEA_Y+Math.sin(u*Math.PI)*1.3,F.z+Math.cos(F.hd)*F.L*u,F.hd,-Math.cos(u*Math.PI)*.6,0,1); I.ff.setColorAt(n,_slC[i%3]); n++; }
+  I.ff.count=n; for(const k in I) if(I[k].count){ I[k].instanceMatrix.needsUpdate=true; if(I[k].instanceColor) I[k].instanceColor.needsUpdate=true; } }
 const _gbM=new THREE.Matrix4(), _gwM=new THREE.Matrix4(), _gL=new THREE.Matrix4(), _gP=new THREE.Vector3(), _gQ=new THREE.Quaternion(), _gE=new THREE.Euler(0,0,0,'YXZ'), _gS=new THREE.Vector3();
 function gullTick(dt){ const c=camera.position; if(Math.hypot(c.x,c.z)>3600 || SP.on) { if(GULLS.I) GULLS.I.b.count=GULLS.I.bw.count=GULLS.I.wr.count=GULLS.I.wl.count=0; return; } if(!GULLS.I) gullInit(); GULLS.t+=dt; const t=GULLS.t, I=GULLS.I; let n=0, nb=0, nw=0;
   const put=(yaw,pitch,roll,s,fold,flap)=>{ _gE.set(pitch,yaw,roll); _gQ.setFromEuler(_gE); _gbM.compose(_gP,_gQ,_gS.setScalar(s)); if(fold) I.bw.setMatrixAt(nw++,_gbM); else I.b.setMatrixAt(nb++,_gbM);
@@ -12322,7 +12355,7 @@ const UWA={sp:[], on:false};
   for(let i=0;i<nQ(8);i++){ const [x,z]=inZ(KZ); if(deep(x,z)<5) continue; school(x,z,terrainH(x,z)+4,8+Math.floor(rnd()*6),6+6*rnd(),pick(FCOL),.6); }
   for(let i=0;i<nQ(5);i++){ const [x,z]=inZ(CZ); school(x,z,terrainH(x,z)+5,10,8+6*rnd(),pick(FCOL),.6); }
   for(let i=0;i<nQ(45);i++){ const [x,z]=at(-Math.PI+2*Math.PI*rnd(),1.05+.35*rnd()); if(deep(x,z)<4) continue; school(x,z,terrainH(x,z)+2.5,6+Math.floor(rnd()*8),6+8*rnd(),pick(FCOL),.55); }
-  for(let i=0;i<nQ(10);i++){ const [x,z]=OZ(); school(x,z,SEA_Y-8-20*rnd(),14+Math.floor(rnd()*10),12+10*rnd(),pick(['#9fb7c9','#c8d6e0','#7fa3bf']),.8); }   // sardinas en mar abierto
+  for(let i=0;i<nQ(22);i++){ const [x,z]=OZ(); school(x,z,SEA_Y-8-20*rnd(),14+Math.floor(rnd()*10),12+10*rnd(),pick(['#9fb7c9','#c8d6e0','#7fa3bf']),.8); }   // sardinas en mar abierto (v296: más del doble)
   school(WRECK.x,WRECK.z,WRECK.y+5,14,9,'#ffd23f',.6); school(WRECK.x+6,WRECK.z-4,WRECK.y+8,12,12,'#3fa7ff',.6);   // el barco hundido
   add('octo',{k:'o', x:WRECK.x+Math.sin(WRECK.yaw)*9, z:WRECK.z+Math.cos(WRECK.yaw)*9, y0:terrainH(WRECK.x+Math.sin(WRECK.yaw)*9,WRECK.z+Math.cos(WRECK.yaw)*9), ph:1, s:1.4, col:'#ff8a5c', R:3});
   // peces payaso en sus anémonas del arrecife
@@ -12331,17 +12364,17 @@ const UWA={sp:[], on:false};
   for(let i=0;i<nQ(7);i++){ const [x,z]=inZ(rnd()<.5?RZ:KZ); if(deep(x,z)<5) continue; add('turtle',circ(x,z,terrainH(x,z)+3,14+10*rnd(),.025,1.5,2,{s:1.1+.5*rnd()})); }
   for(let i=0;i<nQ(14);i++){ const [x,z]=at(-Math.PI+2*Math.PI*rnd(),1.1+.3*rnd()); if(deep(x,z)<6) continue; add('turtle',circ(x,z,terrainH(x,z)+4,20+15*rnd(),.02,2,2,{s:1.1+.6*rnd()})); }
   // delfines (en grupitos, cerca de la superficie, a veces saltan)
-  for(let i=0;i<nQ(7);i++){ const [x,z]=i<2?at(-.6+i*.3,1.5):OZ(); const C=circ(x,z,SEA_Y-1.6,40+30*rnd(),.03+.015*rnd(),.4,3,{k:'d', jp:rnd()*6.3}); for(let j=0;j<4+Math.floor(rnd()*3);j++) add('dolphin',{...C, ox:(rnd()-.5)*8, oz:(rnd()-.5)*8, oy:0, s:1.25+.3*rnd(), jp:C.jp+j*.7}); }
+  for(let i=0;i<nQ(13);i++){ const [x,z]=i<2?at(-.6+i*.3,1.5):OZ(); const C=circ(x,z,SEA_Y-1.6,40+30*rnd(),.03+.015*rnd(),.4,3,{k:'d', jp:rnd()*6.3}); for(let j=0;j<4+Math.floor(rnd()*3);j++) add('dolphin',{...C, ox:(rnd()-.5)*8, oz:(rnd()-.5)*8, oy:0, s:1.25+.3*rnd(), jp:C.jp+j*.7}); }
   // ballenas: grandes y despacio, en mar abierto
-  for(let i=0;i<nQ(4);i++){ const [x,z]=OZ(); add('whale',circ(x,z,SEA_Y-14-8*rnd(),90+50*rnd(),.006,4,12,{s:7+3*rnd(), R:150})); }
+  for(let i=0;i<nQ(7);i++){ const [x,z]=OZ(); add('whale',circ(x,z,SEA_Y-14-8*rnd(),90+50*rnd(),.006,4,12,{s:7+3*rnd(), R:150})); }
   // mantarrayas
-  for(let i=0;i<nQ(10);i++){ const [x,z]=i<3?inZ(RZ):OZ(); add('manta',circ(x,z,i<3?terrainH(x,z)+4:SEA_Y-12-25*rnd(),18+20*rnd(),.02,2.5,3,{s:i<3?1.4:2.4+rnd()})); }
+  for(let i=0;i<nQ(20);i++){ const [x,z]=i<3?inZ(RZ):OZ(); add('manta',circ(x,z,i<3?terrainH(x,z)+4:SEA_Y-12-25*rnd(),18+20*rnd(),.02,2.5,3,{s:i<3?1.4:2.4+rnd()})); }
   // pulpos: junto a las cuevas, rocas y arrecife (sentaditos, mueven los tentáculos)
   UW.domes.forEach(D=>{ for(let j=0;j<2;j++){ const ph=D.door+(j?.55:-.55), x=D.x+Math.cos(ph)*(D.R+2.5), z=D.z+Math.sin(ph)*(D.R+2.5); add('octo',{k:'o', x, z, y0:terrainH(x,z), ph:rnd()*6.3, s:1.1+.4*rnd(), col:pick(['#ff8a5c','#e86aa8','#b07ae8']), R:3}); } });
   for(let i=0;i<nQ(10);i++){ const [x,z]=inZ(rnd()<.6?RZ:CZ); if(deep(x,z)<4) continue; add('octo',{k:'o', x, z, y0:terrainH(x,z), ph:rnd()*6.3, s:.9+.5*rnd(), col:pick(['#ff8a5c','#e86aa8','#b07ae8','#ffb347']), R:3}); }
   // medusas: en mar abierto (a media agua) y muchas brillando en la fosa
   const JC=['#ff9ff3','#a29bfe','#74b9ff','#81ecec','#ffeaa7','#fab1a0'];
-  for(let i=0;i<nQ(70);i++){ const [x,z]=OZ(); add('jelly',{k:'j', x, z, y0:SEA_Y-4-30*rnd(), ph:rnd()*6.3, s:.8+.8*rnd(), col:pick(JC), R:6}); }
+  for(let i=0;i<nQ(110);i++){ const [x,z]=OZ(); add('jelly',{k:'j', x, z, y0:SEA_Y-4-30*rnd(), ph:rnd()*6.3, s:.8+.8*rnd(), col:pick(JC), R:6}); }
   for(let i=0;i<nQ(25);i++){ const [x,z]=inZ(KZ); if(deep(x,z)<8) continue; add('jelly',{k:'j', x, z, y0:SEA_Y-3-(deep(x,z)-6)*rnd(), ph:rnd()*6.3, s:.6+.5*rnd(), col:pick(JC), R:6}); }
   const F=SEA_FOSA, inF=()=>{ const d=F.d0+250+(F.d1-F.d0-500)*rnd(), p=(rnd()-.5)*F.w*1.6, a=F.a+p/d; return [Math.cos(a)*d, Math.sin(a)*d]; };
   for(let i=0;i<nQ(90);i++){ const [x,z]=inF(); add('jelly',{k:'j', x, z, y0:terrainH(x,z)+4+40*rnd(), ph:rnd()*6.3, s:1+1.2*rnd(), col:pick(JC), R:6}); }
@@ -12352,7 +12385,7 @@ const UWA={sp:[], on:false};
   // lo hondo: peces linterna (en bancos que brillan), peces con lucecita y calamares brillantes
   for(let i=0;i<nQ(12);i++){ const [x,z]=i<8?inF():OZ(); const y0=terrainH(x,z)+6+20*rnd(); const C=circ(x,z,y0,8+6*rnd(),.07,1.5,3); const col=pick(['#7fffd4','#8ab4ff','#ff9ff3']); for(let j=0;j<10;j++) add('lantern',{...C, k:'s', ox:(rnd()-.5)*4, oy:(rnd()-.5)*2, oz:(rnd()-.5)*4, s:.45, col}); }
   for(let i=0;i<nQ(14);i++){ const [x,z]=inF(); add('angler',circ(x,z,terrainH(x,z)+2+3*rnd(),6+6*rnd(),.03,1,1.5,{s:1.1+.6*rnd()})); }
-  for(let i=0;i<nQ(24);i++){ const [x,z]=i<16?inF():OZ(); add('squid',circ(x,z,i<16?terrainH(x,z)+8+25*rnd():SEA_Y-60-60*rnd(),10+10*rnd(),.04,4,4,{s:1.2+.8*rnd(), col:pick(['#ff6b6b','#ff9ff3','#7fffd4','#ffd166'])})); }
+  for(let i=0;i<nQ(34);i++){ const [x,z]=i<16?inF():OZ(); add('squid',circ(x,z,i<16?terrainH(x,z)+8+25*rnd():SEA_Y-60-60*rnd(),10+10*rnd(),.04,4,4,{s:1.2+.8*rnd(), col:pick(['#ff6b6b','#ff9ff3','#7fffd4','#ffd166'])})); }
   // --- armar ---
   const glowKeys={lantern:1, jelly:1, squid:1};
   const EY={fish:[.12,.08,.3,.075,[1,.1,.6]], lantern:[.12,.08,.3,.075,[1,.1,.6]], clown:[.12,.08,.3,.08,[1,.1,.6]], turtle:[.12,.13,1.04,.065,[1,.25,.8]], dolphin:[.22,.09,.75,.08,[1,.15,.3]],
