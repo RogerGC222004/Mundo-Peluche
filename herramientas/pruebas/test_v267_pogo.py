@@ -105,7 +105,7 @@ async def m():
       if(!JI.done){ const g=jiBuildGen(); while(!g.next().done){} JI.done=true; } if(!WI.done){ const g=wiBuildGen(); while(!g.next().done){} WI.done=true; }
       const b=new THREE.Box3(), c=new THREE.Vector3(); let n=0; scene.children.forEach(o=>{ if(base.has(o.uuid) || !o.visible || !o.children.length) return; b.setFromObject(o); if(b.isEmpty()) return; b.getCenter(c); if(Math.hypot(c.x-START.x,c.z-START.z)<20) n++; });
       return [n, JI2.animals.length, WI2.peng.length]; })()""")
-    ok(r[0]==0 and r[1]>10 and r[2]==9, '9 los monitos y pingüinos de las islas ya no aparecen en el inicio %s'%r)
+    ok(r[0]==0 and r[1]>10 and r[2]>=25, '9 los monitos y pingüinos de las islas ya no aparecen en el inicio %s'%r)   # (v296: ahora hay 50 pingüinos, 25 en calidad Mínima; antes se pedían exactamente 9)
 
     ok(not errs and not cerr, 'sin errores %s %s'%(errs[:3],cerr[:3]))
     await b.close()
