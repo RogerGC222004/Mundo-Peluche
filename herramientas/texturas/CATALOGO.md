@@ -806,7 +806,7 @@ Texture 1024x1024, straight top-down view of a sandy sea shore: damp light beige
 Texture 1024x1024, straight top-down view of ground made of crystal: a tightly packed field of flat-topped amethyst and quartz crystals, sharp faceted edges, light purple and lavender with clear sparkling facets and small cracks. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de hongos — Planetas
+## Suelo del planeta de hongos — Hecha
 
 ![](actuales/pl_hongos.png)
 
@@ -816,12 +816,13 @@ Texture 1024x1024, straight top-down view of ground made of crystal: a tightly p
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): en gris, así cada planeta conserva su color.
 
 ```
 Texture 1024x1024, straight top-down view of a magical mushroom forest floor: soft spongy moss and lichen, a few tiny mushrooms lying flat, scattered small white spore dots and darker purple patches. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de nubes — Planetas
+## Suelo del planeta de nubes — Hecha
 
 ![](actuales/pl_nubes.png)
 
@@ -831,12 +832,13 @@ Texture 1024x1024, straight top-down view of a magical mushroom forest floor: so
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): en gris y con relieve suavecito.
 
 ```
 Texture 1024x1024, straight top-down view of the soft top of a cloud: dense fluffy white puffs like cotton wool, very soft and billowy, light gray-blue shading between the puffs. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de roca — Planetas
+## Suelo del planeta de roca — Hecha
 
 ![](actuales/pl_roca.png)
 
@@ -846,7 +848,7 @@ Texture 1024x1024, straight top-down view of the soft top of a cloud: dense fluf
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
-- **Nota:** También se usaría en los asteroides.
+- **Nota:** Ya está puesta (v296): también en los asteroides de roca.
 
 ```
 Texture 1024x1024, straight top-down view of rocky alien ground: gray stone with gravel, pebbles of different sizes, flat cracked rock slabs and fine dust. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
