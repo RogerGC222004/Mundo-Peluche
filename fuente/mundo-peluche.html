@@ -8480,6 +8480,7 @@ function feltSheen(m){
 // mezcla en la tarjeta de video con la misma cuenta que hacía el dibujo (se ve igual). Así los objetos del mismo tipo de
 // fieltro se pueden dibujar juntos aunque sean de colores distintos.
 const FELT_PQ=new Map();
+const FELT_RM={value:.92};   // v296: el tono promedio del canal rojo del fieltro (para marcar más la tela en colores fuertes)
 function feltPQ(alpha,rep){ const key=alpha+'|'+rep; let t=FELT_PQ.get(key); if(t) return t;
   // pelitos un poco curvos; los que tocan una orilla se repiten del otro lado (sin costura)
   const size=256, N=5600, strokes=[], R=TK.rng(4049+rep*13);
@@ -8497,7 +8498,7 @@ function feltPQ(alpha,rep){ const key=alpha+'|'+rep; let t=FELT_PQ.get(key); if(
   for(let i=0,p=0;i<d.length;i+=4,p++){ d[i]=P[i]*(1-.07*mot[p]-.04*mot2[p]); d[i+1]=K[i]; d[i+2]=W[i]; d[i+3]=255; } g.putImageData(im,0,0);
   t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep,rep); t.anisotropy=4; FELT_PQ.set(key,t);
   { const tt=t, old=c; texIA('felt',im=>{ const S=MIN_Q?256:512, A=texIAPix(im,S,'felt'), c2=document.createElement('canvas'); c2.width=c2.height=S; const g2=c2.getContext('2d'); g2.drawImage(old,0,0,S,S);
-    const D=g2.getImageData(0,0,S,S), d2=D.data, a=A.d, m=A.m[0], K=A.K/255; for(let i=0;i<d2.length;i+=4){ d2[i]=Math.max(0,Math.min(255,d2[i]*(1+K*(a[i]-m)))); } g2.putImageData(D,0,0); tt.dispose(); tt.image=c2; tt.needsUpdate=true; }); }
+    const D=g2.getImageData(0,0,S,S), d2=D.data, a=A.d, m=A.m[0], K=A.K/255; let sR=0; for(let i=0;i<d2.length;i+=4){ d2[i]=Math.max(0,Math.min(255,d2[i]*(1+K*(a[i]-m)))); sR+=d2[i]; } FELT_RM.value=sR/(d2.length/4)/255; g2.putImageData(D,0,0); tt.dispose(); tt.image=c2; tt.needsUpdate=true; }); }
   // (dispose: la tarjeta de video guarda cada textura con su tamaño fijo; hay que soltarla para subirla con otro tamaño, si no el cambio falla sin avisar)
   // v296: el fieltro de IA cambia cuánto se ve el color de la tela en cada puntito (canal rojo); la pelusita oscura y clara de antes (verde y azul) se queda
   return t; }
@@ -8506,9 +8507,9 @@ function parseSpeck(s){ const m=/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+
 function felt(hex, speck='rgba(0,0,0,0.10)', rep=1){ const sp=parseSpeck(speck);
   const m=new THREE.MeshStandardMaterial({color:new THREE.Color(hex), map:feltPQ(sp.a,rep), roughness:1, metalness:0});
   m.userData.feltPQ=true; m.userData.feltSpk=sp.c; const spkU={value:new THREE.Vector3(...sp.c)};
-  m.onBeforeCompile=sh=>{ sh.uniforms.rimK=FELT_RIM; sh.uniforms.feltSpk=spkU;
+  m.onBeforeCompile=sh=>{ sh.uniforms.rimK=FELT_RIM; sh.uniforms.feltSpk=spkU; sh.uniforms.feltRM=FELT_RM;
     sh.vertexShader='#ifdef FELT_VA\nattribute vec3 feltSpk; varying vec3 vFeltSpk;\n#endif\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef FELT_VA\nvFeltSpk=feltSpk;\n#endif');
-    sh.fragmentShader=MP_GLSL_S2L+'uniform float rimK;\n#ifdef FELT_VA\nvarying vec3 vFeltSpk;\n#else\nuniform vec3 feltSpk;\n#endif\n'+sh.fragmentShader
+    sh.fragmentShader=MP_GLSL_S2L+'uniform float rimK; uniform float feltRM;\n#ifdef FELT_VA\nvarying vec3 vFeltSpk;\n#else\nuniform vec3 feltSpk;\n#endif\n'+sh.fragmentShader
       .replace('#include <map_fragment>',`{ vec4 fx=texture2D(map,${MP_MUV});
         #ifdef FELT_VA
           vec3 fb=diffuseColor.rgb*vColor; vec3 fs=vFeltSpk;
@@ -8517,7 +8518,8 @@ function felt(hex, speck='rgba(0,0,0,0.10)', rep=1){ const sp=parseSpeck(speck);
         #else
           vec3 fb=diffuseColor.rgb; vec3 fs=feltSpk;
         #endif
-        diffuseColor.rgb=mpS2L(vec4(fb*fx.r+fs*fx.g+vec3(fx.b),1.0)).rgb; }`)
+        float fMx=max(fb.r,max(fb.g,fb.b)), fSat=(fMx-min(fb.r,min(fb.g,fb.b)))/max(fMx,.001), fr=feltRM+(fx.r-feltRM)*(1.0+.9*fSat);
+        diffuseColor.rgb=mpS2L(vec4(fb*fr+fs*fx.g+vec3(fx.b),1.0)).rgb; }`)   // v296: en los colores fuertes (como Fresita) la textura de la tela se marca más, si no se pierde
       .replace('#include <color_fragment>','')
       .replace('#include <tonemapping_fragment>',(ULTRA?'#include <tonemapping_fragment>':'{ float fr=1.0-clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0); gl_FragColor.rgb+=fr*fr*fr*rimK*(diffuseColor.rgb*0.7+0.3); }\n#include <tonemapping_fragment>')); };
   m.customProgramCacheKey=()=>'feltPQ'; return m; }
