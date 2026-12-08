@@ -39,7 +39,7 @@ Lista de las texturas del juego para pedir versiones mejores a otra IA de imáge
 - **Nota:** La imagen va «parada»: el camino corre de arriba hacia abajo. Las costuras van en las dos orillas largas.
 
 ```
-Seamless texture, 512x1024 (portrait), perfectly flat top-down view, no perspective. A narrow walking path made of soft beige felt fabric, running from top to bottom and filling the whole image width. Along both long edges (left and right), a darker brown stitched seam: a dashed line of thick thread, slightly sunken like a quilted border. Tiny pebble-like fabric bumps and soft fuzz all over the middle, very subtle. Colors: warm sand beige (#e6d3a8) with light brown details. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile vertically: the top edge matches the bottom edge.
+Texture 512x1024 (portrait), straight top-down view. A walking path made of thick beige wool felt fabric that runs from the top of the image to the bottom and fills the whole width. Real felt: dense matted fibers, small fuzzy pills, slight wrinkles and soft dents where people walk. Along both long edges (left and right) a sunken stitched seam with thick brown thread in long dashes, the fabric slightly puckered around each stitch. Colors: warm sand beige (#e6d3a8) with light brown fibers and the darker brown thread. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless vertically: the top edge matches the bottom edge (left and right do NOT need to match).
 ```
 
 ## Roca de la mina — Prioridad alta
@@ -52,10 +52,10 @@ Seamless texture, 512x1024 (portrait), perfectly flat top-down view, no perspect
 - **Tamaño en el juego:** Se repite cada pocos metros
 - **Color:** Gris (el juego le pone tonos café y gris)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Debe verse como piedra «de peluche»: suave, sin filos.
+- **Nota:** Pruébala SIN pasarle la imagen de ahora: con la referencia, la IA tiende a copiarla. Sale en gris a propósito (el juego le pone el café).
 
 ```
-Seamless tileable texture, 1024x1024, perfectly flat view, no perspective. Soft cartoon stone surface for a plush toy world: rounded lumpy rock patches, a few thin soft cracks, gentle mottled spots, like stone made of felt or clay — cute, not sharp or realistic. Grayscale only (light to mid gray), no color: the game tints it with each object's color. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 1024x1024, straight-on view of a mine tunnel rock wall, covering about 2 x 2 meters. Realistic natural rock: layered strata, irregular fractures and deep cracks, chipped angular edges, small embedded pebbles, mineral flecks, rough grainy surface with some smoother worn areas. Dry, no moss, no water. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Pared del castillo de pastel — Prioridad alta
@@ -71,7 +71,7 @@ Seamless tileable texture, 1024x1024, perfectly flat view, no perspective. Soft 
 - **Nota:** Arriba: chocolate escurriendo; en medio: franja de crema rosa; abajo: bizcocho. Solo se repite de lado a lado.
 
 ```
-Seamless horizontally tileable texture, 1024x1024, flat front view, no perspective. The side of a cute layered cake wall: at the top, glossy dark chocolate frosting dripping down in rounded drips over a thin white cream line; in the middle, a soft pink cream layer; the rest is golden sponge cake with tiny air holes and crumbs. Cartoon, soft and sweet, like a plush toy. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+Texture 1024x1024, straight front view of the side of a big layered cake wall. Top 25%: glossy dark chocolate ganache dripping down in rounded drips of different lengths, with a thin line of white cream under it. Middle: a soft pink strawberry cream layer with a slightly uneven, piped texture. Bottom: golden vanilla sponge cake with visible air holes, crumbs and a slightly toasted edge. Realistic and appetizing, like a bakery photo. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
 ## Cubierta de chocolate del castillo — Prioridad alta
@@ -86,7 +86,7 @@ Seamless horizontally tileable texture, 1024x1024, flat front view, no perspecti
 - **Pídela de:** 1024 × 1024
 
 ```
-Seamless tileable texture, 1024x1024, perfectly flat top-down view, no perspective. Milk chocolate frosting surface of a cake, softly swirled, with chocolate shavings and a few colorful sugar sprinkles scattered on top. Cartoon, soft and sweet, like a plush toy. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 1024x1024, straight top-down view of the top of a chocolate cake. Milk chocolate frosting spread with a spatula: soft swirls and ridges, chocolate curls and shavings, and colorful sugar sprinkles (pink, yellow, blue, green, white) scattered on top. Realistic and appetizing, like a bakery photo. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Chocolate con chispas (portales del 2º piso) — Prioridad alta
@@ -101,7 +101,7 @@ Seamless tileable texture, 1024x1024, perfectly flat top-down view, no perspecti
 - **Pídela de:** 1024 × 512 (horizontal)
 
 ```
-Seamless tileable texture, 1024x512 (landscape), flat view, no perspective. Dark chocolate bonbon surface made of rounded chocolate squares, covered with many tiny colorful sugar sprinkles (pink, yellow, blue, green, white). Cartoon, soft and sweet. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 1024x512 (landscape), straight view. Surface of dark chocolate bonbons arranged in a grid of rounded squares with small gaps between them, glossy tempered chocolate with subtle reflections, covered with many tiny colorful sugar sprinkles (pink, yellow, blue, green, white). Realistic and appetizing. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Coral cerebro — Prioridad alta
@@ -117,7 +117,7 @@ Seamless tileable texture, 1024x512 (landscape), flat view, no perspective. Dark
 - **Nota:** Son los surcos ondulados del coral cerebro.
 
 ```
-Seamless tileable texture, 1024x1024, flat top-down view, no perspective. Brain coral surface: soft winding maze-like grooves and ridges, rounded and puffy like a plush toy. Grayscale only (light to mid gray), no color: the game tints it with each object's color. Light background with darker gray grooves. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 1024x1024, straight top-down view of brain coral. Realistic: deep winding maze-like grooves separated by rounded ridges, each ridge with tiny pores and a fine bumpy surface, like a real Diploria brain coral. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Caparazón de Cuco — Prioridad media
@@ -133,7 +133,7 @@ Seamless tileable texture, 1024x1024, flat top-down view, no perspective. Brain 
 - **Nota:** No se repite: es un círculo centrado (las placas del caparazón vistas desde arriba).
 
 ```
-Square image 1024x1024, top-down view of a cute plush turtle shell (red-eared slider), centered and filling a circle: dark olive green felt with hexagonal scute plates separated by soft stitched seams, thin wavy yellow-green lines on each plate, and a yellow rim around the circle. Cartoon plush style. The area outside the circle is plain dark green. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette.
+Square image 1024x1024, straight top-down view of a turtle shell (red-eared slider) made as a large felt plush: centered, filling a circle. Dark olive green felt scute plates (one row in the middle, rows on each side, small plates around the rim), each plate outlined by a sunken stitched seam, thin wavy yellow-green lines and growth rings on each plate, and a yellow felt rim around the circle. Realistic fabric detail: fibers, stitches, slight puffiness. The area outside the circle is plain dark green. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
 ## Piel de Cuco — Prioridad media
@@ -149,7 +149,7 @@ Square image 1024x1024, top-down view of a cute plush turtle shell (red-eared sl
 - **Nota:** Tiene rayitas amarillas onduladas, como una tortuga de orejas rojas.
 
 ```
-Seamless tileable texture, 1024x1024, flat view, no perspective. Dark green felt fabric with thin wavy vertical yellow-green stripes, like the skin of a red-eared slider turtle made as a plush toy. Soft fuzz all over. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 1024x1024, straight view. Dark olive green felt fabric with thin wavy yellow-green stripes running top to bottom, like the skin of a red-eared slider turtle made as a plush toy. Realistic fabric: matted fibers, fuzz, small pills. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Techo de paja (casita de Tortu) — Prioridad media
@@ -165,7 +165,7 @@ Seamless tileable texture, 1024x1024, flat view, no perspective. Dark green felt
 - **Nota:** Hileras de paja una sobre otra, como un techo de verdad.
 
 ```
-Seamless tileable texture, 1024x1024, flat front view, no perspective. Thatched straw roof: overlapping horizontal rows of golden dry straw bundles, each row slightly shadowed at its top edge. Warm yellow and light brown. Soft, slightly cartoon, like a toy house. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 1024x1024, straight front view of a thatched roof. Realistic: overlapping horizontal rows of dry golden straw and reeds, each row a thick layer of individual stalks with visible ends, darker in the gaps between rows, some loose straws. Warm yellow, golden and light brown. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Mosaico (casita de Tortu) — Prioridad media
@@ -181,7 +181,7 @@ Seamless tileable texture, 1024x1024, flat front view, no perspective. Thatched 
 - **Nota:** Cuatro cuadros (2 rojos y 2 verdes, en diagonal) con sus juntas.
 
 ```
-Seamless tileable texture, 1024x1024, perfectly flat top-down view, no perspective. Glazed ceramic floor tiles, 2 x 2 squares in a checkerboard (soft red and soft green), each tile slightly puffy with a gentle glossy sheen, separated by thin gray-brown grout lines along the image edges and through the middle. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 1024x1024, straight top-down view of a floor of glazed ceramic tiles: 2 x 2 big square tiles in a checkerboard (soft red and soft green), each tile hand-made with a slightly uneven glossy glaze, small color variations, tiny bubbles and a few hairline crackles, separated by gray-brown grout lines along the image edges and through the middle. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Tablas de madera del bosque — Prioridad media
@@ -197,7 +197,7 @@ Seamless tileable texture, 1024x1024, perfectly flat top-down view, no perspecti
 - **Nota:** 8 tablas horizontales con clavitos.
 
 ```
-Seamless tileable texture, 1024x1024, perfectly flat top-down view, no perspective. Wooden floor of 8 horizontal planks of warm honey-brown wood, each a slightly different shade, with soft wood grain, thin dark gaps between planks, a few small nail heads near the plank joints. Slightly cartoon and soft, like a toy tree house. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 1024x1024, straight top-down view of a wooden deck made of 8 horizontal planks of warm honey-brown wood. Realistic: clear wood grain, a few knots, slightly different shade per plank, worn edges, dark gaps between planks, small iron nail heads near the plank ends. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Pared de piedra pastel de la meseta — Prioridad media
@@ -213,7 +213,7 @@ Seamless tileable texture, 1024x1024, perfectly flat top-down view, no perspecti
 - **Nota:** Capas de piedra de colores pastel, una encima de otra.
 
 ```
-Seamless texture, 512x1024 (portrait), flat front view, no perspective. A cliff wall made of horizontal layers of soft pastel stone (lavender, peach, cream, light pink), like sediment strata but cute and soft, with gentle rounded edges between layers and subtle fabric-like grain. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+Texture 512x1024 (portrait), straight front view of a cliff wall made of horizontal layers of pastel colored sandstone (lavender, peach, cream, light pink), like sedimentary rock strata. Realistic: each layer with its own grain, small erosion holes, cracks and chipped edges, slight overhangs between layers. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
 ## Asfalto de la pista de carreras — Prioridad media
@@ -229,7 +229,7 @@ Seamless texture, 512x1024 (portrait), flat front view, no perspective. A cliff 
 - **Nota:** Asfalto gris con línea central blanca y orillas punteadas.
 
 ```
-Seamless texture, 512x512, perfectly flat top-down view, no perspective. A soft gray asphalt road made like fabric for a toy world: fine gray grain, a short white dashed center line in the middle running top to bottom, thin white dashed lines along the left and right edges. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile vertically: the top edge matches the bottom edge.
+Texture 512x512, straight top-down view of a race track road. Realistic asphalt: fine gray aggregate with small stones, a few patches and tiny cracks, a short white painted dashed center line in the middle running top to bottom, thin white dashed lines along the left and right edges, the paint slightly worn. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless vertically: the top edge matches the bottom edge (left and right do NOT need to match).
 ```
 
 ## Arena del parque — Prioridad media
@@ -244,7 +244,7 @@ Seamless texture, 512x512, perfectly flat top-down view, no perspective. A soft 
 - **Pídela de:** 1024 × 1024
 
 ```
-Seamless tileable texture, 1024x1024, perfectly flat top-down view, no perspective. Soft playground sand made of felt: light warm sand color (#ead8a4) with tiny brown fiber specks and soft fuzz, very subtle. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 1024x1024, straight top-down view of playground sand. Realistic fine light sand (#ead8a4) with tiny grains, a few small pebbles, soft footprints and little ridges. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Piso de la feria — Prioridad media
@@ -260,7 +260,7 @@ Seamless tileable texture, 1024x1024, perfectly flat top-down view, no perspecti
 - **Nota:** No se repite: círculos cosidos alrededor del centro.
 
 ```
-Square image 1024x1024, perfectly flat top-down view. A round sandy-beige felt floor with 5 concentric stitched circles (dashed brown thread) around the center, each seam slightly sunken like quilting. Soft fuzz all over. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette.
+Square image 1024x1024, straight top-down view of a round fair floor made of sand-beige felt fabric, with 5 concentric circles of stitched seams (brown thread, dashed) around the center, the fabric slightly puffy between seams like a quilt. Realistic fabric: matted fibers, fuzz, small pills. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
 ## Lona del trampolín — Prioridad media
@@ -276,7 +276,7 @@ Square image 1024x1024, perfectly flat top-down view. A round sandy-beige felt f
 - **Nota:** No se repite: lona negra con dos círculos cosidos.
 
 ```
-Square image 1024x1024, perfectly flat top-down view. A trampoline mat of dark charcoal woven fabric with fine crisscross weave, two concentric dashed stitched circles in light beige thread around the center. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette.
+Square image 1024x1024, straight top-down view of a trampoline mat: dark charcoal woven polypropylene fabric with a tight crisscross weave visible up close, two concentric dashed circles stitched in light beige thread around the center. Realistic. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
 ## Tela de los globos aerostáticos — Prioridad media
@@ -292,7 +292,7 @@ Square image 1024x1024, perfectly flat top-down view. A trampoline mat of dark c
 - **Nota:** Hay 6 combinaciones de colores; con una de ejemplo basta y yo saco las demás.
 
 ```
-Seamless texture, 1024x512 (landscape), flat front view, no perspective. Hot air balloon fabric made of soft felt: vertical stripes alternating red and yellow, separated by small stitched seams, plus a thin white horizontal band near the bottom. Soft fuzz. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+Texture 1024x512 (landscape), straight front view of hot air balloon fabric made of felt: vertical panels alternating red and yellow, joined by stitched seams with slight puckering, a thin white horizontal band near the bottom. Realistic fabric: fibers, fuzz, small wrinkles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
 ## Canasta de mimbre (globos) — Prioridad media
@@ -307,7 +307,7 @@ Seamless texture, 1024x512 (landscape), flat front view, no perspective. Hot air
 - **Pídela de:** 512 × 512
 
 ```
-Seamless tileable texture, 512x512, flat front view, no perspective. Woven wicker basket weave in warm light brown and honey tones, soft rounded strands, cute toy-like. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 512x512, straight front view of a woven wicker basket. Realistic: thick round rattan strands woven over and under, warm light brown and honey tones, darker in the gaps between strands. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Tabla del muelle del estanque — Prioridad media
@@ -322,7 +322,7 @@ Seamless tileable texture, 512x512, flat front view, no perspective. Woven wicke
 - **Pídela de:** 1024 × 256 (alargada)
 
 ```
-Seamless texture, 1024x256 (wide), flat top-down view, no perspective. A single long pale bleached wooden plank with soft wavy wood grain and two small knots. Light cream-beige wood. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+Texture 1024x256 (wide), straight top-down view of one long pale weathered wooden plank. Realistic: bleached cream-beige wood with clear wavy grain, two small knots, fine cracks along the grain. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
 ## Remolino de dulce (castillo) — Prioridad baja
@@ -338,7 +338,7 @@ Seamless texture, 1024x256 (wide), flat top-down view, no perspective. A single 
 - **Nota:** Ya se ve bien; mejorarla cambiaría poco.
 
 ```
-Square image 512x512, flat front view. A round lollipop with a rainbow spiral (red, orange, yellow, green, blue) on white, glossy hard candy surface, centered, filling the whole image. Cartoon. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette.
+Square image 512x512, straight front view of a round swirl lollipop: a rainbow spiral (red, orange, yellow, green, blue) on white, glossy hard candy with small reflections and tiny bubbles, centered and filling the whole image. Realistic. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
 ## Bastón de caramelo (castillo) — Prioridad baja
@@ -354,7 +354,7 @@ Square image 512x512, flat front view. A round lollipop with a rainbow spiral (r
 - **Nota:** Ya se ve bien; mejorarla cambiaría poco.
 
 ```
-Seamless texture, 256x1024 (tall), flat front view. Candy cane surface: diagonal red stripes on white, glossy hard candy. Even, soft, diffuse lighting with no directional shadows and no highlights. No objects, no text, no logos, no border, no vignette. It must tile perfectly: left edge matches right edge and top edge matches bottom edge.
+Texture 256x1024 (tall), straight front view of a candy cane surface: diagonal red stripes on white, glossy hard candy with small reflections. Realistic. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## Cubos de letras (Valle de los minijuegos) — Prioridad baja
