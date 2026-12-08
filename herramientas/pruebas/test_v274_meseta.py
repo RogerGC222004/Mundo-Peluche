@@ -55,8 +55,8 @@ async def m():
     r=await ev("""(()=>{ const k={}; MES.mid.forEach(q=>k[q[3]]=(k[q[3]]||0)+1); return [MES.mid.length, k.arbol||0, (MES.colossal||[]).length]; })()""")
     ok(r[0]>1500 and r[1]>150 and r[2]>=12, 'bosque de hongos: %s medianos, %s hongos árbol, %s colosales'%tuple(r))
     # 12. peluchitos hongo: aparecen, con ojitos saltones; saludan, se esconden y te siguen
-    r=await ev("""(()=>{ const a=1.45, m=coastMidR(a), n=coastRN(a), x=Math.cos(a)*(m+(n-m)*.62), z=Math.sin(a)*(m+(n-m)*.62); arWarp(x,terrainH(x,z)+.1,z,0); for(let i=0;i<12;i++) __run(1); return [MF.list.length, MF.I?MF.I.ew.count:0]; })()""")
-    ok(r[0]>=4 and r[1]==2*r[0], 'aparecen peluchitos hongo (%s) con sus ojitos saltones (%s)'%tuple(r))
+    r=await ev("""(()=>{ const a=1.45, m=coastMidR(a), n=coastRN(a), x=Math.cos(a)*(m+(n-m)*.62), z=Math.sin(a)*(m+(n-m)*.62); arWarp(x,terrainH(x,z)+.1,z,0); for(let i=0;i<12;i++) __run(1); return [MF.I?MF.I.body.count:0, MF.I?MF.I.ew.count:0, MF.list.filter(A=>!A.tmp).length]; })()""")
+    ok(r[0]>=4 and r[1]==2*r[0] and r[2]>=30, 'aparecen peluchitos hongo (%s cerca) con sus ojitos saltones (%s) y hay %s fijos en toda la meseta'%tuple(r))   # (v296: ahora cuenta solo los que se dibujan cerca; antes la lista solo tenía los de alrededor)
     r=await ev("""(()=>{ const A=MF.list[0]; player.pos.set(A.x+4,terrainH(A.x+4,A.z),A.z); player.vel.set(0,0,0); A.waveCd=0; A.follow=false; __run(.5); const wave=A.waveT>0;
       player.pos.set(A.x+6,terrainH(A.x+6,A.z),A.z); for(let i=0;i<8;i++){ player.vel.set(-7,0,0); update(.05,clock.elapsedTime+=.05); } const hid=+A.hide.toFixed(2);
       player.vel.set(0,0,0); player.pos.set(A.x+3,terrainH(A.x+3,A.z),A.z); __run(3); __run(3.5); const fol=A.follow;

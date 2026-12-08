@@ -11484,7 +11484,7 @@ function mesCollide(p,dt){ if(!mesNear(p.x,p.z) || player.pg) return;
 // ---- brincos en los trampolines, brillo de noche y esporas ----
 // ---- v274: los peluchitos hongo: hongos de verdad con patitas y ojitos saltones; pasean, saludan, se esconden y te siguen ----
 // Todos se dibujan juntos (cuerpos, sombreros, puntitos, bracitos y ojos: 7 dibujos en total, sin importar cuántos haya).
-const MF={list:[], max:ULTRA?6:Q0==='min'?8:12, t:0, I:null, nF:0, said:false};
+const MF={list:[], fix:ULTRA?30:Q0==='min'?38:75, dyn:ULTRA?6:Q0==='min'?8:12, t:0, I:null, nF:0, said:false}; MF.max=MF.fix+MF.dyn;   // v296: 75 fijos por toda la meseta (38 en Mínima, 30 en ultra ligero) y, como antes, hasta 12 más que salen a tu alrededor
 function mfInit(){ const G=MES_G, sph=new THREE.SphereGeometry(1,10,7), B='#2a2226', CK='#ff9ec4', N=MF.max;
   const body=desMerge([[sph,0,.36,0,.25,.36,.23,0,0,0,'#fff3e2'],[sph,-.11,.07,.03,.09,.08,.12,0,0,0,'#f3dcc8'],[sph,.11,.07,.03,.09,.08,.12,0,0,0,'#f3dcc8'],[sph,-.27,.34,0,.065,.14,.065,0,0,-.35,'#fff3e2'],
     [sph,-.115,.355,.2,.045,.03,.02,0,0,0,CK],[sph,.115,.355,.2,.045,.03,.02,0,0,0,CK],[new THREE.TorusGeometry(1,.28,4,10,Math.PI),0,.315,.226,.038,.038,.038,0,0,Math.PI,B]]);
@@ -11495,19 +11495,26 @@ function mfInit(){ const G=MES_G, sph=new THREE.SphereGeometry(1,10,7), B='#2a22
   const mk2=(g,m)=>{ const im=new THREE.InstancedMesh(g,m,N*2); im.count=0; im.frustumCulled=false; im.castShadow=false; im.userData.noCol=true; im.userData.noBatch=true; im.userData.noSlim=true; scene.add(im); return im; };
   MF.I={body:mk(body,MES_GMAT), cap:mk(cap,MES_CAPMAT), spots:mk(desMerge(sp),MES_GMAT), arm:mk(arm,MES_GMAT), ew:mk2(sphereG,GOOGLY.W), ep:mk2(sphereLo,GOOGLY.P), ed:mk2(sphereG,GOOGLY.D)};
   MF.I.ed.renderOrder=3; if(ULTRA) MF.I.ed.visible=false; MF.I.spots.castShadow=MF.I.arm.castShadow=false;   // (la sombra la hacen el cuerpo y el sombrero)
-  MF.I.cap.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(N*3).fill(1),3); }   // (con count=0, setColorAt haría una lista vacía)
+  MF.I.cap.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(N*3).fill(1),3);   // (con count=0, setColorAt haría una lista vacía)
+  mfPopulate(); }
+// v296: se reparten una sola vez por toda la meseta, en grupitos de 2 a 4 (siempre en los mismos lugares)
+function mfPopulate(){ for(let tries=0;MF.list.length<MF.fix && tries<6000;tries++){ const a=.9+rlHash(tries,801)*1.08, m=coastMidR(a)*1.02, n=Math.max(m+20,coastRN(a)-220), d=Math.sqrt(m*m+rlHash(tries,803)*(n*n-m*m)), gx=Math.cos(a)*d, gz=Math.sin(a)*d, top=mfOk(gx,gz); if(!top) continue;
+    const k=2+(rlHash(tries,805)*3|0); for(let i=0,t2=0;i<k && t2<20 && MF.list.length<MF.fix;t2++){ const x=gx+(rlHash(tries*5+t2,807)-.5)*6, z=gz+(rlHash(tries*5+t2,809)-.5)*6; if(mfOk(x,z)!==top) continue; mfAdd(x,z,top,gx,gz); i++; } } }
 function mfOk(x,z){ if(mycW(x,z)<.6 || Math.abs(angD(Math.atan2(z,x),1.43))>.5) return 0; const dm=Math.hypot(x-MES.x,z-MES.z); if(dm<MES.R-4) return 2; if(dm<MES.R+MES.S+5) return 0;
   if(INLAND_SEA.some(L=>Math.hypot(x-L.x,z-L.z)<L.R+3)) return 0; for(const o of obsNear(x,z)){ if(!o.walk && Math.hypot(x-o.x,z-o.z)<o.r+.5) return 0; } return terrainH(x,z)>SEA_Y+.6?1:0; }
 function mfSpawn(p){ const a0=Math.random()*6.283, d0=22+Math.random()*28, gx=p.x+Math.cos(a0)*d0, gz=p.z+Math.sin(a0)*d0, top=mfOk(gx,gz); if(!top) return; const n=2+(Math.random()*3|0);
-  for(let i=0;i<n && MF.list.length<MF.max;i++){ const x=gx+(Math.random()-.5)*5, z=gz+(Math.random()-.5)*5; if(mfOk(x,z)!==top) continue; const pal=[0,1,2,3,4,5,6,0][Math.random()*8|0];
-    MF.list.push({x, z, y:terrainH(x,z), h:Math.random()*6.283, s:.75+Math.random()*.6, col:new THREE.Color(MES_PAL[pal][0]), top, gx, gz, st:0, t:Math.random()*2, v:0, ph:Math.random()*6, hide:0, hideT:0, waveT:0, waveCd:Math.random()*3, still:0, follow:false,
-      e:[0,1].map(()=>({pp:new THREE.Vector2(0,-.9), v:new THREE.Vector2(), last:new THREE.Vector3(), lv:new THREE.Vector3(), first:true}))}); } }
+  for(let i=0;i<n && MF.list.filter(A=>A.tmp).length<MF.dyn;i++){ const x=gx+(Math.random()-.5)*5, z=gz+(Math.random()-.5)*5; if(mfOk(x,z)!==top) continue; const pal=[0,1,2,3,4,5,6,0][Math.random()*8|0];
+    mfAdd(x,z,top,gx,gz,pal,true); } }
+function mfAdd(x,z,top,gx,gz,pal,tmp){ if(pal===undefined) pal=[0,1,2,3,4,5,6,0][Math.random()*8|0];
+    MF.list.push({tmp:!!tmp, x, z, y:terrainH(x,z), h:Math.random()*6.283, s:.75+Math.random()*.6, col:new THREE.Color(MES_PAL[pal][0]), top, gx, gz, st:0, t:Math.random()*2, v:0, ph:Math.random()*6, hide:0, hideT:0, waveT:0, waveCd:Math.random()*3, still:0, follow:false,
+      e:[0,1].map(()=>({pp:new THREE.Vector2(0,-.9), v:new THREE.Vector2(), last:new THREE.Vector3(), lv:new THREE.Vector3(), first:true}))}); }
 const _mfo=new THREE.Object3D(), _mfM=new THREE.Matrix4(), _mfB=new THREE.Matrix4(), _mfT=new THREE.Matrix4(), _mfQ=new THREE.Quaternion(), _mfV=new THREE.Vector3(), _mfA=new THREE.Vector3(), _mfE=new THREE.Euler(0,0,0,'YXZ'), _mfZ=new THREE.Matrix4().makeScale(0,0,0);
 function mfTick(dt,inZ){ const p=player.pos; if(!inZ && !MF.list.length) return; if(!MF.I) mfInit();
-  MF.t-=dt; if(MF.t<=0){ MF.t=1.1; if(inZ && MF.list.length<MF.max-1) mfSpawn(p); }
   const sp=Math.hypot(player.vel.x,player.vel.z), busy=!!(player.pg||player.car||player.ac||player.swim||player.balloon);
-  for(let i=MF.list.length-1;i>=0;i--){ const A=MF.list[i], dp=Math.hypot(A.x-p.x,A.z-p.z); if((dp>85 && !A.follow) || dp>140 || (!inZ && dp>40)){ if(A.follow) MF.nF--; MF.list.splice(i,1); } }
-  MF.list.forEach((A,idx)=>{ const dx=p.x-A.x, dz=p.z-A.z, dp=Math.hypot(dx,dz)||.01, app=(player.vel.x*dx+player.vel.z*dz)<-.5*sp*dp*.5;
+  MF.t-=dt; if(MF.t<=0){ MF.t=1.1; if(inZ && MF.list.filter(A=>A.tmp).length<MF.dyn-1) mfSpawn(p); }
+  for(let i=MF.list.length-1;i>=0;i--){ const A=MF.list[i], dp=Math.hypot(A.x-p.x,A.z-p.z); if(A.tmp){ if((dp>85 && !A.follow) || dp>140 || (!inZ && dp>40)){ if(A.follow) MF.nF--; MF.list.splice(i,1); } } else if(A.follow && dp>45){ A.follow=false; MF.nF--; A.gx=A.x; A.gz=A.z; } }   // (los de alrededor se van al alejarte, como antes; los fijos se quedan)
+  let w=0; MF.list.forEach(A=>{ if(!A.follow && Math.hypot(A.x-p.x,A.z-p.z)>95) return; const idx=w++;   // v296: solo se mueven y se dibujan los que tienes cerca
+    const dx=p.x-A.x, dz=p.z-A.z, dp=Math.hypot(dx,dz)||.01, app=(player.vel.x*dx+player.vel.z*dz)<-.5*sp*dp*.5;
     // se esconde si llegas corriendo
     if(dp<6.5 && sp>4.6 && app && !A.follow) A.hideT=2.2; if(A.hideT>0 && (dp>5 || sp<2.5)) A.hideT-=dt; const hiding=A.hideT>0; A.hide+=((hiding?1:0)-A.hide)*Math.min(1,dt*9);
     A.waveCd-=dt; A.waveT-=dt;
@@ -11538,7 +11545,7 @@ function mfTick(dt,inZ){ const p=player.pos; if(!inZ && !MF.list.length) return;
       _mfo.position.copy(_mfV); _mfo.quaternion.copy(_mfQ); _mfo.scale.set(r,r,r*.42); _mfo.updateMatrix(); MF.I.ew.setMatrixAt(j,_mfo.matrix);
       _mfo.scale.set(r*1.04,r*1.04,r*.62); _mfo.updateMatrix(); MF.I.ed.setMatrixAt(j,_mfo.matrix);
       _mfA.set(e.pp.x*r*.42,e.pp.y*r*.42,r*.3).applyQuaternion(_mfQ); _mfo.position.copy(_mfV).add(_mfA); _mfo.scale.setScalar(r*.56); _mfo.updateMatrix(); MF.I.ep.setMatrixAt(j,_mfo.matrix); } });
-  const n=MF.list.length; for(const k of ['body','cap','spots','arm']){ MF.I[k].count=n; MF.I[k].instanceMatrix.needsUpdate=true; } MF.I.cap.instanceColor.needsUpdate=true;
+  const n=w; for(const k of ['body','cap','spots','arm']){ MF.I[k].count=n; MF.I[k].instanceMatrix.needsUpdate=true; } MF.I.cap.instanceColor.needsUpdate=true;
   for(const k of ['ew','ep','ed']){ MF.I[k].count=n*2; MF.I[k].instanceMatrix.needsUpdate=true; } }
 function mesSporeTex(){ const c=document.createElement('canvas'); c.width=c.height=32; const q=c.getContext('2d'), g=q.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.35,'rgba(255,255,255,.7)'); g.addColorStop(1,'rgba(255,255,255,0)'); q.fillStyle=g; q.fillRect(0,0,32,32); return new THREE.CanvasTexture(c); }
 function mesUpdate(dt){ const M=MES, p=player.pos; M._dt=dt;
@@ -11812,7 +11819,9 @@ function forAnimalsTick(dt,inF){ const p=player.pos, sp=playerSpeedForAnimals();
   FORA.t-=dt; if(FORA.t<=0){ FORA.t=1.3; const ground=FORA.list.filter(A=>A.kind!=='buho').length, owls=FORA.list.filter(A=>A.kind==='buho').length;
     if(ground<(ULTRA?7:12)){ const kind=['venado','conejo','ardilla','conejo','ardilla','venado'][Math.random()*6|0], a=Math.random()*6.28, d=15+Math.random()*22, x=p.x+Math.cos(a)*d, z=p.z+Math.sin(a)*d;
       if(forOkSpot(x,z)){ const n=kind==='venado'?2+(Math.random()*2|0):1; for(let k=0;k<n;k++){ const xx=x+(Math.random()-.5)*6, zz=z+(Math.random()-.5)*6; if(forOkSpot(xx,zz)) forAnimalSpawn(kind,xx,zz,undefined,{s:kind==='venado'&&k>0&&Math.random()<.5?.7:1}); } } }
-    if(owls<2){ const G=FOR.giants.filter(g=>g.perch && !FORA.list.some(A=>A.g0===g)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]; if(G && Math.hypot(G.x-p.x,G.z-p.z)<70){ const [x,y,z]=G.perch; forAnimalSpawn('buho',x,z,y,{g0:G, h:Math.atan2(G.perch[0]-G.x,G.perch[2]-G.z)}); } } }
+    if(owls<(ULTRA?3:6)){ const OW=FOR.owlG||(FOR.owlG=(()=>{ const L=FOR.giants.filter(g=>g.perch), N=MIN_Q?25:50, st=Math.max(1,L.length/N); return [...Array(Math.min(N,L.length))].map((_,i)=>L[Math.floor(i*st)]); })());   // v296: 50 búhos fijos repartidos en los árboles gigantes de todo el bosque (25 en Mínima); se ven los que tienes cerca
+      const near=L=>L.filter(g=>g.perch && !FORA.list.some(A=>A.g0===g)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]; let G=near(OW); if(!(G && Math.hypot(G.x-p.x,G.z-p.z)<70) && owls<2) G=near(FOR.giants);   // (y como antes: si no hay de los fijos cerca, siempre hay 1 o 2 en los árboles más cercanos)
+      if(G && Math.hypot(G.x-p.x,G.z-p.z)<70){ const [x,y,z]=G.perch; forAnimalSpawn('buho',x,z,y,{g0:G, h:Math.atan2(G.perch[0]-G.x,G.perch[2]-G.z)}); } } }
   for(const A of FORA.list){ A.t-=dt; A.ph+=dt; const dx=A.x-p.x, dz=A.z-p.z, dp=Math.hypot(dx,dz);
     if(A.kind==='buho'){ const awake=night>.45; A.ey.visible=awake && A.g.position.distanceToSquared(camera.position)<35*35; const want=awake && dp<30 ? Math.atan2(-dx,-dz) : A.h; A.hh=A.hh===undefined?A.h:lerpAng(A.hh,want,1-Math.exp(-dt*3));
       A.g.position.set(A.x,A.y+(awake?0:Math.sin(A.ph*1.5)*.015),A.z); A.g.rotation.set(0,A.hh,awake?Math.sin(A.ph*.7)*.08:0); A.m.scale.set(1,awake?1:.93,1); continue; }   // de día duerme (sin ojitos), de noche te sigue con la mirada
