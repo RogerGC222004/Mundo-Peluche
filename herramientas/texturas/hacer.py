@@ -7,7 +7,7 @@ def img(e):
   if e['k']=='fieltro': im=Image.open(f'{TX}/fieltro_juego.jpg').convert('RGB')
   elif e['k']=='suelo': im=Image.open(f'{TX}/suelo_juego.jpg').convert('RGB')
   else:
-    t=Image.open(f"{CAT}/t{e['t']}.png").convert('RGBA'); bg=Image.new('RGBA',t.size,(255,255,255,255)); bg.alpha_composite(t); im=bg.convert('RGB')
+    t=Image.open(f"{CAT}/t{e['t']}.png" if isinstance(e['t'],int) else f"{CAT}/{e['t']}.png").convert('RGBA'); bg=Image.new('RGBA',t.size,(255,255,255,255)); bg.alpha_composite(t); im=bg.convert('RGB')
   im.save(f"{REPO}/actuales/{e['k']}.png"); b=io.BytesIO()
   if True: im.thumbnail((512,512)); im.save(b,'JPEG',quality=88); mt='jpeg'
   else: im.save(b,'PNG'); mt='png'
