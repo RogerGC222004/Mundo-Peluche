@@ -1102,6 +1102,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 3. **Lo nuevo que se guarda debe ir en el código de progreso:** agregarlo a `SAVE_KEYS` **y** a `mergeSaves` (si no, se pierde al cambiar de teléfono).
 4. La sala **junta** lo nuevo con lo anterior: lo que deja de aplicar hay que mandarlo en `null` (si no se manda, el amigo sigue viendo lo último; por eso `hgp` va en `null` al salir del hangar).
 5. Materiales de fieltro comparten programa (`feltPQ`): uno con shader extra necesita su propia llave.
+   - **Texturas hechas con IA (v296, en borrador, a prueba):** Roger hizo con otra IA un **fieltro** nuevo y una **tela acolchada** nueva para el suelo (guardadas en `herramientas/texturas/`). Van dentro del juego como imágenes JPEG (`TEX_IA`, unos 270 KB más: el juego pasa de 6.1 a 6.4 MB). Mientras cargan se ve la textura de antes y luego se cambian solas. Fieltro: 512 (256 en Mínima). Suelo: 1024 en Media o más, 512 en Baja y Mínima. Se ajustó su brillo para que los colores de todo sigan iguales.
 6. Todo lo que se mueve fuera del reparto por cuadros puede quedar a medias (v278: bolas de nieve flotando).
 7. En claude.ai algo puede funcionar y en la web no (PeerJS): probar las dos.
 8. Al probar el archivo crudo, anteponer `<style>[hidden]{display:none!important}</style>`.
