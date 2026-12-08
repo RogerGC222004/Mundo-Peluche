@@ -646,7 +646,7 @@ Texture 1024x1024, straight top-down view of a giant milk chocolate bar: a perfe
 Texture 1024x1024, straight top-down close-up of the surface of a giant soft gummy candy coated in sugar: translucent jelly with a soft inner glow, covered evenly with sparkling coarse sugar crystals and a few small air bubbles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de algodón de azúcar — Planetas
+## Suelo del planeta de algodón de azúcar — Hecha
 
 ![](actuales/pl_algodon.png)
 
@@ -656,12 +656,13 @@ Texture 1024x1024, straight top-down close-up of the surface of a giant soft gum
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): en gris, así cada planeta conserva su color (rosa, azul o lila).
 
 ```
 Texture 1024x1024, straight top-down view of a thick bed of pink cotton candy: fine spun sugar threads forming fluffy wisps and soft tufts, airy with tiny gaps between them, evenly fluffy everywhere. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de pan — Planetas
+## Suelo del planeta de pan — Hecha
 
 ![](actuales/pl_pan.png)
 
@@ -671,12 +672,13 @@ Texture 1024x1024, straight top-down view of a thick bed of pink cotton candy: f
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of the crust of a giant loaf of bread: golden-brown crust with darker baked spots, a few long scoring cracks that show lighter soft bread inside, a light dusting of flour and small crumbs, all evenly spread. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de malvavisco — Planetas
+## Suelo del planeta de malvavisco — Hecha
 
 ![](actuales/pl_malvavisco.png)
 
@@ -686,12 +688,13 @@ Texture 1024x1024, straight top-down view of the crust of a giant loaf of bread:
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): en gris, así cada planeta conserva su color.
 
 ```
 Texture 1024x1024, straight top-down view of a soft marshmallow surface: pillowy and squishy, matte white with very light pink tints, dusted with fine powdered sugar, gentle dimples and soft folds. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de caramelo — Planetas
+## Suelo del planeta de caramelo — Hecha
 
 ![](actuales/pl_caramelo.png)
 
@@ -701,12 +704,13 @@ Texture 1024x1024, straight top-down view of a soft marshmallow surface: pillowy
 - **Tamaño en el juego:** Cada imagen cubre unos 12 × 12 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): en gris, así cada planeta conserva su color.
 
 ```
 Seamless tileable texture 1024x1024, straight top-down view of a glossy hard caramel candy surface: orange amber candy with diagonal white stripes at exactly 45 degrees, exactly 4 white stripes across the image, all the same width. The stripes MUST continue across the edges so the texture repeats perfectly. Smooth glassy candy with tiny bubbles and small reflections. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de bosque — Planetas
+## Suelo del planeta de bosque — Hecha
 
 ![](actuales/pl_bosque.png)
 
@@ -716,12 +720,13 @@ Seamless tileable texture 1024x1024, straight top-down view of a glossy hard car
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of lush meadow ground: dense short grass blades in slightly different greens, a few clover leaves and tiny bits of soil showing between them, the same density everywhere. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de arena — Planetas
+## Suelo del planeta de arena — Hecha
 
 ![](actuales/pl_desierto.png)
 
@@ -731,12 +736,13 @@ Texture 1024x1024, straight top-down view of lush meadow ground: dense short gra
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of desert sand: fine golden sand with regular wind ripples running horizontally across the whole image (about 14 ripples), soft shadows in the ripple troughs, a few tiny pebbles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de hielo — Planetas
+## Suelo del planeta de hielo — Hecha
 
 ![](actuales/pl_hielo.png)
 
@@ -746,12 +752,13 @@ Texture 1024x1024, straight top-down view of desert sand: fine golden sand with 
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): con relieve suavecito.
 
 ```
 Texture 1024x1024, straight top-down view of thick frozen ice ground: pale blue-white ice with white crack lines, trapped air bubbles, patches of frost and a little powdery snow. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de lava — Planetas
+## Suelo del planeta de lava — Hecha
 
 ![](actuales/pl_lava.png)
 
@@ -761,12 +768,13 @@ Texture 1024x1024, straight top-down view of thick frozen ice ground: pale blue-
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): las grietas que brillan siguen encima.
 
 ```
 Texture 1024x1024, straight top-down view of cooled black volcanic rock (basalt): rough porous surface with small gas holes, ropey folded flows, a few cracks. Dark gray to black; no glowing parts (the game adds the glowing lava cracks on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de agua (sus islitas) — Planetas
+## Suelo del planeta de agua (sus islitas) — Hecha
 
 ![](actuales/pl_oceano.png)
 
@@ -776,12 +784,13 @@ Texture 1024x1024, straight top-down view of cooled black volcanic rock (basalt)
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of a sandy sea shore: damp light beige sand with gentle ripple marks running horizontally, tiny shell fragments and a few small pebbles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de cristal — Planetas
+## Suelo del planeta de cristal — Hecha
 
 ![](actuales/pl_cristal.png)
 
@@ -791,6 +800,7 @@ Texture 1024x1024, straight top-down view of a sandy sea shore: damp light beige
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): en gris, así cada planeta conserva su color.
 
 ```
 Texture 1024x1024, straight top-down view of ground made of crystal: a tightly packed field of flat-topped amethyst and quartz crystals, sharp faceted edges, light purple and lavender with clear sparkling facets and small cracks. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.

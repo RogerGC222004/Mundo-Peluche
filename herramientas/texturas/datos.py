@@ -271,6 +271,16 @@ HECHAS_R5={
  'pl_helado':'Ya está puesta (v296).',
  'pl_chocolate':'Ya está puesta (v296): recortada por las ranuras (3 × 3 cuadros) para que embone al repetirse.',
  'pl_gomita':'Ya está puesta (v296).',
+ 'pl_algodon':'Ya está puesta (v296): en gris, así cada planeta conserva su color (rosa, azul o lila).',
+ 'pl_pan':'Ya está puesta (v296).',
+ 'pl_malvavisco':'Ya está puesta (v296): en gris, así cada planeta conserva su color.',
+ 'pl_caramelo':'Ya está puesta (v296): en gris, así cada planeta conserva su color.',
+ 'pl_bosque':'Ya está puesta (v296).',
+ 'pl_desierto':'Ya está puesta (v296).',
+ 'pl_hielo':'Ya está puesta (v296): con relieve suavecito.',
+ 'pl_lava':'Ya está puesta (v296): las grietas que brillan siguen encima.',
+ 'pl_oceano':'Ya está puesta (v296).',
+ 'pl_cristal':'Ya está puesta (v296): en gris, así cada planeta conserva su color.',
 }
 for e in E:
     if e['k'] in HECHAS_R5: e['p']='hecha'; e['nota']=HECHAS_R5[e['k']]
