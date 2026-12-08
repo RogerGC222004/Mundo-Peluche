@@ -12,12 +12,12 @@ def img(e):
   if True: im.thumbnail((512,512)); im.save(b,'JPEG',quality=88); mt='jpeg'
   else: im.save(b,'PNG'); mt='png'
   return f'data:image/{mt};base64,'+base64.b64encode(b.getvalue()).decode(), im.size
-P={'hecha':('Ya puesta','#2e8b57'),'alta':('Prioridad alta','#d9534f'),'media':('Prioridad media','#e8912d'),'baja':('Prioridad baja','#8a8f98')}
+P={'hecha':('Hecha','#2e8b57'),'alta':('Prioridad alta','#d9534f'),'media':('Prioridad media','#e8912d'),'baja':('Prioridad baja','#8a8f98')}
 cards=[]; md=['# Catálogo de texturas de Mundo Peluche','','Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026). Las imágenes de ahora están en `actuales/`.','']
 for i,e in enumerate(E):
   u,(w,h)=img(e); lab,col=P[e['p']]; esc=html.escape
   pr=f'''<div class="pr"><div class="prh"><span>Texto para la otra IA (en inglés)</span><button onclick="cp(this)">Copiar</button></div><pre>{esc(e['pr'])}</pre></div>''' if e.get('pr') else ''
-  cards.append(f'''<article class="c" data-p="{e['p']}"><div class="im"><img src="{u}" alt="{esc(e['n'])}" style="aspect-ratio:{w}/{h}"><span class="h">Mantén presionada la imagen (o clic derecho) para guardarla</span></div>
+  cards.append(f'''<article class="c" data-p="{e['p']}" data-pr="{1 if e.get('pr') else 0}"><div class="im"><img src="{u}" alt="{esc(e['n'])}" style="aspect-ratio:{w}/{h}"><span class="h">Mantén presionada la imagen (o clic derecho) para guardarla</span></div>
 <div class="tx"><span class="b" style="background:{col}">{lab}</span><h2>{esc(e['n'])}</h2>
 <dl><dt>Dónde se usa</dt><dd>{esc(e['donde'])}</dd><dt>Dónde verla</dt><dd>{esc(e['ver'])}</dd><dt>Cuántas piezas</dt><dd>{esc(e['piezas'])}</dd><dt>Tamaño en el juego</dt><dd>{esc(e['tam'])}</dd><dt>Color</dt><dd>{esc(e['color'])}</dd><dt>Pídela de</dt><dd>{esc(e['out'])}</dd></dl>
 {f'<p class="n">{esc(e["nota"])}</p>' if e.get('nota') else ''}{pr}</div></article>''')
@@ -45,15 +45,16 @@ dl{{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;margin:0}} dt{{col
 .no{{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}} .no h2{{margin-top:0}}
 @media (max-width:640px){{.c{{grid-template-columns:1fr}} dl{{grid-template-columns:1fr}} dt{{margin-top:4px}}}}
 </style></head><body>
-<header><h1>Catálogo de texturas · Mundo Peluche</h1><p>Las texturas del juego que vale la pena mejorar con la otra IA, ordenadas por cuánto se ven. Versión 296 · 8 dic 2026 · textos revisados (v2).</p>
+<header><h1>Catálogo de texturas · Mundo Peluche</h1><p>Las texturas del juego que vale la pena mejorar con la otra IA, ordenadas por cuánto se ven. Versión 296 · 8 dic 2026 · textos revisados (v3). Al abrir se ven solo las que faltan.</p>
 <div class="how"><b>Cómo usarlo</b><ol><li>Elige una textura (empieza por las de prioridad alta).</li><li>Copia el texto en inglés y pégalo en la otra IA. Activa «seamless / tileable» si la IA lo tiene.</li><li>La imagen de ahora es opcional: pásala solo si la IA no entiende la forma. Si se la pasas, muchas IA la copian casi igual.</li><li>Mándame lo que salga (2 o 3 versiones si puedes): yo la pruebo en el juego y te mando fotos de antes y ahora.</li></ol>
 <p style="margin:8px 0 0"><b>Si no sale bien:</b> casi igual a la de ahora → quítale la imagen de referencia · se ve plana → agrega «more depth, stronger cracks and details» · sale con color y debía ser gris → «make it grayscale» · se ve una raya al repetirla → «fix the seams so it tiles perfectly» · muy caricatura → «more realistic, photographic detail».</p><p style="margin:8px 0 0">«Gris» quiere decir que el juego le pone el color encima: pídela sin color. «Color real» quiere decir que se ve tal cual.</p></div>
-<div class="f"><button class="on" data-f="all">Todas ({len(E)})</button><button data-f="alta">Alta ({n['alta']})</button><button data-f="media">Media ({n['media']})</button><button data-f="baja">Baja ({n['baja']})</button><button data-f="hecha">Ya puestas ({n['hecha']})</button></div></header>
+<div class="f"><button class="on" data-f="falta">Faltan ({sum(1 for e in E if e["p"]!="hecha" and e.get("pr"))})</button><button data-f="all">Todas ({len(E)})</button><button data-f="alta">Alta ({n['alta']})</button><button data-f="media">Media ({n['media']})</button><button data-f="baja">Baja ({n['baja']})</button><button data-f="hecha">Hechas ({n['hecha']})</button></div></header>
 <main>{''.join(cards)}<section class="no"><h2>No conviene cambiar</h2><ul>{no}</ul></section></main>
 <script>
 function cp(b){{const t=b.closest('.pr').querySelector('pre').textContent;const ok=()=>{{b.textContent='¡Copiado!';setTimeout(()=>b.textContent='Copiar',1500)}};
 try{{navigator.clipboard.writeText(t).then(ok,()=>sel(b))}}catch(e){{sel(b)}}}}
 function sel(b){{const r=document.createRange();r.selectNodeContents(b.closest('.pr').querySelector('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Seleccionado: copia'}}
-document.querySelectorAll('.f button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('.f button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;document.querySelectorAll('.c').forEach(c=>c.style.display=(f==='all'||c.dataset.p===f)?'':'none')}});
+document.querySelectorAll('.f button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('.f button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;document.querySelectorAll('.c').forEach(c=>c.style.display=(f==='all'||c.dataset.p===f||(f==='falta'&&c.dataset.p!=='hecha'&&c.dataset.pr==='1'))?'':'none')}});
+document.querySelector('.f button.on').click();
 </script></body></html>'''
 open('/home/claude/trabajo/catalogo/index.html','w',encoding='utf-8').write(page); print('ok', len(page)//1024,'KB')
