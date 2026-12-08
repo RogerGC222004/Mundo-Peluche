@@ -284,6 +284,9 @@ HECHAS_R5={
  'pl_hongos':'Ya está puesta (v296): en gris, así cada planeta conserva su color.',
  'pl_nubes':'Ya está puesta (v296): en gris y con relieve suavecito.',
  'pl_roca':'Ya está puesta (v296): también en los asteroides de roca.',
+ 'pl_metal':'Ya está puesta (v296): recortada por las uniones (3 × 3 placas) para que embone al repetirse.',
+ 'pl_pantano':'Ya está puesta (v296).',
+ 'pl_tela':'Ya está puesta (v296).',
 }
 for e in E:
     if e['k'] in HECHAS_R5: e['p']='hecha'; e['nota']=HECHAS_R5[e['k']]

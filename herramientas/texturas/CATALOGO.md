@@ -854,7 +854,7 @@ Texture 1024x1024, straight top-down view of the soft top of a cloud: dense fluf
 Texture 1024x1024, straight top-down view of rocky alien ground: gray stone with gravel, pebbles of different sizes, flat cracked rock slabs and fine dust. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de metal — Planetas
+## Suelo del planeta de metal — Hecha
 
 ![](actuales/pl_metal.png)
 
@@ -864,12 +864,13 @@ Texture 1024x1024, straight top-down view of rocky alien ground: gray stone with
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): recortada por las uniones (3 × 3 placas) para que embone al repetirse.
 
 ```
 Texture 1024x1024, straight top-down view of a steel floor: a grid of exactly 4 x 4 square brushed metal plates separated by thin dark seams, four round rivets near the corners of each plate, light scratches and small dents. The seams along the image edges are cut in half so the grid continues perfectly when the image repeats. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de pantano — Planetas
+## Suelo del planeta de pantano — Hecha
 
 ![](actuales/pl_pantano.png)
 
@@ -879,12 +880,13 @@ Texture 1024x1024, straight top-down view of a steel floor: a grid of exactly 4 
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of swamp ground: dark wet mud with patches of green moss and algae, small roots, fallen twigs and a few reed blades. No water puddles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de tela — Planetas
+## Suelo del planeta de tela — Hecha
 
 ![](actuales/pl_tela.png)
 
@@ -894,6 +896,7 @@ Texture 1024x1024, straight top-down view of swamp ground: dark wet mud with pat
 - **Tamaño en el juego:** Cada imagen cubre unos 8 × 8 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of a patchwork quilt: exactly 4 x 4 square patches of different cotton fabrics in red, blue, yellow and green (repeating order), each patch with its own weave or a small print, joined by white dashed running stitches, slightly puffy like a quilt. The patches along the image edges continue when the image repeats. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
