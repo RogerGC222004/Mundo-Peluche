@@ -9832,7 +9832,34 @@ function tubeAt(x,z){ let best=null;   /* si hay varios, el que más te tiene ad
   return best; }
 // ---------- v199: lo de alrededor de las olas: el ruido del mar, el aviso de serie, la marea de tormenta, delfines y gaviotas ----------
 function waveExtrasTick(dt){ if(state!=='play' && state!=='pause') return; dt=Math.min(dt,.1);
-  tideTick(dt); waveSoundTick(dt); serieTick(dt); wlifeTick(dt); }
+  tideTick(dt); waveSoundTick(dt); serieTick(dt); wlifeTick(dt); try{ gullTick(dt); }catch(e){} }
+// v296: gaviotas de la isla grande: unas caminan por la orilla de todas las playas y otras vuelan en círculos alrededor de la isla.
+// Todas se dibujan juntas (cuerpo volando, cuerpo caminando, ala derecha y ala izquierda: 4 dibujos en total) y solo las que están cerca de la cámara.
+const GULLS={walk:[], fly:[], I:null, t:0};
+function gullInit(){ const NW=MIN_Q?40:75, NF=MIN_Q?40:75, S=new THREE.SphereGeometry(1,8,6), Co=new THREE.ConeGeometry(1,1,6), M=(x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));
+  const body=vegMerge([[S.clone(),'#f7f8fa',M(0,0,0,.2,.18,.55)],[S.clone(),'#f7f8fa',M(0,.1,.5,.17,.16,.16)],[S.clone(),'#f2a03d',M(.05,-.15,-.32,.03,.02,.07)],[S.clone(),'#f2a03d',M(-.05,-.15,-.32,.03,.02,.07)],[Co.clone(),'#f2c23a',M(0,.08,.72,.04,.16,.04,Math.PI/2)],[S.clone(),'#9aa3ad',M(0,.03,-.55,.14,.04,.2)],
+    [S.clone(),'#111111',M(.08,.15,.58,.03,.03,.03)],[S.clone(),'#111111',M(-.08,.15,.58,.03,.03,.03)]]);   // (la misma gaviota de las olas)
+  const cyl=new THREE.CylinderGeometry(1,1,1,5), bodyW=vegMerge([[body.clone(),'#ffffff',M(0,0,0,1,1,1)],[cyl.clone(),'#f2a03d',M(.06,-.27,-.05,.018,.26,.018)],[cyl.clone(),'#f2a03d',M(-.06,-.27,-.05,.018,.26,.018)],[S.clone(),'#f2a03d',M(.06,-.4,0,.05,.015,.08)],[S.clone(),'#f2a03d',M(-.06,-.4,0,.05,.015,.08)]]);   // la que camina: con sus patitas largas
+  const wing=vegMerge([[S.clone(),'#a9b2bc',M(.42,0,0,.45,.025,.17)],[S.clone(),'#2b2f36',M(.83,0,-.03,.12,.022,.1)]]), N=NW+NF;
+  const mk=(g,m)=>{ const im=new THREE.InstancedMesh(g,m,N); im.count=0; im.frustumCulled=false; im.castShadow=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); return im; };
+  const bm=new THREE.MeshStandardMaterial({vertexColors:true, roughness:1}); GULLS.I={b:mk(body,bm), bw:mk(bodyW,bm), wr:mk(wing,new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, side:THREE.DoubleSide})), wl:null}; GULLS.I.wl=mk(wing,GULLS.I.wr.material);
+  const shore=a=>{ let last=null; for(let d=coastRN(a)-420; d<coastRN(a)+120; d+=4){ if(terrainH(Math.cos(a)*d,Math.sin(a)*d)>SEA_Y+.25) last=d; else if(last!==null) break; } return last; };   // dónde termina la arena (viendo desde el centro)
+  for(let g=0, tries=0; GULLS.walk.length<NW && tries<600; tries++){ const a=rlHash(tries,901)*Math.PI*2, d=shore(a); if(d===null) continue; const n=2+(rlHash(tries,903)*3|0);
+    for(let k=0;k<n && GULLS.walk.length<NW;k++){ const aa=a+(k-n/2)*2/d, dd=d-5-rlHash(tries*5+k,905)*12, x=Math.cos(aa)*dd, z=Math.sin(aa)*dd; if(terrainH(x,z)<SEA_Y+.2) continue;
+      GULLS.walk.push({x, z, a:aa, d:dd, ph:rlHash(tries*5+k,907)*6.28, sp:.25+rlHash(tries*5+k,909)*.3, s:.85+rlHash(tries*5+k,911)*.3}); } }
+  for(let i=0;i<NF;i++){ const a=rlHash(i,921)*Math.PI*2, d=shore(a)||coastRN(a); GULLS.fly.push({cx:Math.cos(a)*(d-30+rlHash(i,923)*80), cz:Math.sin(a)*(d-30+rlHash(i,923)*80), r:18+rlHash(i,925)*40, h:14+rlHash(i,927)*22, ph:rlHash(i,929)*6.28, sp:(rlHash(i,931)<.5?-1:1)*(.18+rlHash(i,933)*.15), s:1.3+rlHash(i,935)*.4}); } }
+const _gbM=new THREE.Matrix4(), _gwM=new THREE.Matrix4(), _gL=new THREE.Matrix4(), _gP=new THREE.Vector3(), _gQ=new THREE.Quaternion(), _gE=new THREE.Euler(0,0,0,'YXZ'), _gS=new THREE.Vector3();
+function gullTick(dt){ const c=camera.position; if(Math.hypot(c.x,c.z)>3600 || SP.on) { if(GULLS.I) GULLS.I.b.count=GULLS.I.bw.count=GULLS.I.wr.count=GULLS.I.wl.count=0; return; } if(!GULLS.I) gullInit(); GULLS.t+=dt; const t=GULLS.t, I=GULLS.I; let n=0, nb=0, nw=0;
+  const put=(yaw,pitch,roll,s,fold,flap)=>{ _gE.set(pitch,yaw,roll); _gQ.setFromEuler(_gE); _gbM.compose(_gP,_gQ,_gS.setScalar(s)); if(fold) I.bw.setMatrixAt(nw++,_gbM); else I.b.setMatrixAt(nb++,_gbM);
+    if(fold){ _gL.compose(_gS.set(.17,.06,-.05),_gQ.setFromEuler(_gE.set(0,1.35,-.15)),_gP.set(.4,1,1)); } else _gL.makeRotationZ(flap).premultiply(_gwM.makeTranslation(.15,.03,0));
+    I.wr.setMatrixAt(n,_gwM.copy(_gbM).multiply(_gL));
+    if(fold){ _gL.compose(_gS.set(-.17,.06,-.05),_gQ.setFromEuler(_gE.set(0,-1.35,.15)),_gP.set(-.4,1,1)); } else _gL.makeRotationZ(-flap).premultiply(_gwM.makeTranslation(-.15,.03,0)).multiply(_gwM.makeScale(-1,1,1));
+    I.wl.setMatrixAt(n,_gwM.copy(_gbM).multiply(_gL)); n++; };
+  for(const g of GULLS.walk){ if(Math.abs(g.x-c.x)>140 || Math.abs(g.z-c.z)>140) continue; const u=Math.sin(t*g.sp+g.ph), tx=-Math.sin(g.a), tz=Math.cos(g.a), x=g.x+tx*u*3, z=g.z+tz*u*3, dir=Math.cos(t*g.sp+g.ph)>0?1:-1, peck=Math.max(0,Math.sin(t*1.7+g.ph*3)-.8)*4;   // camina de un lado a otro por la arena y a ratos picotea
+    _gP.set(x,terrainH(x,z)+.41*g.s,z); put(Math.atan2(tx*dir,tz*dir),-.22+peck*.7,Math.sin(t*7+g.ph)*.04,g.s,true,0); }   // (paradita: la cabeza un poco arriba)
+  for(const g of GULLS.fly){ const a=t*g.sp+g.ph, x=g.cx+Math.cos(a)*g.r, z=g.cz+Math.sin(a)*g.r; if(Math.abs(x-c.x)>320 || Math.abs(z-c.z)>320) continue;   // vuela en círculos y a ratos planea
+    _gP.set(x,SEA_Y+g.h+Math.sin(t*.7+g.ph)*2,z); const glide=Math.sin(t*.5+g.ph)>.3; put(Math.atan2(-Math.sin(a)*Math.sign(g.sp),Math.cos(a)*Math.sign(g.sp)),0,-.3*Math.sign(g.sp),g.s,false,glide?.08:Math.sin(t*9+g.ph)*.55); }
+  I.b.count=nb; I.bw.count=nw; I.wr.count=I.wl.count=n; for(const k of ['b','bw','wr','wl']) if(I[k].count) I[k].instanceMatrix.needsUpdate=true; }
 // la marea: con tormenta eléctrica sube despacio (como un minuto) y luego baja igual de despacio
 function tideTick(dt){ const tgt=TIDE.vtf===false?0:1.3*(weatherNow.storm||0); TIDE.h+=(tgt-TIDE.h)*(1-Math.exp(-dt/22)); if(TIDE.h<.003 && tgt===0) TIDE.h=0; TIDE.u.value=TIDE.h;
   if(TIDE.h>0 || tgt>0){ const d=TIDE.dep||SEA_MAIN_DEPTH;   // v265: el mapa de la marea se arma la primera vez que hay tormenta (y uno por isla)
@@ -21236,7 +21263,8 @@ const critters=[];
         for(let m=0,t2=0;m<size && t2<50;t2++){ const a=rnd(0,Math.PI*2), r=m?rnd(1.5,3.5+size*.4):0, x=gx+Math.cos(a)*r, z=gz+Math.sin(a)*r; if(m && (!okSpot(x,z) || !zoneOk(x,z))) continue;
           add(k,SPECIES[k],new THREE.Vector2(x,z),rnd(4,6.5),{scale:baby&&m===size-1?.62:1}); m++; n++; } } } }
   // patitos nadando en el lago
-  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2+.4, r=LAKE.R*.45; add('pato',SPECIES.pato,new THREE.Vector2(LAKE.x+Math.cos(a)*r,LAKE.z+Math.sin(a)*r),LAKE.R*.25); }
+  for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+.4, r=LAKE.R*.45, home=new THREE.Vector2(LAKE.x+Math.cos(a)*r,LAKE.z+Math.sin(a)*r); add('pato',SPECIES.pato,home,LAKE.R*.25); const mom=critters[critters.length-1];   // v296: 4 familias de patitos: la mamá y sus bebés nadando en fila detrás de ella (12 en total)
+    for(let k=1;k<=(i%2?3:2);k++){ add('pato',SPECIES.pato,home,LAKE.R*.25,{scale:.5}); const b=critters[critters.length-1]; b.follow=mom; b.lag=k*.75; } }
   // gomitas vivientes en la plaza del castillo y adentro (planta baja)
   const NB=MIN_Q?8:14;
   for(let i=0;i<NB;i++){ const inside=i%3===0, a=rnd(0,Math.PI*2), r=inside?rnd(5,7.5):rnd(25,34);
@@ -21298,7 +21326,7 @@ function updateCritters(dt){
     c.shy.multiplyScalar(Math.exp(-dt*.35)); if(c.shy.length()>3) c.shy.setLength(3);
     let p;
     if(c.snake){ const u=c.sp*t*c.w; p=snakePath(c,u,_cp); }
-    else p=critterPath(c,t,_cp);
+    else p=c.follow?critterPath(c.follow,t-c.lag,_cp):critterPath(c,t,_cp);   // (los patitos bebé siguen el camino de su mamá, un poquito atrás)
     p.x+=c.shy.x; p.z+=c.shy.y;
     const gy=critterGround(c,p.x,p.z);
     // velocidad y aceleración (suavizadas) para mover los ojos y orientar al animalito
