@@ -212,7 +212,7 @@ Texture 1024x1024, straight top-down view of a wooden deck made of 8 horizontal 
 - **Tamaño en el juego:** La altura de la imagen = la altura de la pared; se repite alrededor
 - **Color:** Color real (el juego le pone sombra)
 - **Pídela de:** 512 × 1024 (vertical)
-- **Nota:** Ya la mandaste (8 dic) y se repite bien: entra al estilo «Peluche mejorado» en la siguiente ronda.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 512x1024 (portrait), straight front view of a cliff wall made of horizontal layers of pastel colored sandstone (lavender, peach, cream, light pink), like sedimentary rock strata. Realistic: each layer with its own grain, small erosion holes, cracks and chipped edges, slight overhangs between layers. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
@@ -228,7 +228,7 @@ Texture 512x1024 (portrait), straight front view of a cliff wall made of horizon
 - **Tamaño en el juego:** Se repite a lo largo de la pista
 - **Color:** Color real
 - **Pídela de:** 512 × 512
-- **Nota:** Ya la mandaste (8 dic) y se repite bien: entra al estilo «Peluche mejorado» en la siguiente ronda.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 512x512, straight top-down view of a race track road. Realistic asphalt: fine gray aggregate with small stones, a few patches and tiny cracks, a short white painted dashed center line in the middle running top to bottom, thin white dashed lines along the left and right edges, the paint slightly worn. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless vertically: the top edge matches the bottom edge (left and right do NOT need to match).
@@ -244,7 +244,7 @@ Texture 512x512, straight top-down view of a race track road. Realistic asphalt:
 - **Tamaño en el juego:** Se repite cada 4 m
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Ya la mandaste (8 dic) y se repite bien: entra al estilo «Peluche mejorado» en la siguiente ronda.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x1024, straight top-down view of playground sand. Realistic fine light sand (#ead8a4) with tiny grains, a few small pebbles, soft footprints and little ridges. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
@@ -260,7 +260,7 @@ Texture 1024x1024, straight top-down view of playground sand. Realistic fine lig
 - **Tamaño en el juego:** Se estira una vez sobre todo el piso
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Ya la mandaste (8 dic) y se repite bien: entra al estilo «Peluche mejorado» en la siguiente ronda.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Square image 1024x1024, straight top-down view of a round fair floor made of sand-beige felt fabric, with 5 concentric circles of stitched seams (brown thread, dashed) around the center, the fabric slightly puffy between seams like a quilt. Realistic fabric: matted fibers, fuzz, small pills. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
@@ -276,7 +276,7 @@ Square image 1024x1024, straight top-down view of a round fair floor made of san
 - **Tamaño en el juego:** Se estira una vez
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Ya la mandaste (8 dic) y se repite bien: entra al estilo «Peluche mejorado» en la siguiente ronda.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Square image 1024x1024, straight top-down view of a trampoline mat: dark charcoal woven polypropylene fabric with a tight crisscross weave visible up close, two concentric dashed circles stitched in light beige thread around the center. Realistic. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
@@ -292,7 +292,7 @@ Square image 1024x1024, straight top-down view of a trampoline mat: dark charcoa
 - **Tamaño en el juego:** Se estira una vez sobre cada globo
 - **Color:** Color real (cada globo tiene sus colores)
 - **Pídela de:** 1024 × 512 (horizontal)
-- **Nota:** Ya la mandaste (8 dic) y se repite bien: entra al estilo «Peluche mejorado» en la siguiente ronda.
+- **Nota:** Puesta solo en el globo rojo y amarillo (v296). Los otros 5 globos siguen con su tela de antes; si quieres, pide la misma tela con sus colores: azul y blanco, verde y amarillo, morado y rosa clarito, naranja y azul, rosa y blanco.
 
 ```
 Texture 1024x512 (landscape), straight front view of hot air balloon fabric made of felt: vertical panels alternating red and yellow, joined by stitched seams with slight puckering, a thin white horizontal band near the bottom. Realistic fabric: fibers, fuzz, small wrinkles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
@@ -308,7 +308,7 @@ Texture 1024x512 (landscape), straight front view of hot air balloon fabric made
 - **Tamaño en el juego:** Se repite 4 veces alrededor de la canasta
 - **Color:** Color real
 - **Pídela de:** 512 × 512
-- **Nota:** Ya la mandaste (8 dic) y se repite bien: entra al estilo «Peluche mejorado» en la siguiente ronda.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 512x512, straight front view of a woven wicker basket. Realistic: thick round rattan strands woven over and under, warm light brown and honey tones, darker in the gaps between strands. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
@@ -324,7 +324,7 @@ Texture 512x512, straight front view of a woven wicker basket. Realistic: thick 
 - **Tamaño en el juego:** Una tabla larga
 - **Color:** Color real (el juego le pone sombra)
 - **Pídela de:** 1024 × 256 (alargada)
-- **Nota:** Ya la mandaste (8 dic) y se repite bien: entra al estilo «Peluche mejorado» en la siguiente ronda.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x256 (wide), straight top-down view of one long pale weathered wooden plank. Realistic: bleached cream-beige wood with clear wavy grain, two small knots, fine cracks along the grain. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
@@ -340,7 +340,7 @@ Texture 1024x256 (wide), straight top-down view of one long pale weathered woode
 - **Tamaño en el juego:** Pequeña
 - **Color:** Color real
 - **Pídela de:** 512 × 512
-- **Nota:** Ya la mandaste (8 dic) y se repite bien: entra al estilo «Peluche mejorado» en la siguiente ronda.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Square image 512x512, straight front view of a round swirl lollipop: a rainbow spiral (red, orange, yellow, green, blue) on white, glossy hard candy with small reflections and tiny bubbles, centered and filling the whole image. Realistic. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
