@@ -330,7 +330,7 @@ Texture 512x512, straight front view of a woven wicker basket. Realistic: thick 
 Texture 1024x256 (wide), straight top-down view of one long pale weathered wooden plank. Realistic: bleached cream-beige wood with clear wavy grain, two small knots, fine cracks along the grain. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
-## Corteza de los árboles — Prioridad alta
+## Corteza de los árboles — Hecha
 
 ![](actuales/corteza.png)
 
@@ -340,13 +340,13 @@ Texture 1024x256 (wide), straight top-down view of one long pale weathered woode
 - **Tamaño en el juego:** Se repite a lo largo de cada tronco
 - **Color:** Color real (café)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Hoy es fieltro café liso (la imagen de ahora es una muestra de ese color).
+- **Nota:** Ya está puesta en «Peluche mejorado» (v296): troncos de la isla, del bosque, palmeras y del árbol de las mascotas.
 
 ```
 Texture 1024x1024, straight front view of tree bark on a trunk, with the grain running from top to bottom. Realistic warm brown bark (#9a6b45 average) with deep vertical furrows, rough ridges between them, small knots and a few flakes of loose bark. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Hojas de las copas de los árboles — Prioridad alta
+## Hojas de las copas de los árboles — Hecha
 
 ![](actuales/hojas.png)
 
@@ -356,13 +356,13 @@ Texture 1024x1024, straight front view of tree bark on a trunk, with the grain r
 - **Tamaño en el juego:** Se estira sobre cada bolita de la copa
 - **Color:** Gris (cada árbol le pone su color: verde, rosa, amarillo)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Va en gris para que sirva para todos los colores de árboles.
+- **Nota:** Ya está puesta en «Peluche mejorado» (v296), un poco suavizada para que las copas no se vean muy oscuras. Cada árbol conserva su color.
 
 ```
 Texture 1024x1024, straight view of a dense mass of small rounded leaves seen from outside a tree crown, overlapping in layers, each leaf with a visible central vein, darker gaps between them. No branches, no sky showing through. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Rocas de la isla — Prioridad media
+## Rocas de la isla — Hecha
 
 ![](actuales/roca_isla.png)
 
@@ -372,13 +372,13 @@ Texture 1024x1024, straight view of a dense mass of small rounded leaves seen fr
 - **Tamaño en el juego:** Se estira sobre cada roca
 - **Color:** Gris (el juego le pone su color lavanda grisáceo)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Opción sin trabajo: puedo usar tu roca de la mina también aquí. Pide esta solo si quieres rocas distintas (más lisas, como piedras de río).
+- **Nota:** Ya está puesta en «Peluche mejorado» (v296).
 
 ```
 Texture 1024x1024, straight view of a smooth weathered boulder surface: rounded by rain and wind, fine grain, a few shallow cracks, small lichen-like spots and tiny pits. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Ladrillo (tu casita) — Prioridad media
+## Ladrillo (tu casita) — Hecha
 
 ![](actuales/ladrillo.png)
 
@@ -388,12 +388,13 @@ Texture 1024x1024, straight view of a smooth weathered boulder surface: rounded 
 - **Tamaño en el juego:** Unas 8 hileras de ladrillos por imagen
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296). Recorté la imagen en una junta para que los ladrillos coincidan al repetirse.
 
 ```
 Texture 1024x1024, straight front view of a red brick wall: 8 rows of bricks in a running bond, each brick a slightly different red (#c8553d, #b84a35, #d0634a), light cream mortar lines, chipped corners, small holes and a fine sandy grain. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Tejas (tu casita) — Prioridad media
+## Tejas (tu casita) — Hecha
 
 ![](actuales/tejas.png)
 
@@ -403,13 +404,13 @@ Texture 1024x1024, straight front view of a red brick wall: 8 rows of bricks in 
 - **Tamaño en el juego:** Unas 4 hileras de tejas por imagen
 - **Color:** Color real (roja; yo saco las azules, verdes y moradas pintándola)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Con una sola (la roja) basta: las otras 3 las pinto con el mismo truco de los globos.
+- **Nota:** Ya está puesta (v296): la roja tal cual y las azules, verdes y moradas pintadas a partir de ella.
 
 ```
 Texture 1024x1024, straight front view of a roof covered with rounded clay tiles in overlapping rows (fish-scale shape), 4 rows, each tile glazed red (#d8463a) with darker red (#a8322a) shadows between rows, small chips and color variation. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Piedra (tu casita) — Prioridad media
+## Piedra (tu casita) — Hecha
 
 ![](actuales/piedra_casa.png)
 
@@ -419,12 +420,13 @@ Texture 1024x1024, straight front view of a roof covered with rounded clay tiles
 - **Tamaño en el juego:** Se repite sobre cada bloque
 - **Color:** Gris (el juego le pone su gris)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en «Peluche mejorado» (v296).
 
 ```
 Texture 1024x1024, straight front view of a wall made of cut stone blocks of different sizes fitted together, thin mortar joints, slightly rough faces with chisel marks and small chips. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Nieve (muñecos y montones) — Prioridad media
+## Nieve (muñecos y montones) — Hecha
 
 ![](actuales/nieve.png)
 
@@ -434,12 +436,13 @@ Texture 1024x1024, straight front view of a wall made of cut stone blocks of dif
 - **Tamaño en el juego:** Se estira sobre cada pieza
 - **Color:** Casi blanca
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en «Peluche mejorado» (v296): muñecos y montones de nieve.
 
 ```
 Texture 1024x1024, straight view of packed fresh snow: fine powdery grains, small clumps, soft dents, a few tiny ice crystals that sparkle. Colors: white with very light blue-gray shadows. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Sombrero de los hongos — Prioridad media
+## Sombrero de los hongos — Hecha
 
 ![](actuales/hongo.png)
 
@@ -449,13 +452,13 @@ Texture 1024x1024, straight view of packed fresh snow: fine powdery grains, smal
 - **Tamaño en el juego:** Se estira sobre cada sombrero
 - **Color:** Gris (cada hongo tiene su color)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Las manchitas blancas son piezas aparte: la textura es solo la piel del sombrero.
+- **Nota:** Ya está puesta (v296) en los sombreros de los peluchitos hongo. Los hongos gigantes comparten material con el piso de la meseta, así que esos se quedan como estaban.
 
 ```
 Texture 1024x1024, straight view of a mushroom cap surface up close: soft velvety skin with fine radial fibers, tiny bumps and subtle blotches, slightly glossy. No spots. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Gusanitos de dulce (castillo) — Prioridad media
+## Gusanitos de dulce (castillo) — Hecha
 
 ![](actuales/gusanito.png)
 
@@ -465,6 +468,7 @@ Texture 1024x1024, straight view of a mushroom cap surface up close: soft velvet
 - **Tamaño en el juego:** Larga y delgadita: se enrolla alrededor de cada gusanito
 - **Color:** Color real
 - **Pídela de:** 1024 × 128 (muy alargada)
+- **Nota:** Ya está puesta en «Peluche mejorado» (v296).
 
 ```
 Texture 1024x128 (very wide), straight view of a sour gummy worm candy: 10 stripes of color across the width in this order: red, yellow, green, blue, purple, red, yellow, green, blue, purple, soft translucent gummy with a coating of tiny sugar crystals that sparkle. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
