@@ -8488,10 +8488,11 @@ function texIAStripes(a,b,n,w,h,band){ const key='str'+a+b+n+'x'+w+'x'+h+band; r
 // v296: cosas de fieltro de un color (árboles, rocas, nieve, hongos…) con su propia textura de IA: conservan su color y la pelusita; la imagen de IA (en gris) pone el detalle
 const TEX_IA_FO={};
 function texIAFeltDetail(cls,key){ return im=>{ const S=MIN_Q?256:512, ck='fd'+key+S+(cls.__id||(cls.__id=Math.random())); if(TEX_IA_C[ck]) return TEX_IA_C[ck];
+  if(im.width>im.height*1.5){ const q=document.createElement('canvas'); q.width=q.height=im.width; const qg=q.getContext('2d'); for(let y=0;y<im.width;y+=im.height) qg.drawImage(im,0,y); im=q; }   // (una tabla larga se apila hacia abajo para que la veta no se estire)
   const A=texIAPix(im,S,key), a=A.d, m=Math.max(1,A.m[0]), c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.drawImage(cls,0,0,S,S);
   const D=g.getImageData(0,0,S,S), d=D.data, K=TEX_IA_K[key]||1; for(let i=0;i<d.length;i+=4) d[i]=Math.min(255,d[i]*(1+(a[i]/m-1)*K)); g.putImageData(D,0,0); return TEX_IA_C[ck]=c; }; }   // rojo = cuánto se ve el color (ahora con el detalle de IA); verde y azul = la pelusita de siempre
-function texIAFeltOwn(m,key){ try{ const b=m.map; if(!b || !b.image) return m; const ck=key+'|'+b.uuid; let t=TEX_IA_FO[ck];
-  if(!t){ t=TEX_IA_FO[ck]=new THREE.CanvasTexture(b.image); t.wrapS=b.wrapS; t.wrapT=b.wrapT; t.repeat.copy(b.repeat); t.anisotropy=b.anisotropy; texIAReg(t,key,texIAFeltDetail(b.image,key)); }
+function texIAFeltOwn(m,key,rp){ try{ const b=m.map; if(!b || !b.image) return m; const ck=key+'|'+b.uuid+(rp?'|'+rp:''); let t=TEX_IA_FO[ck];
+  if(!t){ t=TEX_IA_FO[ck]=new THREE.CanvasTexture(b.image); t.wrapS=b.wrapS; t.wrapT=b.wrapT; t.repeat.copy(b.repeat); if(rp){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rp[0],rp[1]); } t.anisotropy=b.anisotropy; texIAReg(t,key,texIAFeltDetail(b.image,key)); }
   m.map=t; }catch(e){} return m; }   // (una textura por tipo: todos los troncos comparten la suya, igual las hojas…)
 function texIATint(key,hex,w,h){ const ck='tint'+key+hex+w+'x'+h; return im=>TEX_IA_C[ck]||(TEX_IA_C[ck]=(()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.drawImage(im,0,0,w,h);
   const D=g.getImageData(0,0,w,h), d=D.data, C=new THREE.Color(hex), T=[C.r*255,C.g*255,C.b*255]; let s=0; for(let i=0;i<d.length;i+=4) s+=.3*d[i]+.59*d[i+1]+.11*d[i+2]; const M=Math.max(1,s/(d.length/4));
@@ -10676,7 +10677,7 @@ function vegMerge(parts){ let n=0; const nn=parts.map(([g])=>{ const q=g.index?g
 // Mirador de la cima nevada, banca de la cima verde, muñecos de nieve, nieve en las rocas altas, piedras para cruzar el río,
 // arco de piedra en la meseta y cuevita del cañón (v120)
 (function reliefCorners(){
-  const box=new THREE.BoxGeometry(1,1,1), cyl=cylG, coneG=new THREE.ConeGeometry(1,1,10), torG=new THREE.TorusGeometry(1,.22,8,22), octG=new THREE.OctahedronGeometry(1,0), wood=felt('#a8774a','rgba(60,30,10,.22)'), woodD=felt('#7d5534','rgba(40,20,5,.25)'), stone=felt('#a39b94','rgba(40,35,30,.2)');
+  const box=new THREE.BoxGeometry(1,1,1), cyl=cylG, coneG=new THREE.ConeGeometry(1,1,10), torG=new THREE.TorusGeometry(1,.22,8,22), octG=new THREE.OctahedronGeometry(1,0), wood=texIAFeltOwn(felt('#a8774a','rgba(60,30,10,.22)'),'pdock'), woodD=texIAFeltOwn(felt('#7d5534','rgba(40,20,5,.25)'),'pdock'), stone=felt('#a39b94','rgba(40,35,30,.2)');
   const add=(par,g,m,x,y,z,sx,sy,sz,ry=0)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); o.scale.set(sx,sy,sz); o.rotation.y=ry; o.castShadow=true; o.receiveShadow=true; par.add(o); return o; };
   const bench=(par,x,z,y,yaw)=>{ const b=new THREE.Group(); b.position.set(x,y,z); b.rotation.y=yaw; par.add(b);
     add(b,box,wood,0,.45,0,2.2,.1,.5); add(b,box,wood,0,.8,-.25,2.2,.5,.08); [-.9,.9].forEach(o=>add(b,box,woodD,o,.22,0,.1,.45,.4));
@@ -12043,7 +12044,7 @@ MAP.seaRocks.forEach(([x,z,s])=>{ const base=terrainH(x,z)-.2*s; obstacles.push(
 // Cofre del tesoro en el fondo
 (function chest(){
   const [x,z,rot]=MAP.chest, y=terrainH(x,z)-.1;
-  const g=new THREE.Group(), wood=felt('#8a5a33','rgba(40,20,5,.25)'), gold=felt('#f2c94c','rgba(120,80,0,.2)');
+  const g=new THREE.Group(), wood=texIAFeltOwn(felt('#8a5a33','rgba(40,20,5,.25)'),'pdock'), gold=felt('#f2c94c','rgba(120,80,0,.2)');
   const base=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.2,1.5), wood); base.position.y=.6; g.add(base);
   const lid=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,2.4,20,1,false,0,Math.PI), wood); lid.rotation.set(0,0,Math.PI/2); lid.rotation.order='ZXY'; lid.position.y=1.2; g.add(lid);
   [-.8,.8].forEach(dx=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(.16,1.25,1.56), gold); b.position.set(dx,.62,0); g.add(b); });
@@ -12132,7 +12133,7 @@ const uwRnd=(i,k)=>rlHash(i*7+31,k*13+5);
 // Un barco viejo de madera, ladeado en el talud (a ~50 m), con el mástil roto y un cofre con monedas que brillan en la cubierta.
 const WRECK=(()=>{ const a=-1.13, r=seaR(a,1.45)+60, x=Math.cos(a)*r, z=Math.sin(a)*r; return {a, x, z, y:terrainH(x,z), yaw:a+1.35, L:22, W:6.4}; })();
 (function wreck(){ const W=WRECK, g=new THREE.Group();
-  const wood=felt('#6b5236','rgba(30,20,10,.25)'), woodD=felt('#4f3c28','rgba(20,12,5,.3)'), deckM=felt('#8a6c48','rgba(30,20,10,.22)'), moss=felt('#5f7a4a','rgba(10,30,10,.2)'), gold=new THREE.MeshBasicMaterial({color:'#ffd34d'});
+  const wood=texIAFeltOwn(felt('#6b5236','rgba(30,20,10,.25)'),'pdock'), woodD=texIAFeltOwn(felt('#4f3c28','rgba(20,12,5,.3)'),'pdock'), deckM=felt('#8a6c48','rgba(30,20,10,.22)'), moss=felt('#5f7a4a','rgba(10,30,10,.2)'), gold=new THREE.MeshBasicMaterial({color:'#ffd34d'});
   // casco: una caja con el fondo angosto y la proa en punta
   const hull=new THREE.BoxGeometry(W.W,3.4,W.L,3,3,10), p=hull.attributes.position;
   for(let i=0;i<p.count;i++){ let x=p.getX(i), y=p.getY(i), z=p.getZ(i); if(y<0) x*=.5+.5*(1+y/1.7); const bow=z>W.L*.22?1-Math.pow((z-W.L*.22)/(W.L*.28),1.6)*.92:1; x*=Math.max(.06,bow); if(z>W.L*.3) y+=(z-W.L*.3)*.25; p.setXYZ(i,x,y,z); }
@@ -19313,7 +19314,7 @@ const pgParts={swing:[], rider:[], see:null};
     const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); geo.setIndex(idx); geo.computeVertexNormals();
     const sandT=feltTexture('#ead8a4','rgba(150,110,50,.25)',256,9000,1); sandT.wrapS=sandT.wrapT=THREE.RepeatWrapping; texIAReg(sandT,'psand',texIARaw('psand',MIN_Q?256:512,MIN_Q?256:512));
     const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:sandT, roughness:1, polygonOffset:true, polygonOffsetFactor:0, polygonOffsetUnits:-4})); m.receiveShadow=true; scene.add(m); }   // v192: igual que la feria
-  const red=felt('#e5534b'), blue=felt('#4f86c6'), yellow=felt('#f6c445'), green=felt('#6fbf5a'), wood=felt('#b88a5a','rgba(80,50,20,.2)'), dark=felt('#3a3d46'), cream=felt('#fbf3e4');
+  const red=felt('#e5534b'), blue=felt('#4f86c6'), yellow=felt('#f6c445'), green=felt('#6fbf5a'), wood=texIAFeltOwn(felt('#b88a5a','rgba(80,50,20,.2)'),'pdock'), dark=felt('#3a3d46'), cream=felt('#fbf3e4');
   const cyl=new THREE.CylinderGeometry(1,1,1,12), box=new THREE.BoxGeometry(1,1,1);
   const add=(par,geo,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.scale.set(sx,sy,sz); o.rotation.set(rx,ry,rz); par.add(o); return o; };
   const at=(e,par)=>{ const q=new THREE.Group(); q.position.set(e.x,eqBase(e),e.z); q.rotation.y=e.yaw; par.add(q); return q; };
@@ -20195,7 +20196,7 @@ const inHouse=(x,z,y)=>{ const P=PIER, [lx,lz]=pL(x,z); return Math.abs(lx)<P.HH
   const gP=new THREE.Group(); gP.position.copy(gS.position); gP.rotation.y=P.th; gP.userData.noBatch=true; P.gP=gP;
   const gI=new THREE.Group(); gP.add(gI); P.gI=gI;   // lo de adentro (Tortu, mini Cuco, adornos): solo se dibuja si estás cerca
   const pBox=new THREE.BoxGeometry(1,1,1), pCyl=new THREE.CylinderGeometry(1,1,1,12);
-  const wood=felt('#b98250','rgba(70,35,10,.16)'), woodL=felt('#d2a06c','rgba(90,50,15,.14)'), woodD=felt('#86562f','rgba(50,25,5,.2)');
+  const wood=texIAFeltOwn(felt('#b98250','rgba(70,35,10,.16)'),'pdock'), woodL=texIAFeltOwn(felt('#d2a06c','rgba(90,50,15,.14)'),'pdock'), woodD=texIAFeltOwn(felt('#86562f','rgba(50,25,5,.2)'),'pdock');
   const B=(m,x,y,z,sx,sy,sz,par,rx,ry,rz)=>{ const o=new THREE.Mesh(pBox,m); o.position.set(x,y,z); o.scale.set(sx,sy,sz); if(rx||ry||rz) o.rotation.set(rx||0,ry||0,rz||0); (par||gS).add(o); return o; };
   const C=(m,x,y,z,r,h,par)=>{ const o=new THREE.Mesh(pCyl,m); o.position.set(x,y,z); o.scale.set(r,h,r); (par||gS).add(o); return o; };
   const obs=(lx,lz,r,top,bot,list)=>{ const [x,z]=pW(lx,lz); const o={x,z,r,top,walk:false}; if(bot!==undefined) o.bot=bot; (list||obstacles).push(o); return o; };
@@ -20394,7 +20395,7 @@ const inHouse=(x,z,y)=>{ const P=PIER, [lx,lz]=pL(x,z); return Math.abs(lx)<P.HH
 // ---------- v196: construir la bajada al mar ----------
 (function tblStairsBuild(){ const P=PIER, S=TBL_ST, G=new THREE.Group(); G.position.set(P.bx,0,P.bz); G.rotation.y=P.th;
   const box=new THREE.BoxGeometry(1,1,1), cyl=new THREE.CylinderGeometry(1,1,1,10);
-  const wood=felt('#b98250','rgba(70,35,10,.16)'), woodL=felt('#d2a06c','rgba(90,50,15,.14)'), woodD=felt('#86562f','rgba(50,25,5,.2)');
+  const wood=texIAFeltOwn(felt('#b98250','rgba(70,35,10,.16)'),'pdock'), woodL=texIAFeltOwn(felt('#d2a06c','rgba(90,50,15,.14)'),'pdock'), woodD=texIAFeltOwn(felt('#86562f','rgba(50,25,5,.2)'),'pdock');
   const B=(m,x,y,z,sx,sy,sz,rx)=>{ const o=new THREE.Mesh(box,m); o.position.set(x,y,z); o.scale.set(sx,sy,sz); if(rx) o.rotation.x=rx; G.add(o); return o; };
   const post=(lx,lz,top)=>{ const [x,z]=pW(lx,lz), bot=terrainH(x,z)-.6; const o=new THREE.Mesh(cyl,woodD); o.position.set(lx,(top+bot)/2,lz); o.scale.set(.13,top-bot,.13); G.add(o); };
   const ob=(lx,lz,top,bot)=>{ const [x,z]=pW(lx,lz); obstacles.push({x,z,r:.2,top,bot,walk:false}); };
@@ -24386,7 +24387,7 @@ const FI_THEME={
       fiObs(I,x,z,.25,h-.3); }
     const bush=felt('#5aa84f','rgba(20,60,10,.18)'); for(let i=0;i<10;i++){ const a=R()*6.28, rr=I.R*(.2+R()*.7), x=Math.cos(a)*rr, z=Math.sin(a)*rr; fiAdd(g,sphereG,bush,x,I.top(I.x+x,I.z+z)-I.y+.25,z,.6+R()*.4,.45,.6+R()*.4); }
     // banca para ver la vista
-    const wood=felt('#a8743f','rgba(60,30,10,.2)'); fiAdd(g,FIBOX,wood,-I.R*.45,.75,-I.R*.3,1.8,.12,.6); fiAdd(g,FIBOX,wood,-I.R*.45,1.15,-I.R*.3-.28,1.8,.5,.1);
+    const wood=texIAFeltOwn(felt('#a8743f','rgba(60,30,10,.2)'),'pdock'); fiAdd(g,FIBOX,wood,-I.R*.45,.75,-I.R*.3,1.8,.12,.6); fiAdd(g,FIBOX,wood,-I.R*.45,1.15,-I.R*.3-.28,1.8,.5,.1);
     mergeStatic(g); },
   granja(I,g){ farmBuild(I,g); },
   arbol(I,g){ const bark=texIAFeltOwn(felt('#7a4a26','rgba(30,15,5,.25)'),'bark'), leaf=texIAFeltOwn(felt('#4f9a3a','rgba(10,50,10,.2)'),'leaf'), leaf2=texIAFeltOwn(felt('#6fbf4a','rgba(10,50,10,.18)'),'leaf');
@@ -24411,7 +24412,7 @@ const FI_THEME={
     fiAdd(g,FIBOX,cl,0,1.3,-2,6,2.4,1); fiObs(I,-1.5,-2,1.1,2.4); fiObs(I,1.5,-2,1.1,2.4);
     fiAdd(g,FIBOX,felt('#8e5cc8'),0,1.1,-1.45,1.4,1.9,.12);   // puertita
     mergeStatic(g); },
-  tesoro(I,g){ const stone=felt('#c9c2b3','rgba(60,50,40,.2)'), moss=felt('#7fa85a','rgba(20,50,10,.2)'), wood=felt('#8a5a34','rgba(40,20,5,.2)'), gold=new THREE.MeshStandardMaterial({color:0xffd23f, roughness:.35, metalness:.6});
+  tesoro(I,g){ const stone=felt('#c9c2b3','rgba(60,50,40,.2)'), moss=felt('#7fa85a','rgba(20,50,10,.2)'), wood=texIAFeltOwn(felt('#8a5a34','rgba(40,20,5,.2)'),'pdock'), gold=new THREE.MeshStandardMaterial({color:0xffd23f, roughness:.35, metalness:.6});
     const R=TK.rng(701);
     for(let i=0;i<7;i++){ const a=i/7*6.28+.3, rr=I.R*.68, x=Math.cos(a)*rr, z=Math.sin(a)*rr, h=i%3===1?1.4:2.6+R()*1.4; fiAdd(g,PETG.cyl,stone,x,h/2,z,.45,h,.45); fiAdd(g,FIBOX,stone,x,h+.15,z,1.1,.3,1.1); fiAdd(g,sphereG,moss,x,h+.32,z,.5,.12,.5); fiObs(I,x,z,.55,h+.3); }
     const cry=[0xff7fb0,0x7cc8f0,0xc77dff,0x8fe0c0].map(c=>new THREE.MeshStandardMaterial({color:c, roughness:.15, metalness:.1, emissive:c, emissiveIntensity:.35}));
@@ -24614,7 +24615,7 @@ function farmBuild(I,g){ FARM.I=I;
     FARM.plots.push({x,z,y,lx,lz,ly:y-I.y+.08,drop}); }
   FARM.vis=new THREE.Group(); g.add(FARM.vis);   // tierra y plantas: todo junto (pocas piezas para dibujar)
   // cerca de madera alrededor del huerto
-  const wood=felt('#c98b4f','rgba(60,30,10,.2)'), fence=new THREE.Group(); g.add(fence);
+  const wood=texIAFeltOwn(felt('#c98b4f','rgba(60,30,10,.2)'),'pdock'), fence=new THREE.Group(); g.add(fence);
   for(let k=0;k<4;k++) for(let j=0;j<=6;j++){ const t=-4.1+j*8.2/6, [lx,lz]=k===0?[t,-4.1]:k===1?[t,4.1]:k===2?[-4.1,t]:[4.1,t]; if(k===1 && Math.abs(t)<1.5) continue; const x=3+lx, z=1.5+lz, y=I.top(I.x+x,I.z+z)-I.y; pp(fence,FIBOX,wood,x,y+.45,z,.14,.9,.14); }
   [[3,-2.6,8.2,0],[3,5.6,8.2,0],[-1.1,1.5,8.2,Math.PI/2],[7.1,1.5,8.2,Math.PI/2]].forEach(([x,z,l,r])=>{ const y=I.top(I.x+x,I.z+z)-I.y; pp(fence,FIBOX,wood,x,y+.62,z,l,.1,.06,0,r,0); pp(fence,FIBOX,wood,x,y+.32,z,l,.1,.06,0,r,0); });
   mergeStatic(fence);
@@ -25429,7 +25430,7 @@ function makeTopo(){ const g=new THREE.Group(), FU='#7a5a44', FU2='#9a785e', PK=
   g.userData={arm:armL, eyes, lens:lm, glow, blinkT:2, blink:0}; return g; }
 (function mineOutside(){ const G=new THREE.Group(), y0=ME.y, c=Math.cos(ME.yaw), s=Math.sin(ME.yaw);
   const W=(lx,lz)=>[ME.x+lx*c+lz*s, ME.z-lx*s+lz*c];   // +z local = hacia afuera de la mina
-  const wood=felt('#8a5a34','rgba(40,20,5,.2)'), rock=felt('#8d857c','rgba(0,0,0,.15)');
+  const wood=texIAFeltOwn(felt('#8a5a34','rgba(40,20,5,.2)'),'pdock'), rock=felt('#8d857c','rgba(0,0,0,.15)');
   // boca oscura y marco de madera
   const hole=new THREE.Mesh(new THREE.CircleGeometry(1.7,24,0,Math.PI), new THREE.MeshBasicMaterial({color:'#050304'})); hole.scale.set(1,1.55,1); hole.position.set(ME.x-ME.ox*.15,y0-.2,ME.z-ME.oz*.15); hole.rotation.y=ME.yaw; G.add(hole);
   const hole2=new THREE.Mesh(fBox,new THREE.MeshBasicMaterial({color:'#050304'})); hole2.position.set(ME.x-ME.ox*1.2,y0+1.1,ME.z-ME.oz*1.2); hole2.scale.set(3.2,3.2,2); hole2.rotation.y=ME.yaw; G.add(hole2);
@@ -26538,7 +26539,7 @@ function mzBoxes(M){ const N=MZ.N, S=MZ.S, T=MZ.WT/2, out=[];
   for(let j=0;j<=N;j++) for(let i=0;i<N;i++) if(M.hW[j*N+i]) out.push([MZ.x0+(i+.5)*S, MZ.z0+j*S, S/2+T, T]);
   for(let j=0;j<N;j++) for(let i=0;i<=N;i++) if(M.vW[j*(N+1)+i]) out.push([MZ.x0+i*S, MZ.z0+(j+.5)*S, T, S/2+T]);
   return out; }
-const mzHedge=felt('#3f8a3c','rgba(10,50,10,.22)'), mzHedgeTop=felt('#5aa64e','rgba(10,50,10,.18)');
+const mzHedge=texIAFeltOwn(felt('#3f8a3c','rgba(10,50,10,.22)'),'leaf',[2,3]), mzHedgeTop=texIAFeltOwn(felt('#5aa64e','rgba(10,50,10,.18)'),'leaf',[2,1]);   // v296: setos del laberinto con las hojas de IA
 const MZ_MAX=(MZ.N+1)*MZ.N*2;
 MZ.mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), mzHedge, MZ_MAX); MZ.mesh.castShadow=true; MZ.mesh.receiveShadow=true; MZ.mesh.userData.noBatch=true; scene.add(MZ.mesh);
 MZ.tops=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1), mzHedgeTop, MZ_MAX); MZ.tops.userData.noBatch=true; scene.add(MZ.tops);
@@ -40822,7 +40823,7 @@ function valleJets(dt,force){ const J=VDEC.jets, S=VDEC.spout; if(!J || !S) retu
 // Se arma la primera vez que te acercas. Los patitos van según la hora (todos los de la sala los ven en el mismo lugar).
 const GRN={built:false, ducks:[], c:null};
 function grnBuild(){ GRN.built=true; const P=GREEN3.pic, L0=GREEN3.lake[0], L1=GREEN3.lake[1], y=terrainH(P.x,P.z), G=new THREE.Group();
-  const box=new THREE.BoxGeometry(1,1,1), wood=felt('#a8774a','rgba(60,30,10,.22)'), woodD=felt('#7d5534','rgba(40,20,5,.25)');
+  const box=new THREE.BoxGeometry(1,1,1), wood=texIAFeltOwn(felt('#a8774a','rgba(60,30,10,.22)'),'pdock'), woodD=texIAFeltOwn(felt('#7d5534','rgba(40,20,5,.25)'),'pdock');
   const add=(par,g,m,x,yy,z,sx,sy,sz,ry=0)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,yy,z); o.scale.set(sx,sy,sz); o.rotation.y=ry; o.castShadow=true; o.receiveShadow=true; par.add(o); return o; };
   const toLake=Math.atan2(L0.x-P.x, L0.z-P.z);   // mirando al lago
   const W=(dx,dz)=>{ const c=Math.cos(toLake), s=Math.sin(toLake); return [P.x+dx*c+dz*s, P.z-dx*s+dz*c]; };   // dz: hacia el lago
