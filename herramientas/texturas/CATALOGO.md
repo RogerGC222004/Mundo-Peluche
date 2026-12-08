@@ -1309,10 +1309,26 @@ Square image 1024x1024, straight front view of a round archery target made of fe
 Image 1024x512 (landscape), straight front view of a blank stadium scoreboard filling the image: a dark navy painted metal panel with a slightly lighter inner screen area, small bolts around the edge, subtle scratches and a soft reflection. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
+## Bandera de México (tela, sin escudo) — Prioridad media
+
+![](actuales/is_bandera.png)
+
+- **Dónde se usa:** Las banderas de México del inicio y del embarcadero
+- **Dónde verla:** Inicio, Embarcadero
+- **Piezas:** 3 banderas
+- **Tamaño en el juego:** Se estira una vez sobre cada bandera
+- **Color:** Color real
+- **Pídela de:** 1024 × 585 (horizontal, proporción 4:7 como la de verdad)
+- **Nota:** Yo pongo el escudo encima (el mismo de ahora), así sale siempre correcto: la IA suele deformar el águila.
+
+```
+Image 1024x585 (landscape, 4:7 proportion), straight front view of a flag filling the whole image: three equal vertical stripes, green (#006847) on the left, white in the middle and red (#CE1126) on the right, made of real woven fabric with a fine visible weave, soft folds and gentle waves, a stitched hem along the left edge. The white stripe is completely empty: no emblem, no symbols (the game adds the coat of arms). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
 ## No conviene cambiar
 
 - **Letreros con letras:** Ya no hace falta dejarlos así: la IA hace el fondo sin letras y el juego escribe encima (ver las tarjetas «sin letras»).
 - **Brillos, sol, luna, estrellas, luces:** Son manchitas de luz difuminadas; no ganan nada.
-- **Banderas y el mapa:** Tienen que ser exactos.
+- **El mapa:** Tiene que ser exacto (se dibuja con la forma real de la isla).
 - **Redes, abanicos de mar, huellas, charcos:** Son «recortes» en blanco y negro (solo dicen qué parte se ve); la IA no los hace bien.
 - **Agua, cielo, nubes del cielo, arena del desierto de la isla y los lagos de los planetas:** No son imágenes: se calculan con fórmulas en la tarjeta de video.

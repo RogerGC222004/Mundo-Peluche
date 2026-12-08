@@ -208,10 +208,13 @@ IS('diana','Diana del arco (islas flotantes)','baja','6 dianas','Las dianas para
 IS('marcador','Marcador del estadio (sin números)','baja','2','Los marcadores grandes de la cancha de fútbol y del campo de béisbol','Cancha de fútbol, Campo de béisbol','Se estira una vez sobre cada marcador','Color real','1024 × 512 (horizontal)',
  f"Image 1024x512 (landscape), straight front view of a blank stadium scoreboard filling the image: a dark navy painted metal panel with a slightly lighter inner screen area, small bolts around the edge, subtle scratches and a soft reflection. {BLANK} {DET} {LIGHT} {SIN_TXT} {REF}",
  nota='Yo pongo el marcador, los nombres y el reloj encima.'),
+IS('bandera','Bandera de México (tela, sin escudo)','media','3 banderas','Las banderas de México del inicio y del embarcadero','Inicio, Embarcadero','Se estira una vez sobre cada bandera','Color real','1024 × 585 (horizontal, proporción 4:7 como la de verdad)',
+ f"Image 1024x585 (landscape, 4:7 proportion), straight front view of a flag filling the whole image: three equal vertical stripes, green (#006847) on the left, white in the middle and red (#CE1126) on the right, made of real woven fabric with a fine visible weave, soft folds and gentle waves, a stitched hem along the left edge. The white stripe is completely empty: no emblem, no symbols (the game adds the coat of arms). {DET} {LIGHT} {SIN_TXT} {REF}",
+ nota='Yo pongo el escudo encima (el mismo de ahora), así sale siempre correcto: la IA suele deformar el águila.'),
 ]
 E+=SGE
 NO=[('Letreros con letras','Ya no hace falta dejarlos así: la IA hace el fondo sin letras y el juego escribe encima (ver las tarjetas «sin letras»).'),
 ('Brillos, sol, luna, estrellas, luces','Son manchitas de luz difuminadas; no ganan nada.'),
-('Banderas y el mapa','Tienen que ser exactos.'),
+('El mapa','Tiene que ser exacto (se dibuja con la forma real de la isla).'),
 ('Redes, abanicos de mar, huellas, charcos','Son «recortes» en blanco y negro (solo dicen qué parte se ve); la IA no los hace bien.'),
 ('Agua, cielo, nubes del cielo, arena del desierto de la isla y los lagos de los planetas','No son imágenes: se calculan con fórmulas en la tarjeta de video.')]
