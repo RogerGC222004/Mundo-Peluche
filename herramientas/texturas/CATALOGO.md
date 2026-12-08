@@ -902,7 +902,7 @@ Texture 1024x1024, straight top-down view of swamp ground: dark wet mud with pat
 Texture 1024x1024, straight top-down view of a patchwork quilt: exactly 4 x 4 square patches of different cotton fabrics in red, blue, yellow and green (repeating order), each patch with its own weave or a small print, joined by white dashed running stitches, slightly puffy like a quilt. The patches along the image edges continue when the image repeats. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de flores — Planetas
+## Suelo del planeta de flores — Hecha
 
 ![](actuales/pl_flores.png)
 
@@ -912,12 +912,13 @@ Texture 1024x1024, straight top-down view of a patchwork quilt: exactly 4 x 4 sq
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of a wildflower meadow: short green grass full of tiny flowers in pink, yellow, purple and white, evenly scattered. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de otoño — Planetas
+## Suelo del planeta de otoño — Hecha
 
 ![](actuales/pl_otono.png)
 
@@ -927,12 +928,13 @@ Texture 1024x1024, straight top-down view of a wildflower meadow: short green gr
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of a forest floor covered in fallen autumn leaves: overlapping maple and oak leaves in orange, red, yellow and brown, some dry and curled. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de juguetes — Planetas
+## Suelo del planeta de juguetes — Hecha
 
 ![](actuales/pl_juguetes.png)
 
@@ -942,12 +944,13 @@ Texture 1024x1024, straight top-down view of a forest floor covered in fallen au
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): 12 × 12 botones por cuadro, sin la luz de arriba.
 
 ```
 Texture 1024x1024, straight top-down view of a giant plastic toy building plate: exactly 8 x 8 round studs in a perfect grid, glossy smooth plastic in one light red color, soft reflections on each stud and small scratches. No logos or letters on the studs. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de playa tropical — Planetas
+## Suelo del planeta de playa tropical — Hecha
 
 ![](actuales/pl_playa.png)
 
@@ -957,12 +960,13 @@ Texture 1024x1024, straight top-down view of a giant plastic toy building plate:
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of tropical beach sand: soft very light cream sand with gentle ripples, tiny pink and white shell pieces and small bits of coral. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de noche de luciérnagas — Planetas
+## Suelo del planeta de noche de luciérnagas — Hecha
 
 ![](actuales/pl_luciernagas.png)
 
@@ -972,12 +976,13 @@ Texture 1024x1024, straight top-down view of tropical beach sand: soft very ligh
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of a forest floor at night: dark short grass and moss with small dew drops and a few tiny fallen leaves. Dark colors (deep teal and green). No light sources (the game adds the fireflies). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Cactus (planetas de arena) — Planetas
+## Cactus (planetas de arena) — Hecha
 
 ![](actuales/pd_cactus.png)
 
@@ -987,13 +992,13 @@ Texture 1024x1024, straight top-down view of a forest floor at night: dark short
 - **Tamaño en el juego:** Se estira sobre cada cactus
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Los demás adornos de los planetas (árboles, hongos, rocas, galletas, quesos…) usarán las texturas que ya hiciste.
+- **Nota:** Ya está puesta (v296). Los demás adornos (árboles, rocas, hongos, galletas, quesos, helados, gomitas, bloques…) ya usan las texturas que hiciste.
 
 ```
 Texture 1024x1024, straight front view of the skin of a green saguaro cactus: vertical ribs running from top to bottom with small tufts of white spines along each rib, waxy green skin with subtle lighter and darker stripes. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Barquillo (planetas de helado) — Planetas
+## Barquillo (planetas de helado) — Hecha
 
 ![](actuales/pd_cono.png)
 
@@ -1003,12 +1008,13 @@ Texture 1024x1024, straight front view of the skin of a green saguaro cactus: ve
 - **Tamaño en el juego:** Se estira sobre cada cono
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight front view of a waffle ice cream cone surface: golden-brown baked waffle with a diamond crisscross grid pattern, slightly crispy with small darker toasted edges. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Cristales (planetas de cristal y de hielo) — Planetas
+## Cristales (planetas de cristal y de hielo) — Hecha
 
 ![](actuales/pd_cristal.png)
 
@@ -1018,6 +1024,7 @@ Texture 1024x1024, straight front view of a waffle ice cream cone surface: golde
 - **Tamaño en el juego:** Se estira sobre cada pico
 - **Color:** Gris (el juego le pone el color de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): en los cristales de los planetas de cristal y los picos de hielo.
 
 ```
 Texture 1024x1024, straight view of the surface of a big crystal: smooth flat facets with sharp edges, internal fractures, cloudy inclusions and small sparkles. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
