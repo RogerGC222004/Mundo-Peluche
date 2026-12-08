@@ -23,7 +23,10 @@ async def m():
     ok(z and z[0]==1 and v[0][2], 'Beto ve a Ana cargando el balde', v)
     ok(z and z[2]==2 and z[3]>=1, 'Beto ve a Ana pescando en la caña 2', z)
     ok(await B.evaluate("__PI.PIER.door.open"), 'Ana abre la puerta de Tortu y a Beto también se le abre', '')
-    cb,ca=json.loads(await B.evaluate("JSON.stringify(__PI.rodPos(2))")), json.loads(await A.evaluate("JSON.stringify(__PI.rodPos(2))"))
+    for _ in range(12):   # (v295: el corcho del amigo se acerca poco a poco a su lugar; con el juego más cargado a veces le faltaba, así que se espera hasta 12 s más a que llegue)
+      cb,ca=json.loads(await B.evaluate("JSON.stringify(__PI.rodPos(2))")), json.loads(await A.evaluate("JSON.stringify(__PI.rodPos(2))"))
+      if ((ca[0]-cb[0])**2+(ca[2]-cb[2])**2)**.5<.5: break
+      await B.wait_for_timeout(1000)
     ok(((ca[0]-cb[0])**2+(ca[2]-cb[2])**2)**.5<1.5, 'el corcho de la caña 2 cae en el mismo lugar para los dos (de lado; la altura puede ir distinta mientras vuela)', [ca,cb])
     ok(not ea and not eb, 'sin errores', [ea[:3], eb[:3]])
     print('RESUMEN %d bien de %d'%(sum(R),len(R))); await b.close()
