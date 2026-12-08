@@ -2,7 +2,7 @@
 
 Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026). Las imágenes de ahora están en `actuales/`.
 
-## Fieltro de los peluches — Ya hecha
+## Fieltro de los peluches — Ya puesta
 
 ![](actuales/fieltro.png)
 
@@ -14,7 +14,7 @@ Lista de las texturas del juego para pedir versiones mejores a otra IA de imáge
 - **Pídela de:** —
 - **Nota:** Ya está puesta con tu versión de IA (v296).
 
-## Suelo acolchado de la isla — Ya hecha
+## Suelo acolchado de la isla — Ya puesta
 
 ![](actuales/suelo.png)
 
@@ -26,7 +26,7 @@ Lista de las texturas del juego para pedir versiones mejores a otra IA de imáge
 - **Pídela de:** —
 - **Nota:** Ya está puesta con tu versión de IA (v296).
 
-## Caminitos de tela — Prioridad alta
+## Caminitos de tela — Ya puesta
 
 ![](actuales/caminos.png)
 
@@ -36,13 +36,13 @@ Lista de las texturas del juego para pedir versiones mejores a otra IA de imáge
 - **Tamaño en el juego:** El ancho de la imagen = el ancho del camino; se repite cada 3 m a lo largo
 - **Color:** Color real (beige)
 - **Pídela de:** 512 × 1024 (vertical, el doble de alta que de ancha)
-- **Nota:** La imagen va «parada»: el camino corre de arriba hacia abajo. Las costuras van en las dos orillas largas.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 512x1024 (portrait), straight top-down view. A walking path made of thick beige wool felt fabric that runs from the top of the image to the bottom and fills the whole width. Real felt: dense matted fibers, small fuzzy pills, slight wrinkles and soft dents where people walk. Along both long edges (left and right) a sunken stitched seam with thick brown thread in long dashes, the fabric slightly puckered around each stitch. Colors: warm sand beige (#e6d3a8) with light brown fibers and the darker brown thread. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless vertically: the top edge matches the bottom edge (left and right do NOT need to match).
 ```
 
-## Roca de la mina — Prioridad alta
+## Roca de la mina — Ya puesta
 
 ![](actuales/roca.png)
 
@@ -52,13 +52,13 @@ Texture 512x1024 (portrait), straight top-down view. A walking path made of thic
 - **Tamaño en el juego:** Se repite cada pocos metros
 - **Color:** Gris (el juego le pone tonos café y gris)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Pruébala SIN pasarle la imagen de ahora: con la referencia, la IA tiende a copiarla. Sale en gris a propósito (el juego le pone el café).
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x1024, straight-on view of a mine tunnel rock wall, covering about 2 x 2 meters. Realistic natural rock: layered strata, irregular fractures and deep cracks, chipped angular edges, small embedded pebbles, mineral flecks, rough grainy surface with some smoother worn areas. Dry, no moss, no water. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Pared del castillo de pastel — Prioridad alta
+## Pared del castillo de pastel — Ya puesta
 
 ![](actuales/pared_pastel.png)
 
@@ -68,13 +68,13 @@ Texture 1024x1024, straight-on view of a mine tunnel rock wall, covering about 2
 - **Tamaño en el juego:** Cubre la altura de cada pared; se repite a lo ancho
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Arriba: chocolate escurriendo; en medio: franja de crema rosa; abajo: bizcocho. Solo se repite de lado a lado.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x1024, straight front view of the side of a big layered cake wall. Top 25%: glossy dark chocolate ganache dripping down in rounded drips of different lengths, with a thin line of white cream under it. Middle: a soft pink strawberry cream layer with a slightly uneven, piped texture. Bottom: golden vanilla sponge cake with visible air holes, crumbs and a slightly toasted edge. Realistic and appetizing, like a bakery photo. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
-## Cubierta de chocolate del castillo — Prioridad alta
+## Cubierta de chocolate del castillo — Ya puesta
 
 ![](actuales/techo_pastel.png)
 
@@ -84,12 +84,13 @@ Texture 1024x1024, straight front view of the side of a big layered cake wall. T
 - **Tamaño en el juego:** Se estira una vez sobre la cubierta
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x1024, straight top-down view of the top of a chocolate cake. Milk chocolate frosting spread with a spatula: soft swirls and ridges, chocolate curls and shavings, and colorful sugar sprinkles (pink, yellow, blue, green, white) scattered on top. Realistic and appetizing, like a bakery photo. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Chocolate con chispas (portales del 2º piso) — Prioridad alta
+## Chocolate con chispas (portales del 2º piso) — Ya puesta
 
 ![](actuales/chocolate_chispas.png)
 
@@ -99,12 +100,13 @@ Texture 1024x1024, straight top-down view of the top of a chocolate cake. Milk c
 - **Tamaño en el juego:** Pequeña (bombones de menos de 1 m)
 - **Color:** Color real
 - **Pídela de:** 1024 × 512 (horizontal)
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x512 (landscape), straight view. Surface of dark chocolate bonbons arranged in a grid of rounded squares with small gaps between them, glossy tempered chocolate with subtle reflections, covered with many tiny colorful sugar sprinkles (pink, yellow, blue, green, white). Realistic and appetizing. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Coral cerebro — Prioridad alta
+## Coral cerebro — Ya puesta
 
 ![](actuales/coral.png)
 
@@ -114,13 +116,13 @@ Texture 1024x512 (landscape), straight view. Surface of dark chocolate bonbons a
 - **Tamaño en el juego:** Se estira una vez sobre cada coral
 - **Color:** Gris (cada coral tiene su color)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Son los surcos ondulados del coral cerebro.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x1024, straight top-down view of brain coral. Realistic: deep winding maze-like grooves separated by rounded ridges, each ridge with tiny pores and a fine bumpy surface, like a real Diploria brain coral. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Caparazón de Cuco — Prioridad media
+## Caparazón de Cuco — Ya puesta
 
 ![](actuales/cuco_caparazon.png)
 
@@ -130,13 +132,13 @@ Texture 1024x1024, straight top-down view of brain coral. Realistic: deep windin
 - **Tamaño en el juego:** Se ve desde arriba, una sola vez
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** No se repite: es un círculo centrado (las placas del caparazón vistas desde arriba).
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Square image 1024x1024, straight top-down view of a turtle shell (red-eared slider) made as a large felt plush: centered, filling a circle. Dark olive green felt scute plates (one row in the middle, rows on each side, small plates around the rim), each plate outlined by a sunken stitched seam, thin wavy yellow-green lines and growth rings on each plate, and a yellow felt rim around the circle. Realistic fabric detail: fibers, stitches, slight puffiness. The area outside the circle is plain dark green. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Piel de Cuco — Prioridad media
+## Piel de Cuco — Ya puesta
 
 ![](actuales/cuco_piel.png)
 
@@ -146,13 +148,13 @@ Square image 1024x1024, straight top-down view of a turtle shell (red-eared slid
 - **Tamaño en el juego:** Se estira sobre cada pieza
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Tiene rayitas amarillas onduladas, como una tortuga de orejas rojas.
+- **Nota:** Ya hay una versión puesta. Si quieres más detalle, este texto (v3) pide escamitas y rayas bordadas con hilo.
 
 ```
-Texture 1024x1024, straight view. Dark olive green felt fabric with thin wavy yellow-green stripes running top to bottom, like the skin of a red-eared slider turtle made as a plush toy. Realistic fabric: matted fibers, fuzz, small pills. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+Texture 1024x1024, straight view, extreme close-up. The skin of a red-eared slider turtle recreated in dark olive green wool felt: the whole surface covered in small rounded scale-like bumps (pebbled texture, like real reptile skin) with darker creases between them, and thin wavy yellow-green stripes running top to bottom that are EMBROIDERED with real thread (visible stitches, slightly raised). Visible felt fibers and fuzz. Stripes about as wide as in the reference, with darker edges. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Techo de paja (casita de Tortu) — Prioridad media
+## Techo de paja (casita de Tortu) — Ya puesta
 
 ![](actuales/paja.png)
 
@@ -162,13 +164,13 @@ Texture 1024x1024, straight view. Dark olive green felt fabric with thin wavy ye
 - **Tamaño en el juego:** Se repite 5 × 3 veces sobre el techo
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Hileras de paja una sobre otra, como un techo de verdad.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x1024, straight front view of a thatched roof. Realistic: overlapping horizontal rows of dry golden straw and reeds, each row a thick layer of individual stalks with visible ends, darker in the gaps between rows, some loose straws. Warm yellow, golden and light brown. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Mosaico (casita de Tortu) — Prioridad media
+## Mosaico (casita de Tortu) — Ya puesta
 
 ![](actuales/mosaico.png)
 
@@ -178,13 +180,13 @@ Texture 1024x1024, straight front view of a thatched roof. Realistic: overlappin
 - **Tamaño en el juego:** Cuadritos pequeños, se repiten 5 × 5
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Cuatro cuadros (2 rojos y 2 verdes, en diagonal) con sus juntas.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x1024, straight top-down view of a floor of glazed ceramic tiles: 2 x 2 big square tiles in a checkerboard (soft red and soft green), each tile hand-made with a slightly uneven glossy glaze, small color variations, tiny bubbles and a few hairline crackles, separated by gray-brown grout lines along the image edges and through the middle. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Tablas de madera del bosque — Prioridad media
+## Tablas de madera del bosque — Ya puesta
 
 ![](actuales/tablas.png)
 
@@ -194,7 +196,7 @@ Texture 1024x1024, straight top-down view of a floor of glazed ceramic tiles: 2 
 - **Tamaño en el juego:** Se repite sobre los pisos
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** 8 tablas horizontales con clavitos.
+- **Nota:** Ya está puesta en el estilo «Peluche mejorado» (v296). El texto queda por si quieres otra versión.
 
 ```
 Texture 1024x1024, straight top-down view of a wooden deck made of 8 horizontal planks of warm honey-brown wood. Realistic: clear wood grain, a few knots, slightly different shade per plank, worn edges, dark gaps between planks, small iron nail heads near the plank ends. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
