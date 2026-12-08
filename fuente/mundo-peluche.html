@@ -8468,8 +8468,9 @@ function texIA(key,cb){ try{ (TEX_IA_P[key]||(TEX_IA_P[key]=new Promise(ok=>{ co
 // v296: estilo visual «Peluche mejorado»: las texturas de IA solo se ponen con ese estilo; con los demás se quedan las de siempre
 const TEX_IA_REG=[]; let TEX_IA_ON=false;   // cada textura que tiene versión de IA: {t, key, make, classic, ai}
 function texIASwap(r,img){ if(!img || r.cur===img) return; r.cur=img; r.t.dispose(); r.t.image=img; r.t.needsUpdate=true; }   // dispose: la tarjeta de video guarda cada textura con su tamaño fijo; hay que soltarla para subirla con otro tamaño, si no el cambio falla sin avisar
-function texIAOne(r){ if(!TEX_IA_ON){ texIASwap(r,r.classic); return; } if(r.ai){ texIASwap(r,r.ai); return; } texIA(r.key,im=>{ if(!r.ai) r.ai=r.make(im); if(TEX_IA_ON) texIASwap(r,r.ai); }); }   // la versión de IA se arma la primera vez que se pide
-function texIAReg(t,key,make){ const r={t,key,make,classic:t.image,cur:t.image,ai:null}; TEX_IA_REG.push(r); if(TEX_IA_ON) texIAOne(r); }
+function texIAOne(r){ if(!TEX_IA_ON){ texIASwap(r,r.classic); return; } if(r.of && r.of.ai) r.ai=r.of.ai; if(r.ai){ texIASwap(r,r.ai); return; } texIA(r.key,im=>{ if(!r.ai) r.ai=(r.of && r.of.ai)||r.make(im); if(r.of && !r.of.ai) r.of.ai=r.ai; if(TEX_IA_ON) texIASwap(r,r.ai); }); }   // la versión de IA se arma la primera vez que se pide
+function texIAReg(t,key,make){ const r={t,key,make,classic:t.image,cur:t.image,ai:null}; t.userData.texIA=TEX_IA_REG.push(r); if(TEX_IA_ON) texIAOne(r); }
+function texIAClone(t,src){ const o=TEX_IA_REG[(src.userData.texIA||0)-1]; if(!o || o.t!==src) return; const r={t,key:o.key,make:o.make,classic:o.classic,cur:t.image,ai:o.ai,of:o}; TEX_IA_REG.push(r); if(TEX_IA_ON) texIAOne(r); }   // v296: copias que hace el juego para juntar piezas (si no, se quedaban con la textura de antes)
 function texIAFit(im,w,h,cls){ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.drawImage(im,0,0,w,h); const D=g.getImageData(0,0,w,h), d=D.data, m=[0,0,0], o=[0,0,0];
   try{ const q=document.createElement('canvas'); q.width=q.height=32; const qg=q.getContext('2d'); qg.drawImage(cls,0,0,32,32); const e=qg.getImageData(0,0,32,32).data; for(let i=0;i<e.length;i+=4){ o[0]+=e[i]; o[1]+=e[i+1]; o[2]+=e[i+2]; } for(let k=0;k<3;k++) o[k]/=e.length/4; }catch(e){ return c; }
   for(let i=0;i<d.length;i+=4){ m[0]+=d[i]; m[1]+=d[i+1]; m[2]+=d[i+2]; } for(let k=0;k<3;k++) m[k]/=d.length/4;
@@ -8477,6 +8478,15 @@ function texIAFit(im,w,h,cls){ const c=document.createElement('canvas'); c.width
 const TEX_IA_C={};   // versiones de IA ya armadas que comparten varias texturas (las torres del castillo usan copias de la pared)
 function texIARaw(key,w,h){ return im=>TEX_IA_C[key+w+'x'+h]||(TEX_IA_C[key+w+'x'+h]=(()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(im,0,0,w,h); return c; })()); }   // tal cual viene (las de color real)
 function texIACane(w,h){ return im=>TEX_IA_C['cane'+w+'x'+h]||(TEX_IA_C['cane'+w+'x'+h]=(()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); for(let y=0;y<h;y+=w) g.drawImage(im,0,y,w,w); return c; })()); }   // el bastón de IA es cuadrado: se apila hacia arriba para llenar las texturas altas de los bastones
+// v296: la tela del globo de Roger (rojo y amarillo) pintada con otros colores: cada franja conserva sus fibras, costuras y sombras
+function texIAStripes(a,b,n,w,h,band){ const key='str'+a+b+n+'x'+w+'x'+h+band; return im=>TEX_IA_C[key]||(TEX_IA_C[key]=(()=>{
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'), sh=band?im.height:im.height*.74, cw=w*8/n;   // sin la franja blanca de abajo para los techos
+  for(let x=0;x<w;x+=cw) g.drawImage(im,0,0,im.width,sh,x,0,cw,h);   // 8 franjas por imagen; se repite hasta tener n
+  const D=g.getImageData(0,0,w,h), d=D.data, cls=new Uint8Array(d.length/4), sum=[0,0], cnt=[0,0], A=new THREE.Color(a), B=new THREE.Color(b);
+  for(let i=0,p=0;i<d.length;i+=4,p++){ const r=d[i], gg=d[i+1], bb=d[i+2], mx=Math.max(r,gg,bb), mn=Math.min(r,gg,bb); if(mx-mn<45 && mx>150){ cls[p]=2; continue; } const k=gg<r*.62?0:1; cls[p]=k; sum[k]+=.3*r+.59*gg+.11*bb; cnt[k]++; }
+  const T=[A,B].map(C=>[C.r*255,C.g*255,C.b*255]), M=[sum[0]/Math.max(1,cnt[0]),sum[1]/Math.max(1,cnt[1])];
+  for(let i=0,p=0;i<d.length;i+=4,p++){ const k=cls[p]; if(k===2) continue; const f=(.3*d[i]+.59*d[i+1]+.11*d[i+2])/M[k], tc=T[k], lift=(tc[0]+tc[1]+tc[2])>700?1.06:1; for(let q=0;q<3;q++) d[i+q]=Math.min(255,tc[q]*f*lift); }   // (lift: el blanco un poquito más claro, si no se ve gris)
+  g.putImageData(D,0,0); return c; })()); }
 function texIASet(on){ on=!!on; if(on===TEX_IA_ON) return; TEX_IA_ON=on; FELT_SAT.value=on?.9:0; for(const r of TEX_IA_REG) texIAOne(r); }
 function texIAPix(im,S,key){ const c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.drawImage(im,0,0,S,S); const D=g.getImageData(0,0,S,S), d=D.data, m=[0,0,0], n=d.length/4;
   for(let i=0;i<d.length;i+=4){ m[0]+=d[i]; m[1]+=d[i+1]; m[2]+=d[i+2]; } m[0]/=n; m[1]/=n; m[2]/=n; return {c,g,D,d,m,K:TEX_IA_K[key]}; }   // los pixeles y el tono promedio de la imagen
@@ -24469,7 +24479,7 @@ function balloonTex(a,b){ const c=document.createElement('canvas'); c.width=256;
   for(let i=0;i<8;i++){ g.fillStyle=i%2?b:a; g.fillRect(i*32,0,32,128); const gr=g.createLinearGradient(i*32,0,i*32+32,0); gr.addColorStop(0,'rgba(0,0,0,.12)'); gr.addColorStop(.4,'rgba(255,255,255,.1)'); gr.addColorStop(1,'rgba(0,0,0,.1)'); g.fillStyle=gr; g.fillRect(i*32,0,32,128); }
   g.fillStyle='rgba(255,255,255,.55)'; g.fillRect(0,100,256,6); for(let i=0;i<=8;i++) TK.stitch(g,TK.line(i*32,0,i*32,128),{dash:5,gap:4,lw:1.6,col:'rgba(255,255,255,.7)',shadow:'rgba(0,0,0,.15)',hole:'rgba(0,0,0,.15)'});
   TK.finish(c,{seed:a.length*7, amp:.04, fuzzDiv:20, len:2}); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=THREE.RepeatWrapping; t.anisotropy=4;
-  if(a==='#ff5d6c' && b==='#ffe14d') texIAReg(t,'balloon',texIARaw('balloon',512,256));   // v296: tela de IA solo para el globo rojo y amarillo (la que hizo Roger)
+  texIAReg(t,'balloon',a==='#ff5d6c' && b==='#ffe14d' ? texIARaw('balloon',512,256) : texIAStripes(a,b,8,512,256,true));   // v296: la tela del globo de Roger; los otros 5 globos con la misma tela pintada de sus colores
   return t; }
 const wickerTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#b98a52'; g.fillRect(0,0,64,64);
   for(let y=0;y<64;y+=8) for(let x=0;x<64;x+=8){ const o=((x+y)/8)%2; g.fillStyle=o?'#d4a76a':'#9a6e3c'; g.fillRect(x+(o?0:1),y+(o?1:0),o?8:6,o?6:8); }
@@ -25478,7 +25488,7 @@ function fBar(par,mat,a,b,r){ const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2], L=
 function stripeTex(a,b,n=8){ const c=document.createElement('canvas'); c.width=256; c.height=64; const g=c.getContext('2d'); for(let i=0;i<n;i++){ g.fillStyle=i%2?b:a; g.fillRect(i*256/n,0,256/n+1,64); }
   for(let i=0;i<n;i++){ const x0=i*256/n, w=256/n, gr=g.createLinearGradient(x0,0,x0+w,0); gr.addColorStop(0,'rgba(0,0,0,.13)'); gr.addColorStop(.35,'rgba(255,255,255,.08)'); gr.addColorStop(.6,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.1)'); g.fillStyle=gr; g.fillRect(x0,0,w,64); }   // pliegues de la tela
   TK.finish(c,{seed:n*31, amp:.04, fuzzDiv:16, len:2});
-  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; }
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; texIAReg(t,'balloon',texIAStripes(a,b,n,512,128,false)); return t; }   // v296: techos rayados con la tela del globo pintada de sus colores
 function textTex(lines,w=512,h=192,bg='#fff3d6',fg='#7a2b2b',edge='#e5534b'){ const c=document.createElement('canvas'); c.width=w; c.height=h; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding;
   const bk=w+'|'+h+'|'+bg+'|'+edge; let base=TEXT_BASE.get(bk)||null;
   const draw=()=>{ const g=c.getContext('2d',{willReadFrequently:true});
@@ -45516,13 +45526,13 @@ function matInfo(m){ let I=BMAT.info.get(m); if(I && I.t===BMAT.tick) return I;
   let isTex=false;
   if(!props && (m.type==='MeshStandardMaterial'||m.isLite) && m.map && m.map.image && !m.vertexColors && m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile && !MAPS.some(k=>k!=='map' && m[k]) && m.map.rotation===0 && m.map.matrixAutoUpdate!==false && !(m.defines && Object.keys(m.defines).some(k=>k!=='STANDARD' && k!=='NO_WX'))){
     const t=m.map; isTex=true;
-    props=['X',imgId(t.image),t.encoding,t.wrapS,t.wrapT,t.magFilter,t.minFilter,t.anisotropy,t.flipY,m.color.getHex(),m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.flatShading,m.side,m.opacity,m.fog,m.depthWrite,m.depthTest,m.toneMapped,m.envMap?m.envMap.uuid:'',m.envMapIntensity,m.polygonOffset,m.visible].join(','); }
+    props=['X',t.userData.texIA?'ia'+t.userData.texIA:imgId(t.image),t.encoding,t.wrapS,t.wrapT,t.magFilter,t.minFilter,t.anisotropy,t.flipY,m.color.getHex(),m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.flatShading,m.side,m.opacity,m.fog,m.depthWrite,m.depthTest,m.toneMapped,m.envMap?m.envMap.uuid:'',m.envMapIntensity,m.polygonOffset,m.visible].join(','); }
   const raw=props?props+'#'+m.color.getHex()+(isFelt?'#'+m.userData.feltSpk.join(','):'')+(isTex?'#'+[m.map.repeat.x,m.map.repeat.y,m.map.offset.x,m.map.offset.y,m.map.center.x,m.map.center.y].join(','):''):'';
   if(!I){ I={raw, props, vol:false}; BMAT.info.set(m,I); }
   else if(I.raw!==raw){ I.vol=true; I.raw=raw; }
   I.t=BMAT.tick; I.felt=!!isFelt; I.key=(props && !I.vol)?(isTex?'X|':'C|')+props:'M|'+m.uuid; I.chk=I.key+'#'+raw; matChanged(m,I); return I; }
 const _imgIds=new WeakMap(); let _imgN=0; const imgId=im=>{ let k=_imgIds.get(im); if(!k){ k=++_imgN; _imgIds.set(im,k); } return k; };
-function sharedTexMat(m,props){ let s=BMAT.shared.get(props); if(!s){ s=m.clone(); if(s.defines && 'NO_WX' in s.defines){ s.defines=Object.assign({},s.defines); delete s.defines.NO_WX; } const t=m.map.clone(); t.repeat.set(1,1); t.offset.set(0,0); t.center.set(0,0); t.needsUpdate=true; s.map=t; s.userData={batchShared:true}; BMAT.shared.set(props,s); } return s; }
+function sharedTexMat(m,props){ let s=BMAT.shared.get(props); if(!s){ s=m.clone(); if(s.defines && 'NO_WX' in s.defines){ s.defines=Object.assign({},s.defines); delete s.defines.NO_WX; } const t=m.map.clone(); t.repeat.set(1,1); t.offset.set(0,0); t.center.set(0,0); t.needsUpdate=true; s.map=t; texIAClone(t,m.map); s.userData={batchShared:true}; BMAT.shared.set(props,s); } return s; }
 function sharedMat(m,props){ let s=BMAT.shared.get(props); if(!s){ s=m.clone(); if(s.defines && 'NO_WX' in s.defines){ s.defines=Object.assign({},s.defines); delete s.defines.NO_WX; }   /* (v254: lo juntado es del mundo: sí lleva nieve) */ s.color.setRGB(1,1,1); s.vertexColors=true; s.userData={batchShared:true}; if(m.userData.feltPQ){ s.onBeforeCompile=m.onBeforeCompile; s.customProgramCacheKey=m.customProgramCacheKey; s.defines={STANDARD:'', FELT_VA:''}; } BMAT.shared.set(props,s); } return s; }
 function effVisible(o){ for(let p=o;p;p=p.parent){ if(!p.visible) return false; if(p===scene) return true; } return false; }
 function batchSig(o){ const g=o.geometry; return Object.keys(g.attributes).sort().map(k=>k+g.attributes[k].itemSize).join(',')+(g.index?'i':'n'); }
