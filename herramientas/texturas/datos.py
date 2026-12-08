@@ -264,6 +264,13 @@ HECHAS_R5={
  'ca_alfombra':'Ya está puesta (v296): las 20 alfombras lisas y las de dibujos.',
  'ca_papel':'Ya está puesta (v296): todos los papeles tapiz, con su dibujo más nítido.',
  'av_algodon':'Ya está puesta (v296): toda la ropa con dibujo (rayas, cuadros, vaca, fresas…), suavecita para que no oscurezca los colores.',
+ 'pl_pastel':'Ya está puesta (v296): betún con chispitas; cada planeta de pastel conserva su tono.',
+ 'pl_galleta':'Ya está puesta (v296).',
+ 'pl_sandia':'Ya está puesta (v296): le quité la raya de la orilla para que se repita bien.',
+ 'pl_queso':'Ya está puesta (v296): le quité el marco de la orilla para que se repita bien.',
+ 'pl_helado':'Ya está puesta (v296).',
+ 'pl_chocolate':'Ya está puesta (v296): recortada por las ranuras (3 × 3 cuadros) para que embone al repetirse.',
+ 'pl_gomita':'Ya está puesta (v296).',
 }
 for e in E:
     if e['k'] in HECHAS_R5: e['p']='hecha'; e['nota']=HECHAS_R5[e['k']]

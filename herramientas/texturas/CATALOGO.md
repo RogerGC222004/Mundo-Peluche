@@ -534,7 +534,7 @@ Seamless tileable texture, 1024x1024, straight front view of a candy cane surfac
 Square image 1024x1024, straight front view of one face of a wooden toy alphabet block filling the whole image: a raised border frame around the edge and a smooth slightly recessed center panel, painted light gray (the game adds the color), with wood grain showing through the paint and small worn chips on the edges. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Suelo del planeta de pastel — Planetas
+## Suelo del planeta de pastel — Hecha
 
 ![](actuales/pl_pastel.png)
 
@@ -544,12 +544,13 @@ Square image 1024x1024, straight front view of one face of a wooden toy alphabet
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): betún con chispitas; cada planeta de pastel conserva su tono.
 
 ```
 Texture 1024x1024, straight top-down view of the top of a giant frosted cake. Smooth whipped vanilla buttercream frosting, very light (almost white), with soft spatula ridges and small swirls all about the same size (no big swirl, no center point), evenly scattered with about 150 rainbow sprinkles (thin long jimmies in red, yellow, green, blue and purple, each about 1/40 of the image width) lying in random directions, and a few tiny piped cream dots. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de galleta — Planetas
+## Suelo del planeta de galleta — Hecha
 
 ![](actuales/pl_galleta.png)
 
@@ -559,12 +560,13 @@ Texture 1024x1024, straight top-down view of the top of a giant frosted cake. Sm
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of the surface of a giant baked cookie. Golden-brown cookie dough with small cracks, darker toasted spots, tiny bumps and crumbs, with about 40 embedded dark chocolate chips (each about 1/25 of the image width) spread evenly. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de sandía — Planetas
+## Suelo del planeta de sandía — Hecha
 
 ![](actuales/pl_sandia.png)
 
@@ -574,12 +576,13 @@ Texture 1024x1024, straight top-down view of the surface of a giant baked cookie
 - **Tamaño en el juego:** Cada imagen cubre unos 16 × 16 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): le quité la raya de la orilla para que se repita bien.
 
 ```
 Texture 1024x1024, straight top-down view of watermelon rind skin. Light green background with exactly 4 wide wavy dark green stripes running from the top edge to the bottom edge, evenly spaced, with fine pores and a slightly waxy surface. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de queso — Planetas
+## Suelo del planeta de queso — Hecha
 
 ![](actuales/pl_queso.png)
 
@@ -589,12 +592,13 @@ Texture 1024x1024, straight top-down view of watermelon rind skin. Light green b
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): le quité el marco de la orilla para que se repita bien.
 
 ```
 Texture 1024x1024, straight top-down view of the cut surface of a giant yellow Swiss-type cheese. Smooth, slightly waxy cheese with about 25 round holes (eyes) of different sizes, some shallow and some deep with soft shadows inside, a few hairline cracks. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de helado — Planetas
+## Suelo del planeta de helado — Hecha
 
 ![](actuales/pl_helado.png)
 
@@ -604,12 +608,13 @@ Texture 1024x1024, straight top-down view of the cut surface of a giant yellow S
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down view of a field of soft melting ice cream. 4 wide horizontal bands with wavy edges, all the same height: strawberry pink, mint green, blueberry blue and vanilla cream. Creamy surface with small scoop marks, tiny ice crystals and a few chocolate flakes. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de chocolate — Planetas
+## Suelo del planeta de chocolate — Hecha
 
 ![](actuales/pl_chocolate.png)
 
@@ -619,12 +624,13 @@ Texture 1024x1024, straight top-down view of a field of soft melting ice cream. 
 - **Tamaño en el juego:** Cada imagen cubre unos 10 × 10 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296): recortada por las ranuras (3 × 3 cuadros) para que embone al repetirse.
 
 ```
 Texture 1024x1024, straight top-down view of a giant milk chocolate bar: a perfect grid of exactly 4 x 4 square segments, each segment slightly raised with beveled edges, separated by straight grooves. The grooves along the image edges are cut in half so the grid continues perfectly when the image repeats. Glossy tempered chocolate with subtle reflections and a few tiny scratches. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Suelo del planeta de gomita — Planetas
+## Suelo del planeta de gomita — Hecha
 
 ![](actuales/pl_gomita.png)
 
@@ -634,6 +640,7 @@ Texture 1024x1024, straight top-down view of a giant milk chocolate bar: a perfe
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
 - **Color:** Color real (el juego le pone el tono de cada planeta)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (v296).
 
 ```
 Texture 1024x1024, straight top-down close-up of the surface of a giant soft gummy candy coated in sugar: translucent jelly with a soft inner glow, covered evenly with sparkling coarse sugar crystals and a few small air bubbles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
