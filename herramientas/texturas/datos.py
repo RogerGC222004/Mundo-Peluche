@@ -287,6 +287,14 @@ HECHAS_R5={
  'pl_metal':'Ya está puesta (v296): recortada por las uniones (3 × 3 placas) para que embone al repetirse.',
  'pl_pantano':'Ya está puesta (v296).',
  'pl_tela':'Ya está puesta (v296).',
+ 'pl_flores':'Ya está puesta (v296).',
+ 'pl_otono':'Ya está puesta (v296).',
+ 'pl_juguetes':'Ya está puesta (v296): 12 × 12 botones por cuadro, sin la luz de arriba.',
+ 'pl_playa':'Ya está puesta (v296).',
+ 'pl_luciernagas':'Ya está puesta (v296).',
+ 'pd_cactus':'Ya está puesta (v296). Los demás adornos (árboles, rocas, hongos, galletas, quesos, helados, gomitas, bloques…) ya usan las texturas que hiciste.',
+ 'pd_cono':'Ya está puesta (v296).',
+ 'pd_cristal':'Ya está puesta (v296): en los cristales de los planetas de cristal y los picos de hielo.',
 }
 for e in E:
     if e['k'] in HECHAS_R5: e['p']='hecha'; e['nota']=HECHAS_R5[e['k']]
