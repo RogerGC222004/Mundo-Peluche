@@ -8452,7 +8452,7 @@ const TK=(()=>{
 // v296: texturas mejoradas que hizo Roger con otra IA (estilo «Peluche mejorado»). Van en un archivo aparte, texturas-ia.json, junto al juego:
 // solo se descargan cuando alguien elige ese estilo, y se guardan en el teléfono (IndexedDB) para no bajarlas otra vez mientras no cambien.
 // Mientras cargan se ve la textura de siempre y en cuanto están listas se cambian solas. Si no hay internet ni copia guardada, se queda el estilo Peluche.
-const TEX_IA_VER='296-17', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
+const TEX_IA_VER='296-19', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
 let TEX_IA_LOAD=null;
 function texIADB(mode,fn){ return new Promise((ok,no)=>{ if(typeof indexedDB==='undefined') return no(); const r=indexedDB.open('mundoPeluche',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onerror=()=>no(r.error);
   r.onsuccess=()=>{ try{ const t=r.result.transaction('kv',mode), q=fn(t.objectStore('kv')); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }catch(e){ no(e); } }; }); }   // la misma base de datos de la copia de seguridad
@@ -8533,6 +8533,26 @@ function texIAGray(im){ const c=document.createElement('canvas'); c.width=im.wid
 function texIATint(key,hex,w,h){ const ck='tint'+key+hex+w+'x'+h; return im=>TEX_IA_C[ck]||(TEX_IA_C[ck]=(()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.drawImage(im,0,0,w,h);
   const D=g.getImageData(0,0,w,h), d=D.data, C=new THREE.Color(hex), T=[C.r*255,C.g*255,C.b*255]; let s=0; for(let i=0;i<d.length;i+=4) s+=.3*d[i]+.59*d[i+1]+.11*d[i+2]; const M=Math.max(1,s/(d.length/4));
   for(let i=0;i<d.length;i+=4){ const f=(.3*d[i]+.59*d[i+1]+.11*d[i+2])/M; for(let q=0;q<3;q++) d[i+q]=Math.min(255,T[q]*f); } g.putImageData(D,0,0); return c; })()); }   // la teja roja de Roger pintada de otro color
+// v296: ADORNOS DE LOS PLANETAS con imagen de IA (cactus, barquillos, cristales, árboles, rocas, hongos, galletas, quesos…).
+// 'det' = solo lo claro y oscuro de la imagen (cada adorno conserva su color y todos los del mismo tipo se juntan en una sola pieza)
+// 'fit' = la imagen con su color real, llevada al tono del adorno (para los de un solo color: cactus, barquillo, troncos)
+const TEX_IA_DECO={}, TEX_IA_DECO_M={};
+function texIALum(key,S,K){ const ck='lum'+key+S+K; return im=>TEX_IA_C[ck]||(TEX_IA_C[ck]=(()=>{ const c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.drawImage(im,0,0,S,S); const D=g.getImageData(0,0,S,S), d=D.data; let s=0;
+  for(let i=0;i<d.length;i+=4) s+=.3*d[i]+.59*d[i+1]+.11*d[i+2]; const M=Math.max(1,s/(d.length/4));
+  for(let i=0;i<d.length;i+=4){ const v=Math.max(0,Math.min(255,204*(1+K*((.3*d[i]+.59*d[i+1]+.11*d[i+2])/M-1)))); d[i]=d[i+1]=d[i+2]=v; } g.putImageData(D,0,0); return c; })()); }   // (gris con promedio 0.8: el adorno sube su color 1.25 y queda igual de claro que antes)
+function texIADecoTex(key,mode,hex,rx,ry,K){ const ck=key+'|'+mode+'|'+(mode==='fit'?hex:K)+'|'+rx+','+ry; let t=TEX_IA_DECO[ck]; if(t) return t;
+  const c=document.createElement('canvas'); c.width=c.height=4; const g=c.getContext('2d'); g.fillStyle=mode==='fit'?hex:'rgb(204,204,204)'; g.fillRect(0,0,4,4);
+  t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); t.anisotropy=4;
+  const S=MIN_Q?256:512, gray=PL_GRIS.has(key.slice(3)) || key==='pd_cristal';
+  texIAReg(t,key,mode==='fit'?(im=>TEX_IA_C['fit'+ck+S]||(TEX_IA_C['fit'+ck+S]=texIAFit(gray?texIAGray(im):im,S,S,c))):texIALum(key,S,K));
+  return TEX_IA_DECO[ck]=t; }
+function decoTexMat(base,key,mode,rx=1,ry=1,K=.85){ if(!TEX_IA_ON || ULTRA || !base) return base; const ck=base.uuid+'|'+key+'|'+mode+'|'+rx+','+ry+'|'+K; let m=TEX_IA_DECO_M[ck]; if(m) return m;
+  const t=texIADecoTex(key,mode,'#'+base.color.getHexString(),rx,ry,K); m=base.clone(); m.map=t; if(mode==='fit') m.color.setRGB(1,1,1); else m.color.multiplyScalar(1.25);
+  m.userData.decoT=[t.uuid,m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.flatShading,m.transparent,m.opacity,m.side].join(',');   // (con esto se juntan los adornos que comparten imagen, aunque cada uno tenga su color)
+  if(!TEX_IA_NK[key]) TEX_IA_NK[key]=PL_NK[key.slice(3)]||5; return TEX_IA_DECO_M[ck]=m; }
+// el cactus con sus costillas derechas: la cápsula reparte la imagen por igual a lo largo (sin estirarla en el tronco)
+function cactusGeo(r,len){ const key='cac'+r+'_'+len; if(capsuleCache[key]) return capsuleCache[key]; const g=capsuleGeo(r,len).clone(), p=g.attributes.position, uv=g.attributes.uv; let y0=1e9;
+  for(let i=0;i<p.count;i++) y0=Math.min(y0,p.getY(i)); for(let i=0;i<p.count;i++) uv.setY(i,(p.getY(i)-y0)/(Math.PI*r)); uv.needsUpdate=true; return capsuleCache[key]=g; }
 // v296: RELIEVE. Con «Peluche mejorado» y calidad Media o más, la luz marca grietas, juntas, costuras y vetas de todas las texturas de IA.
 // El relieve se calcula de lo claro y oscuro de la imagen de IA ya puesta (oscuro = hundido, claro = salido); no hace falta otra imagen.
 // Cada 2.5 s se revisan las piezas del mundo: lo que tenga una textura de IA puesta recibe su relieve (así también lo que aparece después: casitas, peluchitos…).
@@ -34684,29 +34704,29 @@ const _q1=new THREE.Quaternion(), _y1=new THREE.Vector3(0,1,0);
 function placeOn(P,o,d,lift=0){ const r=surfR(P,d); o.position.copy(P.c).addScaledVector(d,r+lift); o.quaternion.setFromUnitVectors(_y1,d); }
 const decoMats={}; const DM=(c,o={})=>{ const k=c+JSON.stringify(o); return decoMats[k]||(decoMats[k]=new THREE.MeshStandardMaterial({color:c, roughness:.6, ...o})); };
 const decoGeo={cone10:new THREE.ConeGeometry(1,1,10), cone5:new THREE.ConeGeometry(1,1,5), ico:new THREE.IcosahedronGeometry(1,0)};
-function decoObj(P,R,i,s){ const o=new THREE.Group(), M=DM, add=(g,m,sx,sy,sz,y,x=0)=>{ const q=new THREE.Mesh(g,m); q.scale.set(sx,sy,sz); q.position.set(x,y,0); o.add(q); return q; };
+function decoObj(P,R,i,s){ const o=new THREE.Group(), M=DM, T=decoTexMat, add=(g,m,sx,sy,sz,y,x=0)=>{ const q=new THREE.Mesh(g,m); q.scale.set(sx,sy,sz); q.position.set(x,y,0); o.add(q); return q; };
   switch(P.type){
     case 'pastel': if(i%2){ add(fCyl,M(['#ff9ec0','#9fe0ff','#ffe58a'][i%3]),.2*s,1.6*s,.2*s,.8*s); add(sphereG,M('#ffcf4d',{emissive:'#ffb020', emissiveIntensity:.8}),.15*s,.28*s,.15*s,1.8*s); } else add(sphereG,M('#d9243a',{roughness:.2}),.6*s,.6*s,.6*s,.5*s); break;
-    case 'galleta': case 'chocolate': case 'pan': add(sphereG,M(P.type==='chocolate'?'#c8935a':P.type==='pan'?'#fff1d0':'#4a2412',{roughness:.35}),.7*s,.45*s,.7*s,0); break;
+    case 'galleta': case 'chocolate': case 'pan': add(sphereG,T(M(P.type==='chocolate'?'#c8935a':P.type==='pan'?'#fff1d0':'#4a2412',{roughness:.35}),P.type==='chocolate'?'pl_galleta':P.type==='pan'?'pl_pan':'pl_chocolate','det',2,1),.7*s,.45*s,.7*s,0); break;
     case 'sandia': add(sphereG,M('#1d1d22'),.25*s,.4*s,.2*s,.1); break;
-    case 'queso': if(i%3) return null; add(sphereG,M('#ffe17a'),.9*s,.4*s,.9*s,0); break;
-    case 'helado': { const k=add(decoGeo.cone10,M('#e2a95a'),.5*s,1.5*s,.5*s,.75*s); k.rotation.x=Math.PI; add(sphereG,M(['#ffd0e4','#fff4e0','#bff0dc'][i%3]),.6*s,.6*s,.6*s,1.7*s); break; }
-    case 'gomita': { const m=M(['#ff5d8f','#7ed957','#ffb43c','#4fc3f7'][i%4],{transparent:true, opacity:.8, roughness:.15}); add(sphereG,m,.5*s,.7*s,.4*s,.6*s); add(sphereG,m,.35*s,.35*s,.35*s,1.4*s); break; }
-    case 'algodon': case 'nubes': [[0,0,.9],[.6,.1,.6],[-.6,.1,.6]].forEach(([x,y,r])=>add(sphereG,M(P.type==='algodon'?['#ffc4ec','#bfe3ff'][i%2]:'#ffffff'),r*s,r*s,r*s,y*s+.4*s,x*s)); break;
-    case 'malvavisco': add(fCyl,M(['#ffffff','#ffd0e4'][i%2],{roughness:.95}),.6*s,.8*s,.6*s,.4*s); break;
-    case 'caramelo': { add(fCyl,M('#ffffff'),.06*s,2*s,.06*s,s); const c=add(fCyl,M(['#ff5d6c','#ffd166','#7ed957'][i%3],{roughness:.2}),.7*s,.15*s,.7*s,2.2*s); c.rotation.x=Math.PI/2; break; }
-    case 'bosque': case 'pantano': add(fCyl,M('#7a5232'),.3*s,2*s,.3*s,s); add(sphereG,M(P.type==='pantano'?'#4a6a3a':['#3f8f3a','#57a845'][i%2]),1.3*s,1.3*s,1.3*s,2.6*s); break;
-    case 'desierto': { const t=new THREE.Mesh(capsuleGeo(.35*s,1.8*s),M('#5fa05a')); t.position.y=1.1*s; o.add(t); [-1,1].forEach(q=>{ const a=new THREE.Mesh(capsuleGeo(.22*s,.7*s),M('#5fa05a')); a.position.set(q*.5*s,1.3*s,0); a.rotation.z=-q*.9; o.add(a); }); break; }
-    case 'hielo': case 'cristal': { const c=add(decoGeo.cone5,M(P.type==='hielo'?'#e6f7ff':P.tint,{roughness:.1, metalness:.1, transparent:true, opacity:.85}),.4*s,2.2*s,.4*s,1.1*s); c.rotation.z=(R()-.5)*.6; break; }
-    case 'lava': case 'roca': add(decoGeo.ico,M(P.type==='lava'?'#2a1612':'#7a7f8c',{flatShading:true, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:.25}),.9*s,.6*s,.8*s,0); break;
+    case 'queso': if(i%3) return null; add(sphereG,T(M('#ffe17a'),'pl_queso','det',2,1),.9*s,.4*s,.9*s,0); break;
+    case 'helado': { const k=add(decoGeo.cone10,T(M('#e2a95a'),'pd_cono','fit',1,.5),.5*s,1.5*s,.5*s,.75*s); k.rotation.x=Math.PI; add(sphereG,T(M(['#ffd0e4','#fff4e0','#bff0dc'][i%3]),'pl_helado','det',2,1),.6*s,.6*s,.6*s,1.7*s); break; }
+    case 'gomita': { const m=T(M(['#ff5d8f','#7ed957','#ffb43c','#4fc3f7'][i%4],{transparent:true, opacity:.8, roughness:.15}),'pl_gomita','det',2,1); add(sphereG,m,.5*s,.7*s,.4*s,.6*s); add(sphereG,m,.35*s,.35*s,.35*s,1.4*s); break; }
+    case 'algodon': case 'nubes': [[0,0,.9],[.6,.1,.6],[-.6,.1,.6]].forEach(([x,y,r])=>add(sphereG,T(M(P.type==='algodon'?['#ffc4ec','#bfe3ff'][i%2]:'#ffffff'),'pl_'+P.type,'det',2,1),r*s,r*s,r*s,y*s+.4*s,x*s)); break;
+    case 'malvavisco': add(fCyl,T(M(['#ffffff','#ffd0e4'][i%2],{roughness:.95}),'pl_malvavisco','det'),.6*s,.8*s,.6*s,.4*s); break;
+    case 'caramelo': { add(fCyl,M('#ffffff'),.06*s,2*s,.06*s,s); const c=add(fCyl,T(M(['#ff5d6c','#ffd166','#7ed957'][i%3],{roughness:.2}),'pl_caramelo','det'),.7*s,.15*s,.7*s,2.2*s); c.rotation.x=Math.PI/2; break; }
+    case 'bosque': case 'pantano': add(fCyl,T(M('#7a5232'),'bark','fit'),.3*s,2*s,.3*s,s); add(sphereG,T(M(P.type==='pantano'?'#4a6a3a':['#3f8f3a','#57a845'][i%2]),'leaf','det',3,2),1.3*s,1.3*s,1.3*s,2.6*s); break;
+    case 'desierto': { const cm=T(M('#5fa05a'),'pd_cactus','fit',2,1), cg=cm.map?cactusGeo:capsuleGeo, t=new THREE.Mesh(cg(.35*s,1.8*s),cm); t.position.y=1.1*s; o.add(t); [-1,1].forEach(q=>{ const a=new THREE.Mesh(cg(.22*s,.7*s),cm); a.position.set(q*.5*s,1.3*s,0); a.rotation.z=-q*.9; o.add(a); }); break; }
+    case 'hielo': case 'cristal': { const c=add(decoGeo.cone5,T(M(P.type==='hielo'?'#e6f7ff':P.tint,{roughness:.1, metalness:.1, transparent:true, opacity:.85}),'pd_cristal','det'),.4*s,2.2*s,.4*s,1.1*s); c.rotation.z=(R()-.5)*.6; break; }
+    case 'lava': case 'roca': add(decoGeo.ico,T(M(P.type==='lava'?'#2a1612':'#7a7f8c',{flatShading:true, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:.25}),'rock','det'),.9*s,.6*s,.8*s,0); break;
     case 'oceano': add(sphereG,M(['#ff7f6e','#ffd166','#c77dff'][i%3]),.4*s,.9*s,.4*s,.4*s); break;
-    case 'hongos': add(fCyl,M('#fbf3e4'),.2*s,.8*s,.2*s,.4*s); add(sphereG,M(['#e5534b','#c77dff','#4fc3f7'][i%3],{emissive:['#e5534b','#c77dff','#4fc3f7'][i%3], emissiveIntensity:.25}),.7*s,.35*s,.7*s,.85*s); break;
+    case 'hongos': add(fCyl,M('#fbf3e4'),.2*s,.8*s,.2*s,.4*s); add(sphereG,T(M(['#e5534b','#c77dff','#4fc3f7'][i%3],{emissive:['#e5534b','#c77dff','#4fc3f7'][i%3], emissiveIntensity:.25}),'mush','det',2,1),.7*s,.35*s,.7*s,.85*s); break;
     case 'metal': add(fCyl,M('#9aa3b2',{metalness:.8, roughness:.3}),.08*s,2.4*s,.08*s,1.2*s); add(sphereG,M('#ff5d6c',{emissive:'#ff3040', emissiveIntensity:.6}),.14*s,.14*s,.14*s,2.5*s); break;
     case 'tela': add(fCyl,M(['#e5534b','#4fc3f7','#ffd166','#7ed957'][i%4]),.9*s,.16*s,.9*s,.1*s); break;
     case 'flores': add(fCyl,M('#4f9a3a'),.08*s,1.4*s,.08*s,.7*s); add(sphereG,M(['#ff9ec0','#ffe14d','#c77dff','#ff7f6e'][i%4]),.6*s,.25*s,.6*s,1.5*s); add(sphereG,M('#ffe14d'),.22*s,.15*s,.22*s,1.62*s); break;
-    case 'otono': add(fCyl,M('#6a4228'),.3*s,2*s,.3*s,s); add(sphereG,M(['#e8822a','#d9482b','#f0b030'][i%3]),1.3*s,1.3*s,1.3*s,2.6*s); break;
-    case 'juguetes': add(fBox,M(['#ff5d6c','#4fc3f7','#ffd166','#7ed957'][i%4],{roughness:.35}),.9*s,.9*s,.9*s,.45*s); break;
-    case 'playa': add(fCyl,M('#9a6b45'),.15*s,2.6*s,.15*s,1.3*s); add(sphereG,M('#4fae55'),1*s,.3*s,1*s,2.7*s); break;
+    case 'otono': add(fCyl,T(M('#6a4228'),'bark','fit'),.3*s,2*s,.3*s,s); add(sphereG,T(M(['#e8822a','#d9482b','#f0b030'][i%3]),'leaf','det',3,2),1.3*s,1.3*s,1.3*s,2.6*s); break;
+    case 'juguetes': add(fBox,T(M(['#ff5d6c','#4fc3f7','#ffd166','#7ed957'][i%4],{roughness:.35}),'pl_juguetes','det',.25,.25),.9*s,.9*s,.9*s,.45*s); break;
+    case 'playa': add(fCyl,T(M('#9a6b45'),'bark','fit'),.15*s,2.6*s,.15*s,1.3*s); add(sphereG,T(M('#4fae55'),'leaf','det',2,1),1*s,.3*s,1*s,2.7*s); break;
     case 'luciernagas': add(fCyl,M('#2f5a4a'),.08*s,1.2*s,.08*s,.6*s); add(sphereG,M('#e8ff6a',{emissive:'#d8ff4a', emissiveIntensity:1}),.3*s,.3*s,.3*s,1.3*s); break;
     default: return null; }
   return o; }
@@ -34985,8 +35005,8 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12, f
       o.position.copy(_sd).multiplyScalar(wetHere?lr:r-.05).sub(sc); o.quaternion.setFromUnitVectors(_y1,_sd); o.rotateY(R()*6.28); root.add(o); if((q&7)===7) yield; }
     yield;
     if(root.children.length){ root.updateMatrixWorld(true); const groups=new Map();
-      root.traverse(o=>{ if(!o.isMesh) return; const MI=matInfo(o.material), colored=MI.key[0]==='C' && !o.material.transparent, key=(colored?MI.key:'M|'+o.material.uuid)+'|'+batchSig(o);
-        let G=groups.get(key); if(!G) groups.set(key,G={list:[],colored,props:MI.props}); G.list.push(o); });
+      root.traverse(o=>{ if(!o.isMesh) return; const D=o.material.userData.decoT, MI=D?null:matInfo(o.material), colored=D?true:MI.key[0]==='C' && !o.material.transparent, key=(D?'D|'+D:colored?MI.key:'M|'+o.material.uuid)+'|'+batchSig(o);   // (D: adornos con imagen de IA: una pieza por imagen, cada uno con su color)
+        let G=groups.get(key); if(!G) groups.set(key,G={list:[],colored,props:D?'D|'+D:MI.props}); G.list.push(o); });
       for(const G of groups.values()) meshes.push(new THREE.Mesh(mergeInto(G.list,false,G.colored),G.colored?sharedMat(G.list[0].material,G.props):G.list[0].material)); } }
   meshes.forEach(x=>{ x.position.copy(at); x.matrixAutoUpdate=false; x.updateMatrix(); x.visible=false; spaceScene.add(x); });
   return {meshes, c:at, nd:nDeco}; }
@@ -35080,40 +35100,40 @@ function surfUpdate(dt,t){ const S=SURF.S; if(!S) return; LQ_T.value+=dt; const 
 // ---- adornos de cada tipo de planeta ----
 const sTorusG=new THREE.TorusGeometry(1,.32,8,18), halfTorusG=new THREE.TorusGeometry(1,.09,6,24,Math.PI), sliceG=new THREE.CylinderGeometry(1,1,.3,16,1,false,0,Math.PI), wedgeG=new THREE.CylinderGeometry(1,1,1,12,1,false,0,Math.PI/3);
 const sdMats={}; const SDM=(c,o={})=>{ const k=c+JSON.stringify(o); return sdMats[k]||(sdMats[k]=new THREE.MeshStandardMaterial({roughness:.6, ...o, color:new THREE.Color(c).convertSRGBToLinear()})); };
-function surfProp(S,R,k,s,wet){ const o=new THREE.Group(), M=SDM, pick=a=>a[(R()*a.length)|0];
+function surfProp(S,R,k,s,wet){ const o=new THREE.Group(), M=SDM, T=decoTexMat, pick=a=>a[(R()*a.length)|0];
   const add=(g,m,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0)=>{ const q=new THREE.Mesh(g,m); q.scale.set(sx*s,sy*s,sz*s); q.position.set(x*s,y*s,z*s); q.rotation.set(rx,ry,rz); o.add(q); return q; };
   const old=()=>{ const q=decoObj(S,R,k,s); return q; };
-  const rock=c=>add(decoGeo.ico,M(c,{flatShading:true, roughness:.9}),.7+R()*.5,.45+R()*.3,.6+R()*.4,0,.1,0);
-  const tree=(tr,lf)=>{ add(fCyl,M(tr),.22,2.2,.22,0,1.1,0); add(sphereG,M(lf),1.2,1.1,1.2,0,2.7,0); add(sphereG,M(lf),.8,.75,.8,.6,2.2,.3); };
+  const rock=c=>add(decoGeo.ico,T(M(c,{flatShading:true, roughness:.9}),'rock','det'),.7+R()*.5,.45+R()*.3,.6+R()*.4,0,.1,0);
+  const tree=(tr,lf)=>{ add(fCyl,T(M(tr),'bark','fit'),.22,2.2,.22,0,1.1,0); add(sphereG,T(M(lf),'leaf','det',3,2),1.2,1.1,1.2,0,2.7,0); add(sphereG,T(M(lf),'leaf','det',3,2),.8,.75,.8,.6,2.2,.3); };
   const flower=c=>{ add(fCyl,M('#4f9a3a'),.04,.6,.04,0,.3,0); add(sphereG,M(c),.16,.1,.16,0,.62,0); add(sphereG,M('#ffe14d'),.07,.07,.07,0,.68,0); };
   const lolli=()=>{ add(fCyl,M('#ffffff'),.05,1.6,.05,0,.8,0); add(fCyl,M(pick(['#ff5d6c','#4fc3f7','#7ed957','#c77dff','#ffd166']),{roughness:.25}),.5,.12,.5,0,1.8,0,Math.PI/2); };
   const t=S.type;
   if(wet){ if(t==='pantano'||t==='bosque'||t==='flores'){ add(fCyl,M('#4f9a3a'),.7,.03,.7,0,.02,0); if(R()<.3) add(sphereG,M('#ff9ec0'),.14,.1,.14,.2,.1,.1); return o; } return null; }
   switch(t){
     case 'pastel': { const r=R(); if(r<.35) return old(); if(r<.65){ add(fCyl,M(pick(['#ff9ec0','#9fe0ff','#fff1a6'])),.5,.45,.5,0,.22,0); add(sphereG,M('#fff6fb'),.55,.35,.55,0,.5,0); add(sphereG,M('#d9243a',{roughness:.2}),.14,.14,.14,0,.85,0); } else lolli(); break; }
-    case 'galleta': { const r=R(); if(r<.4) return old(); for(let q=0;q<3;q++) add(fCyl,M(q%2?'#c08a4a':'#d6a15f'),.8-q*.08,.16,.8-q*.08,0,.08+q*.17,0); add(sphereG,M('#4a2412'),.1,.06,.1,.2,.56,.1); break; }
-    case 'pan': { const r=R(); if(r<.4) return old(); add(capsuleGeo(.28,1.4),M('#d39448',{roughness:.8}),1,1,1,0,.28,0,0,0,Math.PI/2); break; }
+    case 'galleta': { const r=R(); if(r<.4) return old(); for(let q=0;q<3;q++) add(fCyl,T(M(q%2?'#c08a4a':'#d6a15f'),'pl_galleta','det'),.8-q*.08,.16,.8-q*.08,0,.08+q*.17,0); add(sphereG,M('#4a2412'),.1,.06,.1,.2,.56,.1); break; }
+    case 'pan': { const r=R(); if(r<.4) return old(); { const bm=T(M('#d39448',{roughness:.8}),'pl_pan','det',2,1); add((bm.map?cactusGeo:capsuleGeo)(.28,1.4),bm,1,1,1,0,.28,0,0,0,Math.PI/2); } break; }
     case 'sandia': { const r=R(); if(r<.45) return old(); if(r<.75){ const sl=add(sliceG,M('#ff4f6a'),.8,1,.8,0,0,0,Math.PI/2,0,0); sl.position.y=.0; add(sliceG,M('#3f9b45'),.84,1.02,.84,0,0,-.02,Math.PI/2,0,0); [[-.3,.35],[0,.5],[.3,.35]].forEach(([x,y])=>add(sphereG,M('#1d1d22'),.05,.08,.03,x,y,.17)); }
       else flower(pick(['#ff9ec0','#ff6b7a','#fff3d6'])); break; }
-    case 'queso': { const r=R(); if(r<.3){ const q=old(); if(q) return q; } if(r<.7) add(wedgeG,M('#ffd04d',{roughness:.7}),.9,.5,.9,0,.25,0); else add(fBox,M('#f2c94c',{roughness:.9}),.6,.1,.6,0,.05,0); break; }
-    case 'helado': { const r=R(); if(r<.45) return old(); if(r<.75){ add(fCyl,M('#e2b46a'),.04,.5,.04,0,.25,0); add(fBox,M(pick(['#ff9ec0','#9fe0ff','#ffe58a','#b8f0c0'])),.3,.7,.12,0,.85,0); } else [[0,.3,.5],[.4,.2,.35],[-.35,.25,.4]].forEach(([x,y,r2])=>add(sphereG,M(pick(['#ffd0e4','#fff4e0','#bff0dc','#d6c2ff'])),r2,r2,r2,x,y,0)); break; }
-    case 'chocolate': { const r=R(); if(r<.35) return old(); if(r<.65) add(fBox,M('#4a2412',{roughness:.35}),1.2,.25,.7,0,.12,0); else add(decoGeo.cone10,M('#6b3a20',{roughness:.3}),.45,.6,.45,0,.3,0); break; }
-    case 'gomita': { const r=R(); if(r<.4) return old(); const m=M(pick(['#ff5d8f','#7ed957','#ffb43c','#4fc3f7']),{transparent:true, opacity:.8, roughness:.15});
+    case 'queso': { const r=R(); if(r<.3){ const q=old(); if(q) return q; } if(r<.7) add(wedgeG,T(M('#ffd04d',{roughness:.7}),'pl_queso','det'),.9,.5,.9,0,.25,0); else add(fBox,T(M('#f2c94c',{roughness:.9}),'pl_queso','det'),.6,.1,.6,0,.05,0); break; }
+    case 'helado': { const r=R(); if(r<.45) return old(); if(r<.75){ add(fCyl,M('#e2b46a'),.04,.5,.04,0,.25,0); add(fBox,M(pick(['#ff9ec0','#9fe0ff','#ffe58a','#b8f0c0'])),.3,.7,.12,0,.85,0); } else [[0,.3,.5],[.4,.2,.35],[-.35,.25,.4]].forEach(([x,y,r2])=>add(sphereG,T(M(pick(['#ffd0e4','#fff4e0','#bff0dc','#d6c2ff'])),'pl_helado','det',2,1),r2,r2,r2,x,y,0)); break; }
+    case 'chocolate': { const r=R(); if(r<.35) return old(); if(r<.65) add(fBox,T(M('#4a2412',{roughness:.35}),'pl_chocolate','det'),1.2,.25,.7,0,.12,0); else add(decoGeo.cone10,T(M('#6b3a20',{roughness:.3}),'pl_chocolate','det'),.45,.6,.45,0,.3,0); break; }
+    case 'gomita': { const r=R(); if(r<.4) return old(); const m=T(M(pick(['#ff5d8f','#7ed957','#ffb43c','#4fc3f7']),{transparent:true, opacity:.8, roughness:.15}),'pl_gomita','det',2,1);
       if(r<.75){ add(sphereG,m,.45,.55,.38,0,.55,0); add(sphereG,m,.32,.3,.3,0,1.2,0); [-1,1].forEach(q=>{ add(sphereG,m,.1,.1,.08,q*.2,1.45,0); add(sphereG,m,.14,.12,.12,q*.38,.65,.1); add(sphereG,m,.14,.12,.14,q*.2,.12,.05); }); }
       else for(let q=0;q<4;q++) add(sphereG,m,.25,.25,.25,0,.22,q*.38); break; }
-    case 'algodon': { const r=R(); if(r<.5) return old(); add(fCyl,M('#ffffff'),.05,1.4,.05,0,.7,0); [[0,1.7,.6],[.35,1.9,.45],[-.3,1.95,.42]].forEach(([x,y,r2])=>add(sphereG,M(pick(['#ffc4ec','#bfe3ff','#e6d0ff']),{roughness:.95}),r2,r2,r2,x,y,0)); break; }
-    case 'malvavisco': { const r=R(); if(r<.5) return old(); add(fCyl,M('#c08a4a'),.04,2,.04,0,1,0,0,0,.3); for(let q=0;q<3;q++) add(fCyl,M(q%2?'#ffd0e4':'#ffffff',{roughness:.95}),.25,.3,.25,-.3*(q*.25+.2),.7+q*.4,0); break; }
+    case 'algodon': { const r=R(); if(r<.5) return old(); add(fCyl,M('#ffffff'),.05,1.4,.05,0,.7,0); [[0,1.7,.6],[.35,1.9,.45],[-.3,1.95,.42]].forEach(([x,y,r2])=>add(sphereG,T(M(pick(['#ffc4ec','#bfe3ff','#e6d0ff']),{roughness:.95}),'pl_algodon','det',2,1),r2,r2,r2,x,y,0)); break; }
+    case 'malvavisco': { const r=R(); if(r<.5) return old(); add(fCyl,M('#c08a4a'),.04,2,.04,0,1,0,0,0,.3); for(let q=0;q<3;q++) add(fCyl,T(M(q%2?'#ffd0e4':'#ffffff',{roughness:.95}),'pl_malvavisco','det'),.25,.3,.25,-.3*(q*.25+.2),.7+q*.4,0); break; }
     case 'caramelo': { const r=R(); if(r<.35) return old(); if(r<.65){ add(fCyl,M('#ffffff',{roughness:.3}),.12,2,.12,0,1,0); add(halfTorusG,M('#e5534b',{roughness:.3}),.4,.4,1.3,.4,2,0); } else lolli(); break; }
-    case 'bosque': { const r=R(); if(r<.35) return old(); if(r<.55) tree('#7a5232',pick(['#3f8f3a','#57a845','#2f7a3e'])); else if(r<.75) add(sphereG,M(pick(['#4f9e45','#5fae4f'])),.7,.5,.7,0,.3,0); else if(r<.9) flower(pick(['#ff9ec0','#ffe14d','#c77dff','#ffffff'])); else rock('#8b8f99'); break; }
+    case 'bosque': { const r=R(); if(r<.35) return old(); if(r<.55) tree('#7a5232',pick(['#3f8f3a','#57a845','#2f7a3e'])); else if(r<.75) add(sphereG,T(M(pick(['#4f9e45','#5fae4f'])),'leaf','det',3,2),.7,.5,.7,0,.3,0); else if(r<.9) flower(pick(['#ff9ec0','#ffe14d','#c77dff','#ffffff'])); else rock('#8b8f99'); break; }
     case 'desierto': { const r=R(); if(r<.5) return old(); if(r<.8) rock(pick(['#c9a06a','#b88a5a'])); else { for(let q=0;q<5;q++) add(fCyl,M('#a8915a'),.03,.6,.03,0,.3,0,(R()-.5)*1.2,0,(R()-.5)*1.2); } break; }
-    case 'hielo': { const r=R(); if(r<.45) return old(); if(r<.75) add(fBox,M('#e6faff',{transparent:true, opacity:.75, roughness:.08}),.9,.7,.8,0,.35,0); else { add(sphereG,M('#ffffff'),.55,.5,.55,0,.5,0); add(sphereG,M('#ffffff'),.4,.38,.4,0,1.25,0); add(sphereG,M('#ffffff'),.28,.27,.28,0,1.8,0); add(decoGeo.cone10,M('#ff9a3c'),.06,.3,.06,0,1.82,.35,Math.PI/2,0,0); } break; }
+    case 'hielo': { const r=R(); if(r<.45) return old(); if(r<.75) add(fBox,T(M('#e6faff',{transparent:true, opacity:.75, roughness:.08}),'pl_hielo','det'),.9,.7,.8,0,.35,0); else { add(sphereG,M('#ffffff'),.55,.5,.55,0,.5,0); add(sphereG,M('#ffffff'),.4,.38,.4,0,1.25,0); add(sphereG,M('#ffffff'),.28,.27,.28,0,1.8,0); add(decoGeo.cone10,M('#ff9a3c'),.06,.3,.06,0,1.82,.35,Math.PI/2,0,0); } break; }
     case 'lava': { const r=R(); if(r<.5) return old(); if(r<.8) add(decoGeo.cone5,M('#ff8a3a',{emissive:'#ff4a10', emissiveIntensity:.8, roughness:.3}),.3,1.4,.3,0,.7,0,0,0,(R()-.5)*.6); else { add(fCyl,M('#2a1612',{flatShading:true}),.6,.5,.6,0,.25,0); add(sphereG,M('#ff6a1a',{emissive:'#ff4a10', emissiveIntensity:1}),.35,.12,.35,0,.5,0); } break; }
-    case 'oceano': { const r=R(); if(r<.4) return old(); if(r<.65){ add(fCyl,M('#9a6b45'),.15,3.2,.15,0,1.6,0,0,0,.18); for(let q=0;q<5;q++){ const a=q/5*Math.PI*2; add(sphereG,M('#4fae55'),.9,.08,.3,.29+Math.cos(a)*.7,3.25,Math.sin(a)*.7,0,-a,0); } }
+    case 'oceano': { const r=R(); if(r<.4) return old(); if(r<.65){ add(fCyl,T(M('#9a6b45'),'bark','fit'),.15,3.2,.15,0,1.6,0,0,0,.18); for(let q=0;q<5;q++){ const a=q/5*Math.PI*2; add(sphereG,T(M('#4fae55'),'leaf','det',2,1),.9,.08,.3,.29+Math.cos(a)*.7,3.25,Math.sin(a)*.7,0,-a,0); } }
       else if(r<.85) add(sphereG,M(pick(['#ffb3c7','#fff1e0','#ffd0a0'])),.3,.14,.25,0,.07,0); else rock('#a0928a'); break; }
-    case 'cristal': { const r=R(); if(r<.4) return old(); const m=M(pick(['#a77bff','#7fd0ff','#ff9ec0']),{roughness:.1, metalness:.1, transparent:true, opacity:.85}); for(let q=0;q<4;q++) add(decoGeo.cone5,m,.25,1.2+R()*1.4,.25,(R()-.5)*.8,.6,(R()-.5)*.8,(R()-.5)*.8,0,(R()-.5)*.8); break; }
-    case 'hongos': { const r=R(); if(r<.45) return old(); const c=pick(['#e5534b','#c77dff','#4fc3f7','#ff9ec0']); add(fCyl,M('#fbf3e4'),.3,2.4,.3,0,1.2,0); add(sphereG,M(c,{emissive:c, emissiveIntensity:.3}),1.3,.6,1.3,0,2.5,0); break; }
-    case 'nubes': { const r=R(); if(r<.6) return old(); if(r<.9) [[0,.4,.7],[.5,.35,.5],[-.5,.35,.55],[0,.75,.45]].forEach(([x,y,r2])=>add(sphereG,M('#ffffff',{roughness:.95}),r2,r2,r2,x,y,0)); else ['#ff5d6c','#ffd166','#7ed957','#4fc3f7'].forEach((c,q)=>add(halfTorusG,M(c),2.2-q*.2,2.2-q*.2,1,0,0,0)); break; }
-    case 'roca': { const r=R(); if(r<.5) return old(); if(r<.8 || S.ast) for(let q=0;q<3;q++) add(decoGeo.ico,M(pick(['#8b8f99','#7a7f8c','#a0928a']),{flatShading:true}),.3,.2,.3,(R()-.5)*1.2,.08,(R()-.5)*1.2); else { add(fCyl,M('#7a7f8c',{flatShading:true}),.5,2.6,.5,0,1.3,0); add(decoGeo.ico,M('#8b8f99',{flatShading:true}),.7,.4,.7,0,2.7,0); } break; }
+    case 'cristal': { const r=R(); if(r<.4) return old(); const m=T(M(pick(['#a77bff','#7fd0ff','#ff9ec0']),{roughness:.1, metalness:.1, transparent:true, opacity:.85}),'pd_cristal','det'); for(let q=0;q<4;q++) add(decoGeo.cone5,m,.25,1.2+R()*1.4,.25,(R()-.5)*.8,.6,(R()-.5)*.8,(R()-.5)*.8,0,(R()-.5)*.8); break; }
+    case 'hongos': { const r=R(); if(r<.45) return old(); const c=pick(['#e5534b','#c77dff','#4fc3f7','#ff9ec0']); add(fCyl,M('#fbf3e4'),.3,2.4,.3,0,1.2,0); add(sphereG,T(M(c,{emissive:c, emissiveIntensity:.3}),'mush','det',2,1),1.3,.6,1.3,0,2.5,0); break; }
+    case 'nubes': { const r=R(); if(r<.6) return old(); if(r<.9) [[0,.4,.7],[.5,.35,.5],[-.5,.35,.55],[0,.75,.45]].forEach(([x,y,r2])=>add(sphereG,T(M('#ffffff',{roughness:.95}),'pl_nubes','det',2,1),r2,r2,r2,x,y,0)); else ['#ff5d6c','#ffd166','#7ed957','#4fc3f7'].forEach((c,q)=>add(halfTorusG,M(c),2.2-q*.2,2.2-q*.2,1,0,0,0)); break; }
+    case 'roca': { const r=R(); if(r<.5) return old(); if(r<.8 || S.ast) for(let q=0;q<3;q++) add(decoGeo.ico,T(M(pick(['#8b8f99','#7a7f8c','#a0928a']),{flatShading:true}),'rock','det'),.3,.2,.3,(R()-.5)*1.2,.08,(R()-.5)*1.2); else { add(fCyl,T(M('#7a7f8c',{flatShading:true}),'rock','det'),.5,2.6,.5,0,1.3,0); add(decoGeo.ico,T(M('#8b8f99',{flatShading:true}),'rock','det'),.7,.4,.7,0,2.7,0); } break; }
     case 'metal': { const r=R(); if(r<.4) return old(); if(r<.65){ add(sTorusG,M('#9aa3b2',{metalness:.8, roughness:.3}),.6,.6,.6,0,.62,0); add(fCyl,M('#7a8394',{metalness:.8, roughness:.3}),.25,.3,.25,0,.62,0,Math.PI/2,0,0); }
       else if(r<.85) add(fCyl,M('#8fa0b8',{metalness:.7, roughness:.35}),.3,3,.3,0,.3,0,0,0,Math.PI/2); else add(fBox,M('#c9a86a',{metalness:.5, roughness:.4}),.8,.8,.8,0,.4,0); break; }
     case 'tela': { const r=R(); if(r<.35) return old(); if(r<.6){ add(fCyl,M(pick(['#e5534b','#4fc3f7','#ffd166','#7ed957','#c77dff']),{roughness:.5}),.8,.12,.8,0,.06,0); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,z])=>add(fCyl,M('#2a2226'),.1,.14,.1,x*.2,.07,z*.2)); }
@@ -35124,9 +35144,9 @@ function surfProp(S,R,k,s,wet){ const o=new THREE.Group(), M=SDM, pick=a=>a[(R()
       else { add(fCyl,M('#4f9a3a'),.05,.8,.05,0,.4,0); add(sphereG,M(pick(['#e5534b','#ff9ec0','#ffd166']),{roughness:.4}),.2,.3,.2,0,.95,0); } break; }
     case 'otono': { const r=R(); if(r<.3) return old(); if(r<.55) tree('#6a4228',pick(['#e8822a','#d9482b','#f0b030'])); else if(r<.75){ add(sphereG,M('#ff8a2a',{roughness:.5}),.55,.42,.55,0,.4,0); add(fCyl,M('#4a6a3a'),.06,.25,.06,0,.85,0); }
       else if(r<.9) for(let q=0;q<4;q++) add(sphereG,M(pick(['#e8822a','#d9482b','#f0b030','#a85a2a'])),.5,.18,.4,(R()-.5)*.6,.1+q*.05,(R()-.5)*.6); else { add(fCyl,M('#fbf3e4'),.1,.35,.1,0,.18,0); add(sphereG,M('#a8542a'),.3,.15,.3,0,.38,0); } break; }
-    case 'juguetes': { const r=R(); if(r<.3) return old(); if(r<.6){ let y=0; for(let q=0;q<3;q++){ const h=.5; add(fBox,M(pick(['#ff5d6c','#4fc3f7','#ffd166','#7ed957']),{roughness:.35}),.8-q*.1,h,.8-q*.1,(R()-.5)*.15,y+h/2,(R()-.5)*.15,0,R()*.6,0); y+=h; } }
+    case 'juguetes': { const r=R(); if(r<.3) return old(); if(r<.6){ let y=0; for(let q=0;q<3;q++){ const h=.5; add(fBox,T(M(pick(['#ff5d6c','#4fc3f7','#ffd166','#7ed957']),{roughness:.35}),'pl_juguetes','det',.25,.25),.8-q*.1,h,.8-q*.1,(R()-.5)*.15,y+h/2,(R()-.5)*.15,0,R()*.6,0); y+=h; } }
       else if(r<.8) add(sphereG,M(pick(['#ff5d6c','#4fc3f7','#ffd166']),{roughness:.3}),.55,.55,.55,0,.55,0); else { add(decoGeo.cone10,M(pick(['#c77dff','#ff9a3c']),{roughness:.3}),.5,.6,.5,0,.4,0,Math.PI,0,0); add(fCyl,M('#ffffff'),.06,.4,.06,0,.85,0); } break; }
-    case 'playa': { const r=R(); if(r<.3) return old(); if(r<.55){ add(fCyl,M('#9a6b45'),.15,3.2,.15,0,1.6,0,0,0,.18); for(let q=0;q<5;q++){ const a=q/5*Math.PI*2; add(sphereG,M('#4fae55'),.9,.08,.3,.29+Math.cos(a)*.7,3.25,Math.sin(a)*.7,0,-a,0); } add(sphereG,M('#7a5232'),.14,.14,.14,.2,3.0,.1); }
+    case 'playa': { const r=R(); if(r<.3) return old(); if(r<.55){ add(fCyl,T(M('#9a6b45'),'bark','fit'),.15,3.2,.15,0,1.6,0,0,0,.18); for(let q=0;q<5;q++){ const a=q/5*Math.PI*2; add(sphereG,T(M('#4fae55'),'leaf','det',2,1),.9,.08,.3,.29+Math.cos(a)*.7,3.25,Math.sin(a)*.7,0,-a,0); } add(sphereG,M('#7a5232'),.14,.14,.14,.2,3.0,.1); }
       else if(r<.75) add(sphereG,M(pick(['#ffb3c7','#fff1e0','#ffd0a0'])),.3,.14,.25,0,.07,0); else if(r<.9){ for(let q=0;q<5;q++){ const a=q/5*Math.PI*2; add(capsuleGeo(.08,.35),M('#ff7f6e'),1,1,1,Math.cos(a)*.18,.06,Math.sin(a)*.18,Math.PI/2,0,a-Math.PI/2); } }
       else { ['#ff5d6c','#ffffff','#4fc3f7','#ffd166'].forEach((c,q)=>add(sphereG,M(c),.4,.4,.4,0,.4,0,0,q*Math.PI/2,0)); } break; }
     case 'luciernagas': { const r=R(); if(r<.3) return old(); const gl=c=>M(c,{emissive:c, emissiveIntensity:.9});
