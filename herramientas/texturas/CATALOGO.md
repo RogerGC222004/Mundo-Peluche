@@ -518,17 +518,21 @@ Square image 512x512, straight front view of a round swirl lollipop: a rainbow s
 Seamless tileable texture, 1024x1024, straight front view of a candy cane surface: diagonal stripes at exactly 45 degrees, alternating red and white, all exactly the same width, exactly 4 red and 4 white stripes across the image. The stripes MUST continue perfectly when the image is repeated: a stripe that leaves the right edge enters again at the left edge at the same height, and a stripe that leaves the bottom continues at the top. Glossy hard candy with small reflections, tiny air bubbles and fine pulled-sugar lines along each stripe. Realistic. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Cubos de letras (Valle de los minijuegos) — Prioridad baja
+## Cubos de letras (sin letra) — Prioridad media
 
 ![](actuales/cubos_abc.png)
 
-- **Dónde se usa:** Los cubos de letras del Valle
-- **Dónde verla:** Valle de los minijuegos
+- **Dónde se usa:** Los cubos de letras y números del Valle y del inicio
+- **Dónde verla:** Valle de los minijuegos, Inicio
 - **Piezas:** 63
-- **Tamaño en el juego:** Pequeña
-- **Color:** Color real
-- **Pídela de:** —
-- **Nota:** Tiene letras y números dibujados: mejor no cambiarla (la IA suele deformar las letras).
+- **Tamaño en el juego:** Pequeña (cada cara mide menos de 1 m)
+- **Color:** Gris (el juego le pone el color de cada cubo)
+- **Pídela de:** 1024 × 1024
+- **Nota:** La IA hace la cara del cubo sin letra; yo pongo la letra o el número encima.
+
+```
+Square image 1024x1024, straight front view of one face of a wooden toy alphabet block filling the whole image: a raised border frame around the edge and a smooth slightly recessed center panel, painted light gray (the game adds the color), with wood grain showing through the paint and small worn chips on the edges. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
 
 ## Suelo del planeta de pastel — Planetas
 
@@ -1194,11 +1198,121 @@ Texture 1024x512 (landscape), the unwrapped surface of a baseball (it wraps arou
 Texture 1024x512 (landscape), the unwrapped surface of a basketball (it wraps around a sphere): orange pebbled leather with thin black rubber seam lines (one horizontal across the middle and two vertical). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
+## Letrero de madera (sin letras) — Prioridad media
+
+![](actuales/is_letrero_madera.png)
+
+- **Dónde se usa:** Los letreros de madera con marco (muelle, embarcadero, lago, montañas…) y los oscuros de la mina
+- **Dónde verla:** Muelle, Mina, Montañas
+- **Piezas:** Muchos letreros
+- **Tamaño en el juego:** Se ajusta a cada letrero (las orillas no se estiran)
+- **Color:** Color real
+- **Pídela de:** 1024 × 512 (horizontal)
+- **Nota:** Yo escribo las letras encima. También sirve para los letreros oscuros de la mina (los oscurezco yo). Los letreros crema con costura de color no necesitan imagen: usan el fieltro de IA que ya hiciste.
+
+```
+Image 1024x512 (landscape), straight front view of a blank wooden sign filling the whole image: a light honey-colored board made of 3 horizontal planks with visible wood grain and a few small knots, framed by a thicker darker brown wooden frame (about 1/10 of the image height) with a small nail head in each corner. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Pizarrón (sin letras) — Prioridad media
+
+![](actuales/is_pizarron.png)
+
+- **Dónde se usa:** Los pizarrones verdes del minijuego ¡A dibujar!
+- **Dónde verla:** ¡A dibujar!
+- **Piezas:** Los pizarrones de ¡A dibujar!
+- **Tamaño en el juego:** Se ajusta a cada pizarrón
+- **Color:** Color real
+- **Pídela de:** 1024 × 640 (horizontal)
+- **Nota:** Yo escribo encima con «gis».
+
+```
+Image 1024x640 (landscape), straight front view of a blank green school chalkboard filling the whole image: dark green slate with faint chalk dust smudges and lightly erased marks, framed by a light wooden frame (about 1/14 of the image height). Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Flecha del baile — Prioridad media
+
+![](actuales/is_flecha_baile.png)
+
+- **Dónde se usa:** Las flechas del piso del juego de baile (Dance) de la feria
+- **Dónde verla:** Feria
+- **Piezas:** 4 flechas por pista de baile
+- **Tamaño en el juego:** Pequeña (cada flecha mide menos de 1 m)
+- **Color:** Gris (el juego le pone el color)
+- **Pídela de:** 512 × 512
+- **Nota:** Una sola flecha: yo la giro para las 4 direcciones y le pongo el color de cada una.
+
+```
+Square image 512x512, straight top-down view of one dance-game floor arrow pointing UP, centered: a glossy translucent plastic arrow in light gray (the game adds the color), slightly raised with soft bevels and a soft inner glow, on a square dark charcoal tile with rounded corners. No text. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Cinta con flecha (Valle de los minijuegos) — Prioridad media
+
+![](actuales/is_cinta.png)
+
+- **Dónde se usa:** Las cintas con punta de flecha que dicen a dónde está cada minijuego
+- **Dónde verla:** Valle de los minijuegos
+- **Piezas:** Las flechas de colores que apuntan a cada juego
+- **Tamaño en el juego:** Se estira sobre cada cinta
+- **Color:** Gris (el juego le pone el color)
+- **Pídela de:** 1024 × 192 (muy ancha)
+- **Nota:** Yo le pongo el color de cada minijuego y el nombre.
+
+```
+Image 1024x192 (very wide), straight front view of a blank fabric ribbon banner filling the image: light gray satin ribbon (the game adds the color) with a pointed arrow tip on the right end and a notched tail on the left end, soft folds and sheen, a thin white dashed stitch along the top and bottom edges. Plain white background around the ribbon. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Cuadro de número (¡Al número!) — Prioridad media
+
+![](actuales/is_tapete_numero.png)
+
+- **Dónde se usa:** Los cuadros con números del minijuego ¡Al número!
+- **Dónde verla:** ¡Al número!
+- **Piezas:** El piso de ¡Al número!
+- **Tamaño en el juego:** Cada cuadro mide unos 2 m
+- **Color:** Gris (el juego le pone el color)
+- **Pídela de:** 1024 × 1024
+- **Nota:** Yo pongo los números encima y el color de cada cuadro.
+
+```
+Square image 1024x1024, straight top-down view of one blank square floor tile made of soft padded felt filling the whole image, light gray (the game adds the color), slightly puffy in the middle, with a white dashed stitched border near the edges. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Diana del arco (islas flotantes) — Prioridad baja
+
+![](actuales/is_diana.png)
+
+- **Dónde se usa:** Las dianas para el arco en las islas flotantes
+- **Dónde verla:** Globos (vuela a las islas flotantes)
+- **Piezas:** 6 dianas
+- **Tamaño en el juego:** Se estira una vez sobre cada diana
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Square image 1024x1024, straight front view of a round archery target made of felt, centered and filling the circle: concentric rings alternating red and white (5 red rings) with a yellow bullseye, each ring slightly padded and separated by stitched seams, a thin white stitched rim, a few small arrow holes. Outside the circle: plain white. No numbers. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Marcador del estadio (sin números) — Prioridad baja
+
+![](actuales/is_marcador.png)
+
+- **Dónde se usa:** Los marcadores grandes de la cancha de fútbol y del campo de béisbol
+- **Dónde verla:** Cancha de fútbol, Campo de béisbol
+- **Piezas:** 2
+- **Tamaño en el juego:** Se estira una vez sobre cada marcador
+- **Color:** Color real
+- **Pídela de:** 1024 × 512 (horizontal)
+- **Nota:** Yo pongo el marcador, los nombres y el reloj encima.
+
+```
+Image 1024x512 (landscape), straight front view of a blank stadium scoreboard filling the image: a dark navy painted metal panel with a slightly lighter inner screen area, small bolts around the edge, subtle scratches and a soft reflection. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
 ## No conviene cambiar
 
-- **Letreros con letras:** Se dibujan solos en español o inglés según el idioma; con IA las letras salen chuecas.
+- **Letreros con letras:** Ya no hace falta dejarlos así: la IA hace el fondo sin letras y el juego escribe encima (ver las tarjetas «sin letras»).
 - **Brillos, sol, luna, estrellas, luces:** Son manchitas de luz difuminadas; no ganan nada.
-- **Flechas, placas de los minijuegos, dianas, marcadores:** Son dibujos sencillos que deben verse claros desde lejos.
 - **Banderas y el mapa:** Tienen que ser exactos.
 - **Redes, abanicos de mar, huellas, charcos:** Son «recortes» en blanco y negro (solo dicen qué parte se ve); la IA no los hace bien.
 - **Agua, cielo, nubes del cielo, arena del desierto de la isla y los lagos de los planetas:** No son imágenes: se calculan con fórmulas en la tarjeta de video.

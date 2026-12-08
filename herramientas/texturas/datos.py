@@ -9,6 +9,8 @@ TILE_H="Seamless horizontally: the left edge matches the right edge (top and bot
 TILE_V="Seamless vertically: the top edge matches the bottom edge (left and right do NOT need to match)."
 GRIS="Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top."
 END=" ".join([DET,LIGHT,CLEAN,REF])
+SIN_TXT="No objects on top, no watermark, no border, no vignette, no perspective."
+BLANK="Completely blank: no letters, no numbers, no symbols (the game writes on top)."
 E=[
 # ---------- HECHAS ----------
 dict(k='fieltro', t=13, n='Fieltro de los peluches', p='hecha', piezas='~6000 piezas (casi todo el juego)', donde='Animalitos, personajes, tu peluche, árboles, casitas, rocas, adornos…', ver='Cualquier lugar', tam='Se estira una vez sobre cada pieza', color='Gris (el juego le pone el color)', nota='Ya está puesta con tu versión de IA (v296).', pr=None, out='—'),
@@ -107,7 +109,7 @@ dict(k='remolino', t=35, n='Remolino de dulce (castillo)', p='hecha', piezas='32
  pr=f"Square image 512x512, straight front view of a round swirl lollipop: a rainbow spiral (red, orange, yellow, green, blue) on white, glossy hard candy with small reflections and tiny bubbles, centered and filling the whole image. Realistic. {LIGHT} {CLEAN} {REF}"),
 dict(k='baston', t=36, n='Bastón de caramelo (castillo)', p='hecha', piezas='36', donde='Los bastones de caramelo del castillo', ver='Inicio', tam='Pequeña', color='Color real', out='256 × 1024 (vertical)', nota='Ya está puesta en el estilo «Peluche mejorado» (v296, versión v3 que se repite bien).',
  pr=f"Seamless tileable texture, 1024x1024, straight front view of a candy cane surface: diagonal stripes at exactly 45 degrees, alternating red and white, all exactly the same width, exactly 4 red and 4 white stripes across the image. The stripes MUST continue perfectly when the image is repeated: a stripe that leaves the right edge enters again at the left edge at the same height, and a stripe that leaves the bottom continues at the top. Glossy hard candy with small reflections, tiny air bubbles and fine pulled-sugar lines along each stripe. Realistic. {END} {TILE}"),
-dict(k='cubos_abc', t=301, n='Cubos de letras (Valle de los minijuegos)', p='baja', piezas='63', donde='Los cubos de letras del Valle', ver='Valle de los minijuegos', tam='Pequeña', color='Color real', out='—', nota='Tiene letras y números dibujados: mejor no cambiarla (la IA suele deformar las letras).', pr=None),
+dict(k='cubos_abc', t=301, n='Cubos de letras (sin letra)', p='media', piezas='63', donde='Los cubos de letras y números del Valle y del inicio', ver='Valle de los minijuegos, Inicio', tam='Pequeña (cada cara mide menos de 1 m)', color='Gris (el juego le pone el color de cada cubo)', out='1024 × 1024', nota='La IA hace la cara del cubo sin letra; yo pongo la letra o el número encima.', pr=f"Square image 1024x1024, straight front view of one face of a wooden toy alphabet block filling the whole image: a raised border frame around the edge and a smooth slightly recessed center panel, painted light gray (the game adds the color), with wood grain showing through the paint and small worn chips on the edges. {BLANK} {DET} {LIGHT} {SIN_TXT} {REF}"),
 ]
 # ---------- PLANETAS (ronda 5, 8 dic): el suelo de cada tipo de planeta y algunos adornos ----------
 # El juego le pone a cada planeta su tono (cada planeta del mismo tipo puede ser de otro color), así que la imagen da el detalle; el color se ajusta solo.
@@ -152,7 +154,6 @@ dict(k='pd_cristal', t='pd_cristal', n='Cristales (planetas de cristal y de hiel
 ]
 E+=PLE
 # ---------- ISLA: lo que faltaba (ronda 5, 8 dic): cosas que todavía se ven con la textura de antes ----------
-SIN_TXT="No objects on top, no watermark, no border, no vignette, no perspective."
 def IS(k,n,p,piezas,donde,ver,tam,color,out,pr,nota=None): return dict(k='is_'+k, t='is_'+k, n=n, p=p, piezas=piezas, donde=donde, ver=ver, tam=tam, color=color, out=out, nota=nota, pr=pr)
 ISE=[
 IS('boton','Placa dorada para empezar los juegos','alta','73 placas','Las placas redondas del piso donde te paras para jugar (feria, minijuegos, valle…)','Feria, Valle de los minijuegos','Se estira una vez sobre cada placa (1 m)','Color real','1024 × 1024',
@@ -185,9 +186,32 @@ IS('basquet','Balón de básquetbol (feria)','baja','4','Los balones del juego d
  f"Texture 1024x512 (landscape), the unwrapped surface of a basketball (it wraps around a sphere): orange pebbled leather with thin black rubber seam lines (one horizontal across the middle and two vertical). {END} {TILE_H}"),
 ]
 E+=ISE
-NO=[('Letreros con letras','Se dibujan solos en español o inglés según el idioma; con IA las letras salen chuecas.'),
+# ---------- LETREROS Y SÍMBOLOS SIN LETRAS (idea de Roger, 8 dic): la IA hace el fondo en blanco y el juego escribe encima ----------
+SGE=[
+IS('letrero_madera','Letrero de madera (sin letras)','media','Muchos letreros','Los letreros de madera con marco (muelle, embarcadero, lago, montañas…) y los oscuros de la mina','Muelle, Mina, Montañas','Se ajusta a cada letrero (las orillas no se estiran)','Color real','1024 × 512 (horizontal)',
+ f"Image 1024x512 (landscape), straight front view of a blank wooden sign filling the whole image: a light honey-colored board made of 3 horizontal planks with visible wood grain and a few small knots, framed by a thicker darker brown wooden frame (about 1/10 of the image height) with a small nail head in each corner. {BLANK} {DET} {LIGHT} {SIN_TXT} {REF}",
+ nota='Yo escribo las letras encima. También sirve para los letreros oscuros de la mina (los oscurezco yo). Los letreros crema con costura de color no necesitan imagen: usan el fieltro de IA que ya hiciste.'),
+IS('pizarron','Pizarrón (sin letras)','media','Los pizarrones de ¡A dibujar!','Los pizarrones verdes del minijuego ¡A dibujar!','¡A dibujar!','Se ajusta a cada pizarrón','Color real','1024 × 640 (horizontal)',
+ f"Image 1024x640 (landscape), straight front view of a blank green school chalkboard filling the whole image: dark green slate with faint chalk dust smudges and lightly erased marks, framed by a light wooden frame (about 1/14 of the image height). {BLANK} {DET} {LIGHT} {SIN_TXT} {REF}",
+ nota='Yo escribo encima con «gis».'),
+IS('flecha_baile','Flecha del baile','media','4 flechas por pista de baile','Las flechas del piso del juego de baile (Dance) de la feria','Feria','Pequeña (cada flecha mide menos de 1 m)','Gris (el juego le pone el color)','512 × 512',
+ f"Square image 512x512, straight top-down view of one dance-game floor arrow pointing UP, centered: a glossy translucent plastic arrow in light gray (the game adds the color), slightly raised with soft bevels and a soft inner glow, on a square dark charcoal tile with rounded corners. No text. {DET} {LIGHT} {SIN_TXT} {REF}",
+ nota='Una sola flecha: yo la giro para las 4 direcciones y le pongo el color de cada una.'),
+IS('cinta','Cinta con flecha (Valle de los minijuegos)','media','Las flechas de colores que apuntan a cada juego','Las cintas con punta de flecha que dicen a dónde está cada minijuego','Valle de los minijuegos','Se estira sobre cada cinta','Gris (el juego le pone el color)','1024 × 192 (muy ancha)',
+ f"Image 1024x192 (very wide), straight front view of a blank fabric ribbon banner filling the image: light gray satin ribbon (the game adds the color) with a pointed arrow tip on the right end and a notched tail on the left end, soft folds and sheen, a thin white dashed stitch along the top and bottom edges. Plain white background around the ribbon. {BLANK} {DET} {LIGHT} {SIN_TXT} {REF}",
+ nota='Yo le pongo el color de cada minijuego y el nombre.'),
+IS('tapete_numero','Cuadro de número (¡Al número!)','media','El piso de ¡Al número!','Los cuadros con números del minijuego ¡Al número!','¡Al número!','Cada cuadro mide unos 2 m','Gris (el juego le pone el color)','1024 × 1024',
+ f"Square image 1024x1024, straight top-down view of one blank square floor tile made of soft padded felt filling the whole image, light gray (the game adds the color), slightly puffy in the middle, with a white dashed stitched border near the edges. {BLANK} {DET} {LIGHT} {SIN_TXT} {REF}",
+ nota='Yo pongo los números encima y el color de cada cuadro.'),
+IS('diana','Diana del arco (islas flotantes)','baja','6 dianas','Las dianas para el arco en las islas flotantes','Globos (vuela a las islas flotantes)','Se estira una vez sobre cada diana','Color real','1024 × 1024',
+ f"Square image 1024x1024, straight front view of a round archery target made of felt, centered and filling the circle: concentric rings alternating red and white (5 red rings) with a yellow bullseye, each ring slightly padded and separated by stitched seams, a thin white stitched rim, a few small arrow holes. Outside the circle: plain white. No numbers. {DET} {LIGHT} {SIN_TXT} {REF}"),
+IS('marcador','Marcador del estadio (sin números)','baja','2','Los marcadores grandes de la cancha de fútbol y del campo de béisbol','Cancha de fútbol, Campo de béisbol','Se estira una vez sobre cada marcador','Color real','1024 × 512 (horizontal)',
+ f"Image 1024x512 (landscape), straight front view of a blank stadium scoreboard filling the image: a dark navy painted metal panel with a slightly lighter inner screen area, small bolts around the edge, subtle scratches and a soft reflection. {BLANK} {DET} {LIGHT} {SIN_TXT} {REF}",
+ nota='Yo pongo el marcador, los nombres y el reloj encima.'),
+]
+E+=SGE
+NO=[('Letreros con letras','Ya no hace falta dejarlos así: la IA hace el fondo sin letras y el juego escribe encima (ver las tarjetas «sin letras»).'),
 ('Brillos, sol, luna, estrellas, luces','Son manchitas de luz difuminadas; no ganan nada.'),
-('Flechas, placas de los minijuegos, dianas, marcadores','Son dibujos sencillos que deben verse claros desde lejos.'),
 ('Banderas y el mapa','Tienen que ser exactos.'),
 ('Redes, abanicos de mar, huellas, charcos','Son «recortes» en blanco y negro (solo dicen qué parte se ve); la IA no los hace bien.'),
 ('Agua, cielo, nubes del cielo, arena del desierto de la isla y los lagos de los planetas','No son imágenes: se calculan con fórmulas en la tarjeta de video.')]
