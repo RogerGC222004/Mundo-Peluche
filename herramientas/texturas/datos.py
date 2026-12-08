@@ -151,6 +151,40 @@ dict(k='pd_cristal', t='pd_cristal', n='Cristales (planetas de cristal y de hiel
  pr=f"Texture 1024x1024, straight view of the surface of a big crystal: smooth flat facets with sharp edges, internal fractures, cloudy inclusions and small sparkles. {GRIS} {END} {TILE}"),
 ]
 E+=PLE
+# ---------- ISLA: lo que faltaba (ronda 5, 8 dic): cosas que todavía se ven con la textura de antes ----------
+SIN_TXT="No objects on top, no watermark, no border, no vignette, no perspective."
+def IS(k,n,p,piezas,donde,ver,tam,color,out,pr,nota=None): return dict(k='is_'+k, t='is_'+k, n=n, p=p, piezas=piezas, donde=donde, ver=ver, tam=tam, color=color, out=out, nota=nota, pr=pr)
+ISE=[
+IS('boton','Placa dorada para empezar los juegos','alta','73 placas','Las placas redondas del piso donde te paras para jugar (feria, minijuegos, valle…)','Feria, Valle de los minijuegos','Se estira una vez sobre cada placa (1 m)','Color real','1024 × 1024',
+ f"Square image 1024x1024, straight top-down view of a round golden floor plate where players stand to start a game, centered and filling the circle. Slightly domed plate of golden fabric-covered padding with soft sheen, a ring of thick dark-gold stitches (dashed) near the edge, and a big glossy red play triangle pointing right in the center, slightly raised like a sewn patch. Outside the circle: plain white. {DET} {LIGHT} {SIN_TXT} {REF}"),
+IS('puzzle','Tapete de foami (carritos chocones y aeropuerto)','alta','3 pisos grandes','El piso de los carritos chocones y los pisos de colores del aeropuerto','Carritos chocones, Aeropuerto','Se repite cada 5 m','Color real','1024 × 1024',
+ f"Texture 1024x1024, straight top-down view of a kids' play floor made of interlocking EVA foam puzzle tiles, exactly 6 x 6 tiles, each tile a different bright pastel color (pink, yellow, sky blue, mint green, orange, lilac), matte foam with a fine bumpy surface, tight seams with the puzzle tabs clearly visible. {END} {TILE}",
+ nota='Las rayas blancas del círculo de los carritos chocones las pongo yo encima.'),
+IS('tapete','Tapete redondo de arcoíris (cojines musicales y rebote)','alta','2 pisos','El piso redondo de Cojines musicales y el de Rebote sobre pelotas','Cojines musicales, Rebote sobre pelotas','Se estira una vez sobre el piso (20–26 m)','Color real','1024 × 1024',
+ f"Square image 1024x1024, straight top-down view of a big round quilted rug, centered and filling the circle: 7 concentric rings of felt in rainbow colors (red, orange, yellow, green, blue, indigo, purple from the outside in, with a small yellow center), each ring slightly puffy like a quilt and separated by white dashed stitches. Real felt with fibers and small fuzz. Outside the circle: plain white. {DET} {LIGHT} {SIN_TXT} {REF}"),
+IS('banda','Banda transportadora (Banda en el aire)','media','1','La banda que te lleva en el minijuego Banda en el aire','Banda en el aire','Se repite a lo largo de la banda','Color real','1024 × 1024',
+ f"Texture 1024x1024, straight top-down view of a light gray rubber conveyor belt: fine horizontal ribs, a slightly worn matte surface, and 2 big white painted chevron arrows pointing down, one above the other, centered horizontally. {END} {TILE_V}"),
+IS('helipuerto','Helipuerto del aeropuerto','media','1','El helipuerto redondo del aeropuerto','Aeropuerto','Se estira una vez (25 m)','Color real','1024 × 1024',
+ f"Square image 1024x1024, straight top-down view of a round helipad, centered and filling the circle: dark gray asphalt with fine grain and small cracks, a big white painted letter H in the center, and a ring of painted segments around the edge in rainbow colors (red, orange, yellow, green, blue, purple). The paint is slightly worn. Outside the circle: plain white. No other letters. {DET} {LIGHT} {SIN_TXT} {REF}"),
+IS('cohete_base','Plataforma del cohete','media','1','La plataforma redonda de donde despega el cohete','Cohete','Se estira una vez (13 m)','Color real','1024 × 1024',
+ f"Square image 1024x1024, straight top-down view of a rocket launch pad: a grid of riveted light gray steel floor plates (4 x 4), scuffed, with dark soot marks in the center, a thick yellow painted ring and a big dark gray painted letter H in the middle. No other letters. {DET} {LIGHT} {SIN_TXT} {REF}"),
+IS('toalla','Toalla de playa (embarcadero)','media','1','La toalla de playa del embarcadero','Embarcadero','Se estira una vez sobre la toalla','Color real','1024 × 1024',
+ f"Square image 1024x1024, straight top-down view of a beach towel filling the whole image: soft cream terry cloth with visible loops, thin dashed lines running top to bottom, a wide red stripe across the upper third and a big yellow sun printed in the lower half. Slightly wrinkled. {DET} {LIGHT} {SIN_TXT} {REF}"),
+IS('mantel','Mantel de picnic (cuadros)','media','3 manteles','Los manteles de picnic de cuadritos (rojo, azul y amarillo)','Lago de los patitos','Se estira una vez sobre cada mantel','Color real (rojo; el azul y el amarillo los pinto yo)','1024 × 1024',
+ f"Square image 1024x1024, straight top-down view of a red and white gingham picnic blanket filling the whole image: woven cotton with 8 x 8 checks, visible weave, soft wrinkles, and a white dashed stitched hem along all four edges. {DET} {LIGHT} {SIN_TXT} {REF}"),
+IS('pelota_playa','Pelotas de playa (Rebote sobre pelotas)','media','Las pelotas grandes del minijuego','Las pelotas de colores de Rebote sobre pelotas','Rebote sobre pelotas','Se envuelve alrededor de cada pelota','Color real','1024 × 512 (horizontal)',
+ f"Texture 1024x512 (landscape), straight view of the unwrapped surface of a beach ball (it wraps around a sphere): 6 vertical panels of the same width in this order: red, yellow, blue, green, white, purple. Shiny vinyl with soft reflections, small wrinkles and thin welded seams between panels. {END} {TILE_H}"),
+IS('panza','Panza de tortuga (disfraz de Tortu)','media','1','La panza del disfraz de tortuga de Tortu','Muelle','Se estira una vez sobre la panza','Color real','512 × 768 (vertical)',
+ f"Texture 512x768 (portrait), straight front view of a turtle belly (plastron) made of mustard-yellow felt, filling the whole image: rectangular plates separated by sunken dashed stitched seams in darker brown thread (3 horizontal seams and one vertical seam down the middle). Real felt with fibers and small fuzz. {END}",
+ nota='El resto del disfraz de Tortu (piel y caparazón) usará las de Cuco que ya hiciste.'),
+IS('futbol','Balón de fútbol','baja','1','El balón de la cancha de fútbol','Cancha de fútbol','Se envuelve alrededor del balón','Color real','1024 × 512 (horizontal)',
+ f"Texture 1024x512 (landscape), the unwrapped surface of a classic soccer ball as an equirectangular map (it wraps around a sphere): white leather panels and black pentagon panels, with stitched seams between them. {END} {TILE_H}"),
+IS('beisbol','Pelota de béisbol','baja','1','La pelota del campo de béisbol','Campo de béisbol','Se envuelve alrededor de la pelota','Color real','1024 × 512 (horizontal)',
+ f"Texture 1024x512 (landscape), the unwrapped surface of a baseball (it wraps around a sphere): off-white leather with fine grain and two red stitched seams that curve in waves across the image. {END} {TILE_H}"),
+IS('basquet','Balón de básquetbol (feria)','baja','4','Los balones del juego de canasta de la feria','Feria','Se envuelve alrededor del balón','Color real','1024 × 512 (horizontal)',
+ f"Texture 1024x512 (landscape), the unwrapped surface of a basketball (it wraps around a sphere): orange pebbled leather with thin black rubber seam lines (one horizontal across the middle and two vertical). {END} {TILE_H}"),
+]
+E+=ISE
 NO=[('Letreros con letras','Se dibujan solos en español o inglés según el idioma; con IA las letras salen chuecas.'),
 ('Brillos, sol, luna, estrellas, luces','Son manchitas de luz difuminadas; no ganan nada.'),
 ('Flechas, placas de los minijuegos, dianas, marcadores','Son dibujos sencillos que deben verse claros desde lejos.'),

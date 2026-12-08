@@ -997,6 +997,203 @@ Texture 1024x1024, straight front view of a waffle ice cream cone surface: golde
 Texture 1024x1024, straight view of the surface of a big crystal: smooth flat facets with sharp edges, internal fractures, cloudy inclusions and small sparkles. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
+## Placa dorada para empezar los juegos — Prioridad alta
+
+![](actuales/is_boton.png)
+
+- **Dónde se usa:** Las placas redondas del piso donde te paras para jugar (feria, minijuegos, valle…)
+- **Dónde verla:** Feria, Valle de los minijuegos
+- **Piezas:** 73 placas
+- **Tamaño en el juego:** Se estira una vez sobre cada placa (1 m)
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Square image 1024x1024, straight top-down view of a round golden floor plate where players stand to start a game, centered and filling the circle. Slightly domed plate of golden fabric-covered padding with soft sheen, a ring of thick dark-gold stitches (dashed) near the edge, and a big glossy red play triangle pointing right in the center, slightly raised like a sewn patch. Outside the circle: plain white. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Tapete de foami (carritos chocones y aeropuerto) — Prioridad alta
+
+![](actuales/is_puzzle.png)
+
+- **Dónde se usa:** El piso de los carritos chocones y los pisos de colores del aeropuerto
+- **Dónde verla:** Carritos chocones, Aeropuerto
+- **Piezas:** 3 pisos grandes
+- **Tamaño en el juego:** Se repite cada 5 m
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+- **Nota:** Las rayas blancas del círculo de los carritos chocones las pongo yo encima.
+
+```
+Texture 1024x1024, straight top-down view of a kids' play floor made of interlocking EVA foam puzzle tiles, exactly 6 x 6 tiles, each tile a different bright pastel color (pink, yellow, sky blue, mint green, orange, lilac), matte foam with a fine bumpy surface, tight seams with the puzzle tabs clearly visible. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Tapete redondo de arcoíris (cojines musicales y rebote) — Prioridad alta
+
+![](actuales/is_tapete.png)
+
+- **Dónde se usa:** El piso redondo de Cojines musicales y el de Rebote sobre pelotas
+- **Dónde verla:** Cojines musicales, Rebote sobre pelotas
+- **Piezas:** 2 pisos
+- **Tamaño en el juego:** Se estira una vez sobre el piso (20–26 m)
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Square image 1024x1024, straight top-down view of a big round quilted rug, centered and filling the circle: 7 concentric rings of felt in rainbow colors (red, orange, yellow, green, blue, indigo, purple from the outside in, with a small yellow center), each ring slightly puffy like a quilt and separated by white dashed stitches. Real felt with fibers and small fuzz. Outside the circle: plain white. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Banda transportadora (Banda en el aire) — Prioridad media
+
+![](actuales/is_banda.png)
+
+- **Dónde se usa:** La banda que te lleva en el minijuego Banda en el aire
+- **Dónde verla:** Banda en el aire
+- **Piezas:** 1
+- **Tamaño en el juego:** Se repite a lo largo de la banda
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight top-down view of a light gray rubber conveyor belt: fine horizontal ribs, a slightly worn matte surface, and 2 big white painted chevron arrows pointing down, one above the other, centered horizontally. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless vertically: the top edge matches the bottom edge (left and right do NOT need to match).
+```
+
+## Helipuerto del aeropuerto — Prioridad media
+
+![](actuales/is_helipuerto.png)
+
+- **Dónde se usa:** El helipuerto redondo del aeropuerto
+- **Dónde verla:** Aeropuerto
+- **Piezas:** 1
+- **Tamaño en el juego:** Se estira una vez (25 m)
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Square image 1024x1024, straight top-down view of a round helipad, centered and filling the circle: dark gray asphalt with fine grain and small cracks, a big white painted letter H in the center, and a ring of painted segments around the edge in rainbow colors (red, orange, yellow, green, blue, purple). The paint is slightly worn. Outside the circle: plain white. No other letters. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Plataforma del cohete — Prioridad media
+
+![](actuales/is_cohete_base.png)
+
+- **Dónde se usa:** La plataforma redonda de donde despega el cohete
+- **Dónde verla:** Cohete
+- **Piezas:** 1
+- **Tamaño en el juego:** Se estira una vez (13 m)
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Square image 1024x1024, straight top-down view of a rocket launch pad: a grid of riveted light gray steel floor plates (4 x 4), scuffed, with dark soot marks in the center, a thick yellow painted ring and a big dark gray painted letter H in the middle. No other letters. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Toalla de playa (embarcadero) — Prioridad media
+
+![](actuales/is_toalla.png)
+
+- **Dónde se usa:** La toalla de playa del embarcadero
+- **Dónde verla:** Embarcadero
+- **Piezas:** 1
+- **Tamaño en el juego:** Se estira una vez sobre la toalla
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Square image 1024x1024, straight top-down view of a beach towel filling the whole image: soft cream terry cloth with visible loops, thin dashed lines running top to bottom, a wide red stripe across the upper third and a big yellow sun printed in the lower half. Slightly wrinkled. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Mantel de picnic (cuadros) — Prioridad media
+
+![](actuales/is_mantel.png)
+
+- **Dónde se usa:** Los manteles de picnic de cuadritos (rojo, azul y amarillo)
+- **Dónde verla:** Lago de los patitos
+- **Piezas:** 3 manteles
+- **Tamaño en el juego:** Se estira una vez sobre cada mantel
+- **Color:** Color real (rojo; el azul y el amarillo los pinto yo)
+- **Pídela de:** 1024 × 1024
+
+```
+Square image 1024x1024, straight top-down view of a red and white gingham picnic blanket filling the whole image: woven cotton with 8 x 8 checks, visible weave, soft wrinkles, and a white dashed stitched hem along all four edges. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Pelotas de playa (Rebote sobre pelotas) — Prioridad media
+
+![](actuales/is_pelota_playa.png)
+
+- **Dónde se usa:** Las pelotas de colores de Rebote sobre pelotas
+- **Dónde verla:** Rebote sobre pelotas
+- **Piezas:** Las pelotas grandes del minijuego
+- **Tamaño en el juego:** Se envuelve alrededor de cada pelota
+- **Color:** Color real
+- **Pídela de:** 1024 × 512 (horizontal)
+
+```
+Texture 1024x512 (landscape), straight view of the unwrapped surface of a beach ball (it wraps around a sphere): 6 vertical panels of the same width in this order: red, yellow, blue, green, white, purple. Shiny vinyl with soft reflections, small wrinkles and thin welded seams between panels. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+```
+
+## Panza de tortuga (disfraz de Tortu) — Prioridad media
+
+![](actuales/is_panza.png)
+
+- **Dónde se usa:** La panza del disfraz de tortuga de Tortu
+- **Dónde verla:** Muelle
+- **Piezas:** 1
+- **Tamaño en el juego:** Se estira una vez sobre la panza
+- **Color:** Color real
+- **Pídela de:** 512 × 768 (vertical)
+- **Nota:** El resto del disfraz de Tortu (piel y caparazón) usará las de Cuco que ya hiciste.
+
+```
+Texture 512x768 (portrait), straight front view of a turtle belly (plastron) made of mustard-yellow felt, filling the whole image: rectangular plates separated by sunken dashed stitched seams in darker brown thread (3 horizontal seams and one vertical seam down the middle). Real felt with fibers and small fuzz. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Balón de fútbol — Prioridad baja
+
+![](actuales/is_futbol.png)
+
+- **Dónde se usa:** El balón de la cancha de fútbol
+- **Dónde verla:** Cancha de fútbol
+- **Piezas:** 1
+- **Tamaño en el juego:** Se envuelve alrededor del balón
+- **Color:** Color real
+- **Pídela de:** 1024 × 512 (horizontal)
+
+```
+Texture 1024x512 (landscape), the unwrapped surface of a classic soccer ball as an equirectangular map (it wraps around a sphere): white leather panels and black pentagon panels, with stitched seams between them. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+```
+
+## Pelota de béisbol — Prioridad baja
+
+![](actuales/is_beisbol.png)
+
+- **Dónde se usa:** La pelota del campo de béisbol
+- **Dónde verla:** Campo de béisbol
+- **Piezas:** 1
+- **Tamaño en el juego:** Se envuelve alrededor de la pelota
+- **Color:** Color real
+- **Pídela de:** 1024 × 512 (horizontal)
+
+```
+Texture 1024x512 (landscape), the unwrapped surface of a baseball (it wraps around a sphere): off-white leather with fine grain and two red stitched seams that curve in waves across the image. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+```
+
+## Balón de básquetbol (feria) — Prioridad baja
+
+![](actuales/is_basquet.png)
+
+- **Dónde se usa:** Los balones del juego de canasta de la feria
+- **Dónde verla:** Feria
+- **Piezas:** 4
+- **Tamaño en el juego:** Se envuelve alrededor del balón
+- **Color:** Color real
+- **Pídela de:** 1024 × 512 (horizontal)
+
+```
+Texture 1024x512 (landscape), the unwrapped surface of a basketball (it wraps around a sphere): orange pebbled leather with thin black rubber seam lines (one horizontal across the middle and two vertical). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+```
+
 ## No conviene cambiar
 
 - **Letreros con letras:** Se dibujan solos en español o inglés según el idioma; con IA las letras salen chuecas.
