@@ -8492,27 +8492,46 @@ function texIAFeltDetail(cls,key){ return im=>{ const S=MIN_Q?256:512, ck='fd'+k
   const A=texIAPix(im,S,key), a=A.d, m=Math.max(1,A.m[0]), c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.drawImage(cls,0,0,S,S);
   const D=g.getImageData(0,0,S,S), d=D.data, K=TEX_IA_K[key]||1; for(let i=0;i<d.length;i+=4) d[i]=Math.min(255,d[i]*(1+(a[i]/m-1)*K)); g.putImageData(D,0,0); return TEX_IA_C[ck]=c; }; }   // rojo = cuánto se ve el color (ahora con el detalle de IA); verde y azul = la pelusita de siempre
 function texIAFeltOwn(m,key,rp){ try{ const b=m.map; if(!b || !b.image) return m; const ck=key+'|'+b.uuid+(rp?'|'+rp:''); let t=TEX_IA_FO[ck];
-  if(!t){ t=TEX_IA_FO[ck]=new THREE.CanvasTexture(b.image); t.wrapS=b.wrapS; t.wrapT=b.wrapT; t.repeat.copy(b.repeat); if(rp){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rp[0],rp[1]); } t.anisotropy=b.anisotropy; texIAReg(t,key,texIAFeltDetail(b.image,key)); }
+  if(!t){ t=TEX_IA_FO[ck]=new THREE.CanvasTexture(b.image); t.wrapS=b.wrapS; t.wrapT=b.wrapT; t.repeat.copy(b.repeat); if(rp){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rp[0],rp[1]); } t.anisotropy=b.anisotropy; texIAReg(t,key,texIAFeltDetail(b.image,key)); TEX_IA_REG[TEX_IA_REG.length-1].fo=true; }
   m.map=t; }catch(e){} return m; }   // (una textura por tipo: todos los troncos comparten la suya, igual las hojas…)
 function texIATint(key,hex,w,h){ const ck='tint'+key+hex+w+'x'+h; return im=>TEX_IA_C[ck]||(TEX_IA_C[ck]=(()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.drawImage(im,0,0,w,h);
   const D=g.getImageData(0,0,w,h), d=D.data, C=new THREE.Color(hex), T=[C.r*255,C.g*255,C.b*255]; let s=0; for(let i=0;i<d.length;i+=4) s+=.3*d[i]+.59*d[i+1]+.11*d[i+2]; const M=Math.max(1,s/(d.length/4));
   for(let i=0;i<d.length;i+=4){ const f=(.3*d[i]+.59*d[i+1]+.11*d[i+2])/M; for(let q=0;q<3;q++) d[i+q]=Math.min(255,T[q]*f); } g.putImageData(D,0,0); return c; })()); }   // la teja roja de Roger pintada de otro color
-// v296 (prueba): RELIEVE. Con «Peluche mejorado» y calidad Media o más, la luz marca las grietas, juntas y costuras.
-// El relieve se calcula de lo claro y oscuro de la imagen de IA (oscuro = hundido, claro = salido); no hace falta otra imagen.
-const TEX_IA_NM=[]; let TEX_IA_NM_ON=false;   // {m: material, key, str: fuerza}
-const TEX_IA_NK={rock:7, brick:9, ground:12};   // qué tan hondo se ve el relieve de cada imagen (más = más marcado)
-function texIANormReg(m,key,str){ TEX_IA_NM.push({m,key,str}); return m; }
-function texIANormTex(im,key,map,blur){ const ck='nm'+key+(map?map.uuid:''); if(TEX_IA_C[ck]) return TEX_IA_C[ck]; const S=512, c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d');
-  if(blur) g.filter='blur('+blur+'px)'; g.drawImage(im,0,0,S,S); g.filter='none'; const D=g.getImageData(0,0,S,S), d=D.data, H=new Float32Array(S*S), NK=TEX_IA_NK[key]||6;
-  for(let i=0,p=0;i<d.length;i+=4,p++) H[p]=(.3*d[i]+.59*d[i+1]+.11*d[i+2])/255;
-  const h=(x,y)=>H[((y+S)%S)*S+((x+S)%S)];   // (da la vuelta en las orillas: la textura se repite)
-  for(let y=0,p=0;y<S;y++) for(let x=0;x<S;x++,p++){ const dx=(h(x+1,y-1)+2*h(x+1,y)+h(x+1,y+1))-(h(x-1,y-1)+2*h(x-1,y)+h(x-1,y+1)), dy=(h(x-1,y-1)+2*h(x,y-1)+h(x+1,y-1))-(h(x-1,y+1)+2*h(x,y+1)+h(x+1,y+1));
+// v296: RELIEVE. Con «Peluche mejorado» y calidad Media o más, la luz marca grietas, juntas, costuras y vetas de todas las texturas de IA.
+// El relieve se calcula de lo claro y oscuro de la imagen de IA ya puesta (oscuro = hundido, claro = salido); no hace falta otra imagen.
+// Cada 2.5 s se revisan las piezas del mundo: lo que tenga una textura de IA puesta recibe su relieve (así también lo que aparece después: casitas, peluchitos…).
+let TEX_IA_NM_ON=false, TEX_IA_NM_EVER=false; const TEX_IA_NM_SET=new Set(), TEX_IA_NM_BASE=new WeakMap(), TEX_IA_NM_T=new Map(); let TEX_IA_NM_BUD=0;
+const TEX_IA_NK={ground:12, rock:7, brick:9, irock:7, hstone:9, rtile:9, plank:8, pdock:7, bark:9, leaf:6, thatch:8, wicker:9, mosaic:6, mesa:9, asph:6, psand:5, path:7, fairf:7, tmat:6,
+  wall:7, frost:6, choco:6, cane:4, lolly:4, gummy:4, balloon:5, brain:9, shell:7, tskin:6, snow:5, mush:4};   // qué tan hondo se ve el relieve (lo que no está aquí no lleva relieve, como el fieltro de los peluches)
+const TEX_IA_NS={ground:.9, rock:1.3};   // (los de la prueba se quedan como Roger los vio)
+function texIANormBase(cv,key,fo){ let t=TEX_IA_NM_BASE.get(cv); if(t) return t; if(TEX_IA_NM_BUD<=0) return null; TEX_IA_NM_BUD--;   // (pocas por vuelta, para que el juego no se trabe)
+  const W=Math.max(64,Math.min(512,cv.width||512)), H=Math.max(64,Math.min(512,cv.height||512)), c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  g.filter='blur('+(key==='ground'?2:1)+'px)'; g.drawImage(cv,0,0,W,H); g.filter='none'; const D=g.getImageData(0,0,W,H), d=D.data, L=new Float32Array(W*H), NK=TEX_IA_NK[key]||6;
+  for(let i=0,p=0;i<d.length;i+=4,p++) L[p]=fo?d[i]/255:(.3*d[i]+.59*d[i+1]+.11*d[i+2])/255;   // (en las de fieltro el detalle de IA va en el rojo)
+  const h=(x,y)=>L[((y+H)%H)*W+((x+W)%W)];   // (da la vuelta en las orillas: la textura se repite)
+  for(let y=0,p=0;y<H;y++) for(let x=0;x<W;x++,p++){ const dx=(h(x+1,y-1)+2*h(x+1,y)+h(x+1,y+1))-(h(x-1,y-1)+2*h(x-1,y)+h(x-1,y+1)), dy=(h(x-1,y-1)+2*h(x,y-1)+h(x+1,y-1))-(h(x-1,y+1)+2*h(x,y+1)+h(x+1,y+1));
     let nx=-dx*NK, ny=-dy*NK, nz=1; const l=Math.hypot(nx,ny,nz); nx/=l; ny/=l; nz/=l; const q=p*4; d[q]=(nx*.5+.5)*255; d[q+1]=(ny*.5+.5)*255; d[q+2]=(nz*.5+.5)*255; d[q+3]=255; }
-  g.putImageData(D,0,0); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; if(map){ t.repeat.copy(map.repeat); t.offset.copy(map.offset); }
-  return TEX_IA_C[ck]=t; }
-function texIANormSet(on){ on=!!on; if(on===TEX_IA_NM_ON) return; TEX_IA_NM_ON=on;
-  for(const r of TEX_IA_NM){ if(!on){ if(r.m.normalMap){ r.m.normalMap=null; r.m.needsUpdate=true; } continue; }
-    texIA(r.key,im=>{ if(!TEX_IA_NM_ON) return; r.m.normalMap=texIANormTex(im,r.key,r.m.map,r.key==='ground'?2:1); r.m.normalScale.set(r.str,r.str); r.m.needsUpdate=true; }); } }
+  g.putImageData(D,0,0); t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; t.userData.texIANM=true; TEX_IA_NM_BASE.set(cv,t); return t; }
+function texIANormFor(r,map){ const base=texIANormBase(r.ai,r.key,r.fo); if(!base) return null; const k=base.uuid+'|'+map.repeat.x+','+map.repeat.y+','+map.offset.x+','+map.offset.y+','+map.center.x+','+map.center.y+','+map.rotation+','+map.wrapS+','+map.wrapT;
+  let t=TEX_IA_NM_T.get(k); if(!t){ t=base.clone(); t.repeat.copy(map.repeat); t.offset.copy(map.offset); t.center.copy(map.center); t.rotation=map.rotation; t.wrapS=map.wrapS; t.wrapT=map.wrapT; t.userData.texIANM=true; TEX_IA_NM_T.set(k,t); }
+  return t; }   // (la misma imagen de relieve, con el mismo acomodo que la textura de color de esa pieza)
+let TEX_IA_NM_R=null;
+function texIANormMat(m){ if(!m || !m.map) return; const R=TEX_IA_NM_R; if(!R) return;
+  let r=R.get(m.map); if(!r){ const o=TEX_IA_REG[(m.map.userData.texIA||0)-1]; if(o && o.ai && m.map.image===o.ai && TEX_IA_NK[o.key]) r=o; }   // (copias de la textura que hizo el juego: llevan la imagen de IA aunque no estén en la lista)
+  const had=m.normalMap && m.normalMap.userData.texIANM;
+  if(!r || !TEX_IA_NM_ON){ if(had){ m.normalMap=null; m.needsUpdate=true; } return; }
+  if(m.normalMap && !had) return;   // (si ya traía su propio relieve, se respeta)
+  const nt=texIANormFor(r,m.map); if(!nt) return; TEX_IA_NM_SET.add(m);
+  if(m.normalMap!==nt){ m.normalMap=nt; const s=TEX_IA_NS[r.key]||1; m.normalScale.set(s,s); m.needsUpdate=true; } }
+function texIANormSweep(){ if(!TEX_IA_NM_EVER) return; TEX_IA_NM_BUD=4; const R=TEX_IA_NM_R=new Map(); if(TEX_IA_NM_ON) for(const r of TEX_IA_REG) if(r.ai && r.cur===r.ai && TEX_IA_NK[r.key]) R.set(r.t,r);
+  const one=m=>{ if(Array.isArray(m)) m.forEach(texIANormMat); else texIANormMat(m); };
+  scene.traverse(o=>{ if(o.material) one(o.material); });
+  for(const H of HMAT) one(H.m);   // (los materiales de La casita, aunque aún no haya bloques)
+  if(!TEX_IA_NM_ON){ for(const m of TEX_IA_NM_SET) texIANormMat(m); TEX_IA_NM_SET.clear(); TEX_IA_NM_EVER=false; }
+  else if(TEX_IA_NM_BUD<=0) setTimeout(()=>{ try{ texIANormSweep(); }catch(e){} },300); }   // (si quedaron relieves por hacer, se sigue enseguida)
+function texIANormSet(on){ on=!!on; if(on===TEX_IA_NM_ON) return; TEX_IA_NM_ON=on; if(on) TEX_IA_NM_EVER=true;
+  const go=()=>setTimeout(()=>{ try{ texIANormSweep(); }catch(e){} },on?600:0); if(on) texIALoad().then(go); else go(); }
+setInterval(()=>{ try{ texIANormSweep(); }catch(e){} },2500);
 function texIASet(on){ on=!!on; if(on===TEX_IA_ON) return; TEX_IA_ON=on; FELT_SAT.value=on?.9:0; for(const r of TEX_IA_REG) texIAOne(r); }
 function texIAPix(im,S,key){ const c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.drawImage(im,0,0,S,S); const D=g.getImageData(0,0,S,S), d=D.data, m=[0,0,0], n=d.length/4;
   for(let i=0;i<d.length;i+=4){ m[0]+=d[i]; m[1]+=d[i+1]; m[2]+=d[i+2]; } m[0]/=n; m[1]/=n; m[2]/=n; return {c,g,D,d,m,K:TEX_IA_K[key]}; }   // los pixeles y el tono promedio de la imagen
@@ -9409,7 +9428,7 @@ let GROUND_MAT=null; const TERRAIN_LOD=[]; const SAND_U={t:{value:0}};   // v276
       let lum=(.84+.12*snw)*THREE.MathUtils.clamp(1+cv*3.2+n2*.07, .7, 1.15);   // un poco más profundo para que no se "queme" con el sol
       lum=lum+(1-lum)*sw; tmpC.multiplyScalar(lum); }   // la arena queda como antes
     out[0]=tmpC.r; out[1]=tmpC.g; out[2]=tmpC.b; }
-  const mat=new THREE.MeshStandardMaterial({map:t, vertexColors:true, roughness:1}); mat.defines={TERRAIN_FOG:''}; GROUND_MAT=mat; texIANormReg(mat,'ground',.9);   // v296 (prueba): relieve de los cojines y costuras
+  const mat=new THREE.MeshStandardMaterial({map:t, vertexColors:true, roughness:1}); mat.defines={TERRAIN_FOG:''}; GROUND_MAT=mat;
   // v276: arena de verdad en el desierto (sin tela ni costuras): granitos, ondas que deja el viento y brillitos que titilan según dónde mires
   const SAND_N=(()=>{ const N=64, d=new Uint8Array(N*N*4); for(let i=0;i<N*N*4;i++) d[i]=Math.floor(rlHash(i*7+3,i*13+11)*256)&255; const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.magFilter=t.minFilter=THREE.LinearFilter; t.generateMipmaps=false; t.needsUpdate=true; return t; })();   // v276: ruido ya hecho en una texturita (más barato que calcularlo en cada pixel)
   mat.customProgramCacheKey=()=>'terrSand'; mat.onBeforeCompile=sh=>{ sh.uniforms.uSandT=SAND_U.t; sh.uniforms.uFeltAvg={value:FELT_AVG}; sh.uniforms.uSandN={value:SAND_N}; sh.uniforms.uSandO={value:new THREE.Vector2(Math.round(DES.pyr.x),Math.round(DES.pyr.z))};
@@ -11005,7 +11024,7 @@ const onCakeSurface=(x,z,y)=>{ const d=Math.hypot(x,z); return d<CAKE.R && !(d<S
     // serpiente de gomita que pasa por varios puntos (con su cabecita) y se enrolla en cada bastón
     const snake=(pts,coils)=>{ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
       const len=curve.getLength(), tg=new THREE.TubeGeometry(curve, Math.max(8,Math.ceil(len*3)), .1, 7, false);
-      const m=new THREE.Mesh(tg,snakeMat.clone()); m.material.map=snakeTex.clone(); m.material.map.repeat.set(len/1.6,1); m.material.map.needsUpdate=true; castle.add(m);
+      const m=new THREE.Mesh(tg,snakeMat.clone()); m.material.map=snakeTex.clone(); m.material.map.repeat.set(len/1.6,1); m.material.map.needsUpdate=true; texIAClone(m.material.map,snakeTex); castle.add(m);   // (v296: las copias también cambian a la gomita de IA)
       const hd=new THREE.Mesh(sphereG,headMat); const e=pts[pts.length-1]; hd.position.set(...e); hd.scale.set(.16,.13,.2); castle.add(hd);
       (coils||[]).forEach(([x,y,z])=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(.24,.08,6,14),snakeMat); t.position.set(x,y,z); t.rotation.x=Math.PI/2; castle.add(t); }); };
     const railBlock=(x,z,bot,top)=>obstacles.push({x,z,r:.3,top,bot,walk:false});
@@ -15725,7 +15744,7 @@ ui('toast').addEventListener('pointerdown',e=>{ e.stopPropagation(); clearTimeou
 
 function applySettings(){
   texIASet(settings.vstyle==='mejor');   // v296: «Peluche mejorado» = Peluche con las texturas de IA
-  texIANormSet(settings.vstyle==='mejor' && (settings.quality==='mid'||settings.quality==='high'||settings.quality==='max'));   // v296 (prueba): y con calidad Media o más, relieve
+  texIANormSet(settings.vstyle==='mejor' && (settings.quality==='mid'||settings.quality==='high'||settings.quality==='max'));   // v296: y con calidad Media o más, relieve
   camera.fov=settings.fov; camera.updateProjectionMatrix();
   const pr = QPR[settings.quality]||.75, maxQ=settings.quality==='max';
   if(!settings.autoRes) resScale=1;
@@ -24968,8 +24987,8 @@ const rockTex=(()=>{ const S=256, c=document.createElement('canvas'); c.width=c.
   g.strokeStyle='rgba(30,24,22,.35)'; g.lineWidth=1.4; for(let i=0;i<26;i++){ let x=R()*S, y=R()*S; g.beginPath(); g.moveTo(x,y); for(let k=0;k<5;k++){ x+=(R()-.5)*30; y+=(R()-.5)*30; g.lineTo(x,y); } g.stroke(); }
   TK.finish(c,{seed:4412, amp:.08, grain:.06, fuzzDiv:30, len:1.6}); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.encoding=THREE.sRGBEncoding; t.anisotropy=4;
   texIAReg(t,'rock',im=>texIAFit(im,MIN_Q?256:512,MIN_Q?256:512,c)); return t; })();   // v296: la roca de IA de la mina (solo con el estilo «Peluche mejorado»)
-const cvRockM=texIANormReg(caveMat({map:rockTex, vertexColors:true, roughness:.95}),'rock',1.3);
-const cvStoneM=texIANormReg(caveMat({map:rockTex, color:'#6e655e', roughness:.9}),'rock',1.3);   // v296 (prueba): relieve de la roca
+const cvRockM=caveMat({map:rockTex, vertexColors:true, roughness:.95});
+const cvStoneM=caveMat({map:rockTex, color:'#6e655e', roughness:.9});
 const cvWoodM=caveMat({color:'#8a5a34', roughness:.9});
 const cvRopeM=caveMat({color:'#c9b07a', roughness:1});
 const cvMetalM=caveMat({color:'#8b919c', roughness:.45, metalness:.6});
@@ -29127,7 +29146,7 @@ const HMAT=(()=>{ const can=(w,h,f)=>{ const c=document.createElement('canvas');
   const tiles=(a,b)=>{ const t=can(128,128,(q,w,h)=>{ q.fillStyle=b; q.fillRect(0,0,w,h); for(let r=0;r<4;r++) for(let c=-1;c<5;c++){ q.fillStyle=a; q.beginPath(); q.arc(c*32+(r%2?16:0)+16,r*32+8,15,0,Math.PI); q.fill(); } }); texIAReg(t,'rtile',a==='#d8463a'?texIARaw('rtile',512,512):texIATint('rtile',a,512,512)); return t; };   // v296: tejas de IA (la roja de Roger; las otras, pintadas)
   texIAReg(brick,'brick',texIARaw('brick',512,512));   // v296: ladrillo de IA
   const std=(map,rough=.85)=>new THREE.MeshStandardMaterial({map, roughness:rough});
-  return [ {n:'Madera', m:felt('#d9a46a','rgba(90,50,20,.18)')}, {n:'Ladrillo', m:texIANormReg(std(brick),'brick',1)}, {n:'Piedra', m:texIAFeltOwn(felt('#b4b4bc','rgba(0,0,0,.18)'),'hstone')},
+  return [ {n:'Madera', m:felt('#d9a46a','rgba(90,50,20,.18)')}, {n:'Ladrillo', m:std(brick)}, {n:'Piedra', m:texIAFeltOwn(felt('#b4b4bc','rgba(0,0,0,.18)'),'hstone')},
     {n:'Tela rosa', m:felt('#ffb3cf','rgba(120,30,60,.15)')}, {n:'Tela azul', m:felt('#9fd3ff','rgba(20,60,120,.15)')}, {n:'Crema', m:felt('#fff1d6','rgba(90,60,20,.12)')},
     {n:'Tejas rojas', m:std(tiles('#d8463a','#a8322a'))}, {n:'Tejas azules', m:std(tiles('#4a7fd0','#355fa8'))}, {n:'Madera oscura', m:felt('#8a5a3a','rgba(0,0,0,.2)')},
     {n:'Vidrio', m:new THREE.MeshStandardMaterial({color:0xbfe6ff, roughness:.1, metalness:.1, transparent:true, opacity:.45, depthWrite:false})},
@@ -45555,11 +45574,11 @@ function matChanged(m,I){ _mq.q=I.q||(I.q=[]); _mq.i=0; _mq.ch=false; const t=m.
 function matInfo(m){ let I=BMAT.info.get(m); if(I && I.t===BMAT.tick) return I;
   if(I && I.q && !matChanged(m,I)){ I.t=BMAT.tick; return I; }
   let props=null;
-  const isFelt=m.userData.feltPQ && m.customProgramCacheKey && m.customProgramCacheKey()==='feltPQ' && m.map && !MAPS.some(k=>k!=='map' && m[k]);
+  const isFelt=m.userData.feltPQ && m.customProgramCacheKey && m.customProgramCacheKey()==='feltPQ' && m.map && !MAPS.some(k=>k!=='map' && m[k] && !(k==='normalMap' && m[k].userData && m[k].userData.texIANM));
   if((m.type==='MeshStandardMaterial'||m.isLite) && !m.vertexColors && (isFelt || m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile && !MAPS.some(k=>m[k])) && !(m.defines && Object.keys(m.defines).some(k=>k!=='STANDARD' && k!=='NO_WX')))
     props=[isFelt?'F'+m.map.uuid:'S',m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.flatShading,m.side,m.opacity,m.wireframe,m.fog,m.depthWrite,m.depthTest,m.colorWrite,m.toneMapped,m.envMapIntensity,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.visible].join(',');
   let isTex=false;
-  if(!props && (m.type==='MeshStandardMaterial'||m.isLite) && m.map && m.map.image && !m.vertexColors && m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile && !MAPS.some(k=>k!=='map' && m[k]) && m.map.rotation===0 && m.map.matrixAutoUpdate!==false && !(m.defines && Object.keys(m.defines).some(k=>k!=='STANDARD' && k!=='NO_WX'))){
+  if(!props && (m.type==='MeshStandardMaterial'||m.isLite) && m.map && m.map.image && !m.vertexColors && m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile && !MAPS.some(k=>k!=='map' && m[k] && !(k==='normalMap' && m[k].userData && m[k].userData.texIANM)) && m.map.rotation===0 && m.map.matrixAutoUpdate!==false && !(m.defines && Object.keys(m.defines).some(k=>k!=='STANDARD' && k!=='NO_WX'))){
     const t=m.map; isTex=true;
     props=['X',t.userData.texIA?'ia'+t.userData.texIA:imgId(t.image),t.encoding,t.wrapS,t.wrapT,t.magFilter,t.minFilter,t.anisotropy,t.flipY,m.color.getHex(),m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.flatShading,m.side,m.opacity,m.fog,m.depthWrite,m.depthTest,m.toneMapped,m.envMap?m.envMap.uuid:'',m.envMapIntensity,m.polygonOffset,m.visible].join(','); }
   const raw=props?props+'#'+m.color.getHex()+(isFelt?'#'+m.userData.feltSpk.join(','):'')+(isTex?'#'+[m.map.repeat.x,m.map.repeat.y,m.map.offset.x,m.map.offset.y,m.map.center.x,m.map.center.y].join(','):''):'';
@@ -45567,7 +45586,7 @@ function matInfo(m){ let I=BMAT.info.get(m); if(I && I.t===BMAT.tick) return I;
   else if(I.raw!==raw){ I.vol=true; I.raw=raw; }
   I.t=BMAT.tick; I.felt=!!isFelt; I.key=(props && !I.vol)?(isTex?'X|':'C|')+props:'M|'+m.uuid; I.chk=I.key+'#'+raw; matChanged(m,I); return I; }
 const _imgIds=new WeakMap(); let _imgN=0; const imgId=im=>{ let k=_imgIds.get(im); if(!k){ k=++_imgN; _imgIds.set(im,k); } return k; };
-function sharedTexMat(m,props){ let s=BMAT.shared.get(props); if(!s){ s=m.clone(); if(s.defines && 'NO_WX' in s.defines){ s.defines=Object.assign({},s.defines); delete s.defines.NO_WX; } const t=m.map.clone(); t.repeat.set(1,1); t.offset.set(0,0); t.center.set(0,0); t.needsUpdate=true; s.map=t; texIAClone(t,m.map); s.userData={batchShared:true}; BMAT.shared.set(props,s); } return s; }
+function sharedTexMat(m,props){ let s=BMAT.shared.get(props); if(!s){ s=m.clone(); if(s.defines && 'NO_WX' in s.defines){ s.defines=Object.assign({},s.defines); delete s.defines.NO_WX; } const t=m.map.clone(); t.repeat.set(1,1); t.offset.set(0,0); t.center.set(0,0); t.needsUpdate=true; s.map=t; texIAClone(t,m.map); s.userData={batchShared:true}; if(s.normalMap && s.normalMap.userData.texIANM){ s.normalMap=null; try{ texIANormMat(s); }catch(e){} } BMAT.shared.set(props,s); } return s; }
 function sharedMat(m,props){ let s=BMAT.shared.get(props); if(!s){ s=m.clone(); if(s.defines && 'NO_WX' in s.defines){ s.defines=Object.assign({},s.defines); delete s.defines.NO_WX; }   /* (v254: lo juntado es del mundo: sí lleva nieve) */ s.color.setRGB(1,1,1); s.vertexColors=true; s.userData={batchShared:true}; if(m.userData.feltPQ){ s.onBeforeCompile=m.onBeforeCompile; s.customProgramCacheKey=m.customProgramCacheKey; s.defines={STANDARD:'', FELT_VA:''}; } BMAT.shared.set(props,s); } return s; }
 function effVisible(o){ for(let p=o;p;p=p.parent){ if(!p.visible) return false; if(p===scene) return true; } return false; }
 function batchSig(o){ const g=o.geometry; return Object.keys(g.attributes).sort().map(k=>k+g.attributes[k].itemSize).join(',')+(g.index?'i':'n'); }
