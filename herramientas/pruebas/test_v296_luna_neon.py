@@ -74,6 +74,13 @@ async def m():
       for(const B of NB.L){ const pl=nbPlan(B), [hx,hz]=nbFoot(B,B.N-1), r=Math.min(hx,hz)*.55*(o.k||1)*1.32, cx=hx*.25, cz=-hz*.2; if(hit(cx,cz,r,pl.st[B.N-1])||hit(cx,cz,r,pl.sh)) bad++; }
       o.n=NB.L.length; o.bad=bad; exitSpace(true); __run(.3); return o; })())"""))
     ok(a['k'] is not None and a['k']<=.5 and a['n']==300 and a['bad']==0, 'el aro del techo es más chico y no tapa la escalera ni el elevador en ningún edificio', a)
+    # 4c. (v299) la barra de arriba nunca se sale de la pantalla (si no cabe, lo demás va cambiando); sin «neón» repetido; con el inventario abierto no sale el botón de lo que traes en la mano
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:NEON, d:NB.C&&NB.C[0]?NB.C[0].d.clone():new THREE.Vector3(0,1,0)}); __run(1.5); const el=ui('spHud'); const seen=new Set(); let over=0;
+      for(let i=0;i<8;i++){ __run(.5); SPH.lk=''; renderSpaceHud(true); const t0=performance.now(); while(performance.now()-t0<20){} renderSpaceHud(); if(el.scrollWidth>el.clientWidth+2) over++; seen.add(ui('spTxt').textContent); }
+      o.over=over; o.txt=[...seen].slice(0,3); o.dup=/Luna Neón · neón/.test([...seen].join('|'));
+      setActionsUI({label:'⚡ Turbo', run:()=>{}},null,null); openInv(); o.inv=[document.body.classList.contains('inv-open'), getComputedStyle(ui('actions')).display]; closeInv(); o.inv.push(getComputedStyle(ui('actions')).display); setActionsUI(null,null,null);
+      exitSpace(true); __run(.3); return o; })())"""))
+    ok(a['over']==0 and not a['dup'] and a['inv'][:2]==[True,'none'] and a['inv'][2]!='none', 'la barra de arriba no se sale de la pantalla (sin «neón» repetido); con el inventario abierto se esconde el botón de lo que traes', a)
     # 5. en inglés
     a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Luna Neón'), txl('chispitas de neón'), txl('neón')]; I18N.set('es'); return r; })())"""))
     ok(a==['Neon Moon','neon sparkles','neon'], 'en inglés', a)
