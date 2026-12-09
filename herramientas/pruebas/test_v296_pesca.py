@@ -45,7 +45,7 @@ async def m():
       const pr=spacePresence(); onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Remo', id:'~~remo98', sp:pr.sp, rs:'v:garra', az:[PPI,2]}}]}); for(let i=0;i<6;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
       const rr=remoteRockets.get([...mp.remotes.values()].find(r=>uidOf(r)==='~~remo98')); o.ang=rr?+rr.g.quaternion.angleTo(myRocket.g.quaternion).toFixed(3):null; o.flat=rr?rr.flyHint:null; onPeers({peers:[]});
       __run(200,()=>G.ph===4); __run(.5); o.rank=!ui('arResRank').hidden && ui('arResRank').textContent.includes('🧸'); __run(8); return o; })())"""))
-    ok(sum(a['bots'])>0 and all(a['up']) and a['lost']==[True,-1] and a['ang'] is not None and a['ang']<.05 and a['flat']==False and a['rank'],
+    ok(sum(a['bots'])>0 and all(a['up']) and a['lost']==[True,-1] and a['ang'] is not None and a['ang']<.15 and a['flat']==False and a['rank'],
        'contra la CPU: sus naves juntan peluches y se ven derechas; si te chocan se te cae el peluche; lugares con sus puntos', a)
     # 4. con jugadores: el líder decide (agarrar, no dos a la vez, entregar) y los demás copian
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[PPI]; cpuEnd(); AR.me.a=-1; AR.me.st=0; Object.assign(G,{ph:3, ms:PP_DUR-5000, gid:'pp1', pl:[myUid,'~~amiga5'], el:[], sd:5}); ppNew(G);

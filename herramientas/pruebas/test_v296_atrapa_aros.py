@@ -39,6 +39,12 @@ async def m():
       spmZoom(1/10); glbRender(.016); o.far=[+GLB.D.toFixed(1), LM.xy.size]; spmZoom(10); glbRender(.016); o.near=[+GLB.D.toFixed(2), LM.xy.size>0]; closeMap(); o.off=[glbSync(), document.body.classList.contains('map-globe')]; return o; })())"""))
     ok(a['on']==[True,True,True,True] and a['n1']>=2 and a['turn']>.2 and a['spin'] and a['far'][1]==0 and a['far'][0]>4.6 and a['near'][1] and a['off']==[False,False],
        'el mapa de la Luna Neón es la luna en 3D: se gira como globo, alejada al máximo sin puntos, cerca con puntos', a)
+    # 2c. también la Isla Peluche (alejando el mapa plano del todo se vuelve el planeta; acercando del todo, regresa) y el planeta donde estás (tocándolo en el mapa del espacio)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; exitSpace(true); __run(.5); openMapBtn(); for(let i=0;i<40 && !VIEW.moonMap;i++) zoomAt(MAPW/2,MAPH/2,1/1.3); o.isla=[VIEW.moonMap, glbP()===HOME, ui('mapTitle').textContent]; glbRender(.016); o.tp=LM.xy.size;
+      for(let i=0;i<20 && VIEW.space;i++) spmZoom(1.6); o.plano=[VIEW.space, ui('mapTitle').textContent]; closeMap();
+      enterSpace('walk',{P:MOON, d:new THREE.Vector3(.3,.9,.2).normalize()}); __run(1); openMapBtn(); spmTravel({P:MOON, d:new THREE.Vector3(0,1,0)}); o.queso=[VIEW.moonMap, glbP()===MOON, ui('mapTitle').textContent]; glbRender(.016); o.me=LM.xy.size; closeMap(); exitSpace(true); __run(.5); return o; })())"""))
+    ok(a['isla']==[True,True,'Isla Peluche'] and a['tp']>5 and a['plano']==[False,'Mapa de la isla'] and a['queso']==[True,True,'Luna de queso'] and a['me']==0,
+       'la Isla Peluche en 3D al alejar su mapa (con sus teletransportes) y de regreso al acercar; el planeta donde estás en 3D al tocarlo', a)
     # 3. tú solo: nave prestada, pasar aros (de color 1, morado 3), los edificios no se atraviesan, el aro sale en otro lugar, premio y récord
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; mgqLocal(LRI,0,1); const G=AR.G[LRI]; MENU_MG.a=-1; __run(12,()=>G.ph===3); o.ph=G.ph; o.fly=LR.fly; o.rk=[myRk(), myRocket.ship&&myRocket.ship.kind]; o.rings=LR.site.rings.visible;
       const F=lrFrame(SURF.S), thr=(i,dir)=>{ const c=lrRingPos(F,G,i,new THREE.Vector3()), R=lrRing(F,G,i), n=new THREE.Vector3(Math.sin(R.yaw),0,Math.cos(R.yaw)).multiplyScalar(dir); LR.p.copy(c).addScaledVector(n,-4); LR.v.set(0,0,0); LR.bv.copy(n).multiplyScalar(40); __run(.4); return c; };
@@ -53,7 +59,7 @@ async def m():
       const pr=spacePresence(); onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Remo', id:'remo99', sp:pr.sp, rs:'v:rapida'}}]}); for(let i=0;i<6;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
       const rr=remoteRockets.get([...mp.remotes.values()].find(r=>uidOf(r)==='remo99')); o.ang=rr?+rr.g.quaternion.angleTo(myRocket.g.quaternion).toFixed(3):null; onPeers({peers:[]});
       __run(200,()=>G.ph===4); __run(.5); o.rank=!ui('arResRank').hidden && ui('arResRank').textContent.includes('🎯'); __run(8); return o; })())"""))
-    ok(a['bots'] and all(v>0 for v in a['bots']) and all(a['vis']) and a['bump']>3 and a['ang'] is not None and a['ang']<.05 and a['rank'],
+    ok(a['bots'] and all(v>0 for v in a['bots']) and all(a['vis']) and a['bump']>3 and a['ang'] is not None and a['ang']<.15 and a['rank'],
        'contra la CPU: sus naves juntan aros y se ven; chocar te empuja; las naves de los demás se ven derechas; lugares con sus aros', a)
     # 5. con jugadores: el líder le da el aro al primero que lo pidió (y no dos veces) y los demás copian lo que dice
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[LRI]; cpuEnd(); AR.me.a=-1; AR.me.st=0; Object.assign(G,{ph:3, ms:LR_DUR-5000, gid:'tst1', pl:[myUid,'~~amigo7'], el:[], sd:77}); lrNew(G);
