@@ -33,6 +33,12 @@ async def m():
       const v=LM.xy.get('aros'); lmTap(v[0],v[1],true); __run(1.5); o.on=[lrOnMoon(), SP.mode, lrPlateNear(), (spaceActions()[0]||{}).label]; openMapBtn(); o.again=[VIEW.moonMap, ui('mapTitle').textContent]; ui('mapBook').click(); o.back=[VIEW.space, VIEW.moonMap, ui('mapTitle').textContent]; closeMap(); return o; })())"""))
     ok(a['isla']==[False,'🌌 Planetas','🌙 Luna Neón'] and a['luna']==[True,True,'Luna Neón','🏝️ Isla','🌌 Planetas',9] and a['on']==[True,'walk',True,'🤖 Jugar contra la CPU'] and a['again']==[True,'Luna Neón'] and a['back']==[False,False,'Mapa de la isla'],
        'mapa: la pestaña de la Luna Neón (9 lugares), tocar «Atrapa aros» te lleva a su placa y en la luna el mapa abre ahí', a)
+    # 2b. el mapa de la Luna Neón es la luna en 3D: se gira como globo (y sigue un poquito), alejada al máximo no hay puntos, cerca sí; cerrar el mapa lo quita
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; lrGoPlate(); __run(1); openMapBtn(); o.on=[VIEW.moonMap, glbSync(), document.body.classList.contains('map-globe'), mapWrap.classList.contains('globe')]; glbRender(.016); o.n1=LM.xy.size;
+      const q0=GLB.q.clone(); glbRot(120,40); o.turn=+GLB.q.angleTo(q0).toFixed(2); GLB.vx=400; GLB.drag=false; const q1=GLB.q.clone(); glbRender(.1); o.spin=GLB.q.angleTo(q1)>.01 && Math.abs(GLB.vx)<400;
+      spmZoom(1/10); glbRender(.016); o.far=[+GLB.D.toFixed(1), LM.xy.size]; spmZoom(10); glbRender(.016); o.near=[+GLB.D.toFixed(2), LM.xy.size>0]; closeMap(); o.off=[glbSync(), document.body.classList.contains('map-globe')]; return o; })())"""))
+    ok(a['on']==[True,True,True,True] and a['n1']>=2 and a['turn']>.2 and a['spin'] and a['far'][1]==0 and a['far'][0]>4.6 and a['near'][1] and a['off']==[False,False],
+       'el mapa de la Luna Neón es la luna en 3D: se gira como globo, alejada al máximo sin puntos, cerca con puntos', a)
     # 3. tú solo: nave prestada, pasar aros (de color 1, morado 3), los edificios no se atraviesan, el aro sale en otro lugar, premio y récord
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; mgqLocal(LRI,0,1); const G=AR.G[LRI]; MENU_MG.a=-1; __run(12,()=>G.ph===3); o.ph=G.ph; o.fly=LR.fly; o.rk=[myRk(), myRocket.ship&&myRocket.ship.kind]; o.rings=LR.site.rings.visible;
       const F=lrFrame(SURF.S), thr=(i,dir)=>{ const c=lrRingPos(F,G,i,new THREE.Vector3()), R=lrRing(F,G,i), n=new THREE.Vector3(Math.sin(R.yaw),0,Math.cos(R.yaw)).multiplyScalar(dir); LR.p.copy(c).addScaledVector(n,-4); LR.v.set(0,0,0); LR.bv.copy(n).multiplyScalar(40); __run(.4); return c; };
