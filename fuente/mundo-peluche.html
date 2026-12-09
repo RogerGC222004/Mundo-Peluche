@@ -8136,7 +8136,7 @@ I18N.add({"Piedra de volcán":"Volcano rock","Fragmento de meteorito":"Meteorite
 "✨ Es el planeta dorado de hoy: aterriza para ganar 200 monedas":"✨ It's today's golden planet: land to win 200 coins",
 "¡Miau, hola, astronauta! Te compro lo que encuentres en el espacio: polvo de estrella, cristal lunar, piedras de volcán y fragmentos de meteorito.":"Meow, hi, astronaut! I'll buy what you find in space: stardust, moon crystals, volcano rocks and meteorite fragments."});
 I18N.add({"tela":"fabric","flores":"flowers","otoño":"autumn","juguetes":"toys","playa tropical":"tropical beach","noche de luciérnagas":"firefly night",
-"néctar":"nectar","slime de juguete":"toy slime","mar turquesa":"turquoise sea","agua brillante":"glowing water","pétalos al viento":"petals in the wind","hojas de otoño":"autumn leaves","luciérnagas":"fireflies","Luna Neón":"Neon Moon","neón":"neon","chispitas de neón":"neon sparkles"});
+"néctar":"nectar","slime de juguete":"toy slime","mar turquesa":"turquoise sea","agua brillante":"glowing water","pétalos al viento":"petals in the wind","hojas de otoño":"autumn leaves","luciérnagas":"fireflies","Luna Neón":"Neon Moon","neón":"neon","chispitas de neón":"neon sparkles","Ya abriste los 5 cofres de la Luna Neón de hoy":"You already opened the 5 Neon Moon chests today","Sal del edificio para llamar a tu cohete":"Leave the building to call your rocket"});
 I18N.start();
 </script>
 <script>
@@ -35017,8 +35017,235 @@ function neonShipTick(S,dt){ const N=NSHIP; if(!N.g || N.S!==S) return; const t=
   N.g.position.copy(S.c).addScaledVector(N.d,S.R+N.h); N.g.quaternion.setFromUnitVectors(_y1,N.d).multiply(_nsQ.setFromAxisAngle(_y1,t*.12));
   const st=Math.floor(t*7); if(st!==N.step){ N.step=st; for(let i=0;i<nShipBulbN;i++) N.bulbs.setColorAt(i,_nsC.set(NEON_PAL[(i+st)%6]).multiplyScalar((i+st)%4===0?1:.55)); N.bulbs.instanceColor.needsUpdate=true; }
   N.beam.scale.set(16,Math.max(10,S.R+N.h-N.gr-5),16); N.beam.material.opacity=.14+.1*Math.sin(t*1.7); }
+// ---- v296: EDIFICIOS DE LA LUNA NEÓN (idea de Roger): 300 edificios (8 mini ciudades y los demás sueltos) a los que se entra y se sube piso por piso hasta el techo.
+// Cada edificio sale de su número (igual para todos): estilo, tamaño, pisos (3 a 12, de 4 m), colores, escaleras en zigzag, elevador de luz en los altos y un tema por piso.
+// De lejos son cajas sencillas (4 dibujos para los 300); de cerca (110 m) se arma el edificio completo, poco a poco, y se quita al alejarte (150 m).
+// Para caminar: dentro de su planta, el piso es lo más alto que tienes debajo (pisos, escalones, elevador) y las paredes te empujan.
+const NB={S:null, L:null, C:null, far:null, farE:null, near:new Map(), job:null, jobB:null, chk:0, close:[], inB:null, cy:0, beams:null, sv:null};
+const NB_WHITE=new THREE.Color('#ffffff'), NB_FH=4, NB_N=300, NB_L=7, NB_MAX=5, NB_KEY='mundoPelucheNeonCofres';
+const NB_CITY=['Ciudad Pixel','Ciudad Circuito','Ciudad Láser','Ciudad Prisma','Ciudad Voltio','Ciudad Cometa','Ciudad Órbita','Ciudad Quásar'];
+function nbTan(d){ const t=new THREE.Vector3(1,0,0).addScaledVector(d,-d.x); if(t.lengthSq()<1e-4) t.set(0,0,1).addScaledVector(d,-d.z); return t.normalize(); }
+// los 300 edificios (se calculan una vez, al llegar a la luna)
+function nbGen(S){ const R=rngOf(90210), L=[], C=[], q=new THREE.Vector3(), ST=['torre','bloque','escalonado','domo'];
+  const mk=(n,e1d,city)=>{ const R2=rngOf(hash3(L.length+1,city+7,4711)+1), st=ST[(R2()*4)|0]; let W,D,N;
+    if(st==='torre'){ W=13+R2()*4; D=13+R2()*4; N=7+((R2()*6)|0); } else if(st==='bloque'){ W=18+R2()*6; D=15+R2()*6; N=3+((R2()*3)|0); }
+    else if(st==='escalonado'){ W=20+R2()*6; D=18+R2()*6; N=6+((R2()*4)|0); } else { W=16+R2()*4; D=16+R2()*4; N=4+((R2()*3)|0); }
+    W=Math.round(W); D=Math.round(D);
+    const e1=e1d.clone().addScaledVector(n,-e1d.dot(n)).normalize(), e2=new THREE.Vector3().crossVectors(e1,n).normalize(); let mn=1e9, mx=-1e9;
+    for(const [a,c] of [[0,0],[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]]){ q.copy(n).multiplyScalar(S.R).addScaledVector(e1,a*W/2).addScaledVector(e2,c*D/2).normalize(); const h=surfSR(S,q); mn=Math.min(mn,h); mx=Math.max(mx,h); }
+    if(mx-mn>4.5) return null;
+    const r=Math.hypot(W,D)/2; for(const o of L) if(n.dot(o.n)>Math.cos((r+o.r+7)/S.R)) return null;
+    const o={i:L.length, n, e1, e2, rb:mx+.1, W, D, N, st, city, col:NEON_PAL[(R2()*6)|0], col2:NEON_PAL[(R2()*6)|0], seed:(R2()*1e9)|0, r, el:null};
+    q.copy(n).multiplyScalar(S.R).addScaledVector(e2,-D/2-4).normalize(); o.rampY=Math.max(-3.5,Math.min(0,surfSR(S,q)-o.rb));
+    o.O=new THREE.Vector3().copy(S.c).addScaledVector(n,o.rb); return o; };
+  // 8 mini ciudades: cuadrícula de calles (32 m) alrededor de su centro
+  for(let c=0;c<8;c++){ let d=null; for(let t=0;t<60 && !d;t++){ const v=rdirOf(R); if(C.every(o=>v.dot(o.d)<Math.cos(1500/S.R))) d=v; } if(!d) continue;
+    const t=nbTan(d), b=new THREE.Vector3().crossVectors(d,t), cc={i:C.length, name:NB_CITY[C.length], d, n:0}; C.push(cc);
+    const slots=[]; for(let i=-4;i<=4;i++) for(let j=-4;j<=4;j++) slots.push([i,j]); for(let k=slots.length-1;k>0;k--){ const m=(R()*(k+1))|0; [slots[k],slots[m]]=[slots[m],slots[k]]; }
+    const want=22+((R()*10)|0);
+    for(const [i,j] of slots){ if(cc.n>=want || L.length>=NB_N) break; if(i===0 && j===0) continue;   // (en medio, la plaza)
+      const n=d.clone().multiplyScalar(S.R).addScaledVector(t,i*32).addScaledVector(b,j*32).normalize(), rot=(R()*4)|0, e1d=[t,b,t.clone().negate(),b.clone().negate()][rot];
+      const o=mk(n,e1d,c); if(o){ L.push(o); cc.n++; } } }
+  // los sueltos, por toda la luna (lejos de las ciudades)
+  for(let t=0;t<4000 && L.length<NB_N;t++){ const n=rdirOf(R); if(C.some(o=>n.dot(o.d)>Math.cos(300/S.R))) continue; const o=mk(n,nbTan(n).applyAxisAngle(n,R()*6.283),-1); if(o) L.push(o); }
+  return {L, C}; }
+// la planta de cada piso (la escalonada se angosta arriba) y los hoyos de escaleras y elevador
+function nbFoot(b,k){ if(b.st!=='escalonado') return [b.W/2,b.D/2]; const m=Math.max(0,(Math.min(b.W,b.D)-13)/2), s=k>=Math.ceil(b.N*2/3)?Math.min(6,m):k>=Math.ceil(b.N/3)?Math.min(3,m):0; return [b.W/2-s,b.D/2-s]; }
+function nbPlan(b){ if(b.pl) return b.pl; const [hx,hz]=nbFoot(b,b.N-1), x0=-hx+2, zA=hz-1-4.2, zB=hz-1-2;
+  const st=[]; for(let k=0;k<b.N;k++){ const A=k%2===0; st.push({x0, x1:x0+NB_L, z0:A?zA:zB, z1:A?zA+2:zB+2, dir:A?1:-1, y0:k*NB_FH}); }
+  const sh=(b.N>=6)?{x0:hx-3.4, x1:hx-1, z0:-hz+1, z1:-hz+3.4}:null; return b.pl={st, sh, hx, hz}; }
+const nbIn=(r,x,z,m=0)=>x>=r.x0-m && x<=r.x1+m && z>=r.z0-m && z<=r.z1+m;
+// paredes (segmentos en el piso del edificio, con su altura)
+function nbSegs(b){ if(b.seg) return b.seg; const S=[], pl=nbPlan(b), FH=NB_FH, add=(x1,z1,x2,z2,y0,y1)=>S.push([x1,z1,x2,z2,y0,y1]);
+  const rect=(hx,hz,y0,y1,gap)=>{ if(gap){ add(-hx,-hz,-gap,-hz,y0,y1); add(gap,-hz,hx,-hz,y0,y1); } else add(-hx,-hz,hx,-hz,y0,y1); add(hx,-hz,hx,hz,y0,y1); add(hx,hz,-hx,hz,y0,y1); add(-hx,hz,-hx,-hz,y0,y1); };
+  for(let k=0;k<b.N;k++){ const [hx,hz]=nbFoot(b,k), y=k*FH, prev=k?nbFoot(b,k-1):null, ter=prev && prev[0]>hx+.1;
+    rect(hx,hz,y,y+FH,k===0?1.3:ter?1:0); if(ter) rect(prev[0],prev[1],y,y+1.1,0);   // (terraza: barandal afuera)
+    const s=pl.st[k]; add(s.x0,s.z0,s.x1,s.z0,y,y+FH); add(s.x0,s.z1,s.x1,s.z1,y,y+FH);   // (la escalera solo se sube por sus puntas)
+    if(pl.sh){ const h=pl.sh; add(h.x1,h.z0,h.x1,h.z1,y,y+FH); add(h.x0,h.z0,h.x1,h.z0,y,y+FH); add(h.x0,h.z1,h.x1,h.z1,y,y+FH); }
+    for(const f of nbFurn(b,k)) if(f.col){ const r=f.r; add(r.x0,r.z0,r.x1,r.z0,y,y+f.h); add(r.x1,r.z0,r.x1,r.z1,y,y+f.h); add(r.x1,r.z1,r.x0,r.z1,y,y+f.h); add(r.x0,r.z1,r.x0,r.z0,y,y+f.h); } }
+  const [hx,hz]=nbFoot(b,b.N-1), yR=b.N*FH; rect(hx,hz,yR,yR+1.1,0);   // (barandal del techo)
+  if(pl.sh){ const h=pl.sh; add(h.x1,h.z0,h.x1,h.z1,yR,yR+3); add(h.x0,h.z0,h.x1,h.z0,yR,yR+3); add(h.x0,h.z1,h.x1,h.z1,yR,yR+3); }
+  return b.seg=S; }
+// los muebles de cada piso según su tema (pantallas, cristales, luces, bodega, sala)
+function nbFurn(b,k){ b.fu=b.fu||{}; if(b.fu[k]) return b.fu[k]; const R=rngOf(hash3(b.seed,k,77)+1), th=(b.seed+k*7)%5, [hx,hz]=nbFoot(b,k), pl=nbPlan(b), out=[], door={x0:-2.2, x1:2.2, z0:-hz-1, z1:-hz+4};
+  const ok=r=>r.x0>-hx+1 && r.x1<hx-1 && r.z0>-hz+1 && r.z1<hz-1 && !nbIn(pl.st[k],(r.x0+r.x1)/2,(r.z0+r.z1)/2,1.8+(r.x1-r.x0)/2) && !(k && nbIn(pl.st[k-1],(r.x0+r.x1)/2,(r.z0+r.z1)/2,1.8+(r.x1-r.x0)/2)) && !(pl.sh && nbIn(pl.sh,(r.x0+r.x1)/2,(r.z0+r.z1)/2,2.2+(r.x1-r.x0)/2)) && !(k===0 && nbIn(door,(r.x0+r.x1)/2,(r.z0+r.z1)/2,(r.x1-r.x0)/2)) && !out.some(o=>nbIn(o.r,(r.x0+r.x1)/2,(r.z0+r.z1)/2,1.2+(r.x1-r.x0)/2));
+  const put=(w,d,h,kind,col=true)=>{ for(let t=0;t<12;t++){ const x=(R()*2-1)*(hx-2-w/2), z=(R()*2-1)*(hz-2-d/2), r={x0:x-w/2, x1:x+w/2, z0:z-d/2, z1:z+d/2}; if(ok(r)){ out.push({r, h, kind, col, c:NEON_PAL[(R()*6)|0]}); return; } } };
+  if(th===0){ put(2.4,1,1,'mesa'); put(2.4,1,1,'mesa'); out.push({kind:'pantallas', col:false, h:0, c:b.col}); }
+  else if(th===1){ for(let i=0;i<4;i++) put(.9,.9,1,'pedestal'); }
+  else if(th===2) out.push({kind:'piso', col:false, h:0, c:b.col2});
+  else if(th===3){ for(let i=0;i<5;i++) put(1.2,1.2,1.2*(1+((R()*2)|0)),'cajas'); }
+  else { put(2.6,1,.9,'sofa'); put(2.6,1,.9,'sofa'); put(1.2,1.2,.5,'mesita'); }
+  return b.fu[k]=out; }
+// ¿en qué edificio estás? (los cercanos se revisan cada ratito)
+const _nbP=new THREE.Vector3();
+function nbLocal(b,p,out){ _nbP.copy(p).sub(b.O); return out.set(_nbP.dot(b.e1),_nbP.dot(b.n),_nbP.dot(b.e2)); }
+const _nbL=new THREE.Vector3(), _nbM=new THREE.Vector3();
+// el piso debajo de ti: lo más alto que no esté muy arriba de tus pies (pisos, escalones, elevador, rampa de la entrada)
+function nbGroundAt(b,x,z,cy){ const pl=nbPlan(b), FH=NB_FH; let best=-1e9; const cand=y=>{ if(y<=cy+.65 && y>best) best=y; };
+  for(let k=0;k<=b.N;k++){ const y=k*FH; if(y>cy+.65) break; const [hx,hz]=nbFoot(b,Math.max(0,k-1)); if(Math.abs(x)>hx || Math.abs(z)>hz) continue;
+    if(k>0 && nbIn(pl.st[k-1],x,z)) continue; if(k>0 && pl.sh && nbIn(pl.sh,x,z)) continue; cand(y); }
+  for(const s of pl.st){ if(s.y0>cy+.65) break; if(nbIn(s,x,z)){ const t=(s.dir>0?x-s.x0:s.x1-x)/(s.x1-s.x0); cand(s.y0+THREE.MathUtils.clamp(t,0,1)*FH); } }
+  if(pl.sh && nbIn(pl.sh,x,z)) cand(b.el?b.el.y:0);
+  if(best>-1e8) return {y:best, over:true};
+  if(Math.abs(x)<1.5 && z<-b.D/2 && z>-b.D/2-4) return {y:THREE.MathUtils.lerp(b.rampY,0,(z+b.D/2+4)/4), over:false};
+  return null; }
+// para walkUpdate: el radio del piso (o el del terreno si no estás en un edificio)
+function nbG(P,d,terr,prev){ if(NB.S!==P || !NB.close.length) return terr; const p=_nbM.copy(P.c).addScaledVector(d,terr); let r=terr;
+  for(const b of NB.close){ nbLocal(b,p,_nbL); const x=_nbL.x, z=_nbL.z; if(Math.abs(x)>b.W/2+.1 || (Math.abs(z)>b.D/2+.1 && !(Math.abs(x)<1.5 && z<0 && z>-b.D/2-4))) continue;
+    const cy=nbLocal(b,prev,_nbL).y, g=nbGroundAt(b,x,z,cy); if(!g) continue; const rr=Math.sqrt((b.rb+g.y)*(b.rb+g.y)+x*x+z*z); r=g.over?rr:Math.max(r,rr); }
+  return r; }
+// las paredes te empujan (y la reja del elevador cuando no está en tu piso)
+function nbPush(P,p,prev){ if(NB.S!==P) return; for(const b of NB.close){ nbLocal(b,p,_nbL); if(Math.abs(_nbL.x)>b.W/2+1.5 || Math.abs(_nbL.z)>b.D/2+1.5) continue;
+    const cy=nbLocal(b,prev,_nbM).y, y0=cy+.15, y1=cy+1.5, rad=.55; let x=_nbL.x, z=_nbL.z, moved=false;
+    const seg=(x1,z1,x2,z2)=>{ const dx=x2-x1, dz=z2-z1, L2=dx*dx+dz*dz||1, t=THREE.MathUtils.clamp(((x-x1)*dx+(z-z1)*dz)/L2,0,1), px=x1+dx*t, pz=z1+dz*t, ex=x-px, ez=z-pz, d=Math.hypot(ex,ez);
+      if(d<rad){ const k=d>1e-4?(rad-d)/d:0; if(d>1e-4){ x+=ex*k; z+=ez*k; } else { x+=dz/Math.sqrt(L2)*rad; z-=dx/Math.sqrt(L2)*rad; } moved=true; } };
+    for(const s of nbSegs(b)) if(s[5]>y0 && s[4]<y1) seg(s[0],s[1],s[2],s[3]);
+    const sh=nbPlan(b).sh; if(sh && b.el && Math.abs(b.el.y-cy)>.4 && cy>-1 && cy<b.N*NB_FH+.5) seg(sh.x0,sh.z0,sh.x0,sh.z1);
+    if(moved){ const h=p.clone().sub(b.O).dot(b.n); p.copy(b.O).addScaledVector(b.e1,x).addScaledVector(b.e2,z).addScaledVector(b.n,h); } } }
+// la cámara de afuera no se sale del cuarto (ni se mete al techo)
+function nbCam(ct,cw){ const b=NB.inB; if(!b) return; const a=nbLocal(b,ct,new THREE.Vector3()), c=nbLocal(b,cw,new THREE.Vector3()), k=Math.round(NB.cy/NB_FH);
+  if(k>=b.N){ if(c.y<b.N*NB_FH+.5) c.y=b.N*NB_FH+.5; }
+  else { const [hx,hz]=nbFoot(b,k), lo=k*NB_FH+.4, hi=k*NB_FH+3.6; let t=1;
+    const lim=(v0,v1,mn,mx)=>{ if(v1>mx && v1!==v0) t=Math.min(t,Math.max(0,(mx-v0)/(v1-v0))); if(v1<mn && v1!==v0) t=Math.min(t,Math.max(0,(mn-v0)/(v1-v0))); };
+    lim(a.x,c.x,-hx+.3,hx-.3); lim(a.z,c.z,-hz+.3,hz-.3); lim(a.y,c.y,lo,hi); c.lerpVectors(a,c,t); }
+  cw.copy(b.O).addScaledVector(b.e1,c.x).addScaledVector(b.n,c.y).addScaledVector(b.e2,c.z); }
+// ---- cómo se ven ----
+let nbWinT=null;
+function nbWinTex(){ if(nbWinT) return nbWinT; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,64,64);
+  g.fillStyle='#1c2233'; g.fillRect(4,8,56,48); g.fillStyle='#5a6f8a'; g.fillRect(7,11,50,42); g.fillStyle='#ffffff'; g.fillRect(4,58,56,3);
+  nbWinT=new THREE.CanvasTexture(c); nbWinT.encoding=THREE.sRGBEncoding; nbWinT.wrapS=nbWinT.wrapT=THREE.RepeatWrapping; nbWinT.anisotropy=4; return nbWinT; }
+const nbBoxG=new THREE.BoxGeometry(1,1,1).translate(0,.5,0), nbEdgeG=(()=>{ const L=[]; for(const [x,z] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]){ const g=new THREE.BoxGeometry(.03,1,.03); g.translate(x,.5,z); L.push(g); }
+  const n=L.reduce((a,g)=>a+g.attributes.position.count,0), pos=new Float32Array(n*3), nr=new Float32Array(n*3), idx=[]; let o=0; for(const g of L){ pos.set(g.attributes.position.array,o*3); nr.set(g.attributes.normal.array,o*3); for(const i of g.index.array) idx.push(i+o); o+=g.attributes.position.count; }
+  const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.BufferAttribute(nr,3)); G.setIndex(idx); return G; })();
+// de lejos: todos los edificios en dos dibujos (cajas con ventanas y sus orillas de luz)
+function nbFarBuild(){ const L=NB.L, blocks=[]; for(const b of L){ b.fi=[]; let k0=0; for(let k=1;k<=b.N;k++){ if(k===b.N || nbFoot(b,k)[0]!==nbFoot(b,k0)[0]){ const [hx,hz]=nbFoot(b,k0); b.fi.push(blocks.length); blocks.push({b,hx,hz,y0:k0*NB_FH,h:(k-k0)*NB_FH,n:k-k0}); k0=k; } } }
+  const n=blocks.length, m=new THREE.MeshStandardMaterial({color:'#161925', roughness:.3, metalness:.45, emissive:'#ffffff', emissiveMap:nbWinTex(), emissiveIntensity:.7});
+  m.onBeforeCompile=sh=>{ sh.vertexShader='attribute vec2 aRep;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_EMISSIVEMAP\n  vEmissiveMapUv*=aRep;\n#endif');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#if defined(USE_INSTANCING_COLOR)\n  totalEmissiveRadiance*=vColor;\n#endif'); };
+  m.customProgramCacheKey=()=>'nbFar';
+  const body=new THREE.InstancedMesh(nbBoxG,m,n), rep=new Float32Array(n*2), edge=new THREE.InstancedMesh(nbEdgeG,neonGlowMatI(),n), M4=new THREE.Matrix4(), Q=new THREE.Quaternion(), V=new THREE.Vector3(), Sc=new THREE.Vector3(), B=new THREE.Matrix4(), C=new THREE.Color();
+  blocks.forEach((k,i)=>{ const b=k.b; B.makeBasis(b.e1,b.n,b.e2); Q.setFromRotationMatrix(B); V.copy(b.O).addScaledVector(b.n,k.y0); M4.compose(V,Q,Sc.set(k.hx*2,k.h,k.hz*2)); body.setMatrixAt(i,M4); edge.setMatrixAt(i,M4);
+    rep[i*2]=Math.max(2,Math.round(k.hx*2/3.2)); rep[i*2+1]=k.n; body.setColorAt(i,C.set(b.col).lerp(NB_WHITE,.3)); edge.setColorAt(i,C.set(b.col)); });
+  body.geometry=nbBoxG.clone(); body.geometry.setAttribute('aRep',new THREE.InstancedBufferAttribute(rep,2));
+  body.frustumCulled=edge.frustumCulled=false; body.userData.noBatch=edge.userData.noBatch=true; spaceScene.add(body,edge); NB.far=body; NB.farE=edge; NB.blocks=blocks; }
+function nbFarShow(b,on){ const M4=new THREE.Matrix4(); for(const i of b.fi){ const k=NB.blocks[i]; if(on){ const B=new THREE.Matrix4().makeBasis(b.e1,b.n,b.e2), Q=new THREE.Quaternion().setFromRotationMatrix(B); M4.compose(b.O.clone().addScaledVector(b.n,k.y0),Q,new THREE.Vector3(k.hx*2,k.h,k.hz*2)); } else M4.makeScale(0,0,0).setPosition(b.O);
+    NB.far.setMatrixAt(i,M4); NB.farE.setMatrixAt(i,M4); } NB.far.instanceMatrix.needsUpdate=true; NB.farE.instanceMatrix.needsUpdate=true; }
+let nbGlowI=null;
+function neonGlowMatI(){ if(nbGlowI) return nbGlowI; const m=new THREE.MeshStandardMaterial({color:'#ffffff', roughness:.4});
+  m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n  totalEmissiveRadiance+=diffuseColor.rgb*1.8;'); }; m.customProgramCacheKey=()=>'neonGlowI'; return nbGlowI=m; }
+// de cerca: el edificio completo (paredes con ventanas, pisos, escaleras, elevador, muebles, techo)
+let nbMats=null;
+function nbM(){ if(nbMats) return nbMats; const L=c=>new THREE.Color(c).convertSRGBToLinear();
+  return nbMats={wall:new THREE.MeshStandardMaterial({color:L('#151823'), roughness:.4, metalness:.3}), slab:new THREE.MeshStandardMaterial({color:L('#22263a'), roughness:.4, metalness:.3}), base:new THREE.MeshStandardMaterial({color:L('#0f1118'), roughness:.4, metalness:.3}),
+    glass:new THREE.MeshStandardMaterial({color:'#9fe8ff', transparent:true, opacity:.2, roughness:.05, metalness:.1, emissive:'#0a2a3a', depthWrite:false, side:THREE.DoubleSide}), dark:new THREE.MeshStandardMaterial({color:L('#2a2f45'), roughness:.4, metalness:.3}),
+    gold:new THREE.MeshStandardMaterial({color:L('#e8c45a'), metalness:.6, roughness:.3}), wood:new THREE.MeshStandardMaterial({color:L('#2b3050'), roughness:.4, metalness:.3})}; }   // (todos con el mismo brillo: se juntan en un solo dibujo)
+function* nbBuildGen(b){ const M=nbM(), G=neonGlowMat, root=new THREE.Group(), pl=nbPlan(b), FH=NB_FH, R=rngOf(b.seed+5);
+  const bx=(m,sx,sy,sz,x,y,z,ry=0,rz=0)=>{ const q=new THREE.Mesh(fBox,m); q.scale.set(sx,sy,sz); q.position.set(x,y,z); q.rotation.set(0,ry,rz); root.add(q); return q; };
+  const [h0x,h0z]=nbFoot(b,0); bx(M.base,h0x*2+.6,6,h0z*2+.6,0,-3,0);   // (el cimiento, metido en la tierra)
+  { const len=Math.hypot(4,b.rampY), a=Math.atan2(-b.rampY,4); const rp=bx(M.base,3,.3,len,0,b.rampY/2-.15,-b.D/2-2); rp.rotation.x=-a; }
+  for(let k=0;k<=b.N;k++){ const y=k*FH, [hx,hz]=nbFoot(b,Math.max(0,k-1)), holes=[]; if(k>0) holes.push(pl.st[k-1]); if(k>0 && pl.sh) holes.push(pl.sh);
+    // la losa (sin los hoyos): una cuadrícula con los cortes de los hoyos
+    const xs=[-hx,hx], zs=[-hz,hz]; for(const h of holes){ xs.push(h.x0,h.x1); zs.push(h.z0,h.z1); } xs.sort((a,c)=>a-c); zs.sort((a,c)=>a-c);
+    for(let i=0;i<xs.length-1;i++) for(let j=0;j<zs.length-1;j++){ const x0=xs[i], x1=xs[i+1], z0=zs[j], z1=zs[j+1]; if(x1-x0<.01 || z1-z0<.01) continue; const cx=(x0+x1)/2, cz=(z0+z1)/2; if(holes.some(h=>nbIn(h,cx,cz))) continue; bx(M.slab,x1-x0,.3,z1-z0,cx,y-.3,cz); }
+    bx(G(k%2?b.col2:b.col),hx*2+.08,.12,.08,0,y-.15,-hz-.04); bx(G(k%2?b.col2:b.col),hx*2+.08,.12,.08,0,y-.15,hz+.04); bx(G(k%2?b.col2:b.col),.08,.12,hz*2+.08,-hx-.04,y-.15,0); bx(G(k%2?b.col2:b.col),.08,.12,hz*2+.08,hx+.04,y-.15,0);
+    if(k===b.N) break;
+    const [fx,fz]=nbFoot(b,k), prev=k?nbFoot(b,k-1):null, ter=prev && prev[0]>fx+.1, gap=k===0?1.3:ter?1:0;
+    // paredes: abajo oscura, en medio ventana, arriba oscura (y la puerta en la de enfrente)
+    const side=(len,x,z,ry,g)=>{ const parts=g?[[-len/2,-g],[g,len/2]]:[[-len/2,len/2]];
+      for(const [a,c] of parts){ const w=c-a, m=(a+c)/2, ox=Math.cos(ry)*m, oz=-Math.sin(ry)*m; bx(M.wall,w,.9,.3,x+ox,y+.45,z+oz,ry); bx(M.glass,w,2.4,.08,x+ox,y+2.1,z+oz,ry);
+        for(let u=a+3;u<c-.5;u+=3){ const px=x+Math.cos(ry)*u, pz=z-Math.sin(ry)*u; bx(M.wall,.18,2.4,.32,px,y+2.1,pz,ry); } }
+      bx(M.wall,len,.7,.3,x,y+3.65,z,ry); };
+    side(fx*2,0,-fz,0,gap); side(fx*2,0,fz,0,0); side(fz*2,-fx,0,Math.PI/2,0); side(fz*2,fx,0,Math.PI/2,0);
+    for(const [x,z] of [[-fx,-fz],[fx,-fz],[-fx,fz],[fx,fz]]) bx(G(b.col),.22,FH,.22,x,y+FH/2,z);
+    if(ter){ const [px,pz]=prev; for(const [len,x,z,ry] of [[px*2,0,-pz,0],[px*2,0,pz,0],[pz*2,-px,0,Math.PI/2],[pz*2,px,0,Math.PI/2]]){ bx(M.glass,len,1,.06,x,y+.5,z,ry); bx(G(b.col2),len,.08,.1,x,y+1.08,z,ry); } }
+    bx(G(b.col2),fx*1.4,.06,.18,0,y+3.85,-fz*.4); bx(G(b.col2),fx*1.4,.06,.18,0,y+3.85,fz*.4);   // (luces del techo)
+    // la escalera de este piso (escalones y su orilla de luz)
+    { const s=pl.st[k], n=10, sw=(s.x1-s.x0)/n; for(let i=0;i<n;i++){ const hh=(i+1)/n*FH, x=s.dir>0?s.x0+sw*(i+.5):s.x1-sw*(i+.5); bx(M.dark,sw+.02,hh,s.z1-s.z0,x,y+hh/2,(s.z0+s.z1)/2); }
+      const L=Math.hypot(s.x1-s.x0,FH), a=Math.atan2(FH,s.x1-s.x0)*s.dir; for(const z of [s.z0,s.z1]){ bx(G(b.col),L,.1,.1,(s.x0+s.x1)/2,y+FH/2+.55,z,0,a); bx(M.glass,L,1,.05,(s.x0+s.x1)/2,y+FH/2+.5,z,0,a); } }
+    // el elevador (tubo de vidrio con orillas de luz)
+    if(pl.sh){ const h=pl.sh; bx(M.glass,.06,FH,h.z1-h.z0,h.x1,y+FH/2,(h.z0+h.z1)/2); bx(M.glass,h.x1-h.x0,FH,.06,(h.x0+h.x1)/2,y+FH/2,h.z0); bx(M.glass,h.x1-h.x0,FH,.06,(h.x0+h.x1)/2,y+FH/2,h.z1);
+      for(const [x,z] of [[h.x0,h.z0],[h.x0,h.z1],[h.x1,h.z0],[h.x1,h.z1]]) bx(G('#18e8ff'),.1,FH,.1,x,y+FH/2,z); }
+    // los muebles del tema
+    for(const f of nbFurn(b,k)){ const r=f.r, c=f.c;
+      if(f.kind==='pantallas'){ for(let i=-1;i<=1;i++){ const z=i*fz*.5; bx(M.dark,.12,1.6,2.4,fx-.3,y+1.9,z); bx(G(NEON_PAL[(b.seed+k+i+3)%6]),.06,1.3,2.1,fx-.38,y+1.9,z); } continue; }
+      if(f.kind==='piso'){ for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ const x=i*fx*.45, z=j*fz*.45; if(pl.st.some(s=>nbIn(s,x,z,1)) || (pl.sh && nbIn(pl.sh,x,z,1))) continue; bx(G(NEON_PAL[(i+j*3+b.seed+k+12)%6]),1.6,.03,1.6,x,y+.02,z); } continue; }
+      const cx=(r.x0+r.x1)/2, cz=(r.z0+r.z1)/2, w=r.x1-r.x0, d=r.z1-r.z0;
+      if(f.kind==='mesa'){ bx(M.dark,w,.08,d,cx,y+.95,cz); bx(M.wall,.1,.9,d*.8,cx-w/2+.2,y+.45,cz); bx(M.wall,.1,.9,d*.8,cx+w/2-.2,y+.45,cz); bx(G(c),w*.5,.35,.05,cx,y+1.2,cz+d*.2); }
+      else if(f.kind==='pedestal'){ bx(M.dark,w,1,d,cx,y+.5,cz); bx(G(c),w+.04,.06,d+.04,cx,y+1,cz); const h=.6+R()*.5; const q=new THREE.Mesh(decoGeo.cone5,G(c)); q.scale.set(.22,h,.22); q.position.set(cx,y+1+h/2,cz); root.add(q); }
+      else if(f.kind==='cajas'){ const n=Math.round(f.h/1.2); for(let i=0;i<n;i++){ bx(M.wood,w*.96,1.16,d*.96,cx,y+.6+i*1.2,cz); bx(G(c),w,.06,.06,cx,y+1.18+i*1.2,cz-d/2); } }
+      else if(f.kind==='sofa'){ bx(M.wood,w,.45,d,cx,y+.22,cz); bx(M.wood,w,.5,.25,cx,y+.7,cz+d/2-.12); bx(G(c),w,.05,.05,cx,y+.46,cz-d/2); }
+      else if(f.kind==='mesita'){ bx(M.dark,w,.08,d,cx,y+.5,cz); bx(G(c),.15,.45,.15,cx,y+.23,cz); } }
+    yield; }
+  // el techo: barandal de vidrio, pista con aro de luz y algo según el estilo
+  { const y=b.N*FH, [hx,hz]=nbFoot(b,b.N-1); for(const [len,x,z,ry] of [[hx*2,0,-hz,0],[hx*2,0,hz,0],[hz*2,-hx,0,Math.PI/2],[hz*2,hx,0,Math.PI/2]]){ bx(M.glass,len,1.1,.06,x,y+.55,z,ry); bx(G(b.col),len,.1,.12,x,y+1.12,z,ry); }
+    const rr=Math.min(hx,hz)*.55; const ring=new THREE.Mesh(sTorusG,G(b.col2)); ring.scale.set(rr,rr,.12); ring.rotation.x=Math.PI/2; ring.position.set(hx*.25,y+.06,-hz*.2); root.add(ring);
+    if(b.st==='domo'){ const dm=new THREE.Mesh(sphereG,M.glass); dm.scale.set(rr*1.3,rr*1.1,rr*1.3); dm.position.set(-hx*.35,y,hz*.1); root.add(dm); }
+    if(b.st==='torre'){ bx(M.dark,.3,7,.3,-hx+1.2,y+3.5,-hz+1.2); const tp=new THREE.Mesh(sphereG,G('#ff2a55')); tp.scale.setScalar(.3); tp.position.set(-hx+1.2,y+7.1,-hz+1.2); root.add(tp); }
+    if(pl.sh){ const h=pl.sh; bx(M.glass,.06,3,h.z1-h.z0,h.x1,y+1.5,(h.z0+h.z1)/2); bx(M.glass,h.x1-h.x0,3,.06,(h.x0+h.x1)/2,y+1.5,h.z0); bx(M.glass,h.x1-h.x0,3,.06,(h.x0+h.x1)/2,y+1.5,h.z1); bx(M.slab,h.x1-h.x0+.2,.2,h.z1-h.z0+.2,(h.x0+h.x1)/2,y+3.1,(h.z0+h.z1)/2); } }
+  bx(G(b.col),2.9,.12,.14,0,3.06,-b.D/2);   // (el marco de la puerta)
+  yield;
+  // juntar en pocos dibujos (como los adornos del suelo)
+  root.updateMatrixWorld(true); const groups=new Map();
+  root.traverse(o=>{ if(!o.isMesh) return; const D=o.material.userData.decoT, MI=D?null:matInfo(o.material), colored=D?true:MI.key[0]==='C' && !o.material.transparent, key=(D?'D|'+D:colored?MI.key:'M|'+o.material.uuid)+'|'+batchSig(o);
+    let g=groups.get(key); if(!g) groups.set(key,g={list:[],colored,props:D?'D|'+D:MI.props}); g.list.push(o); });
+  const out=new THREE.Group(); for(const g of groups.values()){ const m=new THREE.Mesh(mergeInto(g.list,false,g.colored),g.colored?sharedMat(g.list[0].material,g.props):g.list[0].material); if(g.list[0].material===M.glass) m.renderOrder=2; out.add(m); }
+  // lo que se mueve: las puertas, el elevador y el cofre del día
+  const dl=new THREE.Mesh(fBox,M.glass), dr=new THREE.Mesh(fBox,M.glass); for(const q of [dl,dr]){ q.scale.set(1.3,3,.08); q.position.set(0,1.5,-b.D/2); out.add(q); }
+  let plat=null; if(pl.sh){ const h=pl.sh; plat=new THREE.Group(); const pb=new THREE.Mesh(fBox,M.slab); pb.scale.set(h.x1-h.x0-.1,.2,h.z1-h.z0-.1); pb.position.y=-.1; const pg=new THREE.Mesh(sTorusG,G('#18e8ff')); pg.scale.set(.8,.8,.1); pg.rotation.x=Math.PI/2; pg.position.y=.03; plat.add(pb,pg); plat.position.set((h.x0+h.x1)/2,0,(h.z0+h.z1)/2); out.add(plat); }
+  let chest=null; if(nbChestToday().includes(b.i)){ chest=nbChestMesh(); chest.position.set(0,b.N*FH,-1.2); if(nbSave().o.includes(b.i)) chest.userData.lid.rotation.x=-1.15; out.add(chest); }
+  const B=new THREE.Matrix4().makeBasis(b.e1,b.n,b.e2); out.quaternion.setFromRotationMatrix(B); out.position.copy(b.O); out.traverse(o=>{ o.userData.noBatch=true; o.castShadow=false; o.receiveShadow=false; });
+  return {g:out, dl, dr, plat, chest}; }
+function nbFreeNear(b){ const N=NB.near.get(b.i); if(!N) return; spaceScene.remove(N.g); N.g.traverse(o=>{ if(o.isMesh && o.geometry!==fBox && o.geometry!==sphereG && o.geometry!==sTorusG && o.geometry!==decoGeo.cone5) o.geometry.dispose(); }); NB.near.delete(b.i); nbFarShow(b,true); }
+// ---- los cofres del día: 5 techos distintos cada día (iguales para todos); se ven de lejos por su rayo dorado ----
+function nbSave(){ if(NB.sv && NB.sv.d===today()) return NB.sv; let o=null; try{ o=JSON.parse(localStorage.getItem(NB_KEY)||'null'); }catch(e){} if(!o || typeof o!=='object' || o.d!==today()) o={d:today(), o:[]}; if(!Array.isArray(o.o)) o.o=[]; return NB.sv=o; }
+function nbChestToday(){ const d=today(); if(NB.ct && NB.ct.d===d) return NB.ct.L; const R=rngOf(hash3(...d.split('-').map(Number))+99), L=[]; const n=(NB.L||[]).length; for(let t=0;t<50 && L.length<NB_MAX && n;t++){ const i=(R()*n)|0; if(!L.includes(i)) L.push(i); } NB.ct={d,L}; return L; }
+function nbChestMesh(){ const M=nbM(), ch=new THREE.Group(), box=(m,sx,sy,sz,px,py,pz,par=ch)=>{ const q=new THREE.Mesh(fBox,m); q.scale.set(sx,sy,sz); q.position.set(px,py,pz); par.add(q); return q; };
+  box(M.wood,1.1,.62,.72,0,.31,0); box(M.gold,1.13,.08,.74,0,.12,0); box(M.gold,1.13,.08,.74,0,.5,0); const lid=new THREE.Group(); lid.position.set(0,.62,-.36); box(M.wood,1.12,.26,.74,0,.13,.36,lid); box(M.gold,1.14,.06,.76,0,.2,.36,lid); ch.add(lid); ch.userData.lid=lid; return ch; }
+function nbBeams(){ if(NB.beams){ spaceScene.remove(NB.beams); NB.beams.children.forEach(o=>o.material.dispose()); } const g=new THREE.Group(), sv=nbSave();
+  for(const i of nbChestToday()){ const b=NB.L[i]; if(!b || sv.o.includes(i)) continue; const m=new THREE.Mesh(vnBeamGeo,new THREE.MeshBasicMaterial({color:'#ffd86b', vertexColors:true, transparent:true, opacity:.5, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, fog:false}));
+    m.scale.set(1.2,260,1.2); m.position.copy(b.O).addScaledVector(b.n,b.N*NB_FH+1); m.quaternion.setFromUnitVectors(_y1,b.n); m.frustumCulled=false; g.add(m); }
+  spaceScene.add(g); NB.beams=g; }
+function nbChestNear(){ const b=NB.inB; if(!b || !nbChestToday().includes(b.i) || Math.round(NB.cy/NB_FH)<b.N) return null; const l=nbLocal(b,SP.pos,_nbL); if(Math.hypot(l.x,l.z+1.2)>2.6) return null; const sv=nbSave();
+  if(sv.o.includes(b.i)) return {label:'Cofre vacío (vuelve mañana)', disabled:true, run:()=>{}}; if(sv.o.length>=NB_MAX) return {label:'Ya abriste los 5 cofres de la Luna Neón de hoy', disabled:true, run:()=>{}};
+  return {label:'Abrir cofre', run:()=>nbOpenChest(b)}; }
+function nbOpenChest(b){ const sv=nbSave(); if(sv.o.includes(b.i) || sv.o.length>=NB_MAX) return; sv.o.push(b.i); try{ localStorage.setItem(NB_KEY,JSON.stringify(sv)); }catch(e){}
+  const r=pcvRoll(), ex=[], give=(k,note)=>{ const left=invAdd(k,1,{quiet:true, noDrop:true}); if(left) addCoins(k==='geoda'?100:30); else ex.push(note); };
+  addCoins(r.coins); adOffer(r.coins,'🗝 ¡Cofre abierto! +'+r.coins+' monedas'); if(r.star) give('estrella','+1 Estrella fugaz'); if(r.geoda || r.gorro) give('geoda','+1 Geoda');
+  const N=NB.near.get(b.i); if(N && N.chest) N.chest.userData.lid.rotation.x=-1.15; nbBeams();
+  bigText('¡Cofre abierto!',2400,'+'+r.coins+' 🪙'); ex.push('Cofres de la Luna Neón abiertos: '+sv.o.length+'/'+NB_MAX); if(sv.o.length>=NB_MAX) ex.push('vuelve mañana por más'); setTimeout(()=>flashNote(ex.join(' · ')),1000);
+  try{ audio.wave(); }catch(e){} try{ scanActions(); }catch(e){} }
+// ---- entrar, salir y cada cuadro ----
+function nbInit(S){ nbFree(); const P=S.parent||S; if(!P.nbD) P.nbD=nbGen(S); NB.S=S; NB.L=P.nbD.L; NB.C=P.nbD.C; nbFarBuild(); nbBeams(); NB.chk=0; }
+function nbFree(){ if(!NB.S) return; for(const b of NB.L) if(NB.near.has(b.i)) nbFreeNear(b); NB.job=null; NB.jobB=null; if(NB.far){ spaceScene.remove(NB.far,NB.farE); NB.far.geometry.dispose(); NB.far.material.dispose(); NB.far.dispose(); NB.farE.dispose(); }
+  if(NB.beams){ spaceScene.remove(NB.beams); NB.beams.children.forEach(o=>o.material.dispose()); } Object.assign(NB,{S:null, L:null, C:null, far:null, farE:null, beams:null, close:[], inB:null}); }
+const nbDist=(b,p)=>{ _nbP.copy(p).sub(b.O); const h=_nbP.dot(b.n); return Math.sqrt(Math.max(0,_nbP.lengthSq()-h*h)); };
+function nbBlocked(S,d,m=3){ if(NB.S!==S || !NB.L) return false; for(const b of NB.L) if(d.dot(b.n)>Math.cos((b.r+m)/S.R)) return true; return false; }
+function nbTick(S,dt){ if(NB.S!==S) return; const p=SP.pos;
+  NB.chk-=dt; if(NB.chk<=0){ NB.chk=.25; const d=_nbM.copy(p).sub(S.c).normalize(), want=[]; NB.close=[];
+    for(const b of NB.L){ const c=d.dot(b.n); if(c<Math.cos(200/S.R)) continue; const dist=nbDist(b,p); if(dist<b.r+40) NB.close.push(b); if(dist<110) want.push([dist,b]); }
+    want.sort((a,c)=>a[0]-c[0]); const keep=new Set(want.slice(0,5).map(w=>w[1].i));
+    for(const b of NB.L) if(NB.near.has(b.i) && !keep.has(b.i) && nbDist(b,p)>150) nbFreeNear(b);
+    if(!NB.job){ const w=want.find(w=>!NB.near.has(w[1].i) && keep.has(w[1].i)); if(w){ NB.jobB=w[1]; NB.job=nbBuildGen(w[1]); } } }
+  if(NB.job){ const t0=performance.now(); while(performance.now()-t0<3){ const r=NB.job.next(); if(r.done){ const b=NB.jobB; NB.near.set(b.i,r.value); spaceScene.add(r.value.g); nbFarShow(b,false); NB.job=null; NB.jobB=null; break; } } }
+  // dónde estás: en qué edificio y a qué altura
+  NB.inB=null; for(const b of NB.close){ const l=nbLocal(b,p,_nbL); if(Math.abs(l.x)<=b.W/2 && Math.abs(l.z)<=b.D/2 && l.y>-1 && l.y<b.N*NB_FH+3){ NB.inB=b; NB.cy=l.y-(SP.hv||0); break; } }
+  // puertas, elevadores
+  for(const [i,N] of NB.near){ const b=NB.L[i], l=nbLocal(b,p,_nbL), near=Math.hypot(l.x,l.z+b.D/2)<5 && l.y<4;
+    N.dk=THREE.MathUtils.lerp(N.dk||0,near?1:0,1-Math.exp(-dt*6)); N.dl.position.x=-.66-N.dk*1.25; N.dr.position.x=.66+N.dk*1.25;
+    if(N.plat){ const E=b.el||(b.el={y:0, tgt:0, wait:false}), sh=nbPlan(b).sh, cy=l.y-(SP.hv||0), inS=NB.inB===b && nbIn(sh,l.x,l.z), lvl=Math.round(cy/NB_FH)*NB_FH, top=b.N*NB_FH;
+      if(NB.inB===b){ if(inS && Math.abs(E.y-cy)<.25 && E.y===E.tgt && !E.wait){ E.tgt=E.y>=top-.1?0:top; E.wait=true; }
+        else if(!inS){ E.wait=false; if(E.y===E.tgt && Math.abs(E.y-lvl)>.3 && Math.abs(cy-lvl)<.3 && nbIn(sh,l.x,l.z,2.2)) E.tgt=lvl; } }
+      const dv=E.tgt-E.y; E.y=Math.abs(dv)<=dt*3.5?E.tgt:E.y+Math.sign(dv)*dt*3.5; N.plat.position.y=E.y; } } }
+// arriba en la barra: en qué piso vas, la ciudad más cercana y los cofres de hoy
+function nbHud(){ if(!NB.S || SP.planet!==NB.S) return ''; let t=''; const b=NB.inB;
+  if(b){ const k=Math.round(NB.cy/NB_FH); t+=' · 🏢 '+(k>=b.N?'Techo':'Piso '+(k+1)+' de '+b.N); }
+  else if(NB.C && NB.C.length){ const d=_nbM.copy(SP.pos).sub(NB.S.c).normalize(); let best=null, bd=1e9; for(const c of NB.C){ const a=Math.acos(THREE.MathUtils.clamp(d.dot(c.d),-1,1))*NB.S.R; if(a<bd){ bd=a; best=c; } }
+    if(best) t+=' · 🏙 '+best.name+(bd>160?' '+nbArrow(best.d)+(bd>=1000?(bd/1000).toFixed(1)+' km':Math.round(bd/10)*10+' m'):''); }
+  return t+' · 📦 '+nbSave().o.length+'/'+NB_MAX; }
+function nbArrow(dir){ const S=NB.S, up=_nbM.copy(SP.pos).sub(S.c).normalize(), to=dir.clone().multiplyScalar(S.R).add(S.c).sub(SP.pos), f=camera.getWorldDirection(new THREE.Vector3()); to.addScaledVector(up,-to.dot(up)); f.addScaledVector(up,-f.dot(up));
+  if(to.lengthSq()<1e-6 || f.lengthSq()<1e-6) return ''; to.normalize(); f.normalize(); const a=Math.atan2(new THREE.Vector3().crossVectors(f,to).dot(up),f.dot(to)); return VN_AR[((Math.round(-a/(Math.PI/4))%8)+8)%8]+' '; }
 // cada cuadro en la Luna Neón: el ancho de un pixel (para que las líneas finas no parpadeen de lejos) y la nave nodriza
-function neonTick(S,dt){ NEON_U.pix.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,renderer.domElement.height); NEON_U.q.value=settings.quality==='min'?0:1; neonShipTick(S,dt); }
+function neonTick(S,dt){ NEON_U.pix.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,renderer.domElement.height); NEON_U.q.value=settings.quality==='min'?0:1; neonShipTick(S,dt); nbTick(S,dt); }
 function liquidMat(S){ const k=S.type; if(lMatC[k]) return lMatC[k]; const y=S.sty, K=liqK(S), simple=settings.quality==='min';
   const m=new THREE.MeshStandardMaterial({color:'#ffffff', vertexColors:true, roughness:K.ro, metalness:K.metal?.85:.05, envMap:toyEnv, envMapIntensity:K.metal?1:.2, transparent:K.op<1||K.depth>0, opacity:y.op||K.op, depthWrite:K.op>=1, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2, emissive:(y.glow||K.glow)?y.liq:'#000000', emissiveIntensity:K.glow||(y.glow?.6:0)});
   if(!simple){ const su=K.su, e=SU_E[su], a=SU_AMP[su]*K.amp*1.5;
@@ -35082,7 +35309,7 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12, f
   // adornos (siempre los mismos en el mismo lugar), solo en los cuadros más chicos
   const nDeco=meshes.length;
   if(nd.L>=QT.Lmax){ const R=rngOf(hash3(S.nseed^(f*7919),nd.i,nd.j)+3+nd.L*131), root=new THREE.Group(), cnt=Math.round(y.dens*(.7+R()*.6)*Math.pow(nd.size/120,2)/.55);
-    for(let q=0;q<cnt;q++){ faceDir(f,A0+R()*(nd.a1-A0),B0+R()*(nd.b1-B0),_sd); if(R()>.12+.88*zoneAt(S,_sd.x*S.R,_sd.y*S.R,_sd.z*S.R)) continue;   // (en las zonas tupidas hay muchos; en los claros, poquitos)
+    for(let q=0;q<cnt;q++){ faceDir(f,A0+R()*(nd.a1-A0),B0+R()*(nd.b1-B0),_sd); if(R()>.12+.88*zoneAt(S,_sd.x*S.R,_sd.y*S.R,_sd.z*S.R)) continue; if(S.key==='neon' && nbBlocked(S,_sd)) continue;   // (en las zonas tupidas hay muchos; en los claros, poquitos)
       const r=surfSR(S,_sd), lr=liquidR(S,_sd), wetHere=r<lr-.15;
       let s=.8+R()*1.4; if(R()<.05) s*=3.5;   // de vez en cuando uno gigante
       const o=surfProp(S,R,q,s,wetHere); if(!o) continue;
@@ -35147,20 +35374,20 @@ const qtReady=()=>!!QT.S && QT.holes===0 && QT.draw.length>0;
 const _dq=new THREE.Vector3(), _dt1=new THREE.Vector3(), _dt2=new THREE.Vector3();
 function flatAt(S,q){ const h0=surfSR(S,q); _dt1.set(1,0,0).addScaledVector(q,-q.x); if(_dt1.lengthSq()<1e-4) _dt1.set(0,0,1).addScaledVector(q,-q.z); _dt1.normalize(); _dt2.crossVectors(q,_dt1);
   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ _dq.copy(q).addScaledVector(_dt1,a*5/S.R).addScaledVector(_dt2,b*5/S.R).normalize(); if(Math.abs(surfSR(S,_dq)-h0)>3.2) return false; } return true; }
-function dryNear(S,d){ const ok=q=>surfSR(S,q)>liquidR(S,q)+.4 && flatAt(S,q); if(ok(d)) return d;   // (v291: seco y plano, para que el cohete no quede chueco en una ladera)
+function dryNear(S,d){ const ok=q=>surfSR(S,q)>liquidR(S,q)+.4 && flatAt(S,q) && !nbBlocked(S,q,6); if(ok(d)) return d;   // (v291: seco y plano, para que el cohete no quede chueco en una ladera)
   const t1=new THREE.Vector3(1,0,0).addScaledVector(d,-d.x); if(t1.lengthSq()<1e-4) t1.set(0,0,1).addScaledVector(d,-d.z); t1.normalize(); const t2=new THREE.Vector3().crossVectors(d,t1), q=new THREE.Vector3();
   for(let r=15;r<900;r+=15) for(let k=0;k<12;k++){ const a=k/12*Math.PI*2+r*.1; q.copy(d).addScaledVector(t1,Math.cos(a)*r/S.R).addScaledVector(t2,Math.sin(a)*r/S.R).normalize(); if(ok(q)) return q.clone(); }
   return d; }
 // ---- entrar y salir de la superficie ----
 function setSurface(P,d){ if(SURF.on && SURF.P===P) return SURF.S; clearSurface();
-  const S=makeSurf(P); SURF.S=S; SURF.P=P; SURF.on=true; qtInit(S);
+  const S=makeSurf(P); SURF.S=S; SURF.P=P; SURF.on=true; if(P===NEON) nbInit(S); qtInit(S);   // (v296: los edificios de la Luna Neón, antes que el suelo: los adornos no se les enciman)
   // el espacio desaparece: solo queda el planeta de cerca
   for(const Q of planets.values()) if(Q && Q.mesh){ Q.mesh.visible=false; if(Q.ringMesh) Q.ringMesh.visible=false; if(Q.atmMesh) Q.atmMesh.visible=false; }
   spNebula.forEach(s=>s.visible=false); planetDots.visible=false;
   if(P.ast || P===NEON){ for(const Q of [HOME,MOON,NEON,...ASTS]) if(Q!==P && Q.mesh) Q.mesh.visible=true; if(P.ast) vnBuild(S); }   // v290: desde un asteroide se ven la isla, la luna y los demás (v296: y desde la Luna Neón)
   if(P===NEON) neonShipBuild(S);
   spawnCritters(S); showFlags(S,true); return S; }
-function clearSurface(){ if(!SURF.on) return; const S=SURF.S; qtFree(); vnFree(); evFree(); pcvFree(); neonShipFree();
+function clearSurface(){ if(!SURF.on) return; const S=SURF.S; qtFree(); vnFree(); evFree(); pcvFree(); neonShipFree(); nbFree();
   (S.critters||[]).forEach(c=>c.o.parent&&c.o.parent.remove(c.o)); S.critters=null; showFlags(S,false);
   SURF.on=false; SURF.S=null; SURF.P=null; spNebula.forEach(s=>s.visible=true); planetDots.visible=true;
   spSun.position.set(.5,.8,.3); spHemi.position.set(0,1,0); spCheckT=0; }
@@ -36739,14 +36966,15 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
   SP.face.addScaledVector(up,-SP.face.dot(up)).normalize();
   // moverse sobre la superficie
   const g0=SP.pos.distanceTo(P.c)-SP.hv; _sa.copy(SP.pos);
-  SP.pos.addScaledVector(SP.vel,dt); if(PCV.in) pcvKeepIn(SP.pos);
-  const d=_u.copy(SP.pos).sub(P.c).normalize(); let ground=PCV.in?pcvGround(d):surfR(P,d);   // (v291: en una cueva, su piso)
+  SP.pos.addScaledVector(SP.vel,dt); if(PCV.in) pcvKeepIn(SP.pos); else nbPush(P,SP.pos,_sa);   // (v296: las paredes de los edificios de la Luna Neón)
+  const d=_u.copy(SP.pos).sub(P.c).normalize(); let ground=PCV.in?pcvGround(d):nbG(P,d,surfR(P,d),_sa);   // (v291: en una cueva, su piso)
   // paredes muy empinadas (picos, orillas de cráteres): no se pueden subir caminando
-  if(P.isSurf && ground-g0>SP.vel.length()*dt*1.6+.25 && SP.hv<ground-g0){ SP.pos.copy(_sa); d.copy(SP.pos).sub(P.c).normalize(); ground=PCV.in?pcvGround(d):surfR(P,d); SP.vel.multiplyScalar(.2); }
+  if(P.isSurf && ground-g0>SP.vel.length()*dt*1.6+.25 && SP.hv<ground-g0){ SP.pos.copy(_sa); d.copy(SP.pos).sub(P.c).normalize(); ground=PCV.in?pcvGround(d):nbG(P,d,surfR(P,d),_sa); SP.vel.multiplyScalar(.2); }
   // lagos: flotas con medio cuerpo adentro y vas más lento
   const LK=P.isSurf?liqK(P):null, lq=P.isSurf && !PCV.in?liquidR(P,d)-Math.max(.12,.95/LK.dn):-1e9; SP.swim=lq>ground; if(SP.swim){ ground=lq;   // (v291: en el mercurio casi caminas encima)
     if(performance.now()-SURF.swimNote>20000){ SURF.swimNote=performance.now(); flashNote(P.type==='lava'?'¡Uy, lava! Es de peluche: solo hace cosquillas 🔥':'¡Al lago de '+P.sty.liqN+'!'); }
     if(P.type==='lava' && SP.hv<=.02 && Math.random()<dt*1.5){ SP.vy=6; } }
+  if(NB.S===P && !SP.swim && g0-ground>1.2) SP.hv+=g0-ground;   // v296: si te caes de un piso o de un techo, caes (no apareces abajo)
   if((keys.Space||touchHold.up) && SP.hv<=.02 && SP.vy<=0 && !D){ SP.vy=8.2; try{ audio.jump(); }catch(e){} }
   SP.vy-=(P.ast?6:18)*dt; SP.hv+=SP.vy*dt; if(SP.hv<=0){ if(SP.vy<-6) player.squash=1; SP.hv=0; SP.vy=0; }   // (v290: en los asteroides saltas muchísimo más alto)
   SP.pos.copy(P.c).addScaledVector(d,ground+SP.hv);
@@ -36793,6 +37021,7 @@ function spaceCamera0(dt){ if(!SP.on) return false;
     // que la cámara no se meta al planeta
     const P=SP.planet; if(P && !PCV.in){ const dd=_d.copy(_cw).sub(P.c), r=surfR(P,dd.clone().normalize())+.6; if(dd.length()<r) _cw.copy(P.c).addScaledVector(dd.normalize(),r); }
     if(PCV.in) pcvCam(_cw);   // v291: en la cueva, la cámara no se sale de la bóveda
+    else if(NB.inB) nbCam(_ct,_cw);   // v296: en un edificio, tampoco se sale del cuarto
     if(camera.position.distanceTo(_cw)>30){ camera.position.copy(_cw); camera.up.copy(up); }   // recién llegado: sin viajar la cámara desde lejos
     camera.up.lerp(up,1-Math.exp(-dt*8)).normalize(); camera.position.lerp(_cw,1-Math.exp(-dt*12)); camera.lookAt(_ct); return true; }
   // volando: detrás y un poco arriba del cohete
@@ -36816,6 +37045,7 @@ function spaceActions(){ if(SP.anim) return [null,null];
     if(PCV.in){ const c=PCV.in; return [pcvChestNear() ? (pcvSave().o.includes(c.key) ? {label:'Cofre vacío (vuelve mañana)', disabled:true, run:()=>{}} : pcvLeft()<=0 ? {label:'Ya abriste tus 5 cofres de hoy (vuelve mañana)', disabled:true, run:()=>{}} : {label:'Abrir cofre', run:pcvOpenChest}) : null, {label:'Salir de la cueva', run:pcvExit}]; }   // v291
     const near=nearRocket(), vv=P && P.ast ? vnNear() : null, ea=evAction(), pc=pcvNearMouth();
     if(vv) a = invRoom('polvo')<1 && invRoom('clunar')<1 ? {label:'Tu inventario está lleno', disabled:true, run:()=>{}} : {label:'Picar veta brillante ('+vv.hits+'/'+astNeed()+')', run:()=>astSwing(vv)};   // v290: junto a una veta, primero picar
+    else if(nbChestNear()) a=nbChestNear();   // v296: el cofre del día en un techo de la Luna Neón
     else if(ea) a=ea;
     else if(pc) a={label:'Entrar a la cueva', run:()=>pcvEnter(pc)};
     else if(near && near.own) a={label:'Subir al cohete', run:()=>{ SP.seat={own:true}; SP.vel.set(0,0,0); try{ sendPresence(true); }catch(e){} }};
@@ -36824,7 +37054,7 @@ function spaceActions(){ if(SP.anim) return [null,null];
     else if(P && P.edible) a={label:'Morder', run:spaceBite};
     const far=SP.rocketAt && SP.pos.distanceTo(myRocket.g.position)>25;
     b = far ? {label:'Ir al cohete', run:goToRocket} : SP.rocketAt ? {label:'Volver a la isla', run:()=>{ fade(true,700); setTimeout(()=>exitSpace(false),720); }}
-      : {label:'Llamar a mi cohete', run:()=>{ const d=SP.pos.clone().sub(P.c).normalize(), sd=_r.crossVectors(SP.face,d).normalize(); parkRocket(P,d.addScaledVector(sd,7/P.R).normalize()); myRocket.g.visible=true; flashNote('¡Tu cohete llegó!'); try{ audio.land(1); sendPresence(true); }catch(e){} }};
+      : {label:'Llamar a mi cohete', run:()=>{ if(NB.inB){ flashNote('Sal del edificio para llamar a tu cohete'); return; } const d=SP.pos.clone().sub(P.c).normalize(), sd=_r.crossVectors(SP.face,d).normalize(); parkRocket(P,d.addScaledVector(sd,7/P.R).normalize()); myRocket.g.visible=true; flashNote('¡Tu cohete llegó!'); try{ audio.land(1); sendPresence(true); }catch(e){} }};
     return [a,b]; }
   return null; }
 // en un planeta enorme: volver de un salto a la puerta del cohete
@@ -37211,7 +37441,7 @@ function renderSpaceHud(force){ const el=ui('spHud'); if(!SP.on){ el.hidden=true
   else if(SP.planet){ const dd=SP.rocketAt && !SP.seat && !SP.anim ? SP.pos.distanceTo(myRocket.g.position) : 0;
     txt=SP.planet.name+(dd>25||SP.planet.ast?'':' · '+SP.planet.t.n)+(SP.planet.edible?' · 🍴':'')+(SP.seat?' · 🚀 a bordo':'');
     if(SP.planet.ast && VN.V) txt+=vnHud(d=>d>=1000?(d/1000).toFixed(1)+' km':Math.round(d/5)*5+' m');
-    txt+=EV.hud;   // v291: los eventos (volcán, aurora, géiseres, meteoritos, planeta dorado)   // v290: las vetas (y hacia dónde están)
+    txt+=EV.hud+nbHud();   // v291: los eventos (volcán, aurora, géiseres, meteoritos, planeta dorado)   // v290: las vetas (y hacia dónde están)
     if(dd>25) txt+=' · 🚀 '+(dd>=1000?(dd/1000).toFixed(1)+' km':Math.round(dd/10)*10+' m'); }
   if(PCV.in && SP.mode==='walk') txt=(SP.planet?SP.planet.name:'')+' · 🕳 Cueva · 📦 '+pcvSave().o.length+'/'+PCV_MAX;   // v291
   if(force || txt!==spHudKey){ spHudKey=txt; el.hidden=false; ui('spTxt').textContent=txt; } }

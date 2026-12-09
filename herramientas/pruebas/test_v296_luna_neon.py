@@ -1,5 +1,6 @@
 # v296: la Luna Neón (idea de Roger): una luna negra junto a la isla, con líneas de luz de colores por toda la superficie (se calculan en el suelo),
 # adornos propios (torres, pirámides, cráteres con orilla de neón, antenas, cristales, pistas) y una nave nodriza que le da la vuelta.
+# Y 300 edificios (8 mini ciudades y sueltos) a los que se entra y se sube por escaleras o elevador hasta el techo; 5 cofres al día en techos.
 import asyncio, os, json
 from playwright.async_api import async_playwright
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -42,6 +43,26 @@ async def m():
         home:!!(HOME.mesh&&HOME.mesh.visible), fog:Math.round(spaceScene.fog.far), pix:NEON_U.pix.value>0, t:LQ_T.value>0, calls}; })())"""))
     ok(a['neon'] and a['key']=='gNeon' and a['wet']==0 and a['glow']>=1 and a['props']>=4 and a['ship'] and a['moved']>100 and a['alt']>=380 and a['home'] and a['fog']>=150000 and a['pix'] and a['t'] and a['calls']<220,
        'caminar en la Luna Neón: suelo con líneas de luz, sin lagos, sus adornos que brillan, la isla en el cielo y la nave nodriza dando vueltas', a)
+    # 3b. los edificios: 300 (8 mini ciudades y sueltos), entrar por la puerta, subir la escalera, el elevador hasta el techo, las paredes no se atraviesan
+    a=json.loads(await ev("""JSON.stringify((()=>{ const S=SURF.S, o={n:NB.L.length, cities:NB.C.length, inCity:NB.L.filter(b=>b.city>=0).length, floors:[Math.min(...NB.L.map(b=>b.N)),Math.max(...NB.L.map(b=>b.N))]};
+      enterSpace('walk',{P:NEON, d:NB.C[0].d.clone(), noFade:true}); __run(8); o.near=NB.near.size; o.calls=__draw();
+      let b=null, bd=1e9; for(const q of NB.L){ if(!nbPlan(q).sh) continue; const d=nbDist(q,SP.pos); if(d<bd){ bd=d; b=q; } }
+      const place=(x,y,z,fx,fz)=>{ SP.pos.copy(b.O).addScaledVector(b.e1,x).addScaledVector(b.e2,z).addScaledVector(b.n,y); SP.hv=0; SP.vy=0; SP.camFwd.copy(b.e1).multiplyScalar(fx).addScaledVector(b.e2,fz).normalize(); SP.face.copy(SP.camFwd); };
+      const L=()=>nbLocal(b,SP.pos,new THREE.Vector3());
+      place(0,0,-b.D/2-5,0,1); __run(4); keys.KeyW=true; __run(2.5); keys.KeyW=false; __run(.5); o.door=NB.inB===b && Math.abs(L().y)<.2;
+      const s=nbPlan(b).st[0]; place(s.x0-1,0,(s.z0+s.z1)/2,1,0); __run(.5); keys.KeyW=true; __run(2.2); keys.KeyW=false; __run(.3); o.stair=+L().y.toFixed(2);
+      const h=nbPlan(b).sh; place(h.x0-1.5,0,(h.z0+h.z1)/2,1,0); __run(.5); keys.KeyW=true; __run(.6); keys.KeyW=false; let mx=0; for(let i=0;i<40;i++){ __run(.5); mx=Math.max(mx,L().y); } o.elev=[+mx.toFixed(1), b.N*NB_FH];
+      o.hud=ui('spTxt').textContent.includes('Techo');
+      place(b.W/2-2,0,0,1,0); keys.KeyW=true; __run(2); keys.KeyW=false; o.wall=+(b.W/2-L().x).toFixed(2);
+      return o; })())"""))
+    ok(a['n']==300 and a['cities']==8 and a['inCity']>=100 and a['floors'][0]>=3 and a['floors'][1]<=12 and a['near']>=1 and a['door'] and abs(a['stair']-4)<.3 and a['elev'][0]==a['elev'][1] and a['hud'] and a['wall']>=.5 and a['calls']<200,
+       'edificios: 300 (8 mini ciudades); entras por la puerta, subes la escalera, el elevador te lleva al techo y las paredes no se atraviesan', a)
+    # 3c. el cofre del día en un techo: se abre una vez y cuenta para los 5 de hoy
+    a=json.loads(await ev("""JSON.stringify((()=>{ const i=nbChestToday()[0], b=NB.L[i]; enterSpace('walk',{P:NEON, d:b.n.clone(), noFade:true}); __run(6);
+      SP.pos.copy(b.O).addScaledVector(b.n,b.N*NB_FH).addScaledVector(b.e2,-1.2+1.5); SP.hv=0; __run(1); const act=nbChestNear(), c0=coins; if(act && !act.disabled) act.run(); __run(.3);
+      return {five:nbChestToday().length, label:act&&act.label, got:coins-c0, n:nbSave().o.length, again:(nbChestNear()||{}).label, beams:NB.beams.children.length}; })())"""))
+    ok(a['five']==5 and a['label']=='Abrir cofre' and a['got']>=20 and a['n']==1 and a['again']=='Cofre vacío (vuelve mañana)' and a['beams']==4,
+       'el cofre del día en un techo: se abre una vez (monedas), cuenta para los 5 de hoy y su rayo dorado se apaga', a)
     # 4. salir: la nave nodriza se quita; la luna sale en la ventana de la estación y en el mapa del espacio con su dibujito
     a=json.loads(await ev("""JSON.stringify((()=>{ exitSpace(true); __run(.3); const ship=!!NSHIP.g; const G=stnSkyBuild(); let pl=0; G.traverse(o=>{ if(o.isMesh) pl++; });
       const cv=document.createElement('canvas'); cv.width=cv.height=64; drawPlanetThumb(cv,NEON,false); const D=cv.getContext('2d').getImageData(0,0,64,64).data; let col=0; for(let i=0;i<D.length;i+=4) if(Math.max(D[i],D[i+1],D[i+2])-Math.min(D[i],D[i+1],D[i+2])>120) col++;

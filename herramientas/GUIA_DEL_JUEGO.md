@@ -893,13 +893,20 @@ Desde el espacio se ven brillos alrededor de los planetas con evento.
 - **Adornos:** torres de vidrio negro con orillas de luz, pirámides con punta y base encendidas, cráteres chiquitos con orilla de neón, antenas con lucecita, cristales de luz, pistas de aterrizaje (aro y flechitas) y rocas negras. Lo que brilla usa un solo material para todos los colores (`neonGlowMat`: el color es también su luz) y se junta en una sola pieza por cuadro.
 - **Nave nodriza:** un platillo enorme (90 m) que le da la vuelta a la luna cada 8 minutos, a 380 m o más del suelo, con foquitos de colores que corren por la orilla, aros que brillan abajo y un rayo de luz hacia el suelo. Va con el reloj: todos la ven en el mismo lugar (`NSHIP`, `neonShipBuild`, `neonShipTick`).
 - **Cielo:** sin aire, de estrellas; desde ahí se ven la isla, la Luna de queso y los asteroides. Chispitas de neón flotando.
+- **300 edificios (v296, idea de Roger):** 8 mini ciudades (Pixel, Circuito, Láser, Prisma, Voltio, Cometa, Órbita y Quásar; ~195 edificios en cuadrícula de calles de 32 m con plaza en medio) y ~105 sueltos. Iguales para todos (salen de su número: `nbGen`). 4 estilos: torre (7–12 pisos), bloque (3–5), escalonado (6–9, con terrazas) y domo (4–6, domo de vidrio en el techo); pisos de 4 m.
+  - **Entrar y subir:** puerta de vidrio que se abre sola al acercarte; rampa en la entrada. Escaleras en zigzag (una por piso, en dos carriles) hasta el techo. Los de 6 pisos o más tienen **elevador de luz**: te acercas y viene a tu piso; te subes y te lleva al techo (o a la planta baja si estás arriba). Si no está en tu piso, una reja invisible no te deja caer por el hueco.
+  - **Cada piso con su tema:** pantallas, cristales en pedestales, piso de luces, bodega con cajas o sala con sillones. Ventanas de piso a techo y luces de neón en cada piso. Techo con barandal de vidrio, aro de luz y antena (torres) o domo.
+  - **Caminar:** dentro de la planta, el piso es lo más alto que tienes debajo (losas, escalones, elevador) (`nbGroundAt`, `nbG`); las paredes empujan (`nbSegs`, `nbPush`); si te caes de un piso o de un techo, caes (no apareces abajo de golpe). La cámara no se sale del cuarto (`nbCam`). Adentro no se puede llamar al cohete; el cohete no aterriza encima de un edificio (`dryNear`) y los adornos del suelo no se les enciman.
+  - **De lejos** los 300 son 2 dibujos (cajas con ventanas de colores y orillas de luz: `nbFarBuild`); **de cerca** (110 m, los 5 más cercanos) se arma el edificio completo poco a poco (`nbBuildGen`, ~7 dibujos cada uno) y se quita a los 150 m. En una ciudad: ~115 dibujos por cuadro (Baja).
+  - **Cofres:** 5 al día en total, en techos distintos cada día (iguales para todos), con un rayo dorado que se ve de lejos hasta que lo abres. Premio como los de las cuevas (20–60 monedas; a veces estrella fugaz o geoda). Guardado en `mundoPelucheNeonCofres`.
+  - **Barra de arriba:** en qué piso vas («Piso 3 de 9», «Techo»), o la ciudad más cercana con flechita y distancia; y los cofres de hoy (📦 1/5).
 - **Desde el espacio:** esfera negra con rayitas de colores que brillan (`neonFarTex`); también por las ventanas de la estación y en el dibujito del mapa del espacio. En inglés «Neon Moon».
-- Dibujos por cuadro en la superficie (Baja): ~86–160 según dónde mires (la isla ~314). Prueba: test_v296_luna_neon (6).
+- Dibujos por cuadro en la superficie (Baja): ~86–160 según dónde mires (la isla ~314). Prueba: test_v296_luna_neon (8).
 
 ### Cinturón de asteroides (alrededor de la isla)
 - **7 asteroides** grandes donde aterrizas; cada uno con vetas brillantes (en 1–2 campos). Se pican con el pico de la mina: **polvo de estrella** (8) y **cristal lunar** (30). Las vetas cambian cada día.
 
-Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `STY`, `SHAPES_NEW`, `LIQ_K`, `REL_BIAS`, `QT`, `ATM`, `knownBites`, `flags`, `SPM`, `EV`, `evGoldP`, `PCV`, `PCV_HATS`, `STN`, `HG`, `SHW` (lluvia), `SHT` (estrellas-juguete), `BELT`, `ASTS`, `VN`, `astSave`.
+Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `NB`, `STY`, `SHAPES_NEW`, `LIQ_K`, `REL_BIAS`, `QT`, `ATM`, `knownBites`, `flags`, `SPM`, `EV`, `evGoldP`, `PCV`, `PCV_HATS`, `STN`, `HG`, `SHW` (lluvia), `SHT` (estrellas-juguete), `BELT`, `ASTS`, `VN`, `astSave`.
 
 ---
 
@@ -1143,7 +1150,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 ## 26. Pendientes conocidos (al 8 dic 2026)
 
-- 🛸 **Luna Neón y naves espaciales (idea de Roger, 8 dic):** etapa 1 hecha (la luna, ver sección 18). Lo que sigue, ya decidido con Roger:
+- 🛸 **Luna Neón y naves espaciales (idea de Roger, 8 dic):** etapa 1 hecha (la luna, ver sección 18) y sus 300 edificios. Lo que sigue, ya decidido con Roger:
   - **Etapa 2:** sección «Naves» en la tienda del Michi galáctico (se compran con monedas, con estrellas fugaces o con anuncios: 1 por cada 100 monedas, máximo 4). Ahí mismo eliges tu vehículo (cohete o nave) y el botón pasa a «Llamar a mi vehículo». Vuelan por el espacio, los planetas y la isla, y suben directo de la isla al espacio. **Puerta robótica abajo** de cada nave: te acercas y se abre (se sube); al arrancar se cierra; adentro, cualquiera la puede abrir en marcha («🚪 Abrir puerta») y se deja caer por el hueco: sobre la isla o un planeta caes suavecito; en pleno espacio aparece tu propio vehículo. Adentro: cabina con ventanas; el dueño maneja y los demás van de pasajeros. Platillo y garra (primero solo con cosas).
   - **Etapa 3:** atrapar jugadores (cualquiera de la sala; salen por la puerta de abajo cuando quieran), animalitos y mascotas (se sueltan con brillitos; los de planeta salen en el Libro de planetas). Todo lo ven los amigos.
   - **Etapa 4:** las otras 6 naves, cada una con diseño único: rápida (turbo y estela), minera (pica vetas desde el aire), imán (jala estrellas y cosas; respeta los límites del día), autobús (4 amigos), pintora (rastros de colores) y camaleón (casi invisible).
