@@ -2,6 +2,7 @@
 # y se escogen en lugar del cohete: en la plataforma de la isla te subes por la compuerta de abajo, despegan, vuelan planas, aterrizan y se estacionan;
 # volando en la atmósfera de un planeta puedes abrir la compuerta y bajar flotando (de pasajero, también en pleno espacio).
 # Etapa 2b: en la isla vuelas libre con la nave (muy alto = al espacio), el rayo del platillo absorbe lo del piso y la garra agarra, lleva y suelta.
+# Etapa 3: con la nave atrapas jugadores, animalitos y mascotas; un jugador atrapado sale por la puerta de abajo cuando quiere.
 import asyncio, os, json
 from playwright.async_api import async_playwright
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -63,6 +64,45 @@ async def m():
       keys.Space=true; __run(60,()=>SP.on); keys.Space=false; o.space=SP.on && SP.mode; o.pad=Math.round(R.position.distanceTo(new THREE.Vector3(RK.x,RK.h,RK.z))); return o; })())"""))
     ok(a['ph']=='ifly' and a['up']>=15 and a['moved']>=30 and a['rayo']=='🛸 Rayo' and a['got']==3 and a['land']=='Aterrizar' and a['off'] and a['back']==0 and a['held'] and a['carried']>=15 and a['atTip']<1.5 and a['space']=='fly' and a['pad']==0,
        'en la isla: vuelas libre, el rayo absorbe lo del piso, al aterrizar la nave regresa sola; la garra agarra, lleva y suelta; muy alto sales al espacio', a)
+    # 4c. atrapar a un jugador: a ti te atrapa una nave (y sales por la puerta); tú atrapas a una amiga (si no avisa que está adentro, se escapó)
+    a=json.loads(await ev("""JSON.stringify((()=>{ exitSpace(true); __run(.3); return (()=>{ const o={}; coins=5000; stnBuyVeh('platillo','c'); stnVeh('platillo'); 
+  // A) a ti te atrapa una nave
+  const P=player.pos.clone(); const peers=(L)=>onPeers({peers:L}); const R2=(sec)=>{ for(let i=0;i<Math.round(sec/.05);i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); abLate(.05); } };
+  peers([{peer:'A', presence:{p:[P.x,P.y,P.z], n:'Navecita', id:'naveuid1', rk:[5,P.x,P.y+25,P.z,0], ab:['pl',myUid,1]}}]); __run(1); abLate(.05); o.on1=AB.on; __run(1); for(let i=0;i<20;i++){ __run(.05); abLate(.05); }
+  o.up=+(player.pos.y-P.y).toFixed(1); o.hid=!plush.visible; let acts=null; try{ scanActions(); }catch(e){} o.lab=ui('actA')?ui('actA').textContent:'';
+  abEscape(); o.off=!AB.on; o.ign=(AB.ign['naveuid1']||0)>Date.now(); abLate(.05); o.again=AB.on;
+  peers([]); __run(.5);
+  // B) tú atrapas a una amiga con el rayo
+  player.pos.set(RK.x+4,RK.h,RK.z+3); __run(.5); rocketActions()[0].run(); __run(4.5); rocketActions()[0].run(); __run(.3); keys.Space=true; __run(1.5); keys.Space=false; __run(.5);
+  const S=islandRocket.g.position, g=isfGround(S.x,S.z,S.y);
+  const amiga=()=>peers([{peer:'B', presence:{p:[S.x+1,g,S.z], n:'Amiga', id:'amiga123'}}]); amiga(); R2(1); amiga(); R2(1);
+  o.rem=[...mp.remotes.values()].map(r=>({vis:r.obj.visible, par:r.obj.parent===scene, d:+Math.hypot(r.obj.position.x-S.x,r.obj.position.z-S.z).toFixed(1), y:+r.obj.position.y.toFixed(1), sy:+S.y.toFixed(1), car:!!r.car, ai:!!r.ai, rk:!!r.rk, sp:!!r.sp, bl:!!r.bl, uid:uidOf(r)})); isfActions()[0].run(); R2(.8); o.cap=ISF.cap&&ISF.cap.kind; o.pres=JSON.stringify(abPres()); o.lab2=isfActions()[0].label;
+  for(let i=0;i<8;i++){ amiga(); R2(.5); } o.esc=!ISF.cap;
+  // ahora sí avisa que está adentro
+  ISF.beam=false; isfActions()[0].run(); R2(.8); const amiga2=()=>peers([{peer:'B', presence:{p:[S.x+1,g,S.z], n:'Amiga', id:'amiga123', abv:[myUid]}}]); for(let i=0;i<8;i++){ amiga2(); R2(.5); } o.stays=!!ISF.cap;
+  isfActions()[0].run(); o.rel=!ISF.cap; peers([]); __run(.5);
+  return o; })(); })())"""))
+    ok(a['on1'] and a['up']>15 and a['off'] and a['ign'] and not a['again'] and a['cap']=='pl' and a['pres']=='["pl","amiga123",1]' and a['lab2']=='🛸 Soltar a Amiga' and a['esc'] and a['stays'] and a['rel'],
+       'atrapar jugadores: te sube su nave y sales por la puerta cuando quieres; tú atrapas a una amiga (si no está adentro, se escapó) y la sueltas', a)
+    # 4d. atrapar animalitos: el rayo lo sube y queda adentro; la garra lo lleva colgando
+    a=json.loads(await ev("""JSON.stringify((()=>{ isfStop(); player.rk=null; plush.visible=true; ISF.ret=null; islandRocket.g.position.set(RK.x,RK.h,RK.z); return (()=>{ const o={}; coins=5000; stnBuyVeh('platillo','c'); invAdd('estrella',40,{quiet:true, noDrop:true}); stnBuyVeh('garra','s'); stnVeh('platillo');
+  const R2=(sec)=>{ for(let i=0;i<Math.round(sec/.05);i++){ const p=islandRocket.g.position; camera.position.set(p.x+18,p.y+4,p.z+18); camera.lookAt(p.x,p.y-4,p.z); camera.updateMatrixWorld(); __run(.05); updateCritters(.05); updateRemotes(.05,clock.elapsedTime); abLate(.05); } };
+  const shot=()=>{ renderer.render(scene,camera); renderer.render(scene,camera); return renderer.domElement.toDataURL('image/jpeg',.9); };
+  const board=()=>{ player.pos.set(RK.x+4,RK.h,RK.z+3); player.vel.set(0,0,0); __run(.5); rocketActions()[0].run(); __run(4.5); rocketActions()[0].run(); __run(.3); };
+  // un conejito cerca de la plataforma
+  let c=null, bd=1e9; for(const q of critters){ if(q.snake) continue; const d=Math.hypot(q.home.x-RK.x,q.home.y-RK.z); if(d<bd){ bd=d; c=q; } } o.dist=Math.round(bd); o.kind=c.kind;
+  board(); camera.position.set(c.home.x+10,terrainH(c.home.x,c.home.y)+5,c.home.y+10); camera.lookAt(c.home.x,0,c.home.y); camera.updateMatrixWorld(); updateCritters(.05); updateCritters(.05);
+  const cp=c.g.position.clone(); ISF.p.set(cp.x,isfGround(cp.x,cp.z,cp.y+1)+9,cp.z); R2(.3); o.cvis=c.vis;
+  isfActions()[0].run(); R2(.7); o.cap=ISF.cap&&ISF.cap.kind; o.abd=!!c.abd;  R2(1.2); o.inside=c.abd?c.abd.vis===false:null; o.lab=isfActions()[0].label;
+  isfActions()[0].run(); R2(.3); o.freed=!c.abd;
+  // la garra agarra a otro
+  isfStop(); player.rk=null; plush.visible=true; ISF.ret=null; islandRocket.g.position.set(RK.x,RK.h,RK.z); stnVeh('garra'); board();
+  let c2=null; bd=1e9; for(const q of critters){ if(q.snake||q===c) continue; const d=Math.hypot(q.home.x-RK.x,q.home.y-RK.z); if(d<bd){ bd=d; c2=q; } }
+  camera.position.set(c2.home.x+10,terrainH(c2.home.x,c2.home.y)+5,c2.home.y+10); camera.lookAt(c2.home.x,0,c2.home.y); camera.updateMatrixWorld(); updateCritters(.05); updateCritters(.05);
+  const cp2=c2.g.position.clone(); ISF.p.set(cp2.x,isfGround(cp2.x,cp2.z,cp2.y+1)+6,cp2.z-.8); R2(.3); isfActions()[0].run(); R2(2.5); o.cap2=ISF.cap&&ISF.cap.kind; keys.KeyW=true; R2(1.5); keys.KeyW=false; R2(.4);  o.hang=!!(ISF.cap&&ISF.cap.c&&ISF.cap.c.abd&&ISF.cap.c.abd.vis);
+  return o; })(); })())"""))
+    ok(a['cvis'] and a['cap']=='cr' and a['abd'] and a['inside'] and a['lab']=='🛸 Soltar a un animalito' and a['freed'] and a['cap2']=='cr' and a['hang'],
+       'atrapar animalitos: el rayo del platillo lo sube y queda adentro (se suelta con brillitos); la garra lo lleva colgando', a)
     # 5. volver al cohete: regresan sus piezas (y sus colores)
     a=json.loads(await ev("""JSON.stringify((()=>{ stnVeh(''); const R=makeRocket(); rkSkin(R,'v:garra'); const n1=R.g.children.length; rkSkin(R,''); const n2=R.g.children.length;
       return {veh:wardrobe.veh, my:!!myRocket.ship, isl:!!islandRocket.ship, n1, n2, base:R.base.every(c=>c.parent===R.g), fl:R.flames.children.length}; })())"""))
