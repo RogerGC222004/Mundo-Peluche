@@ -78,9 +78,9 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:NEON, d:NB.C&&NB.C[0]?NB.C[0].d.clone():new THREE.Vector3(0,1,0)}); __run(1.5); const el=ui('spHud'); const seen=new Set(); let over=0;
       for(let i=0;i<8;i++){ __run(.5); SPH.lk=''; renderSpaceHud(true); const t0=performance.now(); while(performance.now()-t0<20){} renderSpaceHud(); if(el.scrollWidth>el.clientWidth+2) over++; seen.add(ui('spTxt').textContent); }
       o.over=over; o.txt=[...seen].slice(0,3); o.dup=/Luna Neón · neón/.test([...seen].join('|'));
-      setActionsUI({label:'⚡ Turbo', run:()=>{}},null,null); openInv(); o.inv=[document.body.classList.contains('inv-open'), getComputedStyle(ui('actions')).display]; closeInv(); o.inv.push(getComputedStyle(ui('actions')).display); setActionsUI(null,null,null);
+      setActionsUI({label:'⚡ Turbo', run:()=>{}},null,null); openInv(); o.inv=[document.body.classList.contains('inv-open'), getComputedStyle(ui('actions')).display]; o.mira=[crossCovered()]; closeInv(); o.inv.push(getComputedStyle(ui('actions')).display); o.mira.push(crossCovered()); setActionsUI(null,null,null);
       exitSpace(true); __run(.3); return o; })())"""))
-    ok(a['over']==0 and not a['dup'] and a['inv'][:2]==[True,'none'] and a['inv'][2]!='none', 'la barra de arriba no se sale de la pantalla (sin «neón» repetido); con el inventario abierto se esconde el botón de lo que traes', a)
+    ok(a['over']==0 and not a['dup'] and a['inv'][:2]==[True,'none'] and a['inv'][2]!='none' and a['mira']==[True,False], 'la barra de arriba no se sale de la pantalla (sin «neón» repetido); con el inventario abierto se esconden el botón de lo que traes y la mira de 1ª persona', a)
     # 5. en inglés
     a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Luna Neón'), txl('chispitas de neón'), txl('neón')]; I18N.set('es'); return r; })())"""))
     ok(a==['Neon Moon','neon sparkles','neon'], 'en inglés', a)
