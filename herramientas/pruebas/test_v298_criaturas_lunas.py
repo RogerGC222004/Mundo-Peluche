@@ -44,8 +44,8 @@ async def m():
        'repartidas por toda la superficie (los 8 pedazos), cada especie de varios tamaños; solo las cercanas tienen cuerpo; al irte se quitan', a)
     # 3. Luna de queso: el ratón corre a un hoyo y se esconde; el gusanito se mete y sale más allá; el caracol se esconde en su concha y sale cuando te alejas
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:MOON, d:new THREE.Vector3(.3,.9,.2).normalize()}); __run(1.5);
-      let c=__go(MOON,'raton'); o.raton=[!!c]; if(c){ o.raton.push(c.holes.length>0, LC.holes.count>0); c.cool=0; __near(c,3); const st=new Set(); let hid=0; for(let i=0;i<120;i++){ __run(.05); st.add(c.st); hid=Math.max(hid,c.hide); } o.raton.push(st.has('run'), hid>=1); }
-      c=__go(MOON,'gusano'); o.gusano=[!!c]; if(c){ c.cool=0; const p0=c.o.position.clone(); __near(c,2.5); const st=new Set(); for(let i=0;i<90;i++){ __run(.05); st.add(c.st); } o.gusano.push(st.has('dig') && st.has('under'), c.o.position.distanceTo(p0)>3); }
+      let c=__go(MOON,'raton'); o.raton=[!!c]; if(c){ o.raton.push(c.holes.length>0, LC.holes.count>0); c.st='walk'; c.hide=0; c.cool=0; __near(c,3); const st=new Set(); let hid=0; for(let i=0;i<120;i++){ __run(.05); st.add(c.st); hid=Math.max(hid,c.hide); } o.raton.push(st.has('run'), hid>=1); }
+      c=__go(MOON,'gusano'); o.gusano=[!!c]; if(c){ c.st='walk'; c.hide=0; c.cool=0; const p0=c.o.position.clone(); __near(c,2.5); const st=new Set(); for(let i=0;i<90;i++){ __run(.05); st.add(c.st); } o.gusano.push(st.has('dig') && st.has('under'), c.o.position.distanceTo(p0)>3); }
       c=__go(MOON,'caracol'); o.caracol=[!!c]; if(c){ __near(c,2); __run(1.2); o.caracol.push(c.B.parts.soft.scale.y<.15); __far(c,30); __run(1.5); o.caracol.push(c.B.parts.soft.scale.y>.85); }
       return o; })())"""))
     ok(a['raton']==[True,True,True,True,True] and a['gusano']==[True,True,True] and a['caracol']==[True,True,True], 'Luna de queso: el ratón se esconde en su hoyo, el gusanito se mete y sale más allá, el caracol se esconde en su concha', a)
