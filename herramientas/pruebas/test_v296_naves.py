@@ -3,6 +3,7 @@
 # volando en la atmósfera de un planeta puedes abrir la compuerta y bajar flotando (de pasajero, también en pleno espacio).
 # Etapa 2b: en la isla vuelas libre con la nave (muy alto = al espacio), el rayo del platillo absorbe lo del piso y la garra agarra, lleva y suelta.
 # Etapa 3: con la nave atrapas jugadores, animalitos y mascotas; un jugador atrapado sale por la puerta de abajo cuando quiere.
+# Etapa 4: la rápida (turbo y estela), la minera (láser a las vetas de los asteroides desde el aire) y la imán (jala estrellas fugaces y lo del piso).
 import asyncio, os, json
 from playwright.async_api import async_playwright
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -103,13 +104,39 @@ async def m():
   return o; })(); })())"""))
     ok(a['cvis'] and a['cap']=='cr' and a['abd'] and a['inside'] and a['lab']=='🛸 Soltar a un animalito' and a['freed'] and a['cap2']=='cr' and a['hang'],
        'atrapar animalitos: el rayo del platillo lo sube y queda adentro (se suelta con brillitos); la garra lo lleva colgando', a)
+    # 4e. etapa 4: la rápida (más veloz, turbo y estela), la minera (láser a las vetas desde el aire) y la imán (jala estrellas y cosas)
+    a=json.loads(await ev("""JSON.stringify((()=>{ isfStop(); player.rk=null; plush.visible=true; ISF.ret=null; islandRocket.g.position.set(RK.x,RK.h,RK.z); islandRocket.g.updateMatrixWorld(true); const o={}; coins=9000;
+  for(const k of ['rapida','minera','iman']) stnBuyVeh(k,'c'); o.own=['rapida','minera','iman'].every(k=>wardrobe.own.includes('veh_'+k)); o.paid=9000-coins;
+  stnTab='naves'; openFishOv('stn'); o.rows=[...ui('fishBody').querySelectorAll('.fish-row b')].map(b=>b.textContent); closeFishOv(false);
+  const sh={}; for(const k of ['rapida','minera','iman']){ const S=makeShip(k); let n=0; S.g.traverse(q=>{ if(q.isMesh) n++; }); sh[k]=n; } o.parts=sh; o.drill=!!makeShip('minera').drill; o.arcs=(makeShip('iman').arcs||[]).length;
+  const board=()=>{ player.pos.set(RK.x+4,RK.h,RK.z+3); player.vel.set(0,0,0); __run(.5); rocketActions()[0].run(); __run(4.5); rocketActions()[0].run(); __run(.3); };
+  stnVeh('rapida'); board(); keys.Space=true; __run(1.5); keys.Space=false; keys.KeyW=true; __run(3); o.vR=+ISF.v.length().toFixed(0); keys.KeyW=false;
+  const A=isfActions(); o.tl=A[0]&&A[0].label; VX.cd=0; A[0].run(); __run(1.2); o.vT=+ISF.v.length().toFixed(0); o.tl2=isfActions()[0].label; o.dis=!!isfActions()[0].disabled;
+  const T=VX.trl.get(scene); o.trail=T?Array.from(T.life).filter(x=>x>0).length:0; __run(4);
+  isfStop(); player.rk=null; plush.visible=true; ISF.ret=null; islandRocket.g.position.set(RK.x,RK.h,RK.z); stnVeh('iman'); board(); keys.Space=true; __run(1.2); keys.Space=false; __run(.5);
+  const q=islandRocket.g.position.clone(), g=isfGround(q.x+9,q.z,q.y), n0=invCount('polvo'); drAdd('polvo',3,q.x+9,g,q.z,{own:true});
+  const M=isfActions(); o.ml=M[0]&&M[0].label; M[0].run(); __run(3); o.mgot=invCount('polvo')-n0; o.ml2=isfActions()[0].label; isfActions()[0].run();
+  isfStop(); player.rk=null; plush.visible=true; ISF.ret=null; islandRocket.g.position.set(RK.x,RK.h,RK.z);
+  enterSpace('fly',{at:new THREE.Vector3(0,HOME.R+40000,0), dir:new THREE.Vector3(0,1,0), noFade:true}); const t0=Date.now()/1000; SHW.off=((Math.floor(t0/SH_P)+1)*SH_P+5-t0)*1000; __run(.5); const e0=invCount('estrella'); shSpawn(); const st=SHS.L[SHS.L.length-1]; st.p.copy(SP.pos).add(new THREE.Vector3(300,0,0)); st.v.set(0,0,-40); st.zz=null;
+  __run(3); o.star=invCount('estrella')-e0; o.gone=!SHS.L.includes(st); SHW.off=0;
+  stnVeh('rapida'); __run(.3); VX.cd=0; const B=spaceActions(); o.st=B[0]&&B[0].label; SP.speed=100; B[0].run(); __run(1); o.sp=Math.round(SP.speed); const TS=VX.trl.get(spaceScene); o.trailS=TS?Array.from(TS.life).filter(x=>x>0).length:0;
+  exitSpace(true); __run(.3); stnVeh('minera'); const P=ASTS[0], u=new THREE.Vector3(.2,.9,.4).normalize(); enterSpace('fly',{at:P.c.clone().addScaledVector(u,P.R+200), dir:u.clone().negate(), noFade:true}); __run(4);
+  o.vn=!!VN.g; const v=VN.V&&VN.V.find(x=>x.on); if(v){ const up=v.p.clone().sub(VN.S.c).normalize(); SP.pos.copy(v.p).addScaledVector(up,25); SP.speed=0; __run(.05); const L=spaceActions(); o.ll=L[0]&&L[0].label;
+    const c0=invCount('polvo')+invCount('clunar'), need=astNeed(); for(let i=0;i<need;i++){ SP.pos.copy(v.p).addScaledVector(up,25); SP.speed=0; VX.lcd=0; spaceActions()[0].run(); __run(.1); if(i===0) o.lz=!!(LZM&&LZM.visible); }
+    o.mined=invCount('polvo')+invCount('clunar')-c0; o.off=!v.on; }
+  exitSpace(true); __run(.3); return o; })())"""))
+    ok(a['own'] and a['paid']==1850 and a['rows'][3:6]==['Nave rápida','Nave minera','Nave imán'] and a['drill'] and a['arcs']==3 and len(set(a['parts'].values()))==3
+       and a['vR']>=30 and a['tl']=='⚡ Turbo' and a['vT']>=45 and a['tl2']=='⚡ ¡Turbo!' and a['dis'] and a['trail']>=10
+       and a['ml']=='🧲 Imán' and a['mgot']==3 and a['ml2']=='🧲 Apagar el imán' and a['star']>=1 and a['gone'] and a['st']=='⚡ Turbo' and a['sp']>400 and a['trailS']>=4
+       and a['vn'] and str(a.get('ll','')).startswith('⛏ Láser (') and a.get('lz') and a.get('mined',0)>=1 and a.get('off'),
+       'etapa 4: la rápida vuela más rápido con turbo y estela; la imán jala lo del piso y las estrellas fugaces; la minera pica vetas con su láser desde el aire', a)
     # 5. volver al cohete: regresan sus piezas (y sus colores)
     a=json.loads(await ev("""JSON.stringify((()=>{ stnVeh(''); const R=makeRocket(); rkSkin(R,'v:garra'); const n1=R.g.children.length; rkSkin(R,''); const n2=R.g.children.length;
       return {veh:wardrobe.veh, my:!!myRocket.ship, isl:!!islandRocket.ship, n1, n2, base:R.base.every(c=>c.parent===R.g), fl:R.flames.children.length}; })())"""))
     ok(a['veh']=='' and not a['my'] and not a['isl'] and a['n2']>a['n1'] and a['base'] and a['fl']==2, 'volver al cohete: regresan todas sus piezas', a)
     # 6. en inglés
-    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Naves'), txl('Platillo volador'), txl('Nave garra'), txl('Subir a la nave'), txl('🚪 Abrir puerta')]; I18N.set('es'); return r; })())"""))
-    ok(a==['Ships','Flying saucer','Claw ship','Board the ship','🚪 Open door'], 'en inglés', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Naves'), txl('Platillo volador'), txl('Nave garra'), txl('Subir a la nave'), txl('🚪 Abrir puerta'), txl('Nave rápida'), txl('⛏ Láser (1/3)'), txl('🧲 Imán')]; I18N.set('es'); return r; })())"""))
+    ok(a==['Ships','Flying saucer','Claw ship','Board the ship','🚪 Open door','Fast ship','⛏ Laser (1/3)','🧲 Magnet'], 'en inglés', a)
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
