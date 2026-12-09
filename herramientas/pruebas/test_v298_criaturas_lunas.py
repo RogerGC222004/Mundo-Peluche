@@ -62,6 +62,15 @@ async def m():
       return o; })())"""))
     ok(a['medusa']==[True,True,True] and a['robot']==[True,True] and a['gato']==[True,True,True] and a['pixel']==[True,True,True] and a['techo']==[True,True],
        'Luna Neón: la medusa te rodea, el robotito te mira y te sigue, el gatito te sigue, las lucecitas se dispersan y se juntan; gatitos en los techos', a)
+    # 5b. (v298, idea de Roger) las lucecitas brillan y cambian de color; si te quedas quieto cerca se te pegan (aviso, brillas, tus amigos lo ven); al moverte se dispersan
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, c=__go(NEON,'pixel'); o.c=!!c; if(!c) return o; const col0=c.B.parts.glow.geometry.attributes.color.getX(0); __run(.5); o.color=c.B.parts.glow.geometry.attributes.color.getX(0)!==col0;
+      __near(c,5); c.cool=0; const p0=SP.pos.clone(); for(let i=0;i<90;i++){ SP.pos.copy(p0); __run(.05); } o.pega=[LC.stuck===c, ui('toast').textContent.includes('lucecitas pixel'), spacePresence().lp, !!(LC.halo&&LC.halo.visible), c.o.position.distanceTo(SP.pos)<3.5];
+      const up=SP.pos.clone().sub(SURF.S.c).normalize(), t=new THREE.Vector3(1,0,0).addScaledVector(up,-up.x).normalize(); for(let i=0;i<10;i++){ SP.pos.addScaledVector(t,.2); __run(.05); } o.suelta=[LC.stuck, c.st, spacePresence().lp, !!(LC.halo&&LC.halo.visible)];
+      onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Amigo', id:'~~ami1', sp:[2,SP.pos.x+3,SP.pos.y,SP.pos.z,1,0,0,up.x,up.y,up.z,'neon',0], lp:1}}]}); for(let i=0;i<10;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
+      const r=[...mp.remotes.values()].find(r=>uidOf(r)==='~~ami1'), A=r&&LC.ra.get(r); o.amigo=[!!A, !!(A&&A.h.visible), !!(A&&A.B.o.visible)];
+      onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Amigo', id:'~~ami1', sp:[2,SP.pos.x+3,SP.pos.y,SP.pos.z,1,0,0,up.x,up.y,up.z,'neon',0], lp:null}}]}); for(let i=0;i<4;i++){ __run(.05); updateSpaceRemotes(.05,clock.elapsedTime); } o.amigoFin=LC.ra.size; onPeers({peers:[]}); __run(.2); return o; })())"""))
+    ok(a['c'] and a['color'] and a['pega']==[True,True,1,True,True] and a['suelta']==[None,'scatter',None,False] and a['amigo']==[True,True,True] and a['amigoFin']==0,
+       'lucecitas: cambian de color; quieto cerca se te pegan (aviso, brillas, tus amigos lo ven); al moverte se dispersan', a)
     # 6. ninguna atraviesa los edificios (en una ciudad, 60 s)
     a=json.loads(await ev("""JSON.stringify((()=>{ const S=SURF.S; let bad=0, n=0, w=0; for(const C of NB.C.slice(0,3)){ SP.pos.copy(S.c).addScaledVector(C.d,surfSR(S,C.d)+1); LC.qT=0; for(let r=0;r<4;r++){ __run(5); for(const c of LC.act.values()){ if(c.roof) continue; n++; if(c.k!=='medusa' && c.k!=='pixel') w++; if(nbBlocked(S,c.d,0)) bad++; } } } return {bad, n, w}; })())"""))
     ok(a['bad']==0 and a['n']>0, 'Luna Neón: ninguna criatura queda adentro de un edificio', a)
@@ -70,8 +79,8 @@ async def m():
       speciesSeen.delete(sp.key); const c=__go(NEON,'robot'); if(c){ __near(c,4); __run(.5); } o.seen=speciesSeen.has(sp.key); o.txt=sp.desc+' · de diminuta a gigante'; exitSpace(true); __run(.5); return o; })())"""))
     ok(a['px'] and a['seen'], 'libro: cada criatura tiene su dibujito; al verla de cerca queda anotada', a)
     # 8. en inglés
-    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Ratoncito de queso'), txl('Lucecitas pixel'), txl('Te mira, parpadea y te sigue unos pasos · de diminuta a gigante')]; I18N.set('es'); return r; })())"""))
-    ok(a==['Cheese mouse','Pixel lights','Looks at you, blinks and follows you a few steps · from tiny to giant'], 'en inglés', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Ratoncito de queso'), txl('Lucecitas pixel'), txl('Te mira, parpadea y te sigue unos pasos · de diminuta a gigante'), txl('✨ ¡Las lucecitas pixel se te pegaron!')]; I18N.set('es'); return r; })())"""))
+    ok(a==['Cheese mouse','Pixel lights','Looks at you, blinks and follows you a few steps · from tiny to giant','✨ The pixel lights stuck to you!'], 'en inglés', a)
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
