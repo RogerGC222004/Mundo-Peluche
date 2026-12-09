@@ -878,7 +878,7 @@ Desde el espacio se ven brillos alrededor de los planetas con evento.
 
 ### Estación espacial (~1 km) y el Michi galáctico
 - Se entra volando a su **hangar** (luces azules) o con «🛰️ Entrar al hangar». **Desde v295:** junto a una «H» libre sale «🚀 Llamar a mi cohete» (el botón de al lado de «Tirarse»): tu cohete llega desde donde esté; si un amigo tiene su cohete en esa H, no sale. Ya no hay botón para volver a la isla (se vuelve con el mapa o en tu cohete). Adentro no llueve ni nieva (ni se moja el peluche). Adentro: 4 plataformas, el cuarto con ventanas a la isla, móvil de planetitas y el **Michi galáctico** (gatito verde marciano que dice «miau»; antes era «Cometín»).
-- **Tienda del Michi:** Mascotas (Estrellita 40 ⭐, Perrito galáctico 50 ⭐) · Cosas (jetpack 60 ⭐) · Trajes (15 ⭐ cada uno) · Cohetes (20 ⭐ cada uno) · **Vender** (polvo de estrella, cristal lunar, piedras de volcán, meteoritos, geodas).
+- **Tienda del Michi:** Mascotas (Estrellita 40 ⭐, Perrito galáctico 50 ⭐) · Cosas (jetpack 60 ⭐) · Trajes (15 ⭐ cada uno) · Cohetes (20 ⭐ cada uno) · **Naves** (v296: platillo volador y nave garra, 600 monedas o 40 ⭐ o 4 anuncios; ahí mismo escoges con qué viajas) · **Vender** (polvo de estrella, cristal lunar, piedras de volcán, meteoritos, geodas).
 - El **Perrito galáctico** corre por la estación y se puede acariciar.
 
 ### Lluvia de estrellas
@@ -886,6 +886,13 @@ Desde el espacio se ven brillos alrededor de los planetas con evento.
 - En el espacio cruzan hasta 6 estrellas cerca de tu cohete: tócalas. En la isla **caen 3** (a los 2, 5 y 8 minutos) en un lugar igual para todos, con aviso «👀 Ver» y ⭐ en el mapa. **Desde v295** ese aviso solo sale si estás en la isla (en el espacio, los planetas o la estación no); el chip con cuánto falta sí se ve.
 - **15 al día.** Después, las que caen en la isla son **estrellas-juguete**: las cargas con las manos arriba, las lanzas o las sueltas; desaparecen al acabar la lluvia.
 - Las estrellas son cosas del inventario (no se venden) y se canjean con el Michi. Logro «Cazaestrellas».
+
+### Naves espaciales (v296, idea de Roger; etapa 2 de 5)
+- **Platillo volador** (redondo, domo de vidrio, 12 foquitos de colores que corren, 3 patas) y **nave garra** (roja y amarilla como las maquinitas de peluches, cabina de vidrio, 2 motores, patines y su garra abajo). Se compran con el Michi galáctico (pestaña «Naves»: 600 monedas, 40 estrellas o 4 anuncios) y ahí mismo escoges con qué viajas: cohete o nave (`wardrobe.veh`; se guarda como `veh_<nombre>`).
+- La nave que escoges sale **en lugar del cohete en todos lados**: en la plataforma de la isla, volando por el espacio, al aterrizar en planetas, al llamarla («Llamar a mi nave») y en el hangar. Tus amigos ven la tuya (en la presencia va como `rs:'v:<nombre>'`). Por dentro es el mismo «cohete» (`vehApply` cambia sus piezas por las de la nave: `makeShip`), así sirven igual el despegue, el vuelo, los pasajeros (hasta 4) y el aterrizaje.
+- **Compuerta robótica abajo:** en la isla te acercas («Subir a la nave», desde cualquier lado), se abre subiéndose y un rayo de luz te sube; se cierra al arrancar. Estacionada en un planeta queda abierta con su rayito. Volando, la nave se pone plana (`shipTick`).
+- **Bajarse en marcha («🚪 Abrir puerta»):** el piloto, volando dentro de la atmósfera de un planeta, baja flotando suavecito (desde 40 m como máximo) y su nave se queda estacionada junto a él. De pasajero se puede siempre: sobre un planeta bajas flotando, sobre la isla regresas a la isla y en pleno espacio tu propio vehículo viene por ti (`vehDoorExit`).
+- Falta (etapa 2b): volar libre por la isla y subir directo de la isla al espacio, y lo que hacen (el rayo del platillo y la garra, primero con cosas). Pruebas: test_v296_naves (7).
 
 ### Luna Neón (v296, idea de Roger)
 - Segunda luna de la isla, **del otro lado que la Luna de queso**: a 62 km, mide 6 km de ancho (`NEON`, llave `'neon'`, tipo `neon`, solo ella; `PT_LIST` lo salta: ningún planeta al azar sale de neón).
@@ -1150,7 +1157,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 ## 26. Pendientes conocidos (al 8 dic 2026)
 
-- 🛸 **Luna Neón y naves espaciales (idea de Roger, 8 dic):** etapa 1 hecha (la luna, ver sección 18) y sus 300 edificios. Lo que sigue, ya decidido con Roger:
+- 🛸 **Luna Neón y naves espaciales (idea de Roger, 8 dic):** etapa 1 hecha (la luna, ver sección 18) y sus 300 edificios. **Etapa 2a hecha:** tienda «Naves», escoger vehículo, la nave en lugar del cohete en todos lados, compuerta robótica, bajarse en marcha (sección 18, «Naves espaciales»). **Falta la 2b:** volar libre por la isla, subir directo de la isla al espacio, y el rayo del platillo y la garra con cosas. Lo que sigue, ya decidido con Roger:
   - **Etapa 2:** sección «Naves» en la tienda del Michi galáctico (se compran con monedas, con estrellas fugaces o con anuncios: 1 por cada 100 monedas, máximo 4). Ahí mismo eliges tu vehículo (cohete o nave) y el botón pasa a «Llamar a mi vehículo». Vuelan por el espacio, los planetas y la isla, y suben directo de la isla al espacio. **Puerta robótica abajo** de cada nave: te acercas y se abre (se sube); al arrancar se cierra; adentro, cualquiera la puede abrir en marcha («🚪 Abrir puerta») y se deja caer por el hueco: sobre la isla o un planeta caes suavecito; en pleno espacio aparece tu propio vehículo. Adentro: cabina con ventanas; el dueño maneja y los demás van de pasajeros. Platillo y garra (primero solo con cosas).
   - **Etapa 3:** atrapar jugadores (cualquiera de la sala; salen por la puerta de abajo cuando quieran), animalitos y mascotas (se sueltan con brillitos; los de planeta salen en el Libro de planetas). Todo lo ven los amigos.
   - **Etapa 4:** las otras 6 naves, cada una con diseño único: rápida (turbo y estela), minera (pica vetas desde el aire), imán (jala estrellas y cosas; respeta los límites del día), autobús (4 amigos), pintora (rastros de colores) y camaleón (casi invisible).
