@@ -68,6 +68,12 @@ async def m():
       const cv=document.createElement('canvas'); cv.width=cv.height=64; drawPlanetThumb(cv,NEON,false); const D=cv.getContext('2d').getImageData(0,0,64,64).data; let col=0; for(let i=0;i<D.length;i+=4) if(Math.max(D[i],D[i+1],D[i+2])-Math.min(D[i],D[i+1],D[i+2])>120) col++;
       return {ship, pl, visited:!!visitedPl['neon'], inList:spmList().some(e=>e.P===NEON), col}; })())"""))
     ok(not a['ship'] and a['pl']>=3 and a['visited'] and a['inList'] and a['col']>10, 'al salir se quita la nave nodriza; la luna sale en la ventana de la estación y en el mapa del espacio con su dibujito de colores', a)
+    # 4b. (v298) el aro de luz del techo es más chico y no tapa la escalera ni el elevador en ninguno de los 300 edificios
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:NEON, d:new THREE.Vector3(0,1,0)}); __run(1); const src=[...document.scripts].map(x=>x.text).join('\\n'), m=src.match(/rg=rr\\*([\\d.]+);/); o.k=m?+m[1]:null; let bad=0;
+      const hit=(cx,cz,r,R)=>{ if(!R) return false; const x=Math.max(R.x0,Math.min(cx,R.x1)), z=Math.max(R.z0,Math.min(cz,R.z1)); return Math.hypot(cx-x,cz-z)<r; };
+      for(const B of NB.L){ const pl=nbPlan(B), [hx,hz]=nbFoot(B,B.N-1), r=Math.min(hx,hz)*.55*(o.k||1)*1.32, cx=hx*.25, cz=-hz*.2; if(hit(cx,cz,r,pl.st[B.N-1])||hit(cx,cz,r,pl.sh)) bad++; }
+      o.n=NB.L.length; o.bad=bad; exitSpace(true); __run(.3); return o; })())"""))
+    ok(a['k'] is not None and a['k']<=.5 and a['n']==300 and a['bad']==0, 'el aro del techo es más chico y no tapa la escalera ni el elevador en ningún edificio', a)
     # 5. en inglés
     a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Luna Neón'), txl('chispitas de neón'), txl('neón')]; I18N.set('es'); return r; })())"""))
     ok(a==['Neon Moon','neon sparkles','neon'], 'en inglés', a)

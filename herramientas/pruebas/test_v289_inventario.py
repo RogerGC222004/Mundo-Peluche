@@ -55,7 +55,7 @@ async def m():
     ok(c['held']=='globo' and c['btn'] and c['ou'] and c['bow'] and c['held2']=='' and c['held3']=='burbujas', 'tocas el globo en la barra y lo traes (con su botón y tus amigos lo ven); el arco y las burbujas igual, uno a la vez en la mano', c)
     ok(not c['sign'], 'con el arco ya no se ven los carteles', c['sign'])
     e=json.loads(await ev("""(()=>{ I18N.set('en'); const o=[ui('mapChip').textContent.trim(), ui('mapBook').textContent.trim(), I18N.t('Necesitas un objeto especial para subir…'), I18N.t('¿Cuál será?')]; I18N.set('es'); return JSON.stringify(o); })()"""))
-    ok(e[0]=='🗺️ Map' and e[1]=='🌌 Planets' and 'special item' in e[2] and e[3]!='¿Cuál será?', 'en inglés: «Map», «Planets» y el cartel', e)
+    ok(e[0]=='🗺️ Map' and e[1]=='🌌 Space' and 'special item' in e[2] and e[3]!='¿Cuál será?', 'en inglés: «Map», «Space» (v298, antes «Planets») y el cartel', e)
     await b.close()
     # ---------- jugador de antes (v288: barra con mapa y libro; compró el globo y lo traía puesto) ----------
     seed="localStorage.setItem('mundoPelucheBarra', JSON.stringify({v:1,bar:['map','bow','flag','book','lamp']})); localStorage.setItem('mundoPelucheMonedas','300'); localStorage.setItem('mundoPelucheRopa', JSON.stringify({own:['es_globo','es_gecko'], eq:{esp:'es_globo'}}));"

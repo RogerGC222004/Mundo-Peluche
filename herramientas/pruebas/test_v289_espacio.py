@@ -26,10 +26,10 @@ async def m():
     await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } }; return 1; })()""")
     # 1. sin planetas: de la isla al espacio y de regreso
     a=json.loads(await ev("""(()=>{ const o={}; openMapBtn(); o.isla=[VIEW.space, ui('mapBook').textContent.trim(), ui('spmBar').hidden, ui('spmFichas').hidden];
-      ui('mapBook').click(); o.esp=[VIEW.space, mapWrap.classList.contains('space'), ui('mapBook').textContent.trim(), ui('spmBar').children.length, ui('spmBar').textContent, ui('mapTip').textContent, !ui('spmFichas').hidden, ui('mapTitle').textContent, getComputedStyle(ui('mapMore')).display];
-      ui('mapBook').click(); o.back=[VIEW.space, mapWrap.classList.contains('space'), ui('mapTitle').textContent, ui('spmBar').hidden]; closeMap(); return JSON.stringify(o); })()"""))
-    ok(a['isla']==[False,'🌌 Planetas',True,True] and a['esp'][:4]==[True,True,'🏝️ Isla',2] and 'Isla Peluche' in a['esp'][4] and 'Aún no exploras' in a['esp'][5] and a['esp'][6] and a['esp'][7]=='Mapa del espacio' and a['esp'][8]=='none' and a['back']==[False,False,'Mapa de la isla',True],
-       'el mapa abre en la isla; «🌌 Planetas» muestra el espacio (sin planetas: solo la isla y «Aún no exploras planetas…»); «🏝️ Isla» regresa', a)
+      ui('mapBook').click(); o.esp=[VIEW.space, mapWrap.classList.contains('space'), ui('mapIsle').textContent.trim(), ui('spmBar').children.length, ui('spmBar').textContent, ui('mapTip').textContent, !ui('spmFichas').hidden, ui('mapTitle').textContent, getComputedStyle(ui('mapMore')).display];
+      ui('mapIsle').click(); o.back=[VIEW.space, mapWrap.classList.contains('space'), ui('mapTitle').textContent, ui('spmBar').hidden]; closeMap(); return JSON.stringify(o); })()"""))
+    ok(a['isla']==[False,'🌌 Espacio',True,True] and a['esp'][:4]==[True,True,'🏝️ Isla',2] and 'Isla Peluche' in a['esp'][4] and 'Aún no exploras' in a['esp'][5] and a['esp'][6] and a['esp'][7]=='Mapa del espacio' and a['esp'][8]=='none' and a['back']==[False,False,'Mapa de la isla',True],
+       'el mapa abre en la isla; «🌌 Espacio» (v298, antes «Planetas») muestra el espacio (sin planetas: solo la isla y «Aún no exploras planetas…»); «🏝️ Isla» regresa', a)
     # 2. con planetas explorados (y uno que solo exploró un amigo, que no sale)
     r=json.loads(await ev("""(()=>{ const got=[], types=new Set(); for(let i=-4;i<=4 && got.length<6;i++) for(let k=-4;k<=4 && got.length<6;k++){ const P=planetAt(i,1,k); if(P && !types.has(P.type)){ types.add(P.type); got.push(P); } }
       let other=null; for(let i=5;i<9 && !other;i++){ const P=planetAt(i,1,0); if(P) other=P; }
@@ -52,9 +52,9 @@ async def m():
       return JSON.stringify(o); })()"""%(k,k,k,k)))
     ok(c['tw'] and c['center'] and c['sel']==k and c['on']==[k], 'tocar un planeta en la barrita lo centra (deslizándose) y lo marca', c)
     t=json.loads(await ev("""(()=>{ const o={}; const P=planetByKey('%s'), [x,y]=spmToS(P.c.x,P.c.z); spmTap(x,y,true); o.sp=[SP.on, SP.mode, SP.planet && (SP.planet.parent||SP.planet).key, VIEW.map, mapWrap.hidden]; o.note=ui('toast').textContent;
-      openMapBtn(); o.open=[VIEW.space, mapWrap.classList.contains('space')]; const [x2,y2]=spmToS(P.c.x,P.c.z); spmTap(x2,y2,true); o.again=ui('toast').textContent; return JSON.stringify(o); })()"""%k))
+      openMapBtn(); o.open=[VIEW.space, mapWrap.classList.contains('space'), VIEW.moonMap, glbP()===P]; ui('mapBook').click(); const [x2,y2]=spmToS(P.c.x,P.c.z); spmTap(x2,y2,true); o.again=ui('toast').textContent; return JSON.stringify(o); })()"""%k))
     ok(t['sp'][:3]==[True,'walk',k] and t['sp'][3]==False and t['sp'][4] and k and 'Viajaste a' in t['note'], 'tocar el planeta en el mapa: viajas ahí y el mapa se cierra', t)
-    ok(t['open']==[True,True] and 'Ya estás en el planeta' in t['again'], 'en el espacio, el mapa abre directo en el espacio; tocar el planeta donde estás dice que ya estás ahí', t)
+    ok(t['open']==[True,True,True,True] and 'Ya estás en el planeta' in t['again'], 'en un planeta el mapa abre ese planeta en 3D (v298); con «🌌 Espacio», tocar el planeta donde estás dice que ya estás ahí', t)
     f=json.loads(await ev("""(()=>{ const o={}; ui('spmFichas').click(); o.book=[VIEW.book, !bookEl().hidden, mapWrap.hidden]; ui('bookClose').click(); o.back=[VIEW.map, VIEW.space, mapWrap.classList.contains('space'), bookEl().hidden];
       const [hx,hy]=spmToS(0,0); spmCenter('home',true); drawMap(true); const [x,y]=spmToS(0,0); spmTap(x,y,true); o.home=[VIEW.space, ui('mapTitle').textContent]; closeMap(); o.closed=[VIEW.map, VIEW.space]; return JSON.stringify(o); })()"""))
     ok(f['book']==[True,True,True] and f['back']==[True,True,True,True] and f['home']==[False,'Mapa de la isla'] and f['closed']==[False,False], '«📖 Fichas» abre el libro y «Volver al mapa» regresa al espacio; tocar la isla muestra el mapa de la isla', f)
@@ -67,7 +67,7 @@ async def m():
       const chips=ui('spmBar').children.length; closeMap(); return JSON.stringify({n:Object.keys(visitedPl).length, open:Math.round(open), draw:+d.toFixed(1), chips}); })()"""))
     ok(pf['chips']==pf['n']+2 and pf['draw']<60, 'con %d planetas: abrir el espacio la primera vez %d ms (hace los dibujitos), luego cada dibujo del mapa %.1f ms'%(pf['n'],pf['open'],pf['draw']), pf)
     await ev("I18N.set('en'); openMapBtn(); ui('mapBook').click(); 1"); await pg.wait_for_timeout(300)
-    e=json.loads(await ev("""(()=>{ const o=[ui('mapBook').textContent.trim(), ui('spmFichas').textContent.trim(), ui('mapTip').textContent, [...ui('spmBar').children].slice(0,2).map(b=>b.textContent.trim())]; closeMap(); I18N.set('es'); return JSON.stringify(o); })()"""))
+    e=json.loads(await ev("""(()=>{ const o=[ui('mapIsle').textContent.trim(), ui('spmFichas').textContent.trim(), ui('mapTip').textContent, [...ui('spmBar').children].slice(0,2).map(b=>b.textContent.trim())]; closeMap(); I18N.set('es'); return JSON.stringify(o); })()"""))
     ok(e[0]=='🏝️ Island' and e[1]=='📖 Info' and 'Tap a planet' in e[2] and e[3]==['Plush Island','Station'], 'en inglés', e)
     # «En tu cofre ✓» y el inventario lleno
     s=json.loads(await ev("""(()=>{ const o={}; coins=5000; show('menu'); openShop(); shopCat='especiales'; renderShop(); const it=id=>SHOP.find(i=>i.id===id);

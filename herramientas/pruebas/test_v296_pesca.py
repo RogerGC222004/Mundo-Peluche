@@ -26,7 +26,7 @@ async def m():
       window.__draw=()=>{ renderer.info.reset(); renderer.render(SP.on?spaceScene:scene,camera); return renderer.info.render.calls; }; return 1; })()""")
     # 1. en la lista de minijuegos y en el mapa de la Luna Neón; adentro de la caja no hay adornos
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; o.ppi=PPI; o.pic=[!!MGQ_PIC.aros, !!MGQ_PIC.pesca]; o.how=[(window.__howtoCanvases('aros')||[]).length, (window.__howtoCanvases('pesca')||[]).length]; openMgq(); const b=[...ui('mgqList').children].find(b=>b.querySelector('b').textContent.includes('Pesca de peluches')); o.btn=b?[...b.querySelectorAll('button')].map(x=>x.textContent):[]; closeMgq();
-      openMapBtn(); ui('mapMoon').click(); drawMap(true); o.chips=[...ui('spmBar').children].map(c=>c.textContent); const v=LM.xy.get('pesca'); lmTap(v[0],v[1],true); __run(1.5); o.near=ppPlateNear(); o.lab=(spaceActions()[0]||{}).label;
+      openMapBtn(); ui('mapMoon').click(); ui('mapMoonList').children[0].click(); drawMap(true); o.chips=[...ui('spmBar').children].map(c=>c.textContent); const v=LM.xy.get('pesca'); lmTap(v[0],v[1],true); __run(1.5); o.near=ppPlateNear(); o.lab=(spaceActions()[0]||{}).label;
       const F=ppFrame(SURF.S); o.block=[nbBlocked(SURF.S,lrDir(F,0,0)), nbBlocked(SURF.S,lrDir(F,60,0))]; return o; })())"""))
     ok(a['pic']==[True,True] and a['how']==[2,2] and a['btn']==['🙂 Tú solo','🤖 CPU','👥 Jugadores'] and '🧸Pesca de peluches' in a['chips'] and a['near'] and a['lab']=='🤖 Jugar contra la CPU' and a['block']==[True,False],
        'Pesca de peluches (y Atrapa aros) con su foto en el menú y sus dibujos de «cómo se juega»; en Jugar → Minijuegos y en el mapa de la Luna Neón (te lleva a su placa); en la caja no salen adornos', a)
