@@ -45,6 +45,18 @@ async def m():
       enterSpace('walk',{P:MOON, d:new THREE.Vector3(.3,.9,.2).normalize()}); __run(1); openMapBtn(); spmTravel({P:MOON, d:new THREE.Vector3(0,1,0)}); o.queso=[VIEW.moonMap, glbP()===MOON, ui('mapTitle').textContent]; glbRender(.016); o.me=LM.xy.size; closeMap(); exitSpace(true); __run(.5); return o; })())"""))
     ok(a['isla']==[True,True,'Isla Peluche'] and a['tp']>5 and a['plano']==[False,'Mapa de la isla'] and a['queso']==[True,True,'Luna de queso'] and a['me']==0,
        'la Isla Peluche en 3D al alejar su mapa (con sus teletransportes) y de regreso al acercar; el planeta donde estás en 3D al tocarlo', a)
+    # 2d. (v297) pellizcar sin soltar: el cambio plano → globo → plano no se queda atascado, el globo empieza del mismo tamaño que el mapa plano
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; openMapBtn(); mapView.z=MAP_E/MAP_W*1.3; clampView(); drawMap(true); const R=mapCv.getBoundingClientRect(), P=(t,id,x,y)=>mapCv.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:R.left+x*R.width,clientY:R.top+y*R.height,pointerType:'touch',bubbles:true}));
+      P('pointerdown',1,.3,.5); P('pointerdown',2,.7,.5); for(let i=1;i<=40 && !VIEW.moonMap;i++) P('pointermove',1,.3+i*.008,.5);
+      o.sw=[VIEW.moonMap, glbP()===HOME, mapPtrs.size, SPM.ptrs.size, Math.abs(GLB.D-GLB.Dflat)<.15];
+      const D1=GLB.D; for(let i=1;i<=6;i++) P('pointermove',1,.5+i*.01,.5); o.sigue=GLB.D>D1+.1;
+      P('pointerup',1,.5,.5); P('pointerup',2,.7,.5); o.suelto=[mapPtrs.size, SPM.ptrs.size, GLB.drag];
+      glbCam(); const q0=GLB.cam.position.clone(); P('pointerdown',3,.5,.5); for(let i=1;i<=5;i++) P('pointermove',3,.5+i*.02,.5); P('pointerup',3,.6,.5); glbCam(); o.gira=GLB.cam.position.angleTo(q0)>.05;
+      P('pointerdown',4,.45,.5); P('pointerdown',5,.55,.5); for(let i=1;i<=40 && VIEW.moonMap;i++) P('pointermove',4,.45-i*.01,.5); o.vuelve=[VIEW.moonMap, mapPtrs.size, SPM.ptrs.size];
+      const z1=mapView.z; for(let i=1;i<=4;i++) P('pointermove',4,.05-i*.005,.5); o.sigue2=mapView.z>z1; P('pointerup',4,0,.5); P('pointerup',5,.55,.5); o.fin=[mapPtrs.size, SPM.ptrs.size];
+      const cx=mapView.cx; P('pointerdown',6,.5,.5); for(let i=1;i<=5;i++) P('pointermove',6,.5+i*.03,.5); P('pointerup',6,.65,.5); o.arrastra=Math.abs(mapView.cx-cx)>5; closeMap(); return o; })())"""))
+    ok(a['sw']==[True,True,0,2,True] and a['sigue'] and a['suelto']==[0,0,False] and a['gira'] and a['vuelve']==[False,2,0] and a['sigue2'] and a['fin']==[0,0] and a['arrastra'],
+       'pellizcando sin soltar: el mapa plano pasa al globo y de regreso sin atascarse (se sigue pellizcando, girando y arrastrando)', a)
     # 3. tú solo: nave prestada, pasar aros (de color 1, morado 3), los edificios no se atraviesan, el aro sale en otro lugar, premio y récord
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; mgqLocal(LRI,0,1); const G=AR.G[LRI]; MENU_MG.a=-1; __run(12,()=>G.ph===3); o.ph=G.ph; o.fly=LR.fly; o.rk=[myRk(), myRocket.ship&&myRocket.ship.kind]; o.rings=LR.site.rings.visible;
       const F=lrFrame(SURF.S), thr=(i,dir)=>{ const c=lrRingPos(F,G,i,new THREE.Vector3()), R=lrRing(F,G,i), n=new THREE.Vector3(Math.sin(R.yaw),0,Math.cos(R.yaw)).multiplyScalar(dir); LR.p.copy(c).addScaledVector(n,-4); LR.v.set(0,0,0); LR.bv.copy(n).multiplyScalar(40); __run(.4); return c; };
