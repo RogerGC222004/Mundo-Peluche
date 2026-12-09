@@ -34,9 +34,9 @@ async def m():
     ok(a['isla']==[False,'🌌 Planetas','🌙 Luna Neón'] and a['luna']==[True,True,'Luna Neón','🏝️ Isla','🌌 Planetas',9] and a['on']==[True,'walk',True,'🤖 Jugar contra la CPU'] and a['again']==[True,'Luna Neón'] and a['back']==[False,False,'Mapa de la isla'],
        'mapa: la pestaña de la Luna Neón (9 lugares), tocar «Atrapa aros» te lleva a su placa y en la luna el mapa abre ahí', a)
     # 3. tú solo: nave prestada, pasar aros (de color 1, morado 3), los edificios no se atraviesan, el aro sale en otro lugar, premio y récord
-    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; mgqLocal(LRI,0,1); const G=AR.G[LRI]; __run(12,()=>G.ph===3); o.ph=G.ph; o.fly=LR.fly; o.rk=[myRk(), myRocket.ship&&myRocket.ship.kind]; o.rings=LR.site.rings.visible;
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; mgqLocal(LRI,0,1); const G=AR.G[LRI]; MENU_MG.a=-1; __run(12,()=>G.ph===3); o.ph=G.ph; o.fly=LR.fly; o.rk=[myRk(), myRocket.ship&&myRocket.ship.kind]; o.rings=LR.site.rings.visible;
       const F=lrFrame(SURF.S), thr=(i,dir)=>{ const c=lrRingPos(F,G,i,new THREE.Vector3()), R=lrRing(F,G,i), n=new THREE.Vector3(Math.sin(R.yaw),0,Math.cos(R.yaw)).multiplyScalar(dir); LR.p.copy(c).addScaledVector(n,-4); LR.v.set(0,0,0); LR.bv.copy(n).multiplyScalar(40); __run(.4); return c; };
-      const c0=thr(0,1); o.s1=lrScore(myUid); o.g0=G.lg[0]; const c1=lrRingPos(F,G,0,new THREE.Vector3()); o.moved=Math.round(c0.distanceTo(c1)); thr(23,-1); o.s2=lrScore(myUid);
+      const c0=thr(0,1); o.s1=lrScore(myUid); o.g0=G.lg[0]; const c1=lrRingPos(F,G,0,new THREE.Vector3()); o.moved=Math.round(c0.distanceTo(c1)); thr(33,-1); o.s2=lrScore(myUid);
       const B=F.boxes[0]; LR.p.set(B.x,B.top-8,B.z); LR.bv.set(0,0,0); __run(.1); const dx=LR.p.x-B.x, dz=LR.p.z-B.z; o.out=Math.max(Math.abs(dx*B.ux+dz*B.uz)-B.hw, Math.abs(-dx*B.uz+dz*B.ux)-B.hd)>=LR_SHIP-.01;
       o.hud=ui('arHud').textContent; __run(200,()=>G.ph===4); __run(.5); o.res=ui('arResText').textContent; o.coins=+ui('arResCoins').textContent.replace('+',''); o.rec=soloRecs()[soloKey(LRI,G)]; __run(8); o.after=[SP.mode, LR.fly, AR.me.a, myRk(), lrPlateNear()]; return o; })())"""))
     ok(a['ph']==3 and a['fly'] and a['rk']==['v:rapida','rapida'] and a['rings'] and a['s1']==1 and a['g0']==1 and a['moved']>3 and a['s2']==4 and a['out'] and '🎯 4' in a['hud'] and 'Aros: 4' in a['res'] and a['coins']>=10 and a['rec']==4 and a['after'][:4]==['walk',False,-1,''],
@@ -50,11 +50,11 @@ async def m():
     ok(a['bots'] and all(v>0 for v in a['bots']) and all(a['vis']) and a['bump']>3 and a['ang'] is not None and a['ang']<.05 and a['rank'],
        'contra la CPU: sus naves juntan aros y se ven; chocar te empuja; las naves de los demás se ven derechas; lugares con sus aros', a)
     # 5. con jugadores: el líder le da el aro al primero que lo pidió (y no dos veces) y los demás copian lo que dice
-    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[LRI]; Object.assign(G,{ph:3, ms:LR_DUR-5000, gid:'tst1', pl:[myUid,'amigo7'], el:[], sd:77}); lrNew(G);
-      onPeers({peers:[{peer:'Y', presence:{p:[0,0,0], n:'Amigo', id:'amigo7', az:[LRI,2,3,5,0,24,0]}}]}); __run(.1); lrLead(G); lrLead(G); o.ls=G.ls.slice(); o.lg=[G.lg[5],G.lg[24]];
-      LR.req=[[5,0]]; lrLead(G); o.mine=G.ls[0]; const ag={a:LRI, ph:3, ms:9000, gid:'tst2', pl:[myUid,'amigo7'], el:[], lr:[...Array(30).fill(2), 0, 0, 7, 9]}; const r=[...mp.remotes.values()].find(r=>uidOf(r)==='amigo7');
-      parseArena(r,{az:[LRI,2], ag}); AR.recvAt[LRI]=-1; arFollow(LRI,'amigo7'); o.f=[G.lg[3], G.ls[0], G.ls[1], G.lrGid]; onPeers({peers:[]}); Object.assign(G,{ph:0, ms:-1, pl:[], el:[]}); return o; })())"""))
-    ok(a['ls']==[0,4] and a['lg']==[1,1] and a['mine']==0 and a['f']==[2,7,9,'tst2'], 'con jugadores: el líder da cada aro al primero (una sola vez) y los demás copian los puntos', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[LRI]; cpuEnd(); AR.me.a=-1; AR.me.st=0; Object.assign(G,{ph:3, ms:LR_DUR-5000, gid:'tst1', pl:[myUid,'~~amigo7'], el:[], sd:77}); lrNew(G);
+      onPeers({peers:[{peer:'Y', presence:{p:[0,0,0], n:'Amigo', id:'~~amigo7', az:[LRI,2,3,5,0,24,0]}}]}); __run(.1); lrLead(G); lrLead(G); o.ls=G.ls.slice(); o.lg=[G.lg[5],G.lg[24]];
+      LR.req=[[5,0]]; lrLead(G); o.mine=G.ls[0]; const ag={a:LRI, ph:3, ms:9000, gid:'tst2', pl:[myUid,'~~amigo7'], el:[], lr:[...Array(45).fill(2), 0, 0, 0, 0, 0, 7, 9]}; const r=[...mp.remotes.values()].find(r=>uidOf(r)==='~~amigo7');
+      parseArena(r,{az:[LRI,2], ag}); AR.recvAt[LRI]=-1; arFollow(LRI,'~~amigo7'); o.f=[G.lg[3], G.ls[0], G.ls[1], G.lrGid]; onPeers({peers:[]}); Object.assign(G,{ph:0, ms:-1, pl:[], el:[]}); return o; })())"""))
+    ok(a['ls']==[0,2] and a['lg']==[1,1] and a['mine']==0 and a['f']==[2,7,9,'tst2'], 'con jugadores: el líder da cada aro al primero (una sola vez) y los demás copian los puntos', a)
     # 6. en inglés
     a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Atrapa aros'), txl('🌙 Luna Neón'), txl('Toca para ir'), txl('🎯 12 · 2º lugar · 1:30')]; I18N.set('es'); return r; })())"""))
     ok(a==['Ring Catch','🌙 Neon Moon','Tap to go','🎯 12 · 2nd place · 1:30'], 'en inglés', a)
