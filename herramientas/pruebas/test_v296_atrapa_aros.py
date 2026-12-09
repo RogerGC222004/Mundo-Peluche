@@ -56,10 +56,10 @@ async def m():
     # 4. contra la CPU: las naves de la CPU juntan aros; chocar empuja; las naves de los demás se ven bien (no al revés)
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; cpuStart(LRI,3,1); const G=AR.G[LRI]; __run(12,()=>G.ph===3); __run(45); for(let i=0;i<4;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); } o.bots=cpuBots().map(r=>lrScore(r.uid)); o.vis=cpuBots().map(r=>{ const R=remoteRockets.get(r); return !!(R && R.g.visible && R.ship && R.ship.kind==='rapida'); });
       const b=cpuBots()[0]; LR.p.copy(b.lr.p).add(new THREE.Vector3(2,0,0)); LR.bv.set(0,0,0); LR.bumpT=0; __run(.05); o.bump=+LR.bv.length().toFixed(1);
-      const pr=spacePresence(); onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Remo', id:'remo99', sp:pr.sp, rs:'v:rapida'}}]}); for(let i=0;i<6;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
+      LR.v.set(0,0,0); LR.bv.set(0,0,0); __run(.3); const pr=spacePresence(); onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Remo', id:'remo99', sp:pr.sp, rs:'v:rapida'}}]}); for(let i=0;i<6;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
       const rr=remoteRockets.get([...mp.remotes.values()].find(r=>uidOf(r)==='remo99')); o.ang=rr?+rr.g.quaternion.angleTo(myRocket.g.quaternion).toFixed(3):null; onPeers({peers:[]});
       __run(200,()=>G.ph===4); __run(.5); o.rank=!ui('arResRank').hidden && ui('arResRank').textContent.includes('🎯'); __run(8); return o; })())"""))
-    ok(a['bots'] and all(v>0 for v in a['bots']) and all(a['vis']) and a['bump']>3 and a['ang'] is not None and a['ang']<.15 and a['rank'],
+    ok(a['bots'] and all(v>0 for v in a['bots']) and all(a['vis']) and a['bump']>3 and a['ang'] is not None and a['ang']<.05 and a['rank'],
        'contra la CPU: sus naves juntan aros y se ven; chocar te empuja; las naves de los demás se ven derechas; lugares con sus aros', a)
     # 5. con jugadores: el líder le da el aro al primero que lo pidió (y no dos veces) y los demás copian lo que dice
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[LRI]; cpuEnd(); AR.me.a=-1; AR.me.st=0; Object.assign(G,{ph:3, ms:LR_DUR-5000, gid:'tst1', pl:[myUid,'~~amigo7'], el:[], sd:77}); lrNew(G);

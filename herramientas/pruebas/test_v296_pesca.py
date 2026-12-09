@@ -42,10 +42,10 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[PPI]; cpuStart(PPI,3,2); __run(12,()=>G.ph===3); __run(50); for(let i=0;i<4;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
       o.bots=cpuBots().map(r=>ppScore(r.uid)); o.up=cpuBots().map(r=>{ const R=remoteRockets.get(r); return !!(R && R.g.visible && R.ship && R.ship.kind==='garra' && !R.flyHint); });
       const F=ppFrame(SURF.S); let s=-1; for(let i=0;i<PP_N;i++) if(G.pg[i*4+1]===-1){ s=i; break; } PP.hold={s, g:G.pg[s*4], t:performance.now()}; ppAct(G,myUid,1,s,G.pg[s*4],0); const b=cpuBots()[0]; PP.p.copy(b.pp.p).add(new THREE.Vector3(2,0,0)); PP.bumpT=0; __run(.05); o.lost=[!PP.hold, G.pg[s*4+1]];
-      const pr=spacePresence(); onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Remo', id:'~~remo98', sp:pr.sp, rs:'v:garra', az:[PPI,2]}}]}); for(let i=0;i<6;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
+      PP.v.set(0,0,0); PP.bv.set(0,0,0); __run(.3); const pr=spacePresence(); onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Remo', id:'~~remo98', sp:pr.sp, rs:'v:garra', az:[PPI,2]}}]}); for(let i=0;i<6;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
       const rr=remoteRockets.get([...mp.remotes.values()].find(r=>uidOf(r)==='~~remo98')); o.ang=rr?+rr.g.quaternion.angleTo(myRocket.g.quaternion).toFixed(3):null; o.flat=rr?rr.flyHint:null; onPeers({peers:[]});
       __run(200,()=>G.ph===4); __run(.5); o.rank=!ui('arResRank').hidden && ui('arResRank').textContent.includes('🧸'); __run(8); return o; })())"""))
-    ok(sum(a['bots'])>0 and all(a['up']) and a['lost']==[True,-1] and a['ang'] is not None and a['ang']<.15 and a['flat']==False and a['rank'],
+    ok(sum(a['bots'])>0 and all(a['up']) and a['lost']==[True,-1] and a['ang'] is not None and a['ang']<.05 and a['flat']==False and a['rank'],
        'contra la CPU: sus naves juntan peluches y se ven derechas; si te chocan se te cae el peluche; lugares con sus puntos', a)
     # 4. con jugadores: el líder decide (agarrar, no dos a la vez, entregar) y los demás copian
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[PPI]; cpuEnd(); AR.me.a=-1; AR.me.st=0; Object.assign(G,{ph:3, ms:PP_DUR-5000, gid:'pp1', pl:[myUid,'~~amiga5'], el:[], sd:5}); ppNew(G);

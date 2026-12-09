@@ -35,7 +35,8 @@ async def m():
       ui('optPxSize').querySelector('[data-v="0"]').click(); ui('optPxFilter').querySelector('[data-v="3"]').click();
       const sv=JSON.parse(localStorage.getItem('mundoPelucheOpciones')||'{}'); out.push(sv.vstyle, sv.pxSize, sv.pxFilter, ui('optPxFilter').querySelectorAll('button').length);
       V('neon').click(); out.push(settings.vstyle, ui('optPxRow1').hidden, V('neon').getAttribute('aria-pressed'));
-      ui('resetOptions').click(); out.push(settings.vstyle); return out; })()""")
+      ui('resetOptions').click(); out.push(settings.vstyle); settings.vstyle='mejor'; applySettings(); out.push(V('mejor').hidden, settings.vstyle); return out; })()""")
+    ok(r[-2:]==[True,'peluche'], '1z v296: «Peluche mejorado» está escondido (en pausa): no sale en Ajustes y si quedó guardado se usa Peluche %s'%r[-2:])
     ok(r[0]==['peluche','mejor','pixel','cari','neon','crayon'] and r[1]=='peluche' and r[2] and r[3], '1a «Estilo visual» tiene Peluche, Peluche mejorado, Pixel art, Caricatura, Neón y Crayones; empieza en Peluche y sin las opciones de pixel %s'%r[:4])
     ok(r[4]=='pixel' and not r[5] and not r[6] and r[7]=='2' and r[8]=='0', '1b al escoger Pixel art salen «Tamaño de los cuadritos» (Grandes) y «Filtro del pixel art» (Natural) %s'%r[4:9])
     ok(r[9]=='pixel' and r[10]=='0' and r[11]=='3' and r[12]==6, '1c se guarda el estilo, el tamaño (Chicos) y el filtro (Retro); hay 6 filtros %s'%r[9:13])
