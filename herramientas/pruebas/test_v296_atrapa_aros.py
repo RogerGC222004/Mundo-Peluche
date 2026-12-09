@@ -1,0 +1,65 @@
+# v296: minijuegos de la Luna Neón, etapa 5 parte 1 (idea de Roger): «Atrapa aros» (vuelas una nave prestada entre los edificios de la Ciudad Láser
+# y pasas por aros de neón: de color 1, morados 3, dorados 5; el primero que pasa se lo lleva) y el mapa de la Luna Neón (otra pestaña del mapa).
+import asyncio, os, json
+from playwright.async_api import async_playwright
+import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from fuentes import fuentes
+REAL=open('threerepo/build/three.min.js').read()
+html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+open(os.environ.get('JUEGO','/home/claude/mundo-peluche.html')).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
+RES=[]
+def ok(c,t,x=''):
+  RES.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t, x, flush=True)
+async def m():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":876,"height":393}, locale='es-MX', has_touch=True, is_mobile=True); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    pg.on("console",lambda m: errs.append(m.text) if m.type=='error' or (m.type=='warning' and ('Shader' in m.text or 'WebGLProgram' in m.text)) else None)
+    await pg.add_init_script("localStorage.clear(); localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
+    async def route(r):
+      if await fuentes(r): return
+      if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
+      elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
+      else: await r.abort()
+    await pg.route("https://**/*", route); await pg.goto("https://test.local/", timeout=120000); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(800)
+    ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
+    await ev("startGame(); 1"); await pg.wait_for_timeout(1500)
+    await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } };
+      window.__draw=()=>{ renderer.info.reset(); renderer.render(SP.on?spaceScene:scene,camera); return renderer.info.render.calls; }; return 1; })()""")
+    # 1. en la lista de minijuegos (Tú solo, CPU, Jugadores) y no en los teletransportes de la isla
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; o.lri=LRI; o.moon=!!AR_SPOTS[LRI].moon; o.tp=TELEPORTS.some(t=>t.id==='ar_aros'); openMgq(); const rows=[...ui('mgqList').children].map(b=>b.querySelector('b').textContent);
+      o.row=rows.find(t=>t.includes('Atrapa aros'))||''; const b=[...ui('mgqList').children].find(b=>b.querySelector('b').textContent.includes('Atrapa aros')); o.btn=b?[...b.querySelectorAll('button')].map(x=>x.textContent):[]; closeMgq(); return o; })())"""))
+    ok(a['moon'] and not a['tp'] and '🎯' in a['row'] and a['btn']==['🙂 Tú solo','🤖 CPU','👥 Jugadores'], 'Atrapa aros sale en Jugar → Minijuegos con Tú solo, CPU y Jugadores (y no en los teletransportes de la isla)', a)
+    # 2. el mapa: pestaña «🌙 Luna Neón» desde la isla, tocar el minijuego te lleva a su placa; en la luna el mapa abre ahí
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; openMapBtn(); o.isla=[VIEW.space, ui('mapBook').textContent, ui('mapMoon').textContent]; ui('mapMoon').click(); o.luna=[VIEW.space, VIEW.moonMap, ui('mapTitle').textContent, ui('mapBook').textContent, ui('mapMoon').textContent, ui('spmBar').children.length]; drawMap(true);
+      const v=LM.xy.get('aros'); lmTap(v[0],v[1],true); __run(1.5); o.on=[lrOnMoon(), SP.mode, lrPlateNear(), (spaceActions()[0]||{}).label]; openMapBtn(); o.again=[VIEW.moonMap, ui('mapTitle').textContent]; ui('mapBook').click(); o.back=[VIEW.space, VIEW.moonMap, ui('mapTitle').textContent]; closeMap(); return o; })())"""))
+    ok(a['isla']==[False,'🌌 Planetas','🌙 Luna Neón'] and a['luna']==[True,True,'Luna Neón','🏝️ Isla','🌌 Planetas',8] and a['on']==[True,'walk',True,'🤖 Jugar contra la CPU'] and a['again']==[True,'Luna Neón'] and a['back']==[False,False,'Mapa de la isla'],
+       'mapa: la pestaña de la Luna Neón (8 lugares), tocar «Atrapa aros» te lleva a su placa y en la luna el mapa abre ahí', a)
+    # 3. tú solo: nave prestada, pasar aros (de color 1, morado 3), los edificios no se atraviesan, el aro sale en otro lugar, premio y récord
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; mgqLocal(LRI,0,1); const G=AR.G[LRI]; __run(12,()=>G.ph===3); o.ph=G.ph; o.fly=LR.fly; o.rk=[myRk(), myRocket.ship&&myRocket.ship.kind]; o.rings=LR.site.rings.visible;
+      const F=lrFrame(SURF.S), thr=(i,dir)=>{ const c=lrRingPos(F,G,i,new THREE.Vector3()), R=lrRing(F,G,i), n=new THREE.Vector3(Math.sin(R.yaw),0,Math.cos(R.yaw)).multiplyScalar(dir); LR.p.copy(c).addScaledVector(n,-4); LR.v.set(0,0,0); LR.bv.copy(n).multiplyScalar(40); __run(.4); return c; };
+      const c0=thr(0,1); o.s1=lrScore(myUid); o.g0=G.lg[0]; const c1=lrRingPos(F,G,0,new THREE.Vector3()); o.moved=Math.round(c0.distanceTo(c1)); thr(23,-1); o.s2=lrScore(myUid);
+      const B=F.boxes[0]; LR.p.set(B.x,B.top-8,B.z); LR.bv.set(0,0,0); __run(.1); const dx=LR.p.x-B.x, dz=LR.p.z-B.z; o.out=Math.max(Math.abs(dx*B.ux+dz*B.uz)-B.hw, Math.abs(-dx*B.uz+dz*B.ux)-B.hd)>=LR_SHIP-.01;
+      o.hud=ui('arHud').textContent; __run(200,()=>G.ph===4); __run(.5); o.res=ui('arResText').textContent; o.coins=+ui('arResCoins').textContent.replace('+',''); o.rec=soloRecs()[soloKey(LRI,G)]; __run(8); o.after=[SP.mode, LR.fly, AR.me.a, myRk(), lrPlateNear()]; return o; })())"""))
+    ok(a['ph']==3 and a['fly'] and a['rk']==['v:rapida','rapida'] and a['rings'] and a['s1']==1 and a['g0']==1 and a['moved']>3 and a['s2']==4 and a['out'] and '🎯 4' in a['hud'] and 'Aros: 4' in a['res'] and a['coins']>=10 and a['rec']==4 and a['after'][:4]==['walk',False,-1,''],
+       'tú solo: con la nave prestada pasas aros (1 y 3 puntos), los edificios no se atraviesan, el aro sale en otro lugar; al final premio, récord y de vuelta a la placa', a)
+    # 4. contra la CPU: las naves de la CPU juntan aros; chocar empuja; las naves de los demás se ven bien (no al revés)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; cpuStart(LRI,3,1); const G=AR.G[LRI]; __run(12,()=>G.ph===3); __run(45); for(let i=0;i<4;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); } o.bots=cpuBots().map(r=>lrScore(r.uid)); o.vis=cpuBots().map(r=>{ const R=remoteRockets.get(r); return !!(R && R.g.visible && R.ship && R.ship.kind==='rapida'); });
+      const b=cpuBots()[0]; LR.p.copy(b.lr.p).add(new THREE.Vector3(2,0,0)); LR.bv.set(0,0,0); LR.bumpT=0; __run(.05); o.bump=+LR.bv.length().toFixed(1);
+      const pr=spacePresence(); onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Remo', id:'remo99', sp:pr.sp, rs:'v:rapida'}}]}); for(let i=0;i<6;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
+      const rr=remoteRockets.get([...mp.remotes.values()].find(r=>uidOf(r)==='remo99')); o.ang=rr?+rr.g.quaternion.angleTo(myRocket.g.quaternion).toFixed(3):null; onPeers({peers:[]});
+      __run(200,()=>G.ph===4); __run(.5); o.rank=!ui('arResRank').hidden && ui('arResRank').textContent.includes('🎯'); __run(8); return o; })())"""))
+    ok(a['bots'] and all(v>0 for v in a['bots']) and all(a['vis']) and a['bump']>3 and a['ang'] is not None and a['ang']<.05 and a['rank'],
+       'contra la CPU: sus naves juntan aros y se ven; chocar te empuja; las naves de los demás se ven derechas; lugares con sus aros', a)
+    # 5. con jugadores: el líder le da el aro al primero que lo pidió (y no dos veces) y los demás copian lo que dice
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[LRI]; Object.assign(G,{ph:3, ms:LR_DUR-5000, gid:'tst1', pl:[myUid,'amigo7'], el:[], sd:77}); lrNew(G);
+      onPeers({peers:[{peer:'Y', presence:{p:[0,0,0], n:'Amigo', id:'amigo7', az:[LRI,2,3,5,0,24,0]}}]}); __run(.1); lrLead(G); lrLead(G); o.ls=G.ls.slice(); o.lg=[G.lg[5],G.lg[24]];
+      LR.req=[[5,0]]; lrLead(G); o.mine=G.ls[0]; const ag={a:LRI, ph:3, ms:9000, gid:'tst2', pl:[myUid,'amigo7'], el:[], lr:[...Array(30).fill(2), 0, 0, 7, 9]}; const r=[...mp.remotes.values()].find(r=>uidOf(r)==='amigo7');
+      parseArena(r,{az:[LRI,2], ag}); AR.recvAt[LRI]=-1; arFollow(LRI,'amigo7'); o.f=[G.lg[3], G.ls[0], G.ls[1], G.lrGid]; onPeers({peers:[]}); Object.assign(G,{ph:0, ms:-1, pl:[], el:[]}); return o; })())"""))
+    ok(a['ls']==[0,4] and a['lg']==[1,1] and a['mine']==0 and a['f']==[2,7,9,'tst2'], 'con jugadores: el líder da cada aro al primero (una sola vez) y los demás copian los puntos', a)
+    # 6. en inglés
+    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Atrapa aros'), txl('🌙 Luna Neón'), txl('Toca para ir'), txl('🎯 12 · 2º lugar · 1:30')]; I18N.set('es'); return r; })())"""))
+    ok(a==['Ring Catch','🌙 Neon Moon','Tap to go','🎯 12 · 2nd place · 1:30'], 'en inglés', a)
+    e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
+    ok(not e, 'sin errores', e[:3])
+    print('RESUMEN', sum(RES), '/', len(RES))
+    await b.close()
+asyncio.run(m())
