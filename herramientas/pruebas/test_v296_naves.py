@@ -4,6 +4,7 @@
 # Etapa 2b: en la isla vuelas libre con la nave (muy alto = al espacio), el rayo del platillo absorbe lo del piso y la garra agarra, lleva y suelta.
 # Etapa 3: con la nave atrapas jugadores, animalitos y mascotas; un jugador atrapado sale por la puerta de abajo cuando quiere.
 # Etapa 4: la rápida (turbo y estela), la minera (láser a las vetas de los asteroides desde el aire) y la imán (jala estrellas fugaces y lo del piso).
+# Etapa 4, ronda 2: el autobús (5 lugares; sus pasajeros vuelan con él por la isla), la pintora (rastros de colores) y la camaleón (camuflaje). Las naves de tus amigos se ven (antes la presencia solo pasaba cohetes).
 import asyncio, os, json
 from playwright.async_api import async_playwright
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -130,13 +131,41 @@ async def m():
        and a['ml']=='🧲 Imán' and a['mgot']==3 and a['ml2']=='🧲 Apagar el imán' and a['star']>=1 and a['gone'] and a['st']=='⚡ Turbo' and a['sp']>400 and a['trailS']>=4
        and a['vn'] and str(a.get('ll','')).startswith('⛏ Láser (') and a.get('lz') and a.get('mined',0)>=1 and a.get('off'),
        'etapa 4: la rápida vuela más rápido con turbo y estela; la imán jala lo del piso y las estrellas fugaces; la minera pica vetas con su láser desde el aire', a)
+    # 4f. etapa 4 ronda 2: autobús (5 lugares, pasajeros vuelan con él por la isla), pintora (rastros de colores) y camaleón (camuflaje); las naves de tus amigos se ven
+    a=json.loads(await ev("""JSON.stringify((()=>{ isfStop(); player.rk=null; plush.visible=true; ISF.ret=null; islandRocket.g.position.set(RK.x,RK.h,RK.z); islandRocket.g.updateMatrixWorld(true); const o={}; coins=9000;
+  for(const k of ['autobus','pintora','camaleon']) stnBuyVeh(k,'c'); o.paid=9000-coins; stnTab='naves'; openFishOv('stn'); o.rows=[...ui('fishBody').querySelectorAll('.fish-row b')].map(b=>b.textContent).slice(6); closeFishOv(false);
+  const peers=(L)=>onPeers({peers:L}); const R2=(sec)=>{ for(let i=0;i<Math.round(sec/.05);i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); } };
+  const board=()=>{ player.pos.set(RK.x+4,RK.h,RK.z+3); player.vel.set(0,0,0); __run(.5); rocketActions()[0].run(); __run(4.5); rocketActions()[0].run(); __run(.3); };
+  // pintora
+  stnVeh('pintora'); board(); keys.Space=true; __run(1.2); keys.Space=false; const A=isfActions(); o.pl=A[0]&&A[0].label; A[0].run(); o.vx=JSON.stringify(spacePresence().vx); keys.KeyW=true; __run(2); keys.KeyW=false;
+  const T=VX.trl.get(scene.uuid+'p'); o.paint=T?Array.from(T.life).filter(x=>x>0).length:0; o.pl2=isfActions()[0].label; isfActions()[0].run();
+  isfStop(); player.rk=null; plush.visible=true; ISF.ret=null; islandRocket.g.position.set(RK.x,RK.h,RK.z);
+  // camaleón
+  stnVeh('camaleon'); const S=islandRocket.ship; o.cm=!!(S&&S.cm&&S.cm.length); const h0=S.skin.color.getHSL({}).h; __run(3); o.hue=Math.abs(S.skin.color.getHSL({}).h-h0)>.005;
+  board(); keys.Space=true; __run(1); keys.Space=false; const C=isfActions(); o.cl=C[0]&&C[0].label; C[0].run(); __run(2.5); o.opOwn=+islandRocket.ship.op.toFixed(2); o.cl2=isfActions()[0].label; isfActions()[0].run(); __run(2.5); o.opBack=+islandRocket.ship.op.toFixed(2);
+  isfStop(); player.rk=null; plush.visible=true; ISF.ret=null; islandRocket.g.position.set(RK.x,RK.h,RK.z);
+  // las naves de tus amigos: una camaleón con camuflaje (casi no se ve) y un platillo
+  const P=player.pos; peers([{peer:'C', presence:{p:[P.x+30,P.y,P.z], n:'Cami', id:'camiuid', rs:'v:camaleon', vx:[0,1], rk:[5,P.x+30,P.y+20,P.z,0]}}, {peer:'D', presence:{p:[P.x-30,P.y,P.z], n:'Pla', id:'plauid', rs:'v:platillo', rk:[5,P.x-30,P.y+20,P.z,0]}}]); R2(3);
+  const rem=[...mp.remotes.values()], rc=remoteRockets.get(rem.find(r=>uidOf(r)==='camiuid')), rp=remoteRockets.get(rem.find(r=>uidOf(r)==='plauid'));
+  o.remK=[rc&&rc.ship&&rc.ship.kind, rp&&rp.ship&&rp.ship.kind]; o.remOp=rc&&rc.ship?+rc.ship.op.toFixed(2):null; peers([]); __run(.5);
+  // autobús: 5 lugares
+  stnVeh('autobus'); player.pos.set(RK.x+4,RK.h,RK.z+3); const crew=(rs)=>peers([1,2,3,4].map(i=>({peer:'S'+i, presence:{p:[RK.x,RK.h,RK.z], n:'Ami'+i, id:'seat'+i, rs:i===1?rs:'', rk:[1,0,i]}}))); crew('v:autobus'); R2(.5); o.seatBus=(rocketActions()||[{}])[0].label; crew(''); R2(.5); o.seatRk=(rocketActions()||[{}])[0].label; peers([]); __run(.5);
+  // de pasajero en el autobús de un amigo por la isla
+  stnVeh('platillo'); const B=(rk)=>peers([{peer:'E', presence:{p:[RK.x,RK.h,RK.z], n:'Beto', id:'betouid', rs:'v:autobus', rk}}]); B([1,0,1]); R2(.3); player.rk={ph:'seat', t:0, seatT:Date.now()%1e9}; plush.visible=false; R2(.5);
+  B([5,RK.x+40,RK.h+30,RK.z,0]); R2(.5); o.ph=player.rk&&player.rk.ph; R2(1.5); o.bpos=Math.round(player.pos.distanceTo(new THREE.Vector3(RK.x+40,RK.h+30,RK.z))); o.brk=JSON.stringify(spacePresence().rk); o.bact=rocketActions().map(x=>x&&x.label);
+  B([5,RK.x+80,RK.h+20,RK.z,0]); R2(2); o.follow=Math.round(player.pos.distanceTo(new THREE.Vector3(RK.x+80,RK.h+20,RK.z))); rocketActions()[1].run(); o.out=!player.rk && plush.visible;
+  peers([]); __run(.5); stnVeh(''); return o; })())"""))
+    ok(a['paid']==1500 and a['rows']==['Nave autobús','Nave pintora','Nave camaleón'] and a['pl']=='🎨 Pintar' and a['vx']=='[1,0]' and a['paint']>=20 and a['pl2']=='🎨 Dejar de pintar'
+       and a['cm'] and a['hue'] and a['cl']=='🦎 Camuflaje' and a['opOwn']<.3 and a['cl2']=='🦎 Quitar camuflaje' and a['opBack']>.9 and a['remK']==['camaleon','platillo'] and a['remOp'] is not None and a['remOp']<.1
+       and a['seatBus']=='Subir a la nave (4/5)' and a['seatRk']=='Cohete lleno (4/4)' and a['ph']=='ibus' and a['bpos']<3 and a['brk'].startswith('[3,') and a['bact']==['🚌 Piloto: Beto','🚪 Abrir puerta'] and a['follow']<3 and a['out'],
+       'etapa 4 ronda 2: la pintora deja rastros de colores; la camaleón cambia de color y se camufla (tus amigos casi no la ven); el autobús lleva 5 y sus pasajeros vuelan con él por la isla; las naves de tus amigos se ven', a)
     # 5. volver al cohete: regresan sus piezas (y sus colores)
     a=json.loads(await ev("""JSON.stringify((()=>{ stnVeh(''); const R=makeRocket(); rkSkin(R,'v:garra'); const n1=R.g.children.length; rkSkin(R,''); const n2=R.g.children.length;
       return {veh:wardrobe.veh, my:!!myRocket.ship, isl:!!islandRocket.ship, n1, n2, base:R.base.every(c=>c.parent===R.g), fl:R.flames.children.length}; })())"""))
     ok(a['veh']=='' and not a['my'] and not a['isl'] and a['n2']>a['n1'] and a['base'] and a['fl']==2, 'volver al cohete: regresan todas sus piezas', a)
     # 6. en inglés
-    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Naves'), txl('Platillo volador'), txl('Nave garra'), txl('Subir a la nave'), txl('🚪 Abrir puerta'), txl('Nave rápida'), txl('⛏ Láser (1/3)'), txl('🧲 Imán')]; I18N.set('es'); return r; })())"""))
-    ok(a==['Ships','Flying saucer','Claw ship','Board the ship','🚪 Open door','Fast ship','⛏ Laser (1/3)','🧲 Magnet'], 'en inglés', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=[txl('Naves'), txl('Platillo volador'), txl('Nave garra'), txl('Subir a la nave'), txl('🚪 Abrir puerta'), txl('Nave rápida'), txl('⛏ Láser (1/3)'), txl('🧲 Imán'), txl('Nave autobús'), txl('🎨 Pintar'), txl('🦎 Camuflaje'), txl('🚌 Piloto: Beto')]; I18N.set('es'); return r; })())"""))
+    ok(a==['Ships','Flying saucer','Claw ship','Board the ship','🚪 Open door','Fast ship','⛏ Laser (1/3)','🧲 Magnet','Bus ship','🎨 Paint','🦎 Camouflage','🚌 Pilot: Beto'], 'en inglés', a)
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
