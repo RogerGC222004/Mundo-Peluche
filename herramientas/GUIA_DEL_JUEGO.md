@@ -69,7 +69,7 @@
 | Vecindarios (casitas) | 3 | Hasta 3 casitas tuyas |
 | Piezas de la casita | 779 | Jardín 333, Casa 296, Construir 150 |
 | Piezas de vehículos (taller) | 364 | En 10 grupos; hasta 3 vehículos tuyos |
-| Biomas de planetas | 28 | + el planeta Isla Peluche |
+| Biomas de planetas | 28 | + el planeta Isla Peluche y la Luna Neón (v296, bioma propio) |
 | Formas de planeta nuevas | 3 | Diamante, dado y nube (además de la esfera) |
 | Líquidos de los planetas | 7 | Agua, leche, espeso, slime, lodo, lava y mercurio |
 | Logros | 26 | 3 medallas cada uno |
@@ -887,10 +887,19 @@ Desde el espacio se ven brillos alrededor de los planetas con evento.
 - **15 al día.** Después, las que caen en la isla son **estrellas-juguete**: las cargas con las manos arriba, las lanzas o las sueltas; desaparecen al acabar la lluvia.
 - Las estrellas son cosas del inventario (no se venden) y se canjean con el Michi. Logro «Cazaestrellas».
 
+### Luna Neón (v296, idea de Roger)
+- Segunda luna de la isla, **del otro lado que la Luna de queso**: a 62 km, mide 6 km de ancho (`NEON`, llave `'neon'`, tipo `neon`, solo ella; `PT_LIST` lo salta: ningún planeta al azar sale de neón).
+- **Suelo negro y brilloso** con **líneas de luz de colores** por toda la superficie (rojo, verde, azul, rosa, cian y amarillo): tramos como de circuito, con un circulito en cada punta y **pulsos de luz que corren** por ellas. Alrededor de cada línea el suelo se pinta de su color, como si lo iluminara. No son luces de verdad: se calculan en el mismo suelo (`NEON_GLSL`, `neonGroundPatch`: 2 familias finas + avenidas gruesas, estas no en Mínima; de lejos las finas se apagan y queda un brillo suave). Sin lagos.
+- **Adornos:** torres de vidrio negro con orillas de luz, pirámides con punta y base encendidas, cráteres chiquitos con orilla de neón, antenas con lucecita, cristales de luz, pistas de aterrizaje (aro y flechitas) y rocas negras. Lo que brilla usa un solo material para todos los colores (`neonGlowMat`: el color es también su luz) y se junta en una sola pieza por cuadro.
+- **Nave nodriza:** un platillo enorme (90 m) que le da la vuelta a la luna cada 8 minutos, a 380 m o más del suelo, con foquitos de colores que corren por la orilla, aros que brillan abajo y un rayo de luz hacia el suelo. Va con el reloj: todos la ven en el mismo lugar (`NSHIP`, `neonShipBuild`, `neonShipTick`).
+- **Cielo:** sin aire, de estrellas; desde ahí se ven la isla, la Luna de queso y los asteroides. Chispitas de neón flotando.
+- **Desde el espacio:** esfera negra con rayitas de colores que brillan (`neonFarTex`); también por las ventanas de la estación y en el dibujito del mapa del espacio. En inglés «Neon Moon».
+- Dibujos por cuadro en la superficie (Baja): ~86–160 según dónde mires (la isla ~314). Prueba: test_v296_luna_neon (6).
+
 ### Cinturón de asteroides (alrededor de la isla)
 - **7 asteroides** grandes donde aterrizas; cada uno con vetas brillantes (en 1–2 campos). Se pican con el pico de la mina: **polvo de estrella** (8) y **cristal lunar** (30). Las vetas cambian cada día.
 
-Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `STY`, `SHAPES_NEW`, `LIQ_K`, `REL_BIAS`, `QT`, `ATM`, `knownBites`, `flags`, `SPM`, `EV`, `evGoldP`, `PCV`, `PCV_HATS`, `STN`, `HG`, `SHW` (lluvia), `SHT` (estrellas-juguete), `BELT`, `ASTS`, `VN`, `astSave`.
+Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `STY`, `SHAPES_NEW`, `LIQ_K`, `REL_BIAS`, `QT`, `ATM`, `knownBites`, `flags`, `SPM`, `EV`, `evGoldP`, `PCV`, `PCV_HATS`, `STN`, `HG`, `SHW` (lluvia), `SHT` (estrellas-juguete), `BELT`, `ASTS`, `VN`, `astSave`.
 
 ---
 
@@ -1134,6 +1143,12 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 ## 26. Pendientes conocidos (al 8 dic 2026)
 
+- 🛸 **Luna Neón y naves espaciales (idea de Roger, 8 dic):** etapa 1 hecha (la luna, ver sección 18). Lo que sigue, ya decidido con Roger:
+  - **Etapa 2:** sección «Naves» en la tienda del Michi galáctico (se compran con monedas, con estrellas fugaces o con anuncios: 1 por cada 100 monedas, máximo 4). Ahí mismo eliges tu vehículo (cohete o nave) y el botón pasa a «Llamar a mi vehículo». Vuelan por el espacio, los planetas y la isla, y suben directo de la isla al espacio. **Puerta robótica abajo** de cada nave: te acercas y se abre (se sube); al arrancar se cierra; adentro, cualquiera la puede abrir en marcha («🚪 Abrir puerta») y se deja caer por el hueco: sobre la isla o un planeta caes suavecito; en pleno espacio aparece tu propio vehículo. Adentro: cabina con ventanas; el dueño maneja y los demás van de pasajeros. Platillo y garra (primero solo con cosas).
+  - **Etapa 3:** atrapar jugadores (cualquiera de la sala; salen por la puerta de abajo cuando quieran), animalitos y mascotas (se sueltan con brillitos; los de planeta salen en el Libro de planetas). Todo lo ven los amigos.
+  - **Etapa 4:** las otras 6 naves, cada una con diseño único: rápida (turbo y estela), minera (pica vetas desde el aire), imán (jala estrellas y cosas; respeta los límites del día), autobús (4 amigos), pintora (rastros de colores) y camaleón (casi invisible).
+  - **Etapa 5:** minijuegos multijugador en la Luna Neón: carrera por aros de neón y atrapar premios con la garra (te prestan la nave que se necesita).
+  - Precios propuestos (monedas / estrellas / anuncios): platillo 600/40/4, garra 600/40/4, rápida 500/30/4, minera 700/45/4, imán 650/40/4, autobús 550/35/4, pintora 450/30/4, camaleón 500/35/4.
 - ⏸️ **Estilo «Peluche mejorado» (texturas de IA): EN PAUSA (8 dic 2026, v296 en borrador, `TEX_IA_VER='296-19'`).** Roger lo dejó para seguir con otra cosa; se retoma cuando él mande el siguiente par de imágenes.
   - **Cómo va:** 70 de 110 hechas en el catálogo. Ya están: fieltro, suelo, caminitos, mina, castillo de pastel, Cuco, bosque, casita de Tortu, meseta, asfalto, arena, feria, trampolín, globos, mimbre, muelle, corteza, hojas, rocas, nieve, hongo, gusanitos, ladrillo, piedra, tejas; las 7 de prioridad alta (placa dorada, foami, alfombra de arcoíris, pintura, alfombra, papel tapiz, tela de algodón); **todos los planetas** (los 28 suelos y los 3 adornos: cactus, barquillo, cristales) y los demás adornos de los planetas con las que ya había. Relieve suave en todas (Media o más). `fuente/texturas-ia.json`: 70 imágenes, ~5.9 MB.
   - **Faltan 39 imágenes** (ver herramientas/texturas/CATALOGO.md o la página «Catálogo de texturas · Mundo Peluche», https://claude.ai/artifact/UUsTvGwRBmhhPd8D4kJ9E2 , que es un artefacto APARTE del juego; al 8 dic ya marca los 70 hechos y 0 planetas pendientes. Se arma con herramientas/texturas/datos.py y hacer.py, que también escriben CATALOGO.md y las fotos de actuales/):
