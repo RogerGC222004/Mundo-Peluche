@@ -91,7 +91,7 @@ async def m():
     ok(a['bots'] and all(v>0 for v in a['bots']) and all(a['vis']) and a['bump']>3 and a['ang'] is not None and a['ang']<.05 and a['rank'],
        'contra la CPU: sus naves juntan aros y se ven; chocar te empuja; las naves de los demás se ven derechas; lugares con sus aros', a)
     # 5. con jugadores: el líder le da el aro al primero que lo pidió (y no dos veces) y los demás copian lo que dice
-    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[LRI]; cpuEnd(); AR.me.a=-1; AR.me.st=0; Object.assign(G,{ph:3, ms:LR_DUR-5000, gid:'tst1', pl:[myUid,'~~amigo7'], el:[], sd:77}); lrNew(G);
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, G=AR.G[LRI]; cpuEnd(); AR.me.a=-1; AR.me.st=0; LR.req=[]; LR.pend.clear(); Object.assign(G,{ph:3, ms:LR_DUR-5000, gid:'tst1', pl:[myUid,'~~amigo7'], el:[], sd:77}); lrNew(G);
       onPeers({peers:[{peer:'Y', presence:{p:[0,0,0], n:'Amigo', id:'~~amigo7', az:[LRI,2,3,5,0,24,0]}}]}); __run(.1); lrLead(G); lrLead(G); o.ls=G.ls.slice(); o.lg=[G.lg[5],G.lg[24]];
       LR.req=[[5,0]]; lrLead(G); o.mine=G.ls[0]; const ag={a:LRI, ph:3, ms:9000, gid:'tst2', pl:[myUid,'~~amigo7'], el:[], lr:[...Array(45).fill(2), 0, 0, 0, 0, 0, 7, 9]}; const r=[...mp.remotes.values()].find(r=>uidOf(r)==='~~amigo7');
       parseArena(r,{az:[LRI,2], ag}); AR.recvAt[LRI]=-1; arFollow(LRI,'~~amigo7'); o.f=[G.lg[3], G.ls[0], G.ls[1], G.lrGid]; onPeers({peers:[]}); Object.assign(G,{ph:0, ms:-1, pl:[], el:[]}); return o; })())"""))
