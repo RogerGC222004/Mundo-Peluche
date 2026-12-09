@@ -1,6 +1,7 @@
 # v296: naves espaciales, etapa 2 (idea de Roger): el platillo volador y la nave garra se compran con el Michi galáctico (monedas, estrellas o anuncios)
 # y se escogen en lugar del cohete: en la plataforma de la isla te subes por la compuerta de abajo, despegan, vuelan planas, aterrizan y se estacionan;
 # volando en la atmósfera de un planeta puedes abrir la compuerta y bajar flotando (de pasajero, también en pleno espacio).
+# Etapa 2b: en la isla vuelas libre con la nave (muy alto = al espacio), el rayo del platillo absorbe lo del piso y la garra agarra, lleva y suelta.
 import asyncio, os, json
 from playwright.async_api import async_playwright
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -35,9 +36,9 @@ async def m():
     # 2. en la isla: te subes por la compuerta de abajo, despegas y en el espacio vuela plana
     a=json.loads(await ev("""JSON.stringify((()=>{ player.pos.set(RK.x+4,RK.h,RK.z+3); player.vel.set(0,0,0); __run(.5); const A=rocketActions(), o={lab:A&&A[0]&&A[0].label}; A[0].run(); __run(1.2);
       o.open=+(-islandRocket.door.rotation.y).toFixed(2); o.beam=islandRocket.ship.beam.visible; __run(3); o.ph=player.rk&&player.rk.ph; o.hid=!plush.visible; o.closed=+(-islandRocket.door.rotation.y).toFixed(2);
-      const B=rocketActions(); B[0].run(); __run(9); o.mode=SP.on&&SP.mode; o.tilt=+myRocket.ship.body.rotation.x.toFixed(2); return o; })())"""))
-    ok(a['lab']=='Subir a la nave' and a['open']>1.5 and a['beam'] and a['ph']=='seat' and a['hid'] and a['closed']<.1 and a['mode']=='fly' and a['tilt']<-1.4,
-       'en la isla: la compuerta se abre con su rayo, te sube, se cierra, despegas y en el espacio la nave vuela plana', a)
+      const B=rocketActions(); B[0].run(); o.ifly=player.rk&&player.rk.ph; keys.Space=true; __run(60,()=>SP.on); keys.Space=false; __run(2); o.mode=SP.on&&SP.mode; o.tilt=+myRocket.ship.body.rotation.x.toFixed(2); return o; })())"""))
+    ok(a['lab']=='Subir a la nave' and a['open']>1.5 and a['beam'] and a['ph']=='seat' and a['hid'] and a['closed']<.1 and a['ifly']=='ifly' and a['mode']=='fly' and a['tilt']<-1.4,
+       'en la isla: la compuerta se abre con su rayo, te sube, se cierra, despegas, subes al espacio y ahí la nave vuela plana', a)
     # 3. en la atmósfera de un planeta: «Abrir puerta» y bajas flotando; la nave queda estacionada con la compuerta abierta
     a=json.loads(await ev("""JSON.stringify((()=>{ const u=new THREE.Vector3(.3,.8,.5).normalize(); enterSpace('fly',{at:NEON.c.clone().addScaledVector(u,NEON.R+250), dir:u.clone().negate(), noFade:true}); __run(4);
       const L=spaceActions(), o={lab:L[1]&&L[1].label}; L[1].run(); __run(.3); o.mode=SP.mode; o.hv=+SP.hv.toFixed(0); o.parked=!!SP.rocketAt; let vmin=0; __run(16,()=>{ vmin=Math.min(vmin,SP.vy); });
@@ -48,6 +49,20 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ exitSpace(true); __run(.3); enterSpace('fly',{at:new THREE.Vector3(0,HOME.R+40000,0), dir:new THREE.Vector3(0,1,0), noFade:true}); __run(.5); SP.mode='ride'; SP.crew='nadie';
       const L=spaceActions(), o={lab:L[1]&&L[1].label}; L[1].run(); __run(.5); o.mode=SP.mode; o.vis=myRocket.g.visible; return o; })())"""))
     ok(a['lab']=='🚪 Abrir puerta' and a['mode']=='fly' and a['vis'], 'de pasajero en pleno espacio: abres la puerta y tu propio vehículo viene por ti', a)
+    # 4b. en la isla: volar libre, el rayo del platillo, aterrizar (la nave regresa sola), la garra y subir al espacio
+    a=json.loads(await ev("""JSON.stringify((()=>{ exitSpace(true); __run(.3); stnVeh('platillo'); const o={};
+      const board=()=>{ player.pos.set(RK.x+4,RK.h,RK.z+3); player.vel.set(0,0,0); __run(.5); rocketActions()[0].run(); __run(4.5); rocketActions()[0].run(); __run(.3); };
+      board(); o.ph=player.rk&&player.rk.ph; keys.Space=true; __run(2); keys.Space=false; keys.KeyW=true; __run(3); keys.KeyW=false; __run(1); const R=islandRocket.g;
+      o.up=+(R.position.y-RK.h).toFixed(0); o.moved=Math.round(Math.hypot(R.position.x-RK.x,R.position.z-RK.z));
+      const p=R.position, g=isfGround(p.x,p.z,p.y), n0=invCount('polvo'); drAdd('polvo',3,p.x+1,g,p.z+.5,{own:true}); keys.KeyQ=true; __run(1.2); keys.KeyQ=false;
+      const A=isfActions(); o.rayo=A[0].label; A[0].run(); __run(2.6); o.got=invCount('polvo')-n0; isfActions()[0].run();
+      const L=isfActions(); o.land=L[1]&&L[1].label; L[1].run(); __run(2.5); o.off=!player.rk && plush.visible; __run(7); o.back=Math.round(R.position.distanceTo(new THREE.Vector3(RK.x,RK.h,RK.z)));
+      stnVeh('garra'); board(); keys.Space=true; __run(1); keys.Space=false; __run(.5); const q=R.position.clone(), g2=isfGround(q.x,q.z,q.y); drAdd('clunar',1,q.x,g2,q.z+.8,{own:true});
+      isfActions()[0].run(); __run(3); o.held=!!ISF.held; keys.KeyW=true; __run(2); keys.KeyW=false; __run(.5); const t=isfClawTip(); isfActions()[0].run(); __run(1);
+      const d=DR.mine.find(x=>x.k==='clunar'); o.carried=d?Math.round(Math.hypot(d.x-q.x,d.z-q.z)):-1; o.atTip=d?+Math.hypot(d.x-t.x,d.z-t.z).toFixed(1):-1;
+      keys.Space=true; __run(60,()=>SP.on); keys.Space=false; o.space=SP.on && SP.mode; o.pad=Math.round(R.position.distanceTo(new THREE.Vector3(RK.x,RK.h,RK.z))); return o; })())"""))
+    ok(a['ph']=='ifly' and a['up']>=15 and a['moved']>=30 and a['rayo']=='🛸 Rayo' and a['got']==3 and a['land']=='Aterrizar' and a['off'] and a['back']==0 and a['held'] and a['carried']>=15 and a['atTip']<1.5 and a['space']=='fly' and a['pad']==0,
+       'en la isla: vuelas libre, el rayo absorbe lo del piso, al aterrizar la nave regresa sola; la garra agarra, lleva y suelta; muy alto sales al espacio', a)
     # 5. volver al cohete: regresan sus piezas (y sus colores)
     a=json.loads(await ev("""JSON.stringify((()=>{ stnVeh(''); const R=makeRocket(); rkSkin(R,'v:garra'); const n1=R.g.children.length; rkSkin(R,''); const n2=R.g.children.length;
       return {veh:wardrobe.veh, my:!!myRocket.ship, isl:!!islandRocket.ship, n1, n2, base:R.base.every(c=>c.parent===R.g), fl:R.flames.children.length}; })())"""))
