@@ -127,6 +127,7 @@ Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
 
 ### Día y noche, clima
 - Un día dura **30 minutos**: 15 de día y 15 de noche, igual para todos (`DAY_LEN` 1800 s). Roger decidió no cambiarlo.
+- **Nebulosas (v303, idea de Roger):** nubes de colores (rosa, morada y azul) con brillitos (`nebTex`, `NEB_TEX`). En la isla se ven tenues de noche, con las estrellas (4, `NEB_ISLA`). En el espacio hay 6 grandes (`spNebula`); desde un planeta se ven tenues.
 - **Cielo (v302, idea de Roger):** el sol es **Galeia** vista desde la isla: blanco azulado, con brillo azul y llamaradas que giran despacito (`galeiaTex`); la luz del día es apenas más fría (`C.sunNoon` #f4f6ff). De noche salen juntas la **luna de queso** y la **Luna Neón** (negra con rayitas de colores, un poco más grande, `neonSkySprite`); se ponen juntas.
 - 6 climas: Despejado, Nublado, Lluvia, Tormenta eléctrica, Nieve y Niebla (`WEATHERS`). Se pueden apagar en Opciones («Clima»).
 - La lluvia y la nieve mojan y cubren el piso; bajo techo no (mapa de techos `ROOF`). En la isla, el clima de las últimas 3 horas decide cuánta nieve o agua hay (`WX`, `wxDet`). Con nieve se hacen bolas y muñecos (máximo 3 muñecos; el siguiente reemplaza al más viejo; todos en la sala los ven). Con tormenta sube la marea en la playa (`TIDE`), pero las entradas de los minijuegos, el muelle y el cohete quedan secos.
