@@ -518,7 +518,7 @@ Square image 512x512, straight front view of a round swirl lollipop: a rainbow s
 Seamless tileable texture, 1024x1024, straight front view of a candy cane surface: diagonal stripes at exactly 45 degrees, alternating red and white, all exactly the same width, exactly 4 red and 4 white stripes across the image. The stripes MUST continue perfectly when the image is repeated: a stripe that leaves the right edge enters again at the left edge at the same height, and a stripe that leaves the bottom continues at the top. Glossy hard candy with small reflections, tiny air bubbles and fine pulled-sugar lines along each stripe. Realistic. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Cubos de letras (sin letra) — Prioridad media
+## Cubos de letras (sin letra) — Hecha
 
 ![](actuales/cubos_abc.png)
 
@@ -528,7 +528,7 @@ Seamless tileable texture, 1024x1024, straight front view of a candy cane surfac
 - **Tamaño en el juego:** Pequeña (cada cara mide menos de 1 m)
 - **Color:** Gris (el juego le pone el color de cada cubo)
 - **Pídela de:** 1024 × 1024
-- **Nota:** La IA hace la cara del cubo sin letra; yo pongo la letra o el número encima.
+- **Nota:** Ya está puesta: cada cara del cubo con su color y su letra encima.
 
 ```
 Square image 1024x1024, straight front view of one face of a wooden toy alphabet block filling the whole image: a raised border frame around the edge and a smooth slightly recessed center panel, painted light gray (the game adds the color), with wood grain showing through the paint and small worn chips on the edges. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
@@ -1078,7 +1078,7 @@ Texture 1024x1024, straight top-down view of a kids' play floor made of interloc
 Square image 1024x1024, straight top-down view of a big round quilted rug, centered and filling the circle: 7 concentric rings of felt in rainbow colors (red, orange, yellow, green, blue, indigo, purple from the outside in, with a small yellow center), each ring slightly puffy like a quilt and separated by white dashed stitches. Real felt with fibers and small fuzz. Outside the circle: plain white. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Banda transportadora (Banda en el aire) — Prioridad media
+## Banda transportadora (Banda en el aire) — Hecha
 
 ![](actuales/is_banda.png)
 
@@ -1088,12 +1088,13 @@ Square image 1024x1024, straight top-down view of a big round quilted rug, cente
 - **Tamaño en el juego:** Se repite a lo largo de la banda
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight top-down view of a light gray rubber conveyor belt: fine horizontal ribs, a slightly worn matte surface, and 2 big white painted chevron arrows pointing down, one above the other, centered horizontally. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless vertically: the top edge matches the bottom edge (left and right do NOT need to match).
 ```
 
-## Helipuerto del aeropuerto — Prioridad media
+## Helipuerto del aeropuerto — Hecha
 
 ![](actuales/is_helipuerto.png)
 
@@ -1103,12 +1104,13 @@ Texture 1024x1024, straight top-down view of a light gray rubber conveyor belt: 
 - **Tamaño en el juego:** Se estira una vez (25 m)
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Square image 1024x1024, straight top-down view of a round helipad, centered and filling the circle: dark gray asphalt with fine grain and small cracks, a big white painted letter H in the center, and a ring of painted segments around the edge in rainbow colors (red, orange, yellow, green, blue, purple). The paint is slightly worn. Outside the circle: plain white. No other letters. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Plataforma del cohete — Prioridad media
+## Plataforma del cohete — Hecha
 
 ![](actuales/is_cohete_base.png)
 
@@ -1118,12 +1120,13 @@ Square image 1024x1024, straight top-down view of a round helipad, centered and 
 - **Tamaño en el juego:** Se estira una vez (13 m)
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Square image 1024x1024, straight top-down view of a rocket launch pad: a grid of riveted light gray steel floor plates (4 x 4), scuffed, with dark soot marks in the center, a thick yellow painted ring and a big dark gray painted letter H in the middle. No other letters. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Vela del barco (embarcadero) — Prioridad media
+## Vela del barco (embarcadero) — Hecha
 
 ![](actuales/is_vela.png)
 
@@ -1133,12 +1136,13 @@ Square image 1024x1024, straight top-down view of a rocket launch pad: a grid of
 - **Tamaño en el juego:** Se estira una vez sobre la vela
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Square image 1024x1024, straight front view of a boat sail filling the whole image: cream canvas sailcloth with visible weave, thin dashed seams running top to bottom, a wide red stripe across the upper third and a big yellow sun emblem sewn on as a patch in the lower half. Slightly wrinkled. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Mantel de picnic (cuadros) — Prioridad media
+## Mantel de picnic (cuadros) — Hecha
 
 ![](actuales/is_mantel.png)
 
@@ -1148,12 +1152,13 @@ Square image 1024x1024, straight front view of a boat sail filling the whole ima
 - **Tamaño en el juego:** Se estira una vez sobre cada mantel
 - **Color:** Color real (rojo; el azul y el amarillo los pinto yo)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta: el rojo tal cual; el azul y el amarillo, pintados de su color.
 
 ```
 Square image 1024x1024, straight top-down view of a red and white gingham picnic blanket filling the whole image: woven cotton with 8 x 8 checks, visible weave, soft wrinkles, and a white dashed stitched hem along all four edges. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Pelotas de playa (Rebote sobre pelotas) — Prioridad media
+## Pelotas de playa (Rebote sobre pelotas) — Hecha
 
 ![](actuales/is_pelota_playa.png)
 
@@ -1163,12 +1168,13 @@ Square image 1024x1024, straight top-down view of a red and white gingham picnic
 - **Tamaño en el juego:** Se envuelve alrededor de cada pelota
 - **Color:** Color real
 - **Pídela de:** 1024 × 512 (horizontal)
+- **Nota:** Ya está puesta: cada gajo con su color.
 
 ```
 Texture 1024x512 (landscape), straight view of the unwrapped surface of a beach ball (it wraps around a sphere): 6 vertical panels of the same width in this order: red, yellow, blue, green, white, purple. Shiny vinyl with soft reflections, small wrinkles and thin welded seams between panels. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
-## Panza de tortuga (disfraz de Tortu) — Prioridad media
+## Panza de tortuga (disfraz de Tortu) — Hecha
 
 ![](actuales/is_panza.png)
 
@@ -1178,7 +1184,7 @@ Texture 1024x512 (landscape), straight view of the unwrapped surface of a beach 
 - **Tamaño en el juego:** Se estira una vez sobre la panza
 - **Color:** Color real
 - **Pídela de:** 512 × 768 (vertical)
-- **Nota:** El resto del disfraz de Tortu (piel y caparazón) usará las de Cuco que ya hiciste.
+- **Nota:** Ya está puesta.
 
 ```
 Texture 512x768 (portrait), straight front view of a turtle belly (plastron) made of mustard-yellow felt, filling the whole image: rectangular plates separated by sunken dashed stitched seams in darker brown thread (3 horizontal seams and one vertical seam down the middle). Real felt with fibers and small fuzz. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
@@ -1229,7 +1235,7 @@ Texture 1024x512 (landscape), the unwrapped surface of a baseball (it wraps arou
 Texture 1024x512 (landscape), the unwrapped surface of a basketball (it wraps around a sphere): orange pebbled leather with thin black rubber seam lines (one horizontal across the middle and two vertical). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
-## Letrero de madera (sin letras) — Prioridad media
+## Letrero de madera (sin letras) — Hecha
 
 ![](actuales/is_letrero_madera.png)
 
@@ -1239,13 +1245,13 @@ Texture 1024x512 (landscape), the unwrapped surface of a basketball (it wraps ar
 - **Tamaño en el juego:** Se ajusta a cada letrero (las orillas no se estiran)
 - **Color:** Color real
 - **Pídela de:** 1024 × 512 (horizontal)
-- **Nota:** Yo escribo las letras encima. También sirve para los letreros oscuros de la mina (los oscurezco yo). Los letreros crema con costura de color no necesitan imagen: usan el fieltro de IA que ya hiciste.
+- **Nota:** Ya está puesta en los letreros de madera del barco, la isla de la jungla y los miradores (las letras se escriben encima).
 
 ```
 Image 1024x512 (landscape), straight front view of a blank wooden sign filling the whole image: a light honey-colored board made of 3 horizontal planks with visible wood grain and a few small knots, framed by a thicker darker brown wooden frame (about 1/10 of the image height) with a small nail head in each corner. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Pizarrón (sin letras) — Prioridad media
+## Pizarrón (sin letras) — Hecha
 
 ![](actuales/is_pizarron.png)
 
@@ -1255,13 +1261,13 @@ Image 1024x512 (landscape), straight front view of a blank wooden sign filling t
 - **Tamaño en el juego:** Se ajusta a cada pizarrón
 - **Color:** Color real
 - **Pídela de:** 1024 × 640 (horizontal)
-- **Nota:** Yo escribo encima con «gis».
+- **Nota:** Ya está puesta (los dibujitos y «¡A dibujar!» se pintan encima).
 
 ```
 Image 1024x640 (landscape), straight front view of a blank green school chalkboard filling the whole image: dark green slate with faint chalk dust smudges and lightly erased marks, framed by a light wooden frame (about 1/14 of the image height). Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Flecha del baile — Prioridad media
+## Flecha del baile — Hecha
 
 ![](actuales/is_flecha_baile.png)
 
@@ -1271,13 +1277,13 @@ Image 1024x640 (landscape), straight front view of a blank green school chalkboa
 - **Tamaño en el juego:** Pequeña (cada flecha mide menos de 1 m)
 - **Color:** Gris (el juego le pone el color)
 - **Pídela de:** 512 × 512
-- **Nota:** Una sola flecha: yo la giro para las 4 direcciones y le pongo el color de cada una.
+- **Nota:** Ya está puesta: cada flecha con el color de su carril.
 
 ```
 Square image 512x512, straight top-down view of one dance-game floor arrow pointing UP, centered: a glossy translucent plastic arrow in light gray (the game adds the color), slightly raised with soft bevels and a soft inner glow, on a square dark charcoal tile with rounded corners. No text. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Cinta con flecha (Valle de los minijuegos) — Prioridad media
+## Cinta con flecha (Valle de los minijuegos) — Hecha
 
 ![](actuales/is_cinta.png)
 
@@ -1287,13 +1293,13 @@ Square image 512x512, straight top-down view of one dance-game floor arrow point
 - **Tamaño en el juego:** Se estira sobre cada cinta
 - **Color:** Gris (el juego le pone el color)
 - **Pídela de:** 1024 × 192 (muy ancha)
-- **Nota:** Yo le pongo el color de cada minijuego y el nombre.
+- **Nota:** Ya está puesta: cada cinta con su color y el nombre del juego.
 
 ```
 Image 1024x192 (very wide), straight front view of a blank fabric ribbon banner filling the image: light gray satin ribbon (the game adds the color) with a pointed arrow tip on the right end and a notched tail on the left end, soft folds and sheen, a thin white dashed stitch along the top and bottom edges. Plain white background around the ribbon. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Cuadro de número (¡Al número!) — Prioridad media
+## Cuadro de número (¡Al número!) — Hecha
 
 ![](actuales/is_tapete_numero.png)
 
@@ -1303,7 +1309,7 @@ Image 1024x192 (very wide), straight front view of a blank fabric ribbon banner 
 - **Tamaño en el juego:** Cada cuadro mide unos 2 m
 - **Color:** Gris (el juego le pone el color)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Yo pongo los números encima y el color de cada cuadro.
+- **Nota:** Ya está puesta: cada casilla con su color y su número.
 
 ```
 Square image 1024x1024, straight top-down view of one blank square floor tile made of soft padded felt filling the whole image, light gray (the game adds the color), slightly puffy in the middle, with a white dashed stitched border near the edges. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
@@ -1340,7 +1346,7 @@ Square image 1024x1024, straight front view of a round archery target made of fe
 Image 1024x512 (landscape), straight front view of a blank stadium scoreboard filling the image: a dark navy painted metal panel with a slightly lighter inner screen area, small bolts around the edge, subtle scratches and a soft reflection. Completely blank: no letters, no numbers, no symbols (the game writes on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Bandera de México (tela, sin escudo) — Prioridad media
+## Bandera de México (tela, sin escudo) — Hecha
 
 ![](actuales/is_bandera.png)
 
@@ -1350,7 +1356,7 @@ Image 1024x512 (landscape), straight front view of a blank stadium scoreboard fi
 - **Tamaño en el juego:** Se estira una vez sobre cada bandera
 - **Color:** Color real
 - **Pídela de:** 1024 × 585 (horizontal, proporción 4:7 como la de verdad)
-- **Nota:** Yo pongo el escudo encima (el mismo de ahora), así sale siempre correcto: la IA suele deformar el águila.
+- **Nota:** Ya está puesta (la imagen ya trae el escudo).
 
 ```
 Image 1024x585 (landscape, 4:7 proportion), straight front view of a flag filling the whole image: three equal vertical stripes, green (#006847) on the left, white in the middle and red (#CE1126) on the right, made of real woven fabric with a fine visible weave, soft folds and gentle waves, a stitched hem along the left edge. The white stripe is completely empty: no emblem, no symbols (the game adds the coat of arms). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
@@ -1404,7 +1410,7 @@ Texture 1024x1024, straight top-down view of a short-pile carpet: soft dense fib
 Texture 1024x1024, straight front view of plain embossed wallpaper: fine paper grain with a subtle woven linen emboss, very light, no pattern. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## La casita: troncos — Prioridad media
+## La casita: troncos — Hecha
 
 ![](actuales/ca_troncos.png)
 
@@ -1414,12 +1420,13 @@ Texture 1024x1024, straight front view of plain embossed wallpaper: fine paper g
 - **Tamaño en el juego:** Se repite sobre cada muro
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight front view of a log cabin wall: exactly 4 horizontal round logs stacked on top of each other, bark removed, visible wood grain and small cracks, darker chinking between the logs. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## La casita: azulejo — Prioridad media
+## La casita: azulejo — Hecha
 
 ![](actuales/ca_azulejo.png)
 
@@ -1429,12 +1436,13 @@ Texture 1024x1024, straight front view of a log cabin wall: exactly 4 horizontal
 - **Tamaño en el juego:** Se repite sobre cada muro o piso
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight front view of glazed ceramic tiles: exactly 4 x 4 square tiles with glossy glaze, subtle waves in the glaze, tiny bubbles, separated by thin grout lines (the grout lines along the image edges are cut in half so the grid continues when tiled). Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## La casita: mármol — Prioridad media
+## La casita: mármol — Hecha
 
 ![](actuales/ca_marmol.png)
 
@@ -1444,12 +1452,13 @@ Texture 1024x1024, straight front view of glazed ceramic tiles: exactly 4 x 4 sq
 - **Tamaño en el juego:** Se repite sobre cada muro o piso
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight view of polished marble: soft cloudy patterns with thin flowing veins, smooth and slightly glossy. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## La casita: parquet — Prioridad media
+## La casita: parquet — Hecha
 
 ![](actuales/ca_parquet.png)
 
@@ -1459,12 +1468,13 @@ Texture 1024x1024, straight view of polished marble: soft cloudy patterns with t
 - **Tamaño en el juego:** Se repite sobre cada piso
 - **Color:** Color real (el juego le pone el tono de cada uno)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight top-down view of a herringbone parquet floor: small rectangular wood blocks in a herringbone pattern, natural honey wood with visible grain, slightly different shade per block, thin dark gaps. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## La casita: hexágonos — Prioridad media
+## La casita: hexágonos — Hecha
 
 ![](actuales/ca_hexagonos.png)
 
@@ -1474,12 +1484,13 @@ Texture 1024x1024, straight top-down view of a herringbone parquet floor: small 
 - **Tamaño en el juego:** Se repite sobre cada piso
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight top-down view of a floor of hexagonal ceramic tiles in a honeycomb pattern with thin grout lines, slightly glossy glaze with tiny imperfections. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## La casita: tejamanil — Prioridad media
+## La casita: tejamanil — Hecha
 
 ![](actuales/ca_tejamanil.png)
 
@@ -1489,12 +1500,13 @@ Texture 1024x1024, straight top-down view of a floor of hexagonal ceramic tiles 
 - **Tamaño en el juego:** Se repite sobre cada techo
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight front view of a roof covered with wooden shingles: exactly 4 overlapping rows of rectangular wooden shingles of slightly different widths, weathered wood grain, darker gaps between shingles. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## La casita: lámina — Prioridad media
+## La casita: lámina — Hecha
 
 ![](actuales/ca_lamina.png)
 
@@ -1504,6 +1516,7 @@ Texture 1024x1024, straight front view of a roof covered with wooden shingles: e
 - **Tamaño en el juego:** Se repite sobre cada techo
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight front view of a corrugated metal sheet: vertical corrugations (about 12 ridges), light scratches, a few rivets and small dents. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
@@ -1721,7 +1734,7 @@ Texture 1024x1024, straight top-down view of a ball pit packed with glossy plast
 Texture 1024x512 (landscape), straight front view of a wall made of big plastic toy blocks in mixed bright colors (red, yellow, blue, pink, purple, teal, orange, green), 4 columns and 2 rows, glossy plastic with rounded edges and small scratches. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Nebulosa de colores — Prioridad alta
+## Nebulosa de colores — Hecha
 
 ![](actuales/sp_neb_nebulosa.png)
 
@@ -1731,7 +1744,7 @@ Texture 1024x512 (landscape), straight front view of a wall made of big plastic 
 - **Tamaño en el juego:** Se estira una vez sobre cada nube (enorme)
 - **Color:** Color real sobre negro
 - **Pídela de:** 1024 × 1024
-- **Nota:** El negro se vuelve transparente en el juego (se suma al cielo), así que el fondo debe ser negro puro.
+- **Nota:** Ya está puesta (estilo Peluche mejorado): las nebulosas del espacio y del cielo de noche.
 
 ```
 Square image 1024x1024 of a soft colorful space nebula on a pure black background: glowing wispy gas clouds in pink, magenta, purple and blue, with brighter cores and darker dust lanes, plus a few tiny white stars inside. The cloud fades smoothly to pure black well before all four edges (nothing touches the borders), so it can float on top of the sky. Dreamy and cute, not scary. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. No planets, no text, no logos, no watermark, no border. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.

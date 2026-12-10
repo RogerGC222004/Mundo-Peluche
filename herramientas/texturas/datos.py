@@ -316,3 +316,21 @@ HECHAS_R5={
 }
 for e in E:
     if e['k'] in HECHAS_R5: e['p']='hecha'; e['nota']=HECHAS_R5[e['k']]
+# v304 (borrador): lote de texturas de IA de Roger
+HECHAS_R6={
+ 'sp_neb_nebulosa':'Ya está puesta (estilo Peluche mejorado): las nebulosas del espacio y del cielo de noche.',
+ 'cubos_abc':'Ya está puesta: cada cara del cubo con su color y su letra encima.',
+ 'is_banda':'Ya está puesta.', 'is_helipuerto':'Ya está puesta.', 'is_cohete_base':'Ya está puesta.', 'is_vela':'Ya está puesta.',
+ 'is_mantel':'Ya está puesta: el rojo tal cual; el azul y el amarillo, pintados de su color.',
+ 'is_pelota_playa':'Ya está puesta: cada gajo con su color.', 'is_panza':'Ya está puesta.',
+ 'is_letrero_madera':'Ya está puesta en los letreros de madera del barco, la isla de la jungla y los miradores (las letras se escriben encima).',
+ 'is_pizarron':'Ya está puesta (los dibujitos y «¡A dibujar!» se pintan encima).',
+ 'is_flecha_baile':'Ya está puesta: cada flecha con el color de su carril.',
+ 'is_cinta':'Ya está puesta: cada cinta con su color y el nombre del juego.',
+ 'is_tapete_numero':'Ya está puesta: cada casilla con su color y su número.',
+ 'is_bandera':'Ya está puesta (la imagen ya trae el escudo).',
+ 'ca_troncos':'Ya está puesta.', 'ca_azulejo':'Ya está puesta.', 'ca_marmol':'Ya está puesta.', 'ca_parquet':'Ya está puesta.',
+ 'ca_hexagonos':'Ya está puesta.', 'ca_tejamanil':'Ya está puesta.', 'ca_lamina':'Ya está puesta.',
+}
+for e in E:
+    if e['k'] in HECHAS_R6: e['p']='hecha'; e['nota']=HECHAS_R6[e['k']]
