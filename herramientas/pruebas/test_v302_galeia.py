@@ -23,7 +23,7 @@ async def m():
     await ev("startGame(); 1"); await pg.wait_for_timeout(1500)
     await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } };
       window.__draw=()=>{ renderer.info.reset(); renderer.render(SP.on?spaceScene:scene,camera); return renderer.info.render.calls; }; return 1; })()""")
-    await ev("""(()=>{ window.__aim=P=>{ const d=P.c.clone().sub(SP.pos).normalize(); SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),d); SPJ.chkT=0; __run(.1); spaceCamera(.05); scanActions(); return SPJ.tgt; }; return 1; })()""")
+    await ev("""(()=>{ window.__aim=P=>{ const d=P.c.clone().sub(SP.pos).normalize(); SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),d); for(let k=0;k<4;k++){ SP.speed=0; __run(.05); for(let j=0;j<30;j++) spaceCamera(.05); const cd=camera.getWorldDirection(new THREE.Vector3()), td=P.c.clone().sub(camera.position).normalize(); SP.q.premultiply(new THREE.Quaternion().setFromUnitVectors(cd,td)); } SP.speed=0; __run(.05); for(let j=0;j<30;j++) spaceCamera(.05); SPJ.chkT=0; spaceCamera(.05); scanActions(); return SPJ.tgt; }; return 1; })()""")
     # 1. dónde quedan: la Luna Neón junto a la de queso (a 62 km, 6 km de ancho); Galeia de 30 000 km a 860 000 km; ningún planeta encimado con Galeia
     a=json.loads(await ev("""JSON.stringify((()=>{ const g=GALEIA, ci=Math.floor(g.c.x/SPACE_CELL), cj=Math.floor(g.c.y/SPACE_CELL), ck=Math.floor(g.c.z/SPACE_CELL); let near=0;
       for(let i=-3;i<=3;i++) for(let j=-3;j<=3;j++) for(let k=-3;k<=3;k++){ const P=planetAt(ci+i,cj+j,ck+k); if(P && P.c.distanceTo(g.c)<g.R*4) near++; }
