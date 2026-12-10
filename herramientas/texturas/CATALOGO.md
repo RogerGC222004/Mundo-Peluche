@@ -1721,6 +1721,97 @@ Texture 1024x1024, straight top-down view of a ball pit packed with glossy plast
 Texture 1024x512 (landscape), straight front view of a wall made of big plastic toy blocks in mixed bright colors (red, yellow, blue, pink, purple, teal, orange, green), 4 columns and 2 rows, glossy plastic with rounded edges and small scratches. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
+## Nebulosa de colores — Prioridad alta
+
+![](actuales/sp_neb_nebulosa.png)
+
+- **Dónde se usa:** Las nubes de colores del fondo del espacio y, de noche, en el cielo de la isla
+- **Dónde verla:** En el espacio, o en la isla de noche
+- **Piezas:** 10 (6 en el espacio, 4 en el cielo de la isla)
+- **Tamaño en el juego:** Se estira una vez sobre cada nube (enorme)
+- **Color:** Color real sobre negro
+- **Pídela de:** 1024 × 1024
+- **Nota:** El negro se vuelve transparente en el juego (se suma al cielo), así que el fondo debe ser negro puro.
+
+```
+Square image 1024x1024 of a soft colorful space nebula on a pure black background: glowing wispy gas clouds in pink, magenta, purple and blue, with brighter cores and darker dust lanes, plus a few tiny white stars inside. The cloud fades smoothly to pure black well before all four edges (nothing touches the borders), so it can float on top of the sky. Dreamy and cute, not scary. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. No planets, no text, no logos, no watermark, no border. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Suelo de la Luna Neón — Prioridad media
+
+![](actuales/sp_neon_suelo.png)
+
+- **Dónde se usa:** El suelo de toda la Luna Neón (las líneas de luz de colores las sigue dibujando el juego encima)
+- **Dónde verla:** Luna Neón
+- **Piezas:** Todo el suelo
+- **Tamaño en el juego:** Se repite cada pocos metros
+- **Color:** Casi negro (color real)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight top-down view of the ground of a dark futuristic moon: very dark charcoal-blue rock with a fine sandy grain, small shallow craters, thin cracks and tiny glittering mineral specks, slightly bluish-purple tint. No glowing lines (the game draws them on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Paredes de los edificios neón — Prioridad media
+
+![](actuales/sp_neon_edif.png)
+
+- **Dónde se usa:** Las paredes de los edificios de la Luna Neón
+- **Dónde verla:** Luna Neón (las 8 mini ciudades)
+- **Piezas:** 300 edificios
+- **Tamaño en el juego:** Se repite por piso (cada piso ~4 m)
+- **Color:** Casi negro con ventanitas
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight front view of the wall of a futuristic night-city building: dark navy-black panels with thin metal seams, a regular grid of small rounded windows (4 columns x 4 rows), some windows glowing warm yellow and some pink or cyan, others dark. Cozy toy-city look, not scary. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Piso de la Estación espacial — Prioridad media
+
+![](actuales/sp_estacion_piso.png)
+
+- **Dónde se usa:** El piso acolchado lila con estrellitas de la Estación espacial
+- **Dónde verla:** Estación espacial
+- **Piezas:** El piso de la estación
+- **Tamaño en el juego:** Se repite cada pocos metros
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight top-down view of a soft quilted floor made of lilac and pale lavender plush fabric squares, sewn together with thin seams, with small yellow felt star patches sewn on some squares. Puffy, soft, slightly fuzzy. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Superficie de Galeia (estrella azul) — Prioridad baja
+
+![](actuales/sp_galeia_sup.png)
+
+- **Dónde se usa:** Galeia vista en 3D en el mapa del espacio
+- **Dónde verla:** Mapa del espacio: toca a Galeia
+- **Piezas:** 1
+- **Tamaño en el juego:** Se envuelve una vez alrededor de la estrella
+- **Color:** Color real
+- **Pídela de:** 1024 × 512
+
+```
+Texture 1024x512 (2:1 equirectangular, wraps around a sphere), surface of a hot blue-white star: bright white-blue plasma with a granulated pattern of small bright cells, a few brighter flares and soft darker blue spots. Bright and cheerful, no black areas. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. No text, no logos, no watermark, no border. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+```
+
+## Galleta saladita (concha del caracol) — Prioridad baja
+
+![](actuales/sp_galleta_salada.png)
+
+- **Dónde se usa:** Las 4 galletitas apiladas de la concha del caracol de la Luna de queso
+- **Dónde verla:** Luna de queso
+- **Piezas:** La concha de cada caracol
+- **Tamaño en el juego:** Se repite sobre cada galleta
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight top-down view of a single square salted soda cracker filling the whole image: golden toasted surface with a regular grid of small docking holes, a few coarse salt crystals, slightly darker toasted edges and tiny bubbles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
 ## No conviene cambiar
 
 - **Letreros con letras:** Ya no hace falta dejarlos así: la IA hace el fondo sin letras y el juego escribe encima (ver las tarjetas «sin letras»).

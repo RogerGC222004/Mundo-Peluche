@@ -250,6 +250,24 @@ IS('bloques','Pared de bloques (aeropuerto)','media','Las paredes de la terminal
  f"Texture 1024x512 (landscape), straight front view of a wall made of big plastic toy blocks in mixed bright colors (red, yellow, blue, pink, purple, teal, orange, green), 4 columns and 2 rows, glossy plastic with rounded edges and small scratches. {END} {TILE}"),
 ]
 E+=MOE
+# ---------- v303 (10 dic): lo nuevo del espacio ----------
+def SP_(k,n,p,piezas,donde,ver,tam,color,out,pr,nota=None): return dict(k='sp_'+k, t=k, n=n, p=p, piezas=piezas, donde=donde, ver=ver, tam=tam, color=color, out=out, nota=nota, pr=pr)
+SPE=[
+SP_('neb_nebulosa','Nebulosa de colores','alta','10 (6 en el espacio, 4 en el cielo de la isla)','Las nubes de colores del fondo del espacio y, de noche, en el cielo de la isla','En el espacio, o en la isla de noche','Se estira una vez sobre cada nube (enorme)','Color real sobre negro','1024 × 1024',
+ f"Square image 1024x1024 of a soft colorful space nebula on a pure black background: glowing wispy gas clouds in pink, magenta, purple and blue, with brighter cores and darker dust lanes, plus a few tiny white stars inside. The cloud fades smoothly to pure black well before all four edges (nothing touches the borders), so it can float on top of the sky. Dreamy and cute, not scary. {DET} No planets, no text, no logos, no watermark, no border. {REF}",
+ nota='El negro se vuelve transparente en el juego (se suma al cielo), así que el fondo debe ser negro puro.'),
+SP_('neon_suelo','Suelo de la Luna Neón','media','Todo el suelo','El suelo de toda la Luna Neón (las líneas de luz de colores las sigue dibujando el juego encima)','Luna Neón','Se repite cada pocos metros','Casi negro (color real)','1024 × 1024',
+ f"Texture 1024x1024, straight top-down view of the ground of a dark futuristic moon: very dark charcoal-blue rock with a fine sandy grain, small shallow craters, thin cracks and tiny glittering mineral specks, slightly bluish-purple tint. No glowing lines (the game draws them on top). {END} {TILE}"),
+SP_('neon_edif','Paredes de los edificios neón','media','300 edificios','Las paredes de los edificios de la Luna Neón','Luna Neón (las 8 mini ciudades)','Se repite por piso (cada piso ~4 m)','Casi negro con ventanitas','1024 × 1024',
+ f"Texture 1024x1024, straight front view of the wall of a futuristic night-city building: dark navy-black panels with thin metal seams, a regular grid of small rounded windows (4 columns x 4 rows), some windows glowing warm yellow and some pink or cyan, others dark. Cozy toy-city look, not scary. {DET} {LIGHT} {CLEAN} {REF} {TILE}"),
+SP_('estacion_piso','Piso de la Estación espacial','media','El piso de la estación','El piso acolchado lila con estrellitas de la Estación espacial','Estación espacial','Se repite cada pocos metros','Color real','1024 × 1024',
+ f"Texture 1024x1024, straight top-down view of a soft quilted floor made of lilac and pale lavender plush fabric squares, sewn together with thin seams, with small yellow felt star patches sewn on some squares. Puffy, soft, slightly fuzzy. {END} {TILE}"),
+SP_('galeia_sup','Superficie de Galeia (estrella azul)','baja','1','Galeia vista en 3D en el mapa del espacio','Mapa del espacio: toca a Galeia','Se envuelve una vez alrededor de la estrella','Color real','1024 × 512',
+ f"Texture 1024x512 (2:1 equirectangular, wraps around a sphere), surface of a hot blue-white star: bright white-blue plasma with a granulated pattern of small bright cells, a few brighter flares and soft darker blue spots. Bright and cheerful, no black areas. {DET} No text, no logos, no watermark, no border. {TILE_H}"),
+SP_('galleta_salada','Galleta saladita (concha del caracol)','baja','La concha de cada caracol','Las 4 galletitas apiladas de la concha del caracol de la Luna de queso','Luna de queso','Se repite sobre cada galleta','Color real','1024 × 1024',
+ f"Texture 1024x1024, straight top-down view of a single square salted soda cracker filling the whole image: golden toasted surface with a regular grid of small docking holes, a few coarse salt crystals, slightly darker toasted edges and tiny bubbles. {DET} {LIGHT} {CLEAN} {REF}"),
+]
+E+=SPE
 NO=[('Letreros con letras','Ya no hace falta dejarlos así: la IA hace el fondo sin letras y el juego escribe encima (ver las tarjetas «sin letras»).'),
 ('Brillos, sol, luna, estrellas, luces','Son manchitas de luz difuminadas; no ganan nada.'),
 ('El mapa','Tiene que ser exacto (se dibuja con la forma real de la isla).'),
