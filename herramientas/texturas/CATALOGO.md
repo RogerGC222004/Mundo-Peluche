@@ -474,17 +474,21 @@ Texture 1024x1024, straight view of a mushroom cap surface up close: soft velvet
 Texture 1024x128 (very wide), straight view of a sour gummy worm candy: 10 stripes of color across the width in this order: red, yellow, green, blue, purple, red, yellow, green, blue, purple, soft translucent gummy with a coating of tiny sugar crystals that sparkle. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
-## Disfraz de tortuga de Tortu — Prioridad baja
+## Escamas de tortuga (piel de Cuco y disfraz de Tortu) — Prioridad media
 
 ![](actuales/tortu_traje.png)
 
-- **Dónde se usa:** El disfraz completo de Tortu (el del muelle)
+- **Dónde se usa:** La piel de Cuco, la tortuga gigante, y el disfraz de tortuga de Tortu (los dos usarán esta misma)
 - **Dónde verla:** Muelle
-- **Piezas:** Tortu
-- **Tamaño en el juego:** Se estira sobre su cuerpo
-- **Color:** Color real
-- **Pídela de:** —
-- **Nota:** Opción sin trabajo: puedo usar la piel de Cuco que ya hiciste (es casi igual). No hace falta pedirla.
+- **Piezas:** Cuco (cabeza, patas y cola) y el disfraz de Tortu
+- **Tamaño en el juego:** Se repite sobre cada pieza
+- **Color:** Gris (el juego le pone cada color)
+- **Pídela de:** 1024 × 1024
+- **Nota:** Una sola imagen para los dos: el juego le pone el verde de Cuco y el verde del disfraz de Tortu. Las rayitas amarillas de Cuco las sigue poniendo el juego.
+
+```
+Texture 1024x1024, straight top-down view, close-up of realistic reptile skin like the neck and legs of a real turtle: the whole surface covered in small irregular rounded and polygonal scales of different sizes (bigger ones mixed with tiny ones), each scale slightly domed with a soft highlight, separated by thin dark creases and fine wrinkles. Natural, organic layout, no regular grid, no stripes, no spots. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
 
 ## Remolino de dulce (castillo) — Hecha
 
