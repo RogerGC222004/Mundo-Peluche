@@ -79,9 +79,9 @@ async def m():
     await ev("exitSpace(true); __run(.5); openMapBtn(); spmSet(true); drawMap(true); spmFocus(GALEIA); drawMap(true); 1"); await pg.wait_for_timeout(1400); await ev("drawMap(true); 1"); await pg.wait_for_timeout(200)
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={globe:VIEW.moonMap, star:!!glbP().star, txt:ui('glbGo').hidden?'':ui('glbGo').textContent, calls:0};
       renderer.info.reset(); glbRender(.05); o.calls=renderer.info.render.calls; o.mesh=GLB.mesh===GLB.galM; ui('glbGo').click(); __run(1); o.k=+(SP.pos.distanceTo(GALEIA.c)/GALEIA.R).toFixed(2); o.fly=SP.mode;
-      exitSpace(true); __run(.5); VIEW.book=true; applyHeld(); BOOK.view='list'; renderBook(); const first=ui('bookList').firstChild; o.card=first?first.querySelector('b').textContent:''; first.click(); o.det=ui('bookDetail').innerText; o.titulo=ui('bookTitle').textContent; closeBook(false); return o; })())"""))
-    ok(a['globe'] and a['star'] and a['mesh'] and 'Ir cerca de Galeia' in a['txt'] and a['calls']<12 and 3.9<a['k']<4.1 and a['fly']=='fly' and a['card']=='Galeia' and 'Estrella azul tipo O' in a['det'] and a['titulo']=='Galeia',
-       'Galeia en el mapa en 3D; «✨ Ir cerca de Galeia» te deja cerca (no encima); su ficha va primero en el libro', a)
+      exitSpace(true); __run(.5); VIEW.book=true; applyHeld(); BOOK.view='list'; renderBook(); o.tapa=!touchEl.hidden; const first=ui('bookList').firstChild; o.card=first?first.querySelector('b').textContent:''; first.click(); o.det=ui('bookDetail').innerText; o.titulo=ui('bookTitle').textContent; closeBook(false); applyHeld(); o.vuelven=!touchEl.hidden; return o; })())"""))
+    ok(a['globe'] and a['star'] and a['mesh'] and 'Ir cerca de Galeia' in a['txt'] and a['calls']<12 and 3.9<a['k']<4.1 and a['fly']=='fly' and a['card']=='Galeia' and 'Estrella azul tipo O' in a['det'] and a['titulo']=='Galeia' and a['tapa']==False and a['vuelven'],
+       'Galeia en el mapa en 3D; «✨ Ir cerca de Galeia» te deja cerca (no encima); su ficha va primero en el libro (y con el libro abierto los botones del juego no tapan el texto)', a)
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
