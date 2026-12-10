@@ -38,7 +38,7 @@ h=h.replace(/\n<\/body>\n<\/html>\n$/, `\n<script>if('serviceWorker' in navigato
 if(!h.includes("serviceWorker.register('sw.js')")) throw new Error('No pude agregar el service worker');
 for(const f of ['icono-48.png','icono-180.png','icono-192.png','icono-512.png']) fs.copyFileSync(path.join(web,f), path.join(dir,f));
 // v296: las texturas de «Peluche mejorado» van en un archivo aparte junto al juego (se descarga solo si alguien elige ese estilo)
-{ const sd=path.dirname(path.resolve(src)); for(const p of ['isla','esp']) for(const t of ['sd','hd']){ const f='texturas-ia-'+p+'-'+t+'.json', tj=path.join(sd,f); if(!fs.existsSync(tj)) throw new Error('Falta '+f+' junto al juego (python3 herramientas/texturas/paquetes.py)'); fs.copyFileSync(tj, path.join(dir,f)); } }   // v304: 4 paquetes (isla y espacio, chico y completo)
+{ const sd=path.dirname(path.resolve(src)); for(const p of ['isla','esp']) for(const t of ['sd','hd']){ const f='texturas-ia-'+p+'-'+t+'.json', tj=[path.join(sd,f), path.join(__dirname,'..','fuente',f)].find(x=>fs.existsSync(x))||path.join(sd,f); if(!fs.existsSync(tj)) throw new Error('Falta '+f+' junto al juego (python3 herramientas/texturas/paquetes.py)'); fs.copyFileSync(tj, path.join(dir,f)); } }   // v304: 4 paquetes (isla y espacio, chico y completo)
 fs.writeFileSync(path.join(dir,'manifest.webmanifest'), JSON.stringify({
   name:'Mundo Peluche', short_name:'Mundo Peluche', lang:'es', description:'Un mundo de peluche para explorar, pescar, minar, volar y jugar con amigos.',
   start_url:'./', scope:'./', display:'fullscreen', orientation:'any', background_color:'#cfe7f2', theme_color:'#a6d24f',
