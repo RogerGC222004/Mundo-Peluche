@@ -83,7 +83,7 @@ async def m():
     ok(e['pet'] and e['spk'] and e['idx'], 'Estrellita vuela contigo y va dejando estrellitas', e)
     ok(e['remote']==[True,True,True] and e['logro'] and e['item']==['Estrella fugaz',True], 'los amigos ven tu globo, tu brocha y el fuego del jetpack (antes el globo y la brocha no se veían); logro «Cazaestrellas» (50 = plata)', e)
     # 10. mapa del espacio: la estación (y viajar a ella)
-    sm=json.loads(await ev("""(()=>{ openMapBtn(); ui('mapBook').click(); const chips=[...ui('spmBar').children].map(b=>b.dataset.k); spmCenter('estacion',true); drawMap(true); const [x,y]=spmToS(STN.c.x,STN.c.z); spmTap(x,y,true); const o=[chips.slice(0,2), VIEW.map]; return JSON.stringify(o); })()"""))
+    sm=json.loads(await ev("""(()=>{ openMapBtn(); ui('mapBook').click(); const chips=[...ui('spmBar').querySelectorAll('.spm-chip')].map(b=>b.dataset.k).slice(1); spmCenter('estacion',true); drawMap(true); const [x,y]=spmToS(STN.c.x,STN.c.z); spmTap(x,y,true); const o=[chips.slice(0,2), VIEW.map]; return JSON.stringify(o); })()"""))
     await pg.wait_for_timeout(900)
     sm2=json.loads(await ev("JSON.stringify([stnIn(player.pos), SP.on])"))
     ok(sm[0]==['home','estacion'] and sm[1]==False and sm2==[True,False], 'en el mapa del espacio está la estación (en la barrita) y tocarla te lleva', [sm,sm2])

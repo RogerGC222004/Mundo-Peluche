@@ -1,4 +1,4 @@
-# v302 (ideas de Roger): Galeia (la estrella azul del centro del Sistema Galeia), la Luna Neón junto a la de queso y en el cielo de noche, el sol azulado, la luz del espacio desde Galeia, el letrerito al apuntar, el salto hiperespacial, el calor de Galeia y la cámara que sigue a la nave de cerca.
+# v302 (ideas de Roger): ronda B: el mapa del Sistema Galeia (vista completa, resaltados, 3D con transición, teletransporte, menú desplegable, ficha de Galeia). Ronda A: Galeia (la estrella azul del centro del Sistema Galeia), la Luna Neón junto a la de queso y en el cielo de noche, el sol azulado, la luz del espacio desde Galeia, el letrerito al apuntar, el salto hiperespacial, el calor de Galeia y la cámara que sigue a la nave de cerca.
 import asyncio, os, json
 from playwright.async_api import async_playwright
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -64,6 +64,24 @@ async def m():
       let mx=0; for(let i=0;i<40;i++){ __run(.05); spaceCamera(.05); mx=Math.max(mx,camera.position.distanceTo(myRocket.g.position)); } touchHold.up=false; return {mx:Math.round(mx), v:Math.round(SP.speed)}; })())"""))
     ok(a['v']>5000 and a['mx']<120, 'a toda velocidad la cámara sigue a la nave de cerca', a)
     await ev("exitSpace(true); 1")
+    # 7. (ronda B) el mapa del espacio abre con el Sistema Galeia completo; la lista es un menú desplegable con Galeia; lo descubierto sale resaltado con su nombre
+    a=json.loads(await ev("""JSON.stringify((()=>{ let P=null; for(let i=1;i<6 && !P;i++){ const Q=planetAt(i,0,0); if(Q) P=Q; } window.__P=P; visitedPl[P.key]=[0,1,0];
+      openMapBtn(); spmSet(true); drawMap(true); const bar=ui('spmBar'), L=bar.querySelector('.spm-list'), t=bar.querySelector('.spm-tog'); const closed=!!L && L.hidden; t.click(); const open=!L.hidden;
+      const chips=[...L.querySelectorAll('.spm-chip span')].map(x=>x.textContent); t.click();
+      return {s:SPM.s, gal:!!SPM.gal, title:ui('mapTitle').textContent, closed, open, chips, labs:(SPM.lab||[]).map(l=>l.P.name||l.P.key), hasP:spmList().some(e=>e.P===P), name:P.name}; })())"""))
+    ok(a['s']<2e-6 and a['gal'] and a['title']=='Sistema Galeia' and a['closed'] and a['open'] and a['chips'][0]=='Galeia' and a['name'] in a['chips'] and 'Galeia' in a['labs'] and a['hasP'],
+       'mapa del espacio: abre con todo el Sistema Galeia (Galeia con su nombre); la lista de lugares es un menú desplegable (Galeia primero)', a)
+    # 8. tocar un planeta descubierto: el mapa se acerca solo, luego lo ves en 3D con «✨ Teletransportarse», que te lleva ahí
+    await ev("spmFocus(__P); drawMap(true); 1"); await pg.wait_for_timeout(1400); await ev("drawMap(true); 1"); await pg.wait_for_timeout(200)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={globe:VIEW.moonMap, p:glbP()===__P, btn:!ui('glbGo').hidden, txt:ui('glbGo').textContent}; ui('glbGo').click(); __run(1); o.on=SP.on && !!SP.planet && (SP.planet===__P || SP.planet.parent===__P); o.map=VIEW.map; return o; })())"""))
+    ok(a['globe'] and a['p'] and a['btn'] and 'Teletransportarse' in a['txt'] and a['on'] and not a['map'], 'tocar un planeta descubierto: se acerca solo, lo ves en 3D y «✨ Teletransportarse» te lleva', a)
+    # 9. Galeia en el mapa: se ve en 3D (bola con su brillo) y «✨ Ir cerca de Galeia» te deja a 4 radios; su ficha va primero en el libro
+    await ev("exitSpace(true); __run(.5); openMapBtn(); spmSet(true); drawMap(true); spmFocus(GALEIA); drawMap(true); 1"); await pg.wait_for_timeout(1400); await ev("drawMap(true); 1"); await pg.wait_for_timeout(200)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={globe:VIEW.moonMap, star:!!glbP().star, txt:ui('glbGo').hidden?'':ui('glbGo').textContent, calls:0};
+      renderer.info.reset(); glbRender(.05); o.calls=renderer.info.render.calls; o.mesh=GLB.mesh===GLB.galM; ui('glbGo').click(); __run(1); o.k=+(SP.pos.distanceTo(GALEIA.c)/GALEIA.R).toFixed(2); o.fly=SP.mode;
+      exitSpace(true); __run(.5); VIEW.book=true; applyHeld(); BOOK.view='list'; renderBook(); const first=ui('bookList').firstChild; o.card=first?first.querySelector('b').textContent:''; first.click(); o.det=ui('bookDetail').innerText; o.titulo=ui('bookTitle').textContent; closeBook(false); return o; })())"""))
+    ok(a['globe'] and a['star'] and a['mesh'] and 'Ir cerca de Galeia' in a['txt'] and a['calls']<12 and 3.9<a['k']<4.1 and a['fly']=='fly' and a['card']=='Galeia' and 'Estrella azul tipo O' in a['det'] and a['titulo']=='Galeia',
+       'Galeia en el mapa en 3D; «✨ Ir cerca de Galeia» te deja cerca (no encima); su ficha va primero en el libro', a)
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
