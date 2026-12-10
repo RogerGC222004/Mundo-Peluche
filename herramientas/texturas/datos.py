@@ -331,6 +331,8 @@ HECHAS_R6={
  'is_bandera':'Ya está puesta (la imagen ya trae el escudo).',
  'ca_troncos':'Ya está puesta.', 'ca_azulejo':'Ya está puesta.', 'ca_marmol':'Ya está puesta.', 'ca_parquet':'Ya está puesta.',
  'ca_hexagonos':'Ya está puesta.', 'ca_tejamanil':'Ya está puesta.', 'ca_lamina':'Ya está puesta.',
+ 'av_mezclilla':'Ya está puesta.', 'av_tejido':'Ya está puesta.', 'av_galaxia':'Ya está puesta.', 'av_holo':'Ya está puesta.', 'av_perla':'Ya está puesta.', 'av_brillo':'Ya está puesta.',
+ 'is_pelotitas':'Ya está puesta (se repite 4 veces menos: la imagen trae pelotitas más chiquitas).', 'is_bloques':'Ya está puesta.',
 }
 for e in E:
     if e['k'] in HECHAS_R6: e['p']='hecha'; e['nota']=HECHAS_R6[e['k']]

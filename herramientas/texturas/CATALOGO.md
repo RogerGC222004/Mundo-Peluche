@@ -1583,7 +1583,7 @@ Texture 1024x1024, straight view of a cork board: compressed cork granules of di
 Texture 1024x1024, extreme close-up straight view of plain cotton fabric: visible woven threads crossing over and under, soft fibers and tiny fuzz. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Avatar: mezclilla — Prioridad media
+## Avatar: mezclilla — Hecha
 
 ![](actuales/av_mezclilla.png)
 
@@ -1593,12 +1593,13 @@ Texture 1024x1024, extreme close-up straight view of plain cotton fabric: visibl
 - **Tamaño en el juego:** Se repite sobre cada prenda
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, extreme close-up straight view of denim fabric: diagonal twill weave, slight fading, a few lighter worn threads. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Avatar: tejido de estambre — Prioridad media
+## Avatar: tejido de estambre — Hecha
 
 ![](actuales/av_tejido.png)
 
@@ -1608,13 +1609,13 @@ Texture 1024x1024, extreme close-up straight view of denim fabric: diagonal twil
 - **Tamaño en el juego:** Se repite sobre cada prenda
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
-- **Nota:** También para el cabello y las orejitas tejidas del avatar estilo amigurumi.
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, extreme close-up straight view of hand-knitted fabric: rows of V-shaped knit stitches in fuzzy wool yarn. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Avatar: galaxia — Prioridad media
+## Avatar: galaxia — Hecha
 
 ![](actuales/av_galaxia.png)
 
@@ -1624,12 +1625,13 @@ Texture 1024x1024, extreme close-up straight view of hand-knitted fabric: rows o
 - **Tamaño en el juego:** Se repite sobre cada prenda
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight view of galaxy print fabric: deep space with purple, blue and pink nebula clouds and many tiny stars, printed on soft fabric with a visible fine weave. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Avatar: holográfica — Prioridad media
+## Avatar: holográfica — Hecha
 
 ![](actuales/av_holo.png)
 
@@ -1639,12 +1641,13 @@ Texture 1024x1024, straight view of galaxy print fabric: deep space with purple,
 - **Tamaño en el juego:** Se repite sobre cada prenda
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight view of holographic iridescent fabric: a rainbow sheen of pink, blue, mint and yellow with fine crinkles and shiny highlights. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Avatar: perla — Prioridad media
+## Avatar: perla — Hecha
 
 ![](actuales/av_perla.png)
 
@@ -1654,12 +1657,13 @@ Texture 1024x1024, straight view of holographic iridescent fabric: a rainbow she
 - **Tamaño en el juego:** Se repite sobre cada prenda
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, straight view of pearlescent satin fabric: soft white with a pink and blue iridescent sheen, smooth folds. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Avatar: brillantina — Prioridad media
+## Avatar: brillantina — Hecha
 
 ![](actuales/av_brillo.png)
 
@@ -1669,6 +1673,7 @@ Texture 1024x1024, straight view of pearlescent satin fabric: soft white with a 
 - **Tamaño en el juego:** Se repite sobre cada prenda
 - **Color:** Gris (el juego le pone cada color)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x1024, extreme close-up straight view of fabric covered in fine glitter: dense sparkling flakes catching the light. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
@@ -1704,7 +1709,7 @@ Texture 1024x256 (wide), straight top-down view of a race track curb: alternatin
 Texture 1024x128 (very wide), straight top-down view of a checkered finish line painted on asphalt: 2 rows of black and white squares (16 squares per row), slightly worn paint with asphalt grain showing through. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
-## Alberca de pelotitas — Prioridad media
+## Alberca de pelotitas — Hecha
 
 ![](actuales/is_pelotitas.png)
 
@@ -1714,12 +1719,13 @@ Texture 1024x128 (very wide), straight top-down view of a checkered finish line 
 - **Tamaño en el juego:** Se repite
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (se repite 4 veces menos: la imagen trae pelotitas más chiquitas).
 
 ```
 Texture 1024x1024, straight top-down view of a ball pit packed with glossy plastic balls in pastel colors (pink, yellow, sky blue, mint green, orange, lilac), all the same size, tightly packed with small dark gaps. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Pared de bloques (aeropuerto) — Prioridad media
+## Pared de bloques (aeropuerto) — Hecha
 
 ![](actuales/is_bloques.png)
 
@@ -1729,6 +1735,7 @@ Texture 1024x1024, straight top-down view of a ball pit packed with glossy plast
 - **Tamaño en el juego:** Se repite sobre las paredes
 - **Color:** Color real
 - **Pídela de:** 1024 × 512 (horizontal)
+- **Nota:** Ya está puesta.
 
 ```
 Texture 1024x512 (landscape), straight front view of a wall made of big plastic toy blocks in mixed bright colors (red, yellow, blue, pink, purple, teal, orange, green), 4 columns and 2 rows, glossy plastic with rounded edges and small scratches. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
