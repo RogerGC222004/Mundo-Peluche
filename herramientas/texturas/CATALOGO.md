@@ -490,6 +490,22 @@ Texture 1024x128 (very wide), straight view of a sour gummy worm candy: 10 strip
 Texture 1024x1024, straight top-down view, extreme close-up of the skin of a real red-eared slider turtle (neck and legs): olive green skin covered in many thin, wavy, roughly parallel yellow and yellow-green stripes running in the same direction, each stripe outlined with a fine dark green-black line, some stripes branching or merging. The whole surface has a fine pebbled texture of tiny flat scales and small wrinkles, slightly glossy. No red patch, no eye, no shell, no background. Realistic photo detail but cheerful colors. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
+## Mancha roja de la cabeza (Cuco y Tortu) — Prioridad media
+
+![](actuales/tortu_mancha.png)
+
+- **Dónde se usa:** La mancha roja detrás de cada ojo de Cuco y del disfraz de Tortu (sus «orejas rojas»)
+- **Dónde verla:** Muelle
+- **Piezas:** 2 por cabeza (Cuco y Tortu)
+- **Tamaño en el juego:** Una vez a cada lado de la cabeza
+- **Color:** Color real
+- **Pídela de:** 512 × 512
+- **Nota:** Va junto con la «Piel de tortuga»: el juego pone la piel en toda la cabeza y encima esta mancha a cada lado. Las orillas de la imagen deben ser solo piel rayada (sin mancha), para que se junte sin que se note.
+
+```
+Texture 512x512, straight view, extreme close-up of the side of a real red-eared slider turtle's head: the famous red-orange ear patch in the center, an elongated soft oval about one third of the image wide and two thirds tall, standing vertically, with slightly irregular natural edges. Around it, olive green skin with thin wavy yellow and yellow-green stripes running from top to bottom, each outlined with a fine dark line, the stripes curving gently around the red patch. Fine pebbled skin texture with tiny flat scales, slightly glossy. The outer border of the image must be only striped green skin (no red near the edges) so it blends into the rest of the skin. No eye, no mouth, no shell, no background. Realistic photo detail but cheerful colors. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
 ## Remolino de dulce (castillo) — Hecha
 
 ![](actuales/remolino.png)
