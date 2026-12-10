@@ -23127,19 +23127,30 @@ function espRig(o){ const av=o.userData.av||'f'; let R=o.userData.espRig; if(R &
   return o.userData.espRig=R; }
 const _ept=new THREE.Vector3(), _eph=new THREE.Vector3();
 // v301 (idea de Roger): los objetos especiales también en planetas y lunas. Sus efectos (burbujas, confeti, chispitas, notitas) usan «y = arriba»;
-// en un planeta van dentro de un marco que se pone donde estás, con «arriba» hacia afuera del planeta (ESPF). Los de la ronda 2 aún no (ESP_SPACE_NO).
-const ESP_SPACE_NO=new Set(['pelota','bumeran','brocha','gecko','jetpack']);
-const ESPF={g:null, on:false, inv:new THREE.Matrix4(), pos:new THREE.Vector3(), q:new THREE.Quaternion()}, _eFar=new THREE.Vector3(1e9,1e9,1e9), _eFw=new THREE.Vector3();
+// en un planeta van dentro de un marco que se pone donde estás, con «arriba» hacia afuera del planeta (ESPF). La pelota y el bumerán ruedan y vuelan con el suelo de verdad del planeta (espGround); el gecko trepa los edificios de la Luna Neón (SPG).
+const SPG={b:null, ax:'x', sd:1, u:0, y:0, y0:0, ph:0, mv:0, t:0};   // v301: trepando un edificio de la Luna Neón con el gecko (ver spgTry)
+const ESP_SPACE_NO=new Set();   // (v301 ronda 2: ya funcionan todos)
+const ESPF={g:null, on:false, inv:new THREE.Matrix4(), pos:new THREE.Vector3(), q:new THREE.Quaternion(), me:new THREE.Vector3()}, _eFar=new THREE.Vector3(1e9,1e9,1e9), _eFw=new THREE.Vector3();
 function espSpaceOk(){ return SP.mode==='walk' && !!SP.planet && !SP.seat && !SP.anim && !SP.dive && !SP.swim && !PCV.tr && !LR.fly && !PP.fly; }
 function espL(v){ if(ESPF.on) v.applyMatrix4(ESPF.inv); return v; }   // de la escena del espacio al marco de los efectos
 function espFwd(o,facing){ if(!ESPF.on) return [Math.sin(facing),Math.cos(facing)]; o.updateWorldMatrix(true,false); _eFw.set(0,0,1).transformDirection(o.matrixWorld).applyQuaternion(_esQ2.copy(ESPF.q).invert()); return [_eFw.x,_eFw.z]; }
-function espFrameSync(){ const want=typeof SP!=='undefined' && SP.on && SP.mode==='walk' && !!SP.planet, ims=[ESPB.im,ESPC.im,ESPS.im,ESPN.im].filter(Boolean);
+function espFrameSync(){ const want=typeof SP!=='undefined' && SP.on && SP.mode==='walk' && !!SP.planet, ims=[ESPB.im,ESPC.im,ESPS.im,ESPN.im,ESPH.im,ESPH.imK].filter(Boolean);
   if(want){ if(!ESPF.g){ ESPF.g=new THREE.Group(); ESPF.g.matrixAutoUpdate=false; }
-    const alive=ESPB.L.length+ESPC.L.length+ESPS.L.length+ESPN.L.length;
+    const alive=ESPB.L.length+ESPC.L.length+ESPS.L.length+ESPN.L.length+ESPP.L.length+ESPR.L.length+ESPH.L.length;
     if(!ESPF.on || (!alive && ESPF.pos.distanceToSquared(SP.pos)>4)){ const up=SP.up, f=_eFw.copy(SP.face).addScaledVector(up,-SP.face.dot(up)).normalize(), r=_ebS.crossVectors(up,f).normalize(); ESPF.g.matrix.makeBasis(r,up,f).setPosition(SP.pos); ESPF.g.matrixWorld.copy(ESPF.g.matrix); ESPF.inv.copy(ESPF.g.matrix).invert(); ESPF.q.setFromRotationMatrix(ESPF.g.matrix); ESPF.pos.copy(SP.pos); }
-    if(!ESPF.on){ ESPB.L.length=ESPC.L.length=ESPS.L.length=ESPN.L.length=0; spaceScene.add(ESPF.g); ESPF.on=true; }
-    for(const im of ims) if(im.parent!==ESPF.g) ESPF.g.add(im); }
-  else if(ESPF.on){ ESPB.L.length=ESPC.L.length=ESPS.L.length=ESPN.L.length=0; for(const im of ims) scene.add(im); spaceScene.remove(ESPF.g); ESPF.on=false; } }
+    if(!ESPF.on){ espFxClear(); spaceScene.add(ESPF.g); ESPF.on=true; }
+    for(const im of ims) if(im.parent!==ESPF.g) ESPF.g.add(im); ESPF.me.copy(SP.pos).applyMatrix4(ESPF.inv); }
+  else if(ESPF.on){ espFxClear(); for(const im of ims) scene.add(im); spaceScene.remove(ESPF.g); ESPF.on=false; } }
+function espFxClear(){ ESPB.L.length=ESPC.L.length=ESPS.L.length=ESPN.L.length=ESPH.L.length=0; for(const b of ESPP.L.concat(ESPR.L)) espRem(b.m); ESPP.L.length=ESPR.L.length=0; ESP.ballOut=false; ESP.boomOut=false; }
+const espAdd=m=>{ (ESPF.on?ESPF.g:scene).add(m); return m; }, espRem=m=>{ if(m && m.parent) m.parent.remove(m); };
+const espMe=()=>ESPF.on?ESPF.me:player.pos;   // dónde estás (en el marco, si estás en un planeta)
+const espFace=(o,facing)=>{ if(!ESPF.on) return facing; const [x,z]=espFwd(o,facing); return Math.atan2(x,z); };
+// un amigo: dónde está (en el planeta, en el marco)
+function espRPos(r){ if(!ESPF.on || !(r.sp && r.sp[0]===2) || !r.obj) return r.pos; r.obj.updateWorldMatrix(true,false); return (r._lp||(r._lp=new THREE.Vector3())).setFromMatrixPosition(r.obj.matrixWorld).applyMatrix4(ESPF.inv); }
+// el suelo de verdad del planeta (con los pisos y techos de la Luna Neón), visto desde el marco
+const _eGw=new THREE.Vector3(), _eGd=new THREE.Vector3(), _eGp=new THREE.Vector3();
+function espGround(x,z,y){ if(!ESPF.on) return groundAt(x,z,y); const P=SP.planet; if(!P) return y; _eGw.set(x,y,z).applyMatrix4(ESPF.g.matrix); _eGp.copy(_eGw); const d=_eGd.copy(_eGw).sub(P.c).normalize(); let r=surfR(P,d); if(P.isSurf){ try{ r=nbG(P,d,r,_eGp); }catch(e){} }
+  _eGw.copy(P.c).addScaledVector(d,r).applyMatrix4(ESPF.inv); return _eGw.y; }
 function espArms(o){ const A=o.userData.arms; if(!A) return null; const a1=A.find(a=>a.userData.side===1), a2=A.find(a=>a.userData.side===-1); if(!a1 || !a2) return null;
   const {AU,AL,SY}=armDims(o,a1); return {a1,a2,AU,AL,SY}; }
 // la mano no puede ir más lejos de lo que mide el brazo (si no, el objeto se queda flotando lejos de la mano)
@@ -23208,7 +23219,7 @@ function espUse(){ const id=espMine(); if(!id || id==='jetpack') return; if(SP.o
   else if(id==='burbujas'){ if(ESP.blowT>1) return; ESP.blowT=1.6; ESP.spawnN=7; ESP.spawnT=.3; ESP.bubSeq++; try{ freeTone(620,.45,'sine',.05,820); }catch(e){} }
   else if(espUse4(id,now)){}
   else if(espUse5(id)){}
-  else if(id==='gecko'){ ESP.gkOn=!ESP.gkOn; if(!ESP.gkOn && ESP.gk) espGkDrop(false); flashNote(ESP.gkOn?'🦎 Modo gecko: camina hacia una pared para subirla':'Modo gecko apagado'); try{ audio.ui(); }catch(e){} }
+  else if(id==='gecko'){ ESP.gkOn=!ESP.gkOn; if(!ESP.gkOn && ESP.gk) espGkDrop(false); if(!ESP.gkOn && SPG.b) spgDrop(false); flashNote(ESP.gkOn?(SP.on && NB.S!==SP.planet?'🦎 Modo gecko (aquí no hay paredes para trepar; en la Luna Neón sí)':'🦎 Modo gecko: camina hacia una pared para subirla'):'Modo gecko apagado'); try{ audio.ui(); }catch(e){} }
   else { ESP.open=!ESP.open; try{ audio.ui(); }catch(e){} }
   try{ scanActions(); sendPresence(true); }catch(e){} }
 const espSpeedK=()=>ESP.turboOn?ESP_TURBO:1;
@@ -23222,7 +23233,7 @@ function espTick(dt){ espFrameSync(); const id=espMine(), ok=!!id && espAllowed(
   if(ESP.sjOn && (!ok || id!=='saltar')) ESP.sjOn=false;
   if(ESP.blowT>0 && (!ok || id!=='burbujas')){ ESP.blowT=0; ESP.spawnN=0; }
   if((ESP.gkOn || ESP.gk) && (!ok || id!=='gecko')){ if(ESP.gk){ ESP.gk=null; player.grounded=false; } ESP.gkOn=false; try{ sendPresence(true); }catch(e){} }   // (al nadar, en un minijuego, al quitártelas…)
-  if(ESP.gkOn && !ESP.gk && !player.grounded && player.vy>0){ const top=espCeilTop(player.pos.x,player.pos.z,player.pos.y); if(top!==null && player.pos.y+PLAYER_H>=top-ESP_CT-.1 && espCeilAt(player.pos.x,player.pos.z,top)){ ESP.gk={m:'c', top, ph:0, mx:0, mz:0, px:player.pos.x, pz:player.pos.z}; player.pos.y=top-ESP_CT-.45; player.vy=0; espGkSend(); } }   // brincaste y tocaste un techo: te pegas
+  if(ESP.gkOn && !SP.on && !ESP.gk && !player.grounded && player.vy>0){ const top=espCeilTop(player.pos.x,player.pos.z,player.pos.y); if(top!==null && player.pos.y+PLAYER_H>=top-ESP_CT-.1 && espCeilAt(player.pos.x,player.pos.z,top)){ ESP.gk={m:'c', top, ph:0, mx:0, mz:0, px:player.pos.x, pz:player.pos.z}; player.pos.y=top-ESP_CT-.45; player.vy=0; espGkSend(); } }   // brincaste y tocaste un techo: te pegas
   if(ESP.gk){ const G=ESP.gk, mode=G.m==='w'?1:2; espGkPlace(plush,mode,player.pos.x,player.pos.y,player.pos.z,player.facing); espGkPose(plush,mode,G.ph,mode===1?Math.abs(G.dy||0)/dt/2.4+Math.abs(G.ds||0)/dt/2.4:Math.hypot(G.mx||0,G.mz||0)/dt/2.4);
     if(G.m==='w' && camMode==='third'){ const want=Math.atan2(G.nx,G.nz), d=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw)); yaw+=d*Math.min(1,dt*3); } }   // la cámara se pone enfrente de la pared
   espGkToes(plush,!!ESP.gk);
@@ -23235,7 +23246,7 @@ function espTick(dt){ espFrameSync(); const id=espMine(), ok=!!id && espAllowed(
   if(ESP.spk) espSparkEmit(plush,ESP.spS||(ESP.spS={}),dt);
   espBubTick(dt); try{ fiSignTick(dt); }catch(e){} }
 // tus amigos: [paraguas abierto, cuántas veces has soplado, turbo, cuántos súper saltos]
-function espPres(){ if(!espMine()) return undefined; return [ESP.open?1:0, ESP.bubSeq, ESP.turboOn?1:0, ESP.sjSeq, ESP.gk?(ESP.gk.m==='w'?1:2):0, ESP.bl?1:0, ESP.cfSeq, ESP.bmSeq, ESP.paint?1:0, ESP.blSeq, ESP.spk?1:0, ESP.inst?1:0, ESP.jpThr?1:0]; }
+function espPres(){ if(!espMine()) return undefined; return [ESP.open?1:0, ESP.bubSeq, ESP.turboOn?1:0, ESP.sjSeq, ESP.gk?(ESP.gk.m==='w'?1:2):SPG.b?1:0, ESP.bl?1:0, ESP.cfSeq, ESP.bmSeq, ESP.paint?1:0, ESP.blSeq, ESP.spk?1:0, ESP.inst?1:0, ESP.jpThr?1:0]; }
 function espPresN(){ return ESP.inst && ESP.nq.length ? ESP.nq.slice(-6) : undefined; }
 function espParse(r,pr){ const a=pr.eo, ok=Array.isArray(a) && a.length>=4 && a.length<=13 && a.every(Number.isFinite);
   if(!ok){ r.eoB=r.eoJ=r.eoC=r.eoM=r.eoP=undefined; r.eoOpen=r.eoTurbo=r.eoBl=r.eoPaint=r.eoSpk=r.eoInst=r.eoJp=false; r.eoGk=0; return; }
@@ -23252,13 +23263,13 @@ function espRemoteTick(r,dt){ const id=espIdOf(r.obj); espJpFlames(r.obj, id==='
   if(r.espBlow>0){ r.espBlow=Math.max(0,r.espBlow-dt); if(r.espSpawn>0){ r.espSpT-=dt; if(r.espSpT<=0){ r.espSpT=.13; r.espSpawn--; if(same) espBlowOut(r.obj,r.facing||0,r.uid); } } }
   if(r.eoTurbo && id==='veloz' && !rSp && !SP.on && !r.air && (r.moving||0)>.5){ r.espDust=(r.espDust||0)-dt; if(r.espDust<=0){ r.espDust=.08; try{ dustBurst(r.pos.x,r.pos.y,r.pos.z,2,.6,groundDustCol(r.pos.x,r.pos.z,r.pos.y),.3); }catch(e){} } }
   espPose(r.obj, id==='burbujas'?(r.espBlow||0):0, id==='paraguas' && r.eoOpen);
-  const gk=id==='gecko'?(r.eoGk|0):0; if(gk){ r.pos.y=r.target.y; r.espGkPh=(r.espGkPh||0)+dt*9*Math.min(1,(r.moving||0)*1.5); espGkPlace(r.obj,gk,r.pos.x,r.pos.y,r.pos.z,r.facing||0); espGkPose(r.obj,gk,r.espGkPh,r.moving||0); }   // pegado a la pared o al techo
+  const gk=id==='gecko'?(r.eoGk|0):0; if(gk && rSp){ r.espGkPh=(r.espGkPh||0)+dt*9; espGkPose(r.obj,gk,r.espGkPh,1); } else if(gk){ r.pos.y=r.target.y; r.espGkPh=(r.espGkPh||0)+dt*9*Math.min(1,(r.moving||0)*1.5); espGkPlace(r.obj,gk,r.pos.x,r.pos.y,r.pos.z,r.facing||0); espGkPose(r.obj,gk,r.espGkPh,r.moving||0); }   // pegado a la pared o al techo
   if(id==='gecko') espGkToes(r.obj,!!gk);
   if(r.espConf){ r.espConf=false; if(same){ espPopAt(r.obj,_ept); r.obj.localToWorld(_ept); const [fx,fz]=espFwd(r.obj,r.facing||0); espConfBurst(_ept.x,_ept.y,_ept.z,fx,fz,45); } }   // sus otros objetos
-  if(r.espBoom){ r.espBoom=false; espBoomThrow(r.pos.x,r.pos.y+1.1,r.pos.z,r.facing||0,r.uid,r.obj.userData.av==='k'); }
-  if(r.eoPaint && id==='brocha') espPrintStep(r.espPrS||(r.espPrS={}),r.pos.x,r.pos.y,r.pos.z,r.facing||0,!r.air && !r.swim,r.obj.userData.av==='k'); else r.espPrS=null;
+  if(r.espBoom){ r.espBoom=false; if(same){ const Q=espRPos(r); espBoomThrow(Q.x,Q.y+1.1,Q.z,espFace(r.obj,r.facing||0),r.uid,r.obj.userData.av==='k'); } }
+  if(r.eoPaint && id==='brocha' && same){ const Q=espRPos(r); espPrintStep(r.espPrS||(r.espPrS={}),Q.x,Q.y,Q.z,espFace(r.obj,r.facing||0),rSp?true:!r.air && !r.swim,r.obj.userData.av==='k'); } else r.espPrS=null;
   if(r.espPop>0) r.espPop=Math.max(0,r.espPop-dt);
-  if(r.espBall){ r.espBall=false; espBallThrow(r.uid,r.pos.x,r.pos.y+1.3,r.pos.z,r.facing||0,r.obj.userData.av==='k'); }   // su pelota (su mascota va por ella en tu pantalla)
+  if(r.espBall){ r.espBall=false; if(same){ const Q=espRPos(r); espBallThrow(r.uid,Q.x,Q.y+1.3,Q.z,espFace(r.obj,r.facing||0),r.obj.userData.av==='k'); } }   // su pelota (su mascota va por ella en tu pantalla)
   const inst=(id==='cajita' || id==='trompeta') && r.eoInst ? id : '';
   if(r.mnQ && r.mnQ.length){ const d=Math.hypot(r.pos.x-player.pos.x,r.pos.z-player.pos.z), v=Math.max(0,1-d/28); for(const n of r.mnQ){ if(inst) espNoteSound(id,n,v); if(!same) continue; if(rSp){ r.obj.updateWorldMatrix(true,false); r.obj.localToWorld(_eph.set(0,r.obj.userData.av==='c'?1.6:2,0)); espNoteAdd(_eph.x,_eph.y,_eph.z,n); } else espNoteAdd(r.pos.x,r.pos.y+(r.obj.userData.av==='c'?1.6:2),r.pos.z,n); } r.mnQ.length=0; }   // lo que toca: lo escuchas (más bajito si está lejos)
   if(id==='globo' && r.eoBl || r.espPop>0 || r.obj.userData.espRig) espPose(r.obj, id==='burbujas'?(r.espBlow||0):0, id==='paraguas' && r.eoOpen, id==='globo' && r.eoBl, r.espPop||0, id==='chispitas' && r.eoSpk, inst);
@@ -23266,7 +23277,8 @@ function espRemoteTick(r,dt){ const id=espIdOf(r.obj); espJpFlames(r.obj, id==='
 // ---- v289: el jetpack (se canjea por estrellas con Cometín): mantén «Saltar» para volar; el combustible se recarga en el piso ----
 const ESP_JP_V=7, ESP_JP_T=3.2, ESP_JP_MAXH=13, ESP_JP_FALL=-3.4;
 Object.assign(ESP,{jpFuel:1, jp:false, jpThr:false, jdt:.016, jpSnd:0, jpW:-1, jpNoteT:0});
-function espJpTick(dt,id,ok){ ESP.jdt=dt; const on=ok && id==='jetpack'; ESP.jp=on && !player.grounded; let thr=false;
+function espJpTick(dt,id,ok){ ESP.jdt=dt; if(SP.on){ if(SP.mode!=='walk'){ ESP.jp=false; if(ESP.jpThr){ ESP.jpThr=false; try{ sendPresence(true); }catch(e){} } espJpFlames(plush,false); espJpUI(false); } return; }   // (v301: en un planeta lo hace spJetpack)
+  const on=ok && id==='jetpack'; ESP.jp=on && !player.grounded; let thr=false;
   if(on){ const hold=!!(touchHold.up||keys.Space);
     if(player.grounded) ESP.jpFuel=Math.min(1,ESP.jpFuel+dt/2.2);
     else if(hold && ESP.jpFuel>0){ const why=espJpBlock(); if(!why){ thr=true; ESP.jpFuel=Math.max(0,ESP.jpFuel-dt/ESP_JP_T); }
@@ -23401,10 +23413,10 @@ function espConfTick(dt){ const L=ESPC.L, im=ESPC.im; if(!im) return; if(!L.leng
   im.count=L.length; im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; }
 // --- huellitas de la brocha (redondas; cuadradas las del Cubito) ---
 const ESPH={N:120, L:[], im:null, imK:null}, ESPH_LIFE=8;
-function espPrintInit(){ if(ESPH.im) return; const mk=geo=>{ const im=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xffffff}),ESPH.N); for(let i=0;i<ESPH.N;i++) im.setColorAt(i,_ecC.set('#ffffff')); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); return im; };
+function espPrintInit(){ if(ESPH.im) return; const mk=geo=>{ const im=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xffffff}),ESPH.N); for(let i=0;i<ESPH.N;i++) im.setColorAt(i,_ecC.set('#ffffff')); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; (ESPF.on?ESPF.g:scene).add(im); return im; };
   ESPH.im=mk(new THREE.CircleGeometry(.14,14).rotateX(-Math.PI/2)); ESPH.imK=mk(new THREE.PlaneGeometry(.22,.26).rotateX(-Math.PI/2)); }
 function espPrintAdd(x,z,y,facing,side,hue,k){ espPrintInit(); if(ESPH.L.length>=ESPH.N) ESPH.L.shift(); const ox=Math.cos(facing)*.13*side, oz=-Math.sin(facing)*.13*side, px=x+ox, pz=z+oz;
-  ESPH.L.push({x:px, z:pz, y:groundAt(px,pz,y+.4)+.025, f:facing, t:0, c:_ecC.setHSL(hue%1,.75,.6).getHexString(), k}); }
+  ESPH.L.push({x:px, z:pz, y:espGround(px,pz,y+.4)+.025, f:facing, t:0, c:_ecC.setHSL(hue%1,.75,.6).getHexString(), k}); }
 function espPrintTick(dt){ const L=ESPH.L; if(!ESPH.im) return; for(let i=L.length-1;i>=0;i--){ L[i].t+=dt; if(L[i].t>ESPH_LIFE) L.splice(i,1); }
   let a=0, b=0; for(const p of L){ const im=p.k?ESPH.imK:ESPH.im, j=p.k?b++:a++, s=Math.min(1,(ESPH_LIFE-p.t)/1.5); _ecP.set(p.x,p.y,p.z); _ecQ.setFromAxisAngle(_ebUp,p.f); _ecS.set(s,1,s*1.25); _ecM.compose(_ecP,_ecQ,_ecS); im.setMatrixAt(j,_ecM); im.setColorAt(j,_ecC.set('#'+p.c)); }
   for(const [im,n] of [[ESPH.im,a],[ESPH.imK,b]]){ if(im.count!==n || n){ im.count=n; im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; } } }
@@ -23414,20 +23426,20 @@ function espPrintStep(S,x,y,z,facing,ground,k){ if(!ground){ S.lx=x; S.lz=z; ret
   S.d+=Math.hypot(x-S.lx,z-S.lz); S.lx=x; S.lz=z; if(S.d>.38){ S.d=0; S.side=-S.side; S.hue+=.07; espPrintAdd(x,z,y,facing,S.side,S.hue,k); } }
 // --- el bumerán ---
 const ESPR={L:[]};
-function espBoomMesh(k){ const geo=espGeo(k?'kboom':'boom'), m=new THREE.Mesh(geo,espMat(k?'k:#f6a04d':'#f6a04d')); m.userData.noBatch=true; m.userData.noCol=true; scene.add(m); return m; }
-function espBoomThrow(x,y,z,facing,own,k){ if(ESPR.L.length>=8) { const b=ESPR.L.shift(); scene.remove(b.m); }
+function espBoomMesh(k){ const geo=espGeo(k?'kboom':'boom'), m=new THREE.Mesh(geo,espMat(k?'k:#f6a04d':'#f6a04d')); m.userData.noBatch=true; m.userData.noCol=true; espAdd(m); return m; }
+function espBoomThrow(x,y,z,facing,own,k){ if(ESPR.L.length>=8) { const b=ESPR.L.shift(); espRem(b.m); }
   ESPR.L.push({x0:x, y0:y, z0:z, fx:Math.sin(facing), fz:Math.cos(facing), t:0, T:2.2, own, m:espBoomMesh(k)}); ESPR.L[ESPR.L.length-1].m.position.set(x,y,z); try{ freeTone(330,.5,'triangle',.06,520); }catch(e){} }
 function espBoomTick(dt){ const L=ESPR.L; for(let i=L.length-1;i>=0;i--){ const b=L[i]; b.t+=dt; const th=Math.PI*2*Math.min(1,b.t/b.T), A=8, Bw=2.6;
     let x=b.x0+b.fx*A/2*(1-Math.cos(th))+b.fz*Bw*Math.sin(th), z=b.z0+b.fz*A/2*(1-Math.cos(th))-b.fx*Bw*Math.sin(th), y=b.y0+.5*Math.sin(th/2);
-    { const H=b.own==='me'?player.pos:(mp.remotes.get?([...mp.remotes.values()].find(r=>r.uid===b.own)||{}).pos:null); const k=Math.max(0,(b.t/b.T-.7)/.3); if(H && k>0){ x+=(H.x-b.x0)*k; z+=(H.z-b.z0)*k; y+=(H.y+1.1-b.y0)*k; } }   // regresa a la mano aunque te hayas movido
+    { const H=b.own==='me'?espMe():(()=>{ const r=[...mp.remotes.values()].find(r=>r.uid===b.own); return r?espRPos(r):null; })(); const k=Math.max(0,(b.t/b.T-.7)/.3); if(H && k>0){ x+=(H.x-b.x0)*k; z+=(H.z-b.z0)*k; y+=(H.y+1.1-b.y0)*k; } }   // regresa a la mano aunque te hayas movido
     b.m.position.set(x,y,z); b.m.rotation.set(0,b.t*20,0);
     for(let j=ESPB.L.length-1;j>=0;j--){ const q=ESPB.L[j]; if(Math.abs(q.x-x)<.5 && Math.abs(q.z-z)<.5 && Math.abs(q.y-y)<.6){ ESPB.L.splice(j,1); try{ dustBurst(q.x,q.y-.1,q.z,5,.8,'#e8f8ff',.12); }catch(e){} } }   // revienta burbujas
-    if(b.t>=b.T){ scene.remove(b.m); L.splice(i,1); if(b.own==='me'){ ESP.boomOut=false; try{ audio.ui(); }catch(e){} } } } }
+    if(b.t>=b.T){ espRem(b.m); L.splice(i,1); if(b.own==='me'){ ESP.boomOut=false; try{ audio.ui(); }catch(e){} } } } }
 // sus 4 cosas en la tienda, el botón y lo que pasa al usarlos
 function espUse4(id,now){
   if(id==='globo'){ if(ESP.bl) return true; ESP.bl=true; ESP.blT=clock.elapsedTime+ESP_BL_UP; if(SP.on){ SP.vy=ESP_BL_VY; SP.hv=Math.max(SP.hv,.05); } else { player.grounded=false; player.vy=ESP_BL_VY; player.lastGroundT=0; } try{ freeTone(500,.35,'sine',.07,900); }catch(e){} return true; }
   if(id==='confeti'){ if(now<ESP.cfT) return true; ESP.cfT=now+1; ESP.cfSeq++; ESP.popT=.7; espPopAt(plush,_ept); plush.localToWorld(_ept); { const [fx,fz]=espFwd(plush,player.facing); espConfBurst(_ept.x,_ept.y,_ept.z,fx,fz,45); } try{ audio.pop?audio.pop():freeTone(900,.12,'square',.08,300); freeTone(1200,.25,'sine',.05,1600); }catch(e){} return true; }
-  if(id==='bumeran'){ if(ESP.boomOut) return true; ESP.boomOut=true; ESP.bmSeq++; ESP.popT=.35; espBoomThrow(player.pos.x,player.pos.y+1.1,player.pos.z,player.facing,'me',plush.userData.av==='k'); return true; }
+  if(id==='bumeran'){ if(ESP.boomOut) return true; ESP.boomOut=true; ESP.bmSeq++; ESP.popT=.35; { const M=espMe(); espBoomThrow(M.x,M.y+1.1,M.z,espFace(plush,player.facing),'me',plush.userData.av==='k'); } return true; }
   if(id==='brocha'){ ESP.paint=!ESP.paint; ESP.prS={}; flashNote(ESP.paint?'🖌️ ¡A pintar huellitas!':'Ya no pintas'); try{ audio.ui(); }catch(e){} return true; }
   return false; }
 function espAction4(id,now){
@@ -23439,7 +23451,7 @@ function espAction4(id,now){
 function espTick4(dt,id,ok){ const now=performance.now()/1000;
   if(ESP.bl && (!ok || id!=='globo' || (clock.elapsedTime>ESP.blT && (SP.on?SP.hv<=.02:player.grounded)))){ const was=ESP.bl; ESP.bl=false; if(was){ try{ sendPresence(true); scanActions(); }catch(e){} } }   // el globo se va al tocar el piso
   if(ESP.paint && (!ok || id!=='brocha')) ESP.paint=false;
-  if(ESP.paint) espPrintStep(ESP.prS||(ESP.prS={}),player.pos.x,player.pos.y,player.pos.z,player.facing,player.grounded && !player.swim,plush.userData.av==='k');
+  if(ESP.paint){ const M=espMe(); espPrintStep(ESP.prS||(ESP.prS={}),M.x,M.y,M.z,espFace(plush,player.facing),SP.on?SP.hv<=.02 && !SP.swim && !SPG.b:player.grounded && !player.swim,plush.userData.av==='k'); }
   if(ESP.popT>0) ESP.popT=Math.max(0,ESP.popT-dt);
   espConfTick(dt); espPrintTick(dt); espBoomTick(dt); }
 // ---------------- v288: pelota para tu mascota, varita de chispitas, cajita musical y trompetita ----------------
@@ -23448,23 +23460,23 @@ function espTick4(dt,id,ok){ const now=performance.now()/1000;
 // y tus amigos la escuchan. Todo va en pocos dibujos y funciona también en el modo libre.
 // --- la pelota (la tuya y las de tus amigos: cada una con su dueño y su mascota) ---
 const ESPP={L:[]}, ESP_NOTE_F=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5], ESP_NOTE_C=['#ff6f6f','#ffa94d','#ffd23f','#7ed957','#4fc3f7','#5a8dff','#b07cff','#ff7fbf'];
-function espBallMesh(k){ const m=new THREE.Mesh(espGeo(k?'kbox':'balloon'),espMat(k?'k:#d8f04a':'#d8f04a')); m.scale.setScalar(k?.17:.09); m.userData.noBatch=true; m.userData.noCol=true; m.castShadow=true; scene.add(m); return m; }
-function espBallThrow(own,x,y,z,facing,k){ for(let i=ESPP.L.length-1;i>=0;i--) if(ESPP.L[i].own===own){ scene.remove(ESPP.L[i].m); ESPP.L.splice(i,1); }
+function espBallMesh(k){ const m=new THREE.Mesh(espGeo(k?'kbox':'balloon'),espMat(k?'k:#d8f04a':'#d8f04a')); m.scale.setScalar(k?.17:.09); m.userData.noBatch=true; m.userData.noCol=true; m.castShadow=true; espAdd(m); return m; }
+function espBallThrow(own,x,y,z,facing,k){ for(let i=ESPP.L.length-1;i>=0;i--) if(ESPP.L[i].own===own){ espRem(ESPP.L[i].m); ESPP.L.splice(i,1); }
   ESPP.L.push({own, x, y, z, vx:Math.sin(facing)*7.5, vy:4.2, vz:Math.cos(facing)*7.5, st:'fly', t:0, rest:0, m:espBallMesh(k)}); try{ freeTone(380,.12,'triangle',.06,520); }catch(e){} }
 // quién es el dueño: yo o un amigo (su lugar y su mascota)
-function espBallOwner(own){ if(own==='me') return {pos:player.pos, pet:myPet.inst}; for(const r of mp.remotes.values()) if(r.uid===own) return {pos:r.pos, pet:r.pet}; return null; }
+function espBallOwner(own){ if(own==='me') return {pos:espMe(), pet:ESPF.on?null:myPet.inst}; for(const r of mp.remotes.values()) if(r.uid===own) return {pos:espRPos(r), pet:ESPF.on?null:r.pet}; return null; }   // (v301: en un planeta, sin mascota: regresa rodando)
 function espBallPetTarget(pet){ for(const b of ESPP.L){ const O=espBallOwner(b.own); if(O && O.pet===pet && (b.st==='fly' || b.st==='rest')) return {x:b.x, z:b.z}; } return null; }   // la mascota corre a la pelota
-function espBallTick(dt){ const L=ESPP.L; for(let i=L.length-1;i>=0;i--){ const b=L[i], O=espBallOwner(b.own); b.t+=dt; if(!O || b.t>15){ scene.remove(b.m); L.splice(i,1); if(b.own==='me') ESP.ballOut=false; continue; }
+function espBallTick(dt){ const L=ESPP.L; for(let i=L.length-1;i>=0;i--){ const b=L[i], O=espBallOwner(b.own); b.t+=dt; if(!O || b.t>15){ espRem(b.m); L.splice(i,1); if(b.own==='me') ESP.ballOut=false; continue; }
     const pet=O.pet && O.pet.P && O.pet.P.root.visible ? O.pet : null;
-    if(b.st==='fly' || b.st==='rest'){ const g=groundAt(b.x,b.z,b.y+.3)+.09;
-      if(b.st==='fly'){ b.vy-=14*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.z+=b.vz*dt; if(b.y<=g){ b.y=g; if(b.vy<-1.5){ b.vy=-b.vy*.5; b.vx*=.7; b.vz*=.7; try{ if(Math.hypot(b.x-player.pos.x,b.z-player.pos.z)<20) freeTone(300,.06,'sine',.04,200); }catch(e){} } else { b.vy=0; b.st='rest'; } } }
+    if(b.st==='fly' || b.st==='rest'){ const g=espGround(b.x,b.z,b.y+.3)+.09;
+      if(b.st==='fly'){ b.vy-=(ESPF.on && SP.planet && SP.planet.ast?6:14)*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.z+=b.vz*dt; if(b.y<=g){ b.y=g; if(b.vy<-1.5){ b.vy=-b.vy*.5; b.vx*=.7; b.vz*=.7; try{ if(Math.hypot(b.x-espMe().x,b.z-espMe().z)<20) freeTone(300,.06,'sine',.04,200); }catch(e){} } else { b.vy=0; b.st='rest'; } } }
       else { b.y=g; b.rest+=dt; }
       if(pet && Math.hypot(pet.x-b.x,pet.z-b.z)<.55 && b.y<g+.6){ b.st='carry'; try{ freeTone(700,.08,'sine',.05,900); }catch(e){} }   // la atrapa
       else if(!pet && b.st==='rest' && b.rest>1) b.st='back'; }   // sin mascota: regresa rodando
     if(b.st==='carry'){ const sp=pet && pet.spec; if(!pet){ b.st='back'; continue; } b.x=pet.x+Math.sin(pet.f)*(sp.h*.45); b.z=pet.z+Math.cos(pet.f)*(sp.h*.45); b.y=pet.y+sp.h*.55;
-      if(Math.hypot(O.pos.x-b.x,O.pos.z-b.z)<1.9){ scene.remove(b.m); L.splice(i,1); if(b.own==='me'){ ESP.ballOut=false; try{ audio.ui(); scanActions(); }catch(e){} } continue; } }   // te la trae
-    if(b.st==='back'){ const dx=O.pos.x-b.x, dz=O.pos.z-b.z, d=Math.hypot(dx,dz); if(d<.8){ scene.remove(b.m); L.splice(i,1); if(b.own==='me'){ ESP.ballOut=false; try{ scanActions(); }catch(e){} } continue; }
-      const st=Math.min(d,4.5*dt); b.x+=dx/d*st; b.z+=dz/d*st; b.y=groundAt(b.x,b.z,Math.max(b.y,O.pos.y)+.5)+.09; }
+      if(Math.hypot(O.pos.x-b.x,O.pos.z-b.z)<1.9){ espRem(b.m); L.splice(i,1); if(b.own==='me'){ ESP.ballOut=false; try{ audio.ui(); scanActions(); }catch(e){} } continue; } }   // te la trae
+    if(b.st==='back'){ const dx=O.pos.x-b.x, dz=O.pos.z-b.z, d=Math.hypot(dx,dz); if(d<.8){ espRem(b.m); L.splice(i,1); if(b.own==='me'){ ESP.ballOut=false; try{ scanActions(); }catch(e){} } continue; }
+      const st=Math.min(d,4.5*dt); b.x+=dx/d*st; b.z+=dz/d*st; b.y=espGround(b.x,b.z,Math.max(b.y,O.pos.y)+.5)+.09; }
     b.m.position.set(b.x,b.y,b.z); b.m.rotation.x+=dt*(b.st==='carry'?0:8); } }
 // --- estrellitas de la varita ---
 const ESPS={N:160, L:[], im:null}, _esQ=new THREE.Quaternion(), _esQ2=new THREE.Quaternion(), _esZ=new THREE.Vector3(0,0,1);
@@ -23508,7 +23520,7 @@ function espNotesUI(){ const want=!!ESP.inst && state==='play'; let el=document.
   if(el.hidden===want) el.hidden=!want; }
 // usarlos
 function espUse5(id){
-  if(id==='pelota'){ if(ESP.ballOut) return true; ESP.ballOut=true; ESP.blSeq++; ESP.popT=.35; espBallThrow('me',player.pos.x,player.pos.y+1.3,player.pos.z,player.facing,plush.userData.av==='k'); return true; }
+  if(id==='pelota'){ if(ESP.ballOut) return true; ESP.ballOut=true; ESP.blSeq++; ESP.popT=.35; { const M=espMe(); espBallThrow('me',M.x,M.y+1.3,M.z,espFace(plush,player.facing),plush.userData.av==='k'); } return true; }
   if(id==='chispitas'){ ESP.spk=!ESP.spk; ESP.spS={}; try{ audio.ui(); }catch(e){} return true; }
   if(id==='cajita' || id==='trompeta'){ ESP.inst=!ESP.inst; if(ESP.inst) flashNote('🎵 Toca las notas de colores'); try{ audio.ui(); }catch(e){} return true; }
   return false; }
@@ -38037,7 +38049,40 @@ function spaceAnim(dt){ const a=SP.anim; a.t+=dt; if(a.kind==='dock'){ stnDockAn
 // tirarse de panza también en los planetas
 function spaceDive(){ if(SP.mode!=='walk' || SP.seat || SP.anim || SP.dive) return; const sp=Math.max(5,SP.vel.length()*1.15);
   SP.vel.copy(SP.face).multiplyScalar(sp); if(SP.hv<=.02) SP.vy=3.4; SP.dive={ph:'fall', t:0}; try{ audio.dive(); }catch(e){} }
+// ---- v301 (Roger): el gecko en la Luna Neón (trepas las paredes de los edificios hasta su techo) y el jetpack en planetas ----
+function spgDrop(jump){ SPG.b=null; SP.vy=jump?4:0; SP.hv=Math.max(SP.hv,.3); try{ sendPresence(true); }catch(e){} }
+function spgFace(b){ const k=Math.max(0,Math.min(b.N-1,Math.floor(Math.max(0,SPG.y)/NB_FH))); return nbFoot(b,k); }
+function spgPlace(P){ const b=SPG.b, [hx,hz]=spgFace(b), x=SPG.ax==='x'?SPG.sd*(hx+.32):SPG.u, z=SPG.ax==='z'?SPG.sd*(hz+.32):SPG.u;
+  SP.pos.copy(b.O).addScaledVector(b.e1,x).addScaledVector(b.n,SPG.y).addScaledVector(b.e2,z); SP.up.copy(SP.pos).sub(P.c).normalize();
+  SP.face.copy(SPG.ax==='x'?b.e1:b.e2).multiplyScalar(-SPG.sd); SP.vel.set(0,0,0); SP.hv=0; SP.vy=0; }
+// ¿empujas una pared de un edificio desde afuera? (te pegas)
+function spgTry(P,dt,mag){ if(!(ESP.gkOn && espMine()==='gecko' && NB.S===P && mag>.4)){ SPG.t=0; return false; }
+  for(const b of NB.close){ const L=nbLocal(b,SP.pos,new THREE.Vector3()), [hx,hz]=nbFoot(b,0); if(L.y<-4 || L.y>b.N*NB_FH-1) continue;
+    const ox=Math.abs(L.x)-hx, oz=Math.abs(L.z)-hz; if(ox>.9 || oz>.9 || (ox<-.8 && oz<-.8)) continue;
+    const ax=ox>oz?'x':'z', sd=ax==='x'?Math.sign(L.x)||1:Math.sign(L.z)||1, nrm=(ax==='x'?b.e1:b.e2).clone().multiplyScalar(sd); if(SP.vel.dot(nrm)>-.3*SP.vel.length()){ SPG.t=0; return false; }   // (de frente a la pared)
+    SPG.t+=dt; if(SPG.t<.06) return false; SPG.t=0; Object.assign(SPG,{b, ax, sd, u:ax==='x'?L.z:L.x, y:L.y+.05, y0:L.y}); spgPlace(P); try{ sendPresence(true); }catch(e){} return true; }
+  SPG.t=0; return false; }
+// pegado a la pared: arriba/abajo con la palanca, de lado; arriba del todo te subes al techo (o a la cornisa); abajo, al piso; Saltar te despega
+function spgMove(P,dt){ const b=SPG.b; if(!(ESP.gkOn && espMine()==='gecko' && espAllowed()) || NB.S!==P){ spgDrop(false); return false; }
+  let f=0, s=0; if(keys.KeyW||keys.ArrowUp) f+=1; if(keys.KeyS||keys.ArrowDown) f-=1; if(keys.KeyD||keys.ArrowRight) s+=1; if(keys.KeyA||keys.ArrowLeft) s-=1; f-=stick.y; s+=stick.x;
+  if(keys.Space||touchHold.up){ spgDrop(true); return false; }
+  const run=Math.hypot(stick.x,stick.y)>.95||keys.ShiftLeft, sp=run?3.4:2.4, m=Math.min(1,Math.hypot(f,s)); SPG.mv=m; SPG.ph+=dt*9*m;
+  const k=Math.floor(Math.max(0,SPG.y)/NB_FH), cur=nbFoot(b,Math.max(0,k)); let top=b.N*NB_FH; for(let j=Math.max(0,k)+1;j<b.N;j++){ const q=nbFoot(b,j); if(q[0]!==cur[0] || q[1]!==cur[1]){ top=j*NB_FH; break; } }
+  SPG.y+=f*sp*dt; const half=(SPG.ax==='x'?cur[1]:cur[0])-.4; SPG.u=THREE.MathUtils.clamp(SPG.u+s*sp*dt*(SPG.ax==='x'?SPG.sd:-SPG.sd),-half,half);
+  if(SPG.y>=top-.25){ const [hx,hz]=nbFoot(b,Math.min(b.N-1,Math.round(top/NB_FH))), inX=SPG.ax==='x'?SPG.sd*(hx-.8):SPG.u, inZ=SPG.ax==='z'?SPG.sd*(hz-.8):SPG.u;   // arriba: te subes
+    SPG.b=null; SP.pos.copy(b.O).addScaledVector(b.e1,inX).addScaledVector(b.n,top+.1).addScaledVector(b.e2,inZ); SP.hv=0; SP.vy=0; try{ audio.jump(); sendPresence(true); }catch(e){} return false; }
+  if(SPG.y<=SPG.y0 && f<0){ SPG.b=null; SP.hv=0; SP.vy=0; try{ sendPresence(true); }catch(e){} return false; }
+  SPG.y=Math.max(SPG.y0,SPG.y); spgPlace(P); return true; }
+// el jetpack en un planeta: mantén «Saltar» en el aire para subir (hasta 13 m sobre el piso); se recarga en el piso
+function spJetpack(P,dt){ const on=espMine()==='jetpack' && espAllowed(); let thr=false;
+  if(on){ const hold=!!(touchHold.up||keys.Space); if(SP.hv<=.02) ESP.jpFuel=Math.min(1,ESP.jpFuel+dt/2.2);
+    else if(hold && ESP.jpFuel>0 && SP.hv<ESP_JP_MAXH){ thr=true; ESP.jpFuel=Math.max(0,ESP.jpFuel-dt/ESP_JP_T); SP.vy=Math.min(ESP_JP_V,SP.vy+38*dt); }
+    else if(SP.hv>0 && SP.vy<ESP_JP_FALL) SP.vy=ESP_JP_FALL; }
+  ESP.jp=on && SP.hv>.02; if(thr!==ESP.jpThr){ ESP.jpThr=thr; try{ sendPresence(true); }catch(e){} }
+  if(thr){ ESP.jpSnd-=dt; if(ESP.jpSnd<=0){ ESP.jpSnd=.2; try{ const R=audio.raw(); R.noise(R.ctx.currentTime,.22,700,.1,1); }catch(e){} } }
+  espJpFlames(plush,thr); espJpUI(on); }
 function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
+  if(SPG.b){ if(spgMove(P,dt)){ renderSpaceHud(); return; } }
   if(PCV.tr){ SP.vel.set(0,0,0); renderSpaceHud(); return; }   // v291: entrando o saliendo de una cueva
   // marco local: arriba = desde el centro del planeta
   SP.up.copy(SP.pos).sub(P.c).normalize(); const up=SP.up;
@@ -38066,6 +38111,7 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
   // moverse sobre la superficie
   const g0=SP.pos.distanceTo(P.c)-SP.hv; _sa.copy(SP.pos);
   SP.pos.addScaledVector(SP.vel,dt); if(PCV.in) pcvKeepIn(SP.pos); else nbPush(P,SP.pos,_sa);   // (v296: las paredes de los edificios de la Luna Neón)
+  if(!PCV.in && SP.hv<=.5 && spgTry(P,dt,mag)){ renderSpaceHud(); return; }   // v301: con el gecko, te pegas a la pared
   const d=_u.copy(SP.pos).sub(P.c).normalize(); let ground=PCV.in?pcvGround(d):nbG(P,d,surfR(P,d),_sa);   // (v291: en una cueva, su piso)
   // paredes muy empinadas (picos, orillas de cráteres): no se pueden subir caminando
   if(P.isSurf && ground-g0>SP.vel.length()*dt*1.6+.25 && SP.hv<ground-g0){ SP.pos.copy(_sa); d.copy(SP.pos).sub(P.c).normalize(); ground=PCV.in?pcvGround(d):nbG(P,d,surfR(P,d),_sa); SP.vel.multiplyScalar(.2); }
@@ -38075,6 +38121,7 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
     if(P.type==='lava' && SP.hv<=.02 && Math.random()<dt*1.5){ SP.vy=6; } }
   if(NB.S===P && !SP.swim && g0-ground>1.2) SP.hv+=g0-ground;   // v296: si te caes de un piso o de un techo, caes (no apareces abajo)
   if((keys.Space||touchHold.up) && SP.hv<=.02 && SP.vy<=0 && !D){ SP.vy=8.2; if(ESP.sjOn && espMine()==='saltar'){ SP.vy=ESP_SJ*(P.ast?.6:1); ESP.sjSeq++; try{ freeTone(260,.3,'sine',.14,900); sendPresence(true); }catch(e){} } try{ audio.jump(); }catch(e){} }   // (v301: las botas saltarinas)
+  spJetpack(P,dt);
   // v301: en un planeta el globo te sube y bajas flotando; con el paraguas, despacito
   SP.vy-=(P.ast?6:18)*dt; if(SP.soft){ SP.vy=Math.max(SP.vy,-3.5); if(SP.hv<=.01 && SP.vy<=0) SP.soft=false; } if(ESP.bl){ if(ESP.blT>clock.elapsedTime) SP.vy=ESP_BL_VY; else if(SP.vy<ESP_BL_FALL) SP.vy=ESP_BL_FALL; } else if(ESP.open && SP.vy<ESP_GLIDE) SP.vy=ESP_GLIDE; SP.hv+=SP.vy*dt; if(SP.hv<=0){ if(SP.vy<-6) player.squash=1; SP.hv=0; SP.vy=0; }   // (v290: en los asteroides saltas muchísimo más alto)   // (v296: bajando de la nave, flotas suavecito)
   SP.pos.copy(P.c).addScaledVector(d,ground+SP.hv);
@@ -38086,6 +38133,7 @@ function spacePose(t,dt){ if(!SP.on) return; const P=SP.planet;
   if(SP.mode==='walk' && P && !SP.anim && !SP.seat){ const air=SP.hv>.3, mv=SP.walkMv||0, da=player.diveAngle, dk=da/DIVE_FLAT;
     poseLimbs(plush,t,dt,Math.sin(SP.walk)*.7*mv*(1-dk),air && !SP.dive,dk,t<player.waveUntil,null,SP.walk,mv,VIEW.map);
     if(SP.chomp>0){ const k=SP.chomp/.5; plush.userData.arms.forEach(a=>{ a.rotation.x=-1.4*k; }); }
+    if(SPG.b) espGkPose(plush,1,SPG.ph,SPG.mv);   // v301: trepando con el gecko
     if(P.ast){ const M=plush.userData.mg; if(M && M.pick && M.pick.visible) gearPose(M,dt); }   // v290: el pico listo (o dando el golpe)
     const bob=Math.abs(Math.sin(SP.walk))*.06*mv; plush.position.copy(SP.pos).addScaledVector(SP.up,bob);
     _r.crossVectors(SP.up,SP.face).normalize(); _m.makeBasis(_r,SP.up,SP.face); plush.quaternion.setFromRotationMatrix(_m);

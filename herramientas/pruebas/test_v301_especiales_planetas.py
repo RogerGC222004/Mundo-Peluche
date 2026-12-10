@@ -1,4 +1,4 @@
-# v301 (idea de Roger): los objetos especiales en planetas y lunas (ronda 1: botas saltarinas y veloces, paraguas, globo, burbujas, confeti, chispitas, cajita y trompetita).
+# v301 (idea de Roger): los objetos especiales en planetas y lunas (ronda 2: pelota, bumerán, brocha, gecko en la Luna Neón y jetpack; ronda 1: botas saltarinas y veloces, paraguas, globo, burbujas, confeti, chispitas, cajita y trompetita).
 import asyncio, os, json
 from playwright.async_api import async_playwright
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -39,10 +39,10 @@ async def m():
       __hold('confeti'); espUse(); __run(.1); o.confeti=ESPC.L.length>20;
       __hold('chispitas'); espUse(); for(let i=0;i<10;i++){ SP.face.applyAxisAngle(SP.up,.3); spacePose(clock.elapsedTime,.05); __run(.05); } o.chispitas=[ESP.spk, ESPS.L.length>0]; espUse();
       __hold('cajita'); espUse(); espPlay(3); o.cajita=[ESP.inst, ESPN.L.length>0]; espUse();
-      __hold('gecko'); o.gecko=(spaceActions()[0]||{}).label||''; espUse(); o.nota=ui('toast').textContent;
+      __hold('gecko'); o.gecko=(spaceActions()[0]||{}).label||''; espUse(); o.nota=ui('toast').textContent; if(ESP.gkOn) espUse();
       exitSpace(true); __run(.5); o.isla=[ESPF.on, ESPB.im.parent===scene]; return o; })())"""))
-    ok(a['burbujas']==[True,True,True] and a.get('cerca') and a['confeti'] and a['chispitas']==[True,True] and a['cajita']==[True,True] and 'gecko' not in a['gecko'].lower() and 'todavía no' in a['nota'] and a['isla']==[False,True],
-       'burbujas, confeti, chispitas y notitas en el planeta; los de la ronda 2 (gecko…) aún no y lo avisa; de vuelta en la isla todo sale en la isla', a)
+    ok(a['burbujas']==[True,True,True] and a.get('cerca') and a['confeti'] and a['chispitas']==[True,True] and a['cajita']==[True,True] and 'gecko' in a['gecko'].lower() and 'no hay paredes' in a['nota'] and a['isla']==[False,True],
+       'burbujas, confeti, chispitas y notitas en el planeta; el gecko avisa que en esa luna no hay paredes; de vuelta en la isla todo sale en la isla', a)
     # 3. un amigo en la misma luna: ves su confeti
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:MOON, d:new THREE.Vector3(.3,.9,.2).normalize()}); __run(1.5); __hold('confeti'); ESPC.L.length=0; const u=SP.up;
       const pr={p:[0,0,0], n:'Amigo', id:'~~esp1', sp:[2,SP.pos.x+2,SP.pos.y,SP.pos.z,1,0,0,u.x,u.y,u.z,'luna',0], eo:[0,0,0,0,0,0,1,0,0,0,0,0,0], es:'confeti'};
@@ -50,6 +50,21 @@ async def m():
       pr.eo=[0,0,0,0,0,0,2,0,0,0,0,0,0]; onPeers({peers:[{peer:'X', presence:pr}]}); for(let i=0;i<4;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
       o.conf=ESPC.L.length; onPeers({peers:[]}); exitSpace(true); __run(.3); return o; })())"""))
     ok(a['conf']>0, 'en la misma luna ves el confeti de tu amigo', a)
+    # 4. (ronda 2) pelota (rebota sobre el suelo de verdad y regresa), bumerán (va y vuelve), brocha (huellitas pegadas al suelo) y jetpack (sube y se recarga)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:MOON, d:new THREE.Vector3(.3,.9,.2).normalize()}); __run(2); const S=SURF.S, alt=w=>{ const d=w.clone().sub(S.c).normalize(); return w.distanceTo(S.c)-surfSR(S,d); };
+      __hold('pelota'); espUse(); let mx=0, mn=9; const t0=SP.pos.clone(); for(let i=0;i<80;i++){ __run(.05); const b=ESPP.L[0]; if(b){ const w=new THREE.Vector3(b.x,b.y,b.z).applyMatrix4(ESPF.g.matrix); mx=Math.max(mx,w.distanceTo(t0)); mn=Math.min(mn,alt(w)); } } __run(8); o.pelota=[mx>5, mn>-.1, ESP.ballOut, ESPP.L.length];
+      __hold('bumeran'); espUse(); let bx=0; for(let i=0;i<30;i++){ __run(.05); const b=ESPR.L[0]; if(b) bx=Math.max(bx,b.m.getWorldPosition(new THREE.Vector3()).distanceTo(SP.pos)); } __run(1); o.bum=[bx>5, ESP.boomOut, ESPR.L.length];
+      __hold('brocha'); espUse(); stick.y=-1; __run(2); stick.y=0; const h=ESPH.L[ESPH.L.length-1]; o.brocha=[ESP.paint, ESPH.L.length>5, h?Math.abs(alt(new THREE.Vector3(h.x,h.y,h.z).applyMatrix4(ESPF.g.matrix)))<.15:false]; espUse();
+      __hold('jetpack'); touchHold.up=true; __run(.05); let jx=0; for(let i=0;i<40;i++){ __run(.05); jx=Math.max(jx,SP.hv); } touchHold.up=false; const f1=ESP.jpFuel; __run(4); o.jet=[jx>5, jx<14, SP.hv<.05, ESP.jpFuel>f1];
+      exitSpace(true); __run(.5); return o; })())"""))
+    ok(a['pelota']==[True,True,False,0] and a['bum']==[True,False,0] and a['brocha']==[True,True,True] and a['jet']==[True,True,True,True],
+       'en la luna: la pelota rebota sobre el suelo y regresa; el bumerán va y vuelve; las huellitas quedan pegadas al suelo; el jetpack sube (máx. 13 m) y se recarga', a)
+    # 5. (ronda 2) gecko en la Luna Neón: empujas la pared de un edificio, te pegas, trepas y te subes al techo (o a la cornisa)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:NEON, d:new THREE.Vector3(0,1,0)}); __run(1); const S=SURF.S, C=NB.C[0]; SP.pos.copy(S.c).addScaledVector(C.d,surfSR(S,C.d)+1); __run(1.5); __hold('gecko'); if(!ESP.gkOn) espUse();
+      const b=NB.close[0]||NB.L[0], [hx,hz]=nbFoot(b,0); SP.pos.copy(b.O).addScaledVector(b.e1,hx+3); __run(.5); SP.camFwd.copy(b.e1).negate(); stick.y=-1; let got=false; for(let i=0;i<60 && !got;i++){ __run(.05); got=!!SPG.b; } o.pega=[got, espPres()[4]];
+      let top=0; for(let i=0;i<400 && SPG.b;i++){ __run(.05); top=Math.max(top,SPG.y); } stick.y=0; __run(1); const L=nbLocal(b,SP.pos,new THREE.Vector3()); o.arriba=[!SPG.b, L.y>NB_FH*2, Math.abs(L.x)<b.W/2 && Math.abs(L.z)<b.D/2];
+      espUse(); exitSpace(true); __run(.5); return o; })())"""))
+    ok(a['pega']==[True,1] and a['arriba']==[True,True,True], 'gecko en la Luna Neón: te pegas a la pared de un edificio, trepas y te subes arriba', a)
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
