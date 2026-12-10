@@ -13,7 +13,7 @@ def img(e):
   else: im.save(b,'PNG'); mt='png'
   return f'data:image/{mt};base64,'+base64.b64encode(b.getvalue()).decode(), im.size
 P={'planeta':('Planetas','#6a5acd'),'hecha':('Hecha','#2e8b57'),'alta':('Prioridad alta','#d9534f'),'media':('Prioridad media','#e8912d'),'baja':('Prioridad baja','#8a8f98')}
-cards=[]; md=['# Catálogo de texturas de Mundo Peluche','','Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026). Las imágenes de ahora están en `actuales/`.','']
+cards=[]; md=['# Catálogo de texturas de Mundo Peluche','','Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026; actualizado el 10 dic). Las imágenes de ahora están en `actuales/`.','']
 for i,e in enumerate(E):
   u,(w,h)=img(e); lab,col=P[e['p']]; esc=html.escape
   pr=f'''<div class="pr"><div class="prh"><span>Texto para la otra IA (en inglés)</span><button onclick="cp(this)">Copiar</button></div><pre>{esc(e['pr'])}</pre></div>''' if e.get('pr') else ''

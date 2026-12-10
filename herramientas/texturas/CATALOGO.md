@@ -1,6 +1,6 @@
 # Catálogo de texturas de Mundo Peluche
 
-Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026). Las imágenes de ahora están en `actuales/`.
+Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026; actualizado el 10 dic). Las imágenes de ahora están en `actuales/`.
 
 ## Fieltro de los peluches — Hecha
 
