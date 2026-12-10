@@ -127,6 +127,7 @@ Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
 
 ### Día y noche, clima
 - Un día dura **30 minutos**: 15 de día y 15 de noche, igual para todos (`DAY_LEN` 1800 s). Roger decidió no cambiarlo.
+- **Cielo (v302, idea de Roger):** el sol es **Galeia** vista desde la isla: blanco azulado, con brillo azul y llamaradas que giran despacito (`galeiaTex`); la luz del día es apenas más fría (`C.sunNoon` #f4f6ff). De noche salen juntas la **luna de queso** y la **Luna Neón** (negra con rayitas de colores, un poco más grande, `neonSkySprite`); se ponen juntas.
 - 6 climas: Despejado, Nublado, Lluvia, Tormenta eléctrica, Nieve y Niebla (`WEATHERS`). Se pueden apagar en Opciones («Clima»).
 - La lluvia y la nieve mojan y cubren el piso; bajo techo no (mapa de techos `ROOF`). En la isla, el clima de las últimas 3 horas decide cuánta nieve o agua hay (`WX`, `wxDet`). Con nieve se hacen bolas y muñecos (máximo 3 muñecos; el siguiente reemplaza al más viejo; todos en la sala los ven). Con tormenta sube la marea en la playa (`TIDE`), pero las entradas de los minijuegos, el muelle y el cohete quedan secos.
 
@@ -855,6 +856,16 @@ Código: `MINIS`, `FAIR`, `endMini`.
 - **Mordidas**: le puedes dar mordidas a los planetas y **las ven todos**.
 - **Planeta Isla Peluche** (~10 km): pintado con el mapa real de la isla, con nubes.
 - El arco no funciona en el espacio. En el espacio siempre es de noche.
+- **Cámara (v302):** a cualquier velocidad sigue a la nave de cerca (se mueve junto con ella; antes a 25 km/s se quedaba ~1 km atrás).
+
+### Sistema Galeia (v302, ideas de Roger)
+- **Galeia:** estrella azul tipo O de **30 000 km de ancho** (como 17 soles), más de 30 000 °C, en el centro del Sistema Galeia (`GALEIA`, no es planeta: no se aterriza ni está en `planets`). La isla, sus dos lunas, la estación y el cinturón están a **860 000 km** de ella. Los planetas al azar siguen saliendo sin fin alrededor (los mismos de siempre); solo se quitaron los que quedaban encimados con Galeia (a menos de 4 radios).
+- **Se ve** desde el espacio y desde los planetas como una estrella grande con llamaradas azules, del tamaño de verdad según qué tan lejos estés (`galScale`, el sol del espacio `spSunSprite`). **La luz del espacio viene de Galeia** (`spSun` apunta a ella); parado en un planeta sigue siendo de día como siempre.
+- **Letrerito al apuntar (como No Man's Sky):** apuntas la nave a un planeta, luna, la isla, un asteroide o Galeia (de los que se ven, `spVisible`) y sale un aro alrededor y su letrerito: nombre; qué es, de qué está hecho y su tamaño; a qué distancia está y cuánto dura el salto (`SPJ`, `spAimTick`, `#spAim`).
+- **Salto hiperespacial:** si el destino está a más de 100 km, sale «🌀 Salto». La nave gira hacia allá (0.9 s; «Frenar» lo cancela) y entra a un túnel de luz: dura de 4 s (100 km) a 30 s (Galeia), no choca con nada y en el camino no se arman planetas. Llega frente al planeta (a 0.8 radios o 4 km) o, a Galeia, a 4 radios de su centro (`spJumpGo`, `spJumpTick`).
+- **Calor de Galeia:** a 3 radios de su centro sale «🔥 ¡Demasiado calor!» y la nave ya no avanza (`spGalHeat`).
+- Pendiente (ronda B): el mapa del espacio con el Sistema Galeia completo, planetas descubiertos resaltados, vista en 3D con transición, teletransporte, menú desplegable y la ficha de Galeia.
+- Prueba: test_v302_galeia (7).
 
 ### Planetas
 - **28 biomas** (cada planeta tiene **uno solo**): pastel, galleta, sandía, queso, helado, chocolate, gomita, algodón de azúcar, pan, malvavisco, caramelo, bosque, arena, hielo, lava, agua, cristal, hongos, nubes, roca, metal, pantano, tela, flores, otoño, juguetes, playa tropical y noche de luciérnagas (+ el planeta isla).
@@ -917,7 +928,7 @@ Desde el espacio se ven brillos alrededor de los planetas con evento.
   - Pruebas: test_v296_naves (10).
 
 ### Luna Neón (v296, idea de Roger)
-- Segunda luna de la isla, **del otro lado que la Luna de queso**: a 62 km, mide 6 km de ancho (`NEON`, llave `'neon'`, tipo `neon`, solo ella; `PT_LIST` lo salta: ningún planeta al azar sale de neón).
+- Segunda luna de la isla, **junto a la Luna de queso** (v302, Roger la marcó en el mapa; antes estaba del otro lado): a 62 km (a ~61 km de la de queso), mide 6 km de ancho (`NEON`, llave `'neon'`, tipo `neon`, solo ella; `PT_LIST` lo salta: ningún planeta al azar sale de neón).
 - **Suelo negro y brilloso** con **líneas de luz de colores** por toda la superficie (rojo, verde, azul, rosa, cian y amarillo): tramos como de circuito, con un circulito en cada punta y **pulsos de luz que corren** por ellas. Alrededor de cada línea el suelo se pinta de su color, como si lo iluminara. No son luces de verdad: se calculan en el mismo suelo (`NEON_GLSL`, `neonGroundPatch`: 2 familias finas + avenidas gruesas, estas no en Mínima; de lejos las finas se apagan y queda un brillo suave). Sin lagos.
 - **Adornos:** torres de vidrio negro con orillas de luz, pirámides con punta y base encendidas, cráteres chiquitos con orilla de neón, antenas con lucecita, cristales de luz, pistas de aterrizaje (aro y flechitas) y rocas negras. Lo que brilla usa un solo material para todos los colores (`neonGlowMat`: el color es también su luz) y se junta en una sola pieza por cuadro.
 - **Nave nodriza:** un platillo enorme (90 m) que le da la vuelta a la luna cada 8 minutos, a 380 m o más del suelo, con foquitos de colores que corren por la orilla, aros que brillan abajo y un rayo de luz hacia el suelo. Va con el reloj: todos la ven en el mismo lugar (`NSHIP`, `neonShipBuild`, `neonShipTick`).

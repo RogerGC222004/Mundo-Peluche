@@ -25,11 +25,11 @@ async def m():
     await ev("startGame(); 1"); await pg.wait_for_timeout(1500)
     await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); if(fn && fn(i)===true) return true; update(.05,t); } };
       window.__draw=()=>{ renderer.info.reset(); renderer.render(SP.on?spaceScene:scene,camera); return renderer.info.render.calls; }; return 1; })()""")
-    # 1. la luna: del otro lado de la isla que la Luna de queso, a 62 km, de 6 km de ancho; los planetas al azar nunca salen de neón
+    # 1. la luna: junto a la Luna de queso (v302, idea de Roger; antes del otro lado), a 62 km, de 6 km de ancho; los planetas al azar nunca salen de neón
     a=json.loads(await ev("""JSON.stringify((()=>{ let rnd=0; for(let i=-3;i<=3;i++) for(let j=-3;j<=3;j++) for(let k=-3;k<=3;k++){ const P=planetAt(i,j,k); if(P && P.type==='neon') rnd++; }
       return {key:NEON.key, type:NEON.type, d:Math.round(NEON.c.length()), R:NEON.R, byKey:planetByKey('neon')===NEON, near:nearbyPlanets(NEON.c).includes(NEON), list:PT_LIST.includes('neon'), rnd, ang:+NEON.c.clone().normalize().dot(MOON.c.clone().normalize()).toFixed(2)}; })())"""))
-    ok(a['key']=='neon' and a['type']=='neon' and 60000<a['d']<64000 and a['R']==3000 and a['byKey'] and a['near'] and not a['list'] and a['rnd']==0 and a['ang']<0,
-       'la Luna Neón: a 62 km de la isla (del otro lado que la Luna de queso), 6 km de ancho; ningún planeta al azar sale de neón', a)
+    ok(a['key']=='neon' and a['type']=='neon' and 60000<a['d']<64000 and a['R']==3000 and a['byKey'] and a['near'] and not a['list'] and a['rnd']==0 and a['ang']>.3,
+       'la Luna Neón: a 62 km de la isla (junto a la Luna de queso), 6 km de ancho; ningún planeta al azar sale de neón', a)
     # 2. desde el espacio: la esfera negra brilla con sus rayitas de colores
     a=json.loads(await ev("""JSON.stringify((()=>{ const v=new THREE.Vector3(.35,.55,.75).normalize(); enterSpace('fly',{at:NEON.c.clone().addScaledVector(v,NEON.R+9000), dir:v.clone().negate(), noFade:true}); __run(3);
       const m=NEON.mesh&&NEON.mesh.material; return {mesh:!!NEON.mesh, em:!!(m&&m.emissiveMap), ei:m?m.emissiveIntensity:0, calls:__draw()}; })())"""))
