@@ -332,6 +332,7 @@ HECHAS_R6={
  'ca_troncos':'Ya está puesta.', 'ca_azulejo':'Ya está puesta.', 'ca_marmol':'Ya está puesta.', 'ca_parquet':'Ya está puesta.',
  'ca_hexagonos':'Ya está puesta.', 'ca_tejamanil':'Ya está puesta.', 'ca_lamina':'Ya está puesta.',
  'av_mezclilla':'Ya está puesta.', 'av_tejido':'Ya está puesta.', 'av_galaxia':'Ya está puesta.', 'av_holo':'Ya está puesta.', 'av_perla':'Ya está puesta.', 'av_brillo':'Ya está puesta.',
+ 'sp_neon_suelo':'Ya está puesta (el juego sigue dibujando las líneas de luz encima).', 'sp_neon_edif':'Ya está puesta en los edificios vistos de lejos: cada ventana sale al azar y las prendidas toman el color de las luces del techo de ese edificio.', 'sp_estacion_piso':'Ya está puesta (se repite 2 veces: cuadros de ~2.5 m).', 'sp_galeia_sup':'Ya está puesta (Galeia en el mapa del espacio).', 'sp_galleta_salada':'Ya está puesta en la concha del caracol.',
  'is_pelotitas':'Ya está puesta (se repite 4 veces menos: la imagen trae pelotitas más chiquitas).', 'is_bloques':'Ya está puesta.',
 }
 for e in E:

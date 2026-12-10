@@ -1757,7 +1757,7 @@ Texture 1024x512 (landscape), straight front view of a wall made of big plastic 
 Square image 1024x1024 of a soft colorful space nebula on a pure black background: glowing wispy gas clouds in pink, magenta, purple and blue, with brighter cores and darker dust lanes, plus a few tiny white stars inside. The cloud fades smoothly to pure black well before all four edges (nothing touches the borders), so it can float on top of the sky. Dreamy and cute, not scary. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. No planets, no text, no logos, no watermark, no border. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Suelo de la Luna Neón — Prioridad media
+## Suelo de la Luna Neón — Hecha
 
 ![](actuales/sp_neon_suelo.png)
 
@@ -1767,12 +1767,13 @@ Square image 1024x1024 of a soft colorful space nebula on a pure black backgroun
 - **Tamaño en el juego:** Se repite cada pocos metros
 - **Color:** Casi negro (color real)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (el juego sigue dibujando las líneas de luz encima).
 
 ```
 Texture 1024x1024, straight top-down view of the ground of a dark futuristic moon: very dark charcoal-blue rock with a fine sandy grain, small shallow craters, thin cracks and tiny glittering mineral specks, slightly bluish-purple tint. No glowing lines (the game draws them on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Paredes de los edificios neón — Prioridad media
+## Paredes de los edificios neón — Hecha
 
 ![](actuales/sp_neon_edif.png)
 
@@ -1782,12 +1783,13 @@ Texture 1024x1024, straight top-down view of the ground of a dark futuristic moo
 - **Tamaño en el juego:** Se repite por piso (cada piso ~4 m)
 - **Color:** Casi negro con ventanitas
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en los edificios vistos de lejos: cada ventana sale al azar y las prendidas toman el color de las luces del techo de ese edificio.
 
 ```
 Texture 1024x1024, straight front view of the wall of a futuristic night-city building: dark navy-black panels with thin metal seams, a regular grid of small rounded windows (4 columns x 4 rows), some windows glowing warm yellow and some pink or cyan, others dark. Cozy toy-city look, not scary. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Piso de la Estación espacial — Prioridad media
+## Piso de la Estación espacial — Hecha
 
 ![](actuales/sp_estacion_piso.png)
 
@@ -1797,12 +1799,13 @@ Texture 1024x1024, straight front view of the wall of a futuristic night-city bu
 - **Tamaño en el juego:** Se repite cada pocos metros
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta (se repite 2 veces: cuadros de ~2.5 m).
 
 ```
 Texture 1024x1024, straight top-down view of a soft quilted floor made of lilac and pale lavender plush fabric squares, sewn together with thin seams, with small yellow felt star patches sewn on some squares. Puffy, soft, slightly fuzzy. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Superficie de Galeia (estrella azul) — Prioridad baja
+## Superficie de Galeia (estrella azul) — Hecha
 
 ![](actuales/sp_galeia_sup.png)
 
@@ -1812,12 +1815,13 @@ Texture 1024x1024, straight top-down view of a soft quilted floor made of lilac 
 - **Tamaño en el juego:** Se envuelve una vez alrededor de la estrella
 - **Color:** Color real
 - **Pídela de:** 1024 × 512
+- **Nota:** Ya está puesta (Galeia en el mapa del espacio).
 
 ```
 Texture 1024x512 (2:1 equirectangular, wraps around a sphere), surface of a hot blue-white star: bright white-blue plasma with a granulated pattern of small bright cells, a few brighter flares and soft darker blue spots. Bright and cheerful, no black areas. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. No text, no logos, no watermark, no border. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
 ```
 
-## Galleta saladita (concha del caracol) — Prioridad baja
+## Galleta saladita (concha del caracol) — Hecha
 
 ![](actuales/sp_galleta_salada.png)
 
@@ -1827,6 +1831,7 @@ Texture 1024x512 (2:1 equirectangular, wraps around a sphere), surface of a hot 
 - **Tamaño en el juego:** Se repite sobre cada galleta
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en la concha del caracol.
 
 ```
 Texture 1024x1024, straight top-down view of a single square salted soda cracker filling the whole image: golden toasted surface with a regular grid of small docking holes, a few coarse salt crystals, slightly darker toasted edges and tiny bubbles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.

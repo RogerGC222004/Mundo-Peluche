@@ -8493,7 +8493,7 @@ const TK=(()=>{
 // v296: texturas mejoradas que hizo Roger con otra IA (estilo «Peluche mejorado»). Van en un archivo aparte, texturas-ia.json, junto al juego:
 // solo se descargan cuando alguien elige ese estilo, y se guardan en el teléfono (IndexedDB) para no bajarlas otra vez mientras no cambien.
 // Mientras cargan se ve la textura de siempre y en cuanto están listas se cambian solas. Si no hay internet ni copia guardada, se queda el estilo Peluche.
-const TEX_IA_VER='303-6', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
+const TEX_IA_VER='303-9', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
 let TEX_IA_LOAD=null;
 function texIADB(mode,fn){ return new Promise((ok,no)=>{ if(typeof indexedDB==='undefined') return no(); const r=indexedDB.open('mundoPeluche',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onerror=()=>no(r.error);
   r.onsuccess=()=>{ try{ const t=r.result.transaction('kv',mode), q=fn(t.objectStore('kv')); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }catch(e){ no(e); } }; }); }   // la misma base de datos de la copia de seguridad
@@ -35503,11 +35503,33 @@ function nbFarBuild(){ const L=NB.L, blocks=[]; for(const b of L){ b.fi=[]; let 
   m.onBeforeCompile=sh=>{ sh.vertexShader='attribute vec2 aRep;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_EMISSIVEMAP\n  vEmissiveMapUv*=aRep;\n#endif');
     sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#if defined(USE_INSTANCING_COLOR)\n  totalEmissiveRadiance*=vColor;\n#endif'); };
   m.customProgramCacheKey=()=>'nbFar';
-  const body=new THREE.InstancedMesh(nbBoxG,m,n), rep=new Float32Array(n*2), edge=new THREE.InstancedMesh(nbEdgeG,neonGlowMatI(),n), M4=new THREE.Matrix4(), Q=new THREE.Quaternion(), V=new THREE.Vector3(), Sc=new THREE.Vector3(), B=new THREE.Matrix4(), C=new THREE.Color();
+  const body=new THREE.InstancedMesh(nbBoxG,m,n), rep=new Float32Array(n*2), lit=new Float32Array(n*3), sd=new Float32Array(n), edge=new THREE.InstancedMesh(nbEdgeG,neonGlowMatI(),n), M4=new THREE.Matrix4(), Q=new THREE.Quaternion(), V=new THREE.Vector3(), Sc=new THREE.Vector3(), B=new THREE.Matrix4(), C=new THREE.Color();
   blocks.forEach((k,i)=>{ const b=k.b; B.makeBasis(b.e1,b.n,b.e2); Q.setFromRotationMatrix(B); V.copy(b.O).addScaledVector(b.n,k.y0); M4.compose(V,Q,Sc.set(k.hx*2,k.h,k.hz*2)); body.setMatrixAt(i,M4); edge.setMatrixAt(i,M4);
-    rep[i*2]=Math.max(2,Math.round(k.hx*2/3.2)); rep[i*2+1]=k.n; body.setColorAt(i,C.set(b.col).lerp(NB_WHITE,.3)); edge.setColorAt(i,C.set(b.col)); });
-  body.geometry=nbBoxG.clone(); body.geometry.setAttribute('aRep',new THREE.InstancedBufferAttribute(rep,2));
-  body.frustumCulled=edge.frustumCulled=false; body.userData.noBatch=edge.userData.noBatch=true; spaceScene.add(body,edge); NB.far=body; NB.farE=edge; NB.blocks=blocks; }
+    rep[i*2]=Math.max(2,Math.round(k.hx*2/3.2)); rep[i*2+1]=k.n; body.setColorAt(i,C.set(b.col).lerp(NB_WHITE,.3)); edge.setColorAt(i,C.set(b.col));
+    C.set(b.col2).convertSRGBToLinear(); lit[i*3]=C.r; lit[i*3+1]=C.g; lit[i*3+2]=C.b; sd[i]=(L.indexOf(b)*0.6180339)%1; });   // v304: para «Peluche mejorado»: el color de las luces del techo y una semilla por edificio
+  body.geometry=nbBoxG.clone(); body.geometry.setAttribute('aRep',new THREE.InstancedBufferAttribute(rep,2)); body.geometry.setAttribute('aLit',new THREE.InstancedBufferAttribute(lit,3)); body.geometry.setAttribute('aSeed',new THREE.InstancedBufferAttribute(sd,1));
+  body.frustumCulled=edge.frustumCulled=false; body.userData.noBatch=edge.userData.noBatch=true; spaceScene.add(body,edge); NB.far=body; NB.farE=edge; NB.blocks=blocks; NB.farM0=m; if(TEX_IA_ON) nbFarIA(true); }
+// v304: «Peluche mejorado»: las cajas de lejos usan la pared de ventanas de IA de Roger. Cada ventana sale al azar de sus 16 (siempre igual en cada edificio);
+// las prendidas se pasan a gris y se pintan del color de las luces del techo de ese edificio (lo que se ve por la ventana de cerca); las apagadas se quedan oscuras.
+let nbIAM=null, nbIAAsk=0;
+function nbIAPrep(im){ const S=MIN_Q?512:1024, C=S/4, a=document.createElement('canvas'); a.width=a.height=S; const g=a.getContext('2d'); g.drawImage(im,0,0,S,S); const D=g.getImageData(0,0,S,S), d=D.data;
+  const e=document.createElement('canvas'); e.width=e.height=S; const ge=e.getContext('2d'), E=ge.createImageData(S,S), ed=E.data, ch=i=>Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);
+  for(let cy=0;cy<4;cy++) for(let cx=0;cx<4;cx++){ let n=0; for(let y=cy*C;y<(cy+1)*C;y+=2) for(let x=cx*C;x<(cx+1)*C;x+=2) if(ch((y*S+x)*4)>45) n++; if(n<C*C/4*.03) continue;   // (casi sin color: ventana apagada)
+    for(let y=cy*C;y<(cy+1)*C;y++) for(let x=cx*C;x<(cx+1)*C;x++){ const i=(y*S+x)*4, c=ch(i); if(c<20) continue; const l=.3*d[i]+.59*d[i+1]+.11*d[i+2], k=Math.min(1,(c-20)/30); ed[i]=ed[i+1]=ed[i+2]=Math.min(255,l*1.15*k); for(let q=0;q<3;q++) d[i+q]=d[i+q]*(1-k)+l*.2*k; } }
+  for(let i=3;i<ed.length;i+=4) ed[i]=255; g.putImageData(D,0,0); ge.putImageData(E,0,0);
+  const T=c=>{ const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }; return [T(a),T(e)]; }
+function nbIAMat(im){ if(nbIAM) return nbIAM; const [ta,te]=nbIAPrep(im), gl2=renderer.capabilities.isWebGL2, m=new THREE.MeshStandardMaterial({color:'#ffffff', roughness:.45, metalness:.3, emissive:'#ffffff'});
+  const smp=gl2?'vec2 nbDx=dFdx(vRU)*.25, nbDy=dFdy(vRU)*.25; vec4 nbA=textureGrad(tIA,nbU,nbDx,nbDy); vec3 nbE=textureGrad(tIAE,nbU,nbDx,nbDy).rgb;':'vec4 nbA=texture2D(tIA,nbU); vec3 nbE=texture2D(tIAE,nbU).rgb;';
+  m.onBeforeCompile=sh=>{ sh.uniforms.tIA={value:ta}; sh.uniforms.tIAE={value:te};
+    sh.vertexShader='attribute vec2 aRep;\nattribute vec3 aLit;\nattribute float aSeed;\nvarying vec2 vRU;\nvarying vec3 vLit;\nvarying float vSeed;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n  vRU=uv*aRep; vLit=aLit; vSeed=aSeed;');
+    sh.fragmentShader='uniform sampler2D tIA;\nuniform sampler2D tIAE;\nvarying vec2 vRU;\nvarying vec3 vLit;\nvarying float vSeed;\n'+sh.fragmentShader
+      .replace('#include <map_fragment>','vec2 nbC=floor(vRU); float nbI=floor(fract(sin(dot(nbC,vec2(12.9898,78.233))+vSeed*91.7)*43758.5453)*16.); vec2 nbU=(vec2(mod(nbI,4.),3.-floor(nbI/4.))+clamp(fract(vRU),.004,.996))*.25;\n  '+smp+'\n  diffuseColor.rgb*=pow(nbA.rgb,vec3(2.2));')
+      .replace('#include <color_fragment>','')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n  totalEmissiveRadiance=pow(nbE,vec3(1.6))*(vLit*.85+.15)*3.4;'); };
+  m.customProgramCacheKey=()=>'nbFarIA'; return nbIAM=m; }
+function nbFarIA(on){ if(!NB.far) return; if(!on){ if(NB.farM0) NB.far.material=NB.farM0; return; } if(nbIAM){ NB.far.material=nbIAM; return; }
+  if(nbIAAsk) return; nbIAAsk=1; texIA('sp_neon_edif',im=>{ nbIAMat(im); if(TEX_IA_ON && NB.far) NB.far.material=nbIAM; }); }
+TEX_IA_HOOK.push(on=>nbFarIA(on));
 function nbFarShow(b,on){ const M4=new THREE.Matrix4(); for(const i of b.fi){ const k=NB.blocks[i]; if(on){ const B=new THREE.Matrix4().makeBasis(b.e1,b.n,b.e2), Q=new THREE.Quaternion().setFromRotationMatrix(B); M4.compose(b.O.clone().addScaledVector(b.n,k.y0),Q,new THREE.Vector3(k.hx*2,k.h,k.hz*2)); } else M4.makeScale(0,0,0).setPosition(b.O);
     NB.far.setMatrixAt(i,M4); NB.farE.setMatrixAt(i,M4); } NB.far.instanceMatrix.needsUpdate=true; NB.farE.instanceMatrix.needsUpdate=true; }
 let nbGlowI=null;
@@ -36048,6 +36070,8 @@ function updateCrittersSpace(P,dt,t){ if(!P.critters) return; const here=SP.mode
 const LC_SIZES=[.5,.8,1.25,2.1], LC_SZ_P=[.25,.6,.88,1];   // diminuta, pequeña, mediana, gigante
 const LC={S:null, P:null, D:null, act:new Map(), free:{}, qT:0, dc:[], dcT:0, holes:null, hU:0, fr:0, still:0, lastP:null, stuck:null, noteT:-1e9, halo:null, ra:new Map()};
 const LC_MAT={}; function lcFelt(c,s){ return LC_MAT[c+s]||(LC_MAT[c+s]=felt(c,s)); }
+function lcShell(){ if(LC_MAT.shell) return LC_MAT.shell; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle='#e8c27a'; g.fillRect(0,0,128,128); TK.finish(c,{seed:611, amp:.05, fuzzDiv:12, len:2.2}); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding;
+  texIAReg(t,'sp_galleta_salada',texIARaw('sp_galleta_salada',512,512)); return LC_MAT.shell=new THREE.MeshStandardMaterial({map:t, roughness:.95}); }   // v304: la concha del caracol con su propia textura (la galleta saladita de IA de Roger)
 const _lcA=new THREE.Vector3(), _lcB=new THREE.Vector3(), _lcC=new THREE.Vector3(), _lcD=new THREE.Vector3(), _lcM=new THREE.Matrix4(), _lcQ=new THREE.Quaternion(), _lcO=new THREE.Object3D();
 // los lugares de toda la luna (siempre los mismos)
 function lcGen(S){ const P=S.parent||S, sp=speciesOf(P), R=S.R, SPC=50, N=Math.round(4*Math.PI*R*R/(SPC*SPC)), NZ=64, NP=128;
@@ -36136,7 +36160,7 @@ function lcMake(k){ const o=new THREE.Group(), st=new THREE.Group(), B={o, k, pa
   else if(k==='gusano'){ const ch=lcFelt('#ffd04d','rgba(200,120,20,.4)'), dk=F('#f2a93a'); lcPart(st,sphereG,ch,.34,.34,.34,0,.34,0);
     for(const q of [-1,1]){ lcPart(st,fCyl,dk,.025,.22,.025,q*.12,.72,.06); lcPart(st,sphereG,dk,.06,.06,.06,q*.12,.84,.06); }
     B.eyes=lcEyes(st,o,[[-.13,.46,.27],[.13,.46,.27]],.1); P.seg=[]; for(let j=1;j<5;j++){ const r=.32-j*.035, m=lcPart(o,sphereG,j%2?dk:ch,r,r,r,0,r,-j*.5); P.seg.push(m); } }
-  else if(k==='caracol'){ const sh=lcFelt('#e8c27a','rgba(120,70,20,.3)'), dot=F('#a8722e'), body=F('#f3e2c0');
+  else if(k==='caracol'){ const sh=lcShell(), dot=F('#a8722e'), body=F('#f3e2c0');
     const s=new THREE.Group(); s.position.set(0,.37,-.1); const NG=4, top=(NG-1)*.135, ry=(NG-1)%2?.07:-.07;   // (v298, idea de Roger: 4 galletas saladas acostadas, una sobre otra, casi un cubo)
     for(let j=0;j<NG;j++){ const m=lcPart(s,boxG,sh,.56,.11,.56,0,j*.135,0); m.rotation.y=(j%2?1:-1)*.07; }
     for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const x=a*.16, z=b*.16; lcPart(s,sphereG,dot,.03,.012,.03,x*Math.cos(ry)+z*Math.sin(ry),top+.056,-x*Math.sin(ry)+z*Math.cos(ry)); } mergeStatic(s); o.add(s);
@@ -36778,7 +36802,7 @@ function spmScrollInd(){ const bar=ui('spmBar'), L=bar.querySelector('.spm-row')
 function galGlobe(){ if(GLB.galM) return GLB.galM; const c=document.createElement('canvas'); c.width=512; c.height=256; const g=c.getContext('2d'), R=rngOf(3021);
   g.fillStyle='#d6e8ff'; g.fillRect(0,0,512,256);
   for(let i=0;i<900;i++){ const x=R()*512, y=R()*256, r=2+R()*7; g.fillStyle=R()<.5?'rgba(255,255,255,'+(.25+R()*.4).toFixed(2)+')':'rgba(120,170,255,'+(.15+R()*.3).toFixed(2)+')'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
-  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; const m=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),new THREE.MeshBasicMaterial({map:t}));
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; texIAReg(t,'sp_galeia_sup',texIARaw('sp_galeia_sup',1024,512)); const m=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),new THREE.MeshBasicMaterial({map:t}));
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sunSprite.material.map, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending})); sp.scale.setScalar(1/.12); sp.renderOrder=-1; m.add(sp);
   GLB.galSp=sp; GLB.galM=m; return m; }
 // «✨ Teletransportarse» en la vista 3D: a lo que ya descubriste (donde aterrizaste la 1ª vez) o cerca de Galeia
@@ -37046,6 +37070,7 @@ function stnBuildRoom(){ if(STN.room) return STN.room; const G=new THREE.Group()
   // piso: fieltro lila con estrellitas cosidas
   const fT=stnTex(256,256,(g,w,h)=>{ g.fillStyle='#c9b8ef'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=3; for(let r=24;r<190;r+=34){ g.beginPath(); g.arc(128,128,r,0,7); g.stroke(); }
     g.fillStyle='#ffe58a'; const R=rngOf(9); for(let i=0;i<26;i++) star5(g,R()*w,R()*h,4+R()*5); TK.finish(g.canvas,{seed:31, amp:.04, fuzzDiv:24, len:2}); });
+  texIAReg(fT,'sp_estacion_piso',texIARaw('sp_estacion_piso',1024,1024)); fT.wrapS=fT.wrapT=THREE.RepeatWrapping; { const f=on=>fT.repeat.setScalar(on?2:1); TEX_IA_HOOK.push(f); f(TEX_IA_ON); }   // v304: el piso acolchado de IA de Roger (cuadros de ~2.5 m)
   const floorM=new THREE.MeshStandardMaterial({map:fT, roughness:.95});
   const fl=add(G,new THREE.CylinderGeometry(RR+.5,RR+.5,.4,48),floorM,0,-.2,0); fl.receiveShadow=true;
   // pared: abajo rosa, una banda de ventanas con estrellas (brillan) y arriba blanco
