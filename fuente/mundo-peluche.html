@@ -8493,7 +8493,7 @@ const TK=(()=>{
 // v296: texturas mejoradas que hizo Roger con otra IA (estilo «Peluche mejorado»). Van en un archivo aparte, texturas-ia.json, junto al juego:
 // solo se descargan cuando alguien elige ese estilo, y se guardan en el teléfono (IndexedDB) para no bajarlas otra vez mientras no cambien.
 // Mientras cargan se ve la textura de siempre y en cuanto están listas se cambian solas. Si no hay internet ni copia guardada, se queda el estilo Peluche.
-const TEX_IA_VER='303-16', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
+const TEX_IA_VER='303-17', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
 let TEX_IA_LOAD=null;
 function texIADB(mode,fn){ return new Promise((ok,no)=>{ if(typeof indexedDB==='undefined') return no(); const r=indexedDB.open('mundoPeluche',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onerror=()=>no(r.error);
   r.onsuccess=()=>{ try{ const t=r.result.transaction('kv',mode), q=fn(t.objectStore('kv')); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }catch(e){ no(e); } }; }); }   // la misma base de datos de la copia de seguridad
@@ -25768,15 +25768,19 @@ function stripeTex(a,b,n=8){ const c=document.createElement('canvas'); c.width=2
   for(let i=0;i<n;i++){ const x0=i*256/n, w=256/n, gr=g.createLinearGradient(x0,0,x0+w,0); gr.addColorStop(0,'rgba(0,0,0,.13)'); gr.addColorStop(.35,'rgba(255,255,255,.08)'); gr.addColorStop(.6,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.1)'); g.fillStyle=gr; g.fillRect(x0,0,w,64); }   // pliegues de la tela
   TK.finish(c,{seed:n*31, amp:.04, fuzzDiv:16, len:2});
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; texIAReg(t,'balloon',texIAStripes(a,b,n,512,128,false)); return t; }   // v296: techos rayados con la tela del globo pintada de sus colores
+const TEXT_BASEC=new Map();
 function textTex(lines,w=512,h=192,bg='#fff3d6',fg='#7a2b2b',edge='#e5534b'){ const c=document.createElement('canvas'); c.width=w; c.height=h; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding;
   const bk=w+'|'+h+'|'+bg+'|'+edge; let base=TEXT_BASE.get(bk)||null;
   const draw=()=>{ const g=c.getContext('2d',{willReadFrequently:true});
     if(!base){ g.fillStyle=bg; g.fillRect(0,0,w,h); TK.finish(c,{seed:w+h, amp:.035, grain:.02, fuzzDiv:30, len:2}); TK.puff(g,0,0,w,h,{depth:22, alpha:.1});
       TK.stitch(g,[[14,14],[w-14,14],[w-14,h-14],[14,h-14],[14,14]],{dash:18,gap:12,lw:8,col:edge,shadow:'rgba(0,0,0,.22)',hole:'rgba(0,0,0,.25)'}); base=g.getImageData(0,0,w,h); TEXT_BASE.set(bk,base); }
     else g.putImageData(base,0,0);
-    g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle'; const L=[].concat(lines);
-    L.forEach((s,i)=>{ g.font=(i?'700 ':'800 ')+(i?Math.round(h*.17):Math.round(h*(L.length>1?.36:.5)))+'px Sniglet, Nunito, sans-serif'; g.fillText(s,w/2,h*(L.length>1?(i?.74:.4):.52),w-50); }); t.needsUpdate=true; };
-  draw(); if(document.fonts) document.fonts.ready.then(relang(draw)); return t; }
+    ink(g); t.needsUpdate=true; texIARedo(t); };
+  const ink=g=>{ g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle'; const L=[].concat(lines);
+    L.forEach((s,i)=>{ g.font=(i?'700 ':'800 ')+(i?Math.round(h*.17):Math.round(h*(L.length>1?.36:.5)))+'px Sniglet, Nunito, sans-serif'; g.fillText(s,w/2,h*(L.length>1?(i?.74:.4):.52),w-50); }); };
+  draw(); if(document.fonts) document.fonts.ready.then(relang(draw));
+  texIALive(t,'felt',(q,im,W,H)=>{ let bc=TEXT_BASEC.get(bk); if(!bc){ bc=document.createElement('canvas'); bc.width=w; bc.height=h; bc.getContext('2d').putImageData(TEXT_BASE.get(bk),0,0); TEXT_BASEC.set(bk,bc); } q.drawImage(texIADetail('felt',bc,MIN_Q?256:512,null,.7,2)(im),0,0,W,H); ink(q); });   // v304: el letrero crema con el fieltro de IA (las letras se escriben encima otra vez)
+  return t; }
 // toldo de puesto: 4 postes, techo de rayas y letrero con el nombre
 function tent(par,w,d,h,ca,cb,title,sub){
   const pole=FM('#fbf3e4'), roofT=stripeTex(ca,cb,10);
@@ -35025,9 +35029,12 @@ function planetTex(P){ const key=P.type+(P.home?'h':''); if(ptTex[key]) return p
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=THREE.RepeatWrapping; t.anisotropy=4; return ptTex[key]=t; }
 // v290: el planeta visto desde el espacio: una esfera con la misma forma y los mismos colores que su suelo de verdad
 // (lagos, orillas, laderas) y la tela de su tipo encima. Al entrar a su atmósfera la reemplaza el suelo con niveles de detalle.
-const ptMats={};
+const ptMats={}, ptTexIA={};
+function planetTexIA(P){ const b=planetTex(P); if(P.home) return b; const key=P.type; if(ptTexIA[key]) return ptTexIA[key]; const t=new THREE.CanvasTexture(b.image); t.encoding=b.encoding; t.wrapS=b.wrapS; t.wrapT=b.wrapT; t.anisotropy=b.anisotropy;
+  texIAReg(t,'pl_'+key,im=>{ const S=MIN_Q?64:128, f=texIAFit(PL_GRIS.has(key)?texIAGray(im):im,S,S,b.image), c=document.createElement('canvas'); c.width=S*8; c.height=S*4; const g=c.getContext('2d'); for(let x=0;x<8;x++) for(let y=0;y<4;y++) g.drawImage(f,x*S,y*S); return c; });
+  return ptTexIA[key]=t; }   // v304: el planeta visto desde el espacio con el suelo de IA de su tipo (8 × 4 veces alrededor, con el tono de siempre); el suelo de cerca sigue con su propia textura
 function planetMat(P){ const key=P.type+(P.home?'h':''); if(ptMats[key]) return ptMats[key]; const sh=!!P.t.shiny;
-  const m=new THREE.MeshStandardMaterial({map:planetTex(P), vertexColors:true, color:P.home?'#ffffff':gAvgOf(P.type), roughness:sh?.3:.92, metalness:P.type==='metal'?.7:0, envMap:sh?toyEnv:null, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:P.type==='lava'?.35:0});
+  const m=new THREE.MeshStandardMaterial({map:planetTexIA(P), vertexColors:true, color:P.home?'#ffffff':gAvgOf(P.type), roughness:sh?.3:.92, metalness:P.type==='metal'?.7:0, envMap:sh?toyEnv:null, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:P.type==='lava'?.35:0});
   if(P.type==='neon'){ m.emissive.set('#ffffff'); m.emissiveMap=neonFarTex(); m.emissiveIntensity=1.2; m.envMapIntensity=.25; m.roughness=.45; }   // v296: la Luna Neón brilla con sus rayitas
   return ptMats[key]=m; }
 const _pgC=new THREE.Color(), _pgN=new THREE.Vector3();
@@ -35083,7 +35090,7 @@ function* cmGen(P,W){ const H=W/2, N=W*H, HT=new Float32Array(N), LQ=new Float32
     if((j&3)===3) yield; }
   return data; }
 // la esfera con su mapa de colores (y encima la tela de su tipo, igual que el suelo de lejos)
-function planetMatCM(P){ const sh=!!P.t.shiny, pat=planetTex(P), ga=gAvgOf(P.type);
+function planetMatCM(P){ const sh=!!P.t.shiny, pat=planetTexIA(P), ga=gAvgOf(P.type);
   const m=new THREE.MeshStandardMaterial({map:P.cm, roughness:sh?.3:.92, metalness:P.type==='metal'?.7:0, envMap:sh?toyEnv:null, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:P.type==='lava'?.35:0});
   m.onBeforeCompile=s=>{ s.uniforms.patMap={value:pat}; s.uniforms.gAvg={value:ga}; s.fragmentShader='uniform sampler2D patMap;\nuniform vec3 gAvg;\n'+s.fragmentShader.replace('#include <map_fragment>',MP_GLSL_T2L+'#include <map_fragment>\n  diffuseColor.rgb*=MP_T2L(texture2D(patMap,'+MP_MUV+')).rgb*gAvg;'); };
   m.customProgramCacheKey=()=>'planetCM'; if(P.type==='neon'){ m.emissive.set('#ffffff'); m.emissiveMap=neonFarTex(); m.emissiveIntensity=1.2; m.envMapIntensity=.25; m.roughness=.45; } return m; }
