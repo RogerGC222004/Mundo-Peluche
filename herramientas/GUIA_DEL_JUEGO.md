@@ -947,6 +947,8 @@ Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `NB`, `STY`, `
 
 ---
 
+- **Objetos especiales en planetas y lunas (v301, idea de Roger, ronda 1):** botas saltarinas (súper salto; en asteroides 60 %), botas veloces (turbo), paraguas (caes despacito), globo (subes y bajas flotando; se va al tocar el piso), burbujas, confeti, varita de chispitas, cajita musical y trompetita. Su botón va en el grande (lo que traes en la mano manda; «Volver a la isla» sigue en la ✕). Los efectos van en un marco que se pone donde estás con «arriba» hacia afuera del planeta (`ESPF`, `espFrameSync`, `espL`, `espFwd`); los de tus amigos solo si están en tu mismo planeta. Aún no (ronda 2): pelota, bumerán, brocha, gecko y jetpack (`ESP_SPACE_NO`; avisa «todavía no funciona en los planetas»). Prueba: test_v301_especiales_planetas.
+
 ## 19. La casita
 
 - **3 vecindarios × 4 terrenos.** En la placa de un terreno libre cargas tu casita; si alguien ya cargó la suya ahí, buscas otro. Todos ven las casas de la sala.

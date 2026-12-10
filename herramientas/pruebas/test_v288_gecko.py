@@ -57,6 +57,13 @@ async def m():
       yaw=Math.PI/2; keys.KeyW=true; __run(3); keys.KeyW=false; o.edge=+(X-player.pos.x).toFixed(2); o.still=ESP.gk&&ESP.gk.m; jump(); o.off=!ESP.gk; __run(1.5); o.down=player.grounded; groundAt=G0; return JSON.stringify(o); })()"""))
     ok(f['m']=='c' and abs(f['y'])<.05 and abs(f['rx']+1.57)<.02 and f['eo']==2, 'brincas debajo de un techo y te pegas a él, de panza hacia arriba', f)
     ok(3<f['edge']<4.1 and f['still']=='c' and f['off'] and f['down'], 'caminas por el techo hasta su orilla (ahí te detienes); Saltar te despega', f)
+    # 6b) (v301, Roger) colgado del techo la cámara va debajo de él (en 3ª y en 1ª persona) y te sigue al moverte; no se pasa arriba del techo
+    f=json.loads(await ev("""(()=>{ const o={}, G0=groundAt, X=player.pos.x, Z=player.pos.z, g0=terrainH(X,Z); player.pos.y=g0; player.grounded=true; player.vel.set(0,0,0); const top=g0+3.3;
+      groundAt=(x,z,y)=>{ const g=G0(x,z,y); return (Math.abs(x-X)<4 && Math.abs(z-Z)<4 && y>=top-.05)?Math.max(g,top):g; };
+      setCam('third'); __run(.2); jump(); __run(.6,()=>{ if(ESP.gk) return true; }); o.m=ESP.gk&&ESP.gk.m; let hi=-1e9; for(let i=0;i<30;i++){ __run(.05); hi=Math.max(hi,camera.position.y); } o.cam3=+(hi-(top-ESP_CT)).toFixed(2);
+      yaw=Math.PI/2; keys.KeyW=true; let hi2=-1e9; for(let i=0;i<30;i++){ __run(.05); hi2=Math.max(hi2,camera.position.y); } keys.KeyW=false; o.mov=+(hi2-(top-ESP_CT)).toFixed(2); o.sigue=ESP.gk&&ESP.gk.m;
+      setCam('first'); __run(.2); o.cam1=+(camera.position.y-(top-ESP_CT)).toFixed(2); setCam('third'); jump(); __run(1.5); groundAt=G0; return JSON.stringify(o); })()"""))
+    ok(f['m']=='c' and f['cam3']<0 and f['mov']<0 and f['sigue']=='c' and f['cam1']<0, 'colgado del techo, la cámara queda debajo de él (3ª y 1ª persona) aunque te muevas', f)
     # 7) tus amigos
     g=json.loads(await ev("""(()=>{ const o={}; const r=makeRemote(2,'Ana'); r.uid='x1'; r.pos.set(player.pos.x+3,player.pos.y+2,player.pos.z); r.target.copy(r.pos); r.facing=0; mp.remotes.set('x1',r);
       applyOutfit(r.obj,parseOutfit(['es_gecko'])); espParse(r,{eo:[0,0,0,0,1]}); updateRemotes(.05,clock.elapsedTime); o.wall=[+r.obj.rotation.x.toFixed(2), +Math.abs(r.obj.userData.arms[0].rotation.z).toFixed(2), +(r.obj.position.y-r.target.y).toFixed(2)];

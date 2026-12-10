@@ -23126,6 +23126,20 @@ function espRig(o){ const av=o.userData.av||'f'; let R=o.userData.espRig; if(R &
   for(const g of [R.wand,R.bottle,R.umb,R.bal,R.pop,R.spk,R.box,R.tru]){ g.visible=false; g.scale.setScalar(sc); g.userData.noBatch=true; o.add(g); }
   return o.userData.espRig=R; }
 const _ept=new THREE.Vector3(), _eph=new THREE.Vector3();
+// v301 (idea de Roger): los objetos especiales también en planetas y lunas. Sus efectos (burbujas, confeti, chispitas, notitas) usan «y = arriba»;
+// en un planeta van dentro de un marco que se pone donde estás, con «arriba» hacia afuera del planeta (ESPF). Los de la ronda 2 aún no (ESP_SPACE_NO).
+const ESP_SPACE_NO=new Set(['pelota','bumeran','brocha','gecko','jetpack']);
+const ESPF={g:null, on:false, inv:new THREE.Matrix4(), pos:new THREE.Vector3(), q:new THREE.Quaternion()}, _eFar=new THREE.Vector3(1e9,1e9,1e9), _eFw=new THREE.Vector3();
+function espSpaceOk(){ return SP.mode==='walk' && !!SP.planet && !SP.seat && !SP.anim && !SP.dive && !SP.swim && !PCV.tr && !LR.fly && !PP.fly; }
+function espL(v){ if(ESPF.on) v.applyMatrix4(ESPF.inv); return v; }   // de la escena del espacio al marco de los efectos
+function espFwd(o,facing){ if(!ESPF.on) return [Math.sin(facing),Math.cos(facing)]; o.updateWorldMatrix(true,false); _eFw.set(0,0,1).transformDirection(o.matrixWorld).applyQuaternion(_esQ2.copy(ESPF.q).invert()); return [_eFw.x,_eFw.z]; }
+function espFrameSync(){ const want=typeof SP!=='undefined' && SP.on && SP.mode==='walk' && !!SP.planet, ims=[ESPB.im,ESPC.im,ESPS.im,ESPN.im].filter(Boolean);
+  if(want){ if(!ESPF.g){ ESPF.g=new THREE.Group(); ESPF.g.matrixAutoUpdate=false; }
+    const alive=ESPB.L.length+ESPC.L.length+ESPS.L.length+ESPN.L.length;
+    if(!ESPF.on || (!alive && ESPF.pos.distanceToSquared(SP.pos)>4)){ const up=SP.up, f=_eFw.copy(SP.face).addScaledVector(up,-SP.face.dot(up)).normalize(), r=_ebS.crossVectors(up,f).normalize(); ESPF.g.matrix.makeBasis(r,up,f).setPosition(SP.pos); ESPF.g.matrixWorld.copy(ESPF.g.matrix); ESPF.inv.copy(ESPF.g.matrix).invert(); ESPF.q.setFromRotationMatrix(ESPF.g.matrix); ESPF.pos.copy(SP.pos); }
+    if(!ESPF.on){ ESPB.L.length=ESPC.L.length=ESPS.L.length=ESPN.L.length=0; spaceScene.add(ESPF.g); ESPF.on=true; }
+    for(const im of ims) if(im.parent!==ESPF.g) ESPF.g.add(im); }
+  else if(ESPF.on){ ESPB.L.length=ESPC.L.length=ESPS.L.length=ESPN.L.length=0; for(const im of ims) scene.add(im); spaceScene.remove(ESPF.g); ESPF.on=false; } }
 function espArms(o){ const A=o.userData.arms; if(!A) return null; const a1=A.find(a=>a.userData.side===1), a2=A.find(a=>a.userData.side===-1); if(!a1 || !a2) return null;
   const {AU,AL,SY}=armDims(o,a1); return {a1,a2,AU,AL,SY}; }
 // la mano no puede ir más lejos de lo que mide el brazo (si no, el objeto se queda flotando lejos de la mano)
@@ -23162,13 +23176,13 @@ function espPose(o,blow,open,bal,pop,spk,inst){ espFists(o); const R=(blow>0 || 
 // --- las burbujas: todas en un solo dibujo (así no pesan) ---
 const ESPB={N:48, L:[], im:null}, _ebc=new THREE.Color(), _ebM=new THREE.Matrix4(), _ebQ=new THREE.Quaternion(), _ebS=new THREE.Vector3(), _ebP=new THREE.Vector3();
 function espBubInit(){ if(ESPB.im) return; const m=new THREE.MeshPhongMaterial({color:0xffffff, specular:0xffffff, shininess:90, transparent:true, opacity:.4, depthWrite:false});
-  const im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),m,ESPB.N); for(let i=0;i<ESPB.N;i++) im.setColorAt(i,_ebc.setHSL(i/ESPB.N,.7,.78)); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); ESPB.im=im; }
-function espBlowOut(o,facing,own){ const S=espArms(o), R=o.userData.espRig; if(R && R.wand.visible && R.wand.parent===o){ R.wand.updateWorldMatrix(true,false); R.wand.localToWorld(_ebP.set(0,.24,.03)); o.worldToLocal(_ebP); } else if(S){ espWandHand(o,S,_ebP); _ebP.y+=.21; _ebP.z+=.06; } else { espWandAt(o,_ebP); _ebP.y+=.05; _ebP.z+=.06; } o.localToWorld(_ebP); espBubInit(); if(ESPB.L.length>=ESPB.N) ESPB.L.shift();
-  const dx=Math.sin(facing), dz=Math.cos(facing), sp=.9+Math.random()*.9;
+  const im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),m,ESPB.N); for(let i=0;i<ESPB.N;i++) im.setColorAt(i,_ebc.setHSL(i/ESPB.N,.7,.78)); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; (ESPF.on?ESPF.g:scene).add(im); ESPB.im=im; }
+function espBlowOut(o,facing,own){ const S=espArms(o), R=o.userData.espRig; if(R && R.wand.visible && R.wand.parent===o){ R.wand.updateWorldMatrix(true,false); R.wand.localToWorld(_ebP.set(0,.24,.03)); o.worldToLocal(_ebP); } else if(S){ espWandHand(o,S,_ebP); _ebP.y+=.21; _ebP.z+=.06; } else { espWandAt(o,_ebP); _ebP.y+=.05; _ebP.z+=.06; } o.localToWorld(_ebP); espL(_ebP); espBubInit(); if(ESPB.L.length>=ESPB.N) ESPB.L.shift();
+  const [dx,dz]=espFwd(o,facing), sp=.9+Math.random()*.9;
   ESPB.L.push({x:_ebP.x, y:_ebP.y, z:_ebP.z, vx:dx*sp+(Math.random()-.5)*.7, vy:.15+Math.random()*.35, vz:dz*sp+(Math.random()-.5)*.7, r:.06+Math.random()*.1, t:0, life:5+Math.random()*3, seed:Math.random()*9, own, h:Math.random()}); }
 const espTouch=(b,p)=>{ const dx=b.x-p.x, dz=b.z-p.z; return dx*dx+dz*dz<(b.r+.38)*(b.r+.38) && Math.abs(b.y-(p.y+.85))<b.r+.85; };
 function espBubTick(dt){ const L=ESPB.L, im=ESPB.im; if(!im) return; if(!L.length){ if(im.count) im.count=0; return; }
-  const T=clock.elapsedTime, P=player.pos;
+  const T=clock.elapsedTime, P=ESPF.on?_eFar:player.pos;
   for(let i=L.length-1;i>=0;i--){ const b=L[i]; b.t+=dt; const f=Math.max(0,1-.9*dt); b.vx*=f; b.vz*=f; b.vy=Math.min(.45,b.vy+.04*dt);
     b.x+=(b.vx+Math.sin(T*1.3+b.seed)*.18)*dt; b.z+=(b.vz+Math.cos(T*1.1+b.seed)*.18)*dt; b.y+=b.vy*dt;
     let pop=b.t>b.life;
@@ -23179,8 +23193,8 @@ function espBubTick(dt){ const L=ESPB.L, im=ESPB.im; if(!im) return; if(!L.lengt
   im.count=L.length; im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; }
 // --- usarlos ---
 function espAllowed(){ return state==='play' && !(ED&&ED.on) && !player.car && !player.ac && !player.pg && !player.mg && !player.busy && !player.swim && !player.dive && !player.balloon && !player.rk
-  && !(typeof FREE!=='undefined' && FREE.on && (FREE.play || FREE.run || FREE.ride)) && !(typeof SP!=='undefined' && SP.on) && !arNoInv() && !(typeof FB!=='undefined' && FB.act) && !(typeof BBG!=='undefined' && BBG.mode); }
-function espAction(){ const id=espMine(); if(!id || !espAllowed() || id==='jetpack') return null; const now=performance.now()/1000;   // (el jetpack no tiene botón: se usa con «Saltar»)
+  && !(typeof FREE!=='undefined' && FREE.on && (FREE.play || FREE.run || FREE.ride)) && !(typeof SP!=='undefined' && SP.on && !espSpaceOk()) && !arNoInv() && !(typeof FB!=='undefined' && FB.act) && !(typeof BBG!=='undefined' && BBG.mode); }
+function espAction(){ const id=espMine(); if(!id || !espAllowed() || id==='jetpack' || (SP.on && ESP_SPACE_NO.has(id))) return null; const now=performance.now()/1000;   // (el jetpack no tiene botón: se usa con «Saltar»)
   if(id==='saltar') return {label:ESP.sjOn?'🥾 Quitar modo saltarín':'🥾 Modo saltarín', run:espUse};   // v288: prendido, «Saltar» da súper saltos
   if(id==='veloz') return {label:ESP.turboOn?'⚡ Quitar turbo':'⚡ Turbo', run:espUse};   // v288: sin límite de tiempo
   if(id==='burbujas') return {label:'🫧 Soplar burbujas', run:espUse};
@@ -23188,7 +23202,7 @@ function espAction(){ const id=espMine(); if(!id || !espAllowed() || id==='jetpa
   { const a=espAction4(id,now); if(a) return a; }
   { const a=espAction5(id); if(a) return a; }
   return {label:ESP.open?'🌂 Cerrar paraguas':'☂️ Abrir paraguas', run:espUse}; }
-function espUse(){ const id=espMine(); if(!id || id==='jetpack') return; if(!espAllowed()){ if(state==='play') flashNote('Aquí no se puede usar tu objeto especial'); return; } const now=performance.now()/1000;
+function espUse(){ const id=espMine(); if(!id || id==='jetpack') return; if(SP.on && ESP_SPACE_NO.has(id)){ flashNote('Este objeto todavía no funciona en los planetas'); return; } if(!espAllowed()){ if(state==='play') flashNote('Aquí no se puede usar tu objeto especial'); return; } const now=performance.now()/1000;
   if(id==='saltar'){ ESP.sjOn=!ESP.sjOn; flashNote(ESP.sjOn?'🥾 Modo saltarín: «Saltar» da súper saltos':'Modo saltarín apagado'); try{ audio.ui(); }catch(e){} }
   else if(id==='veloz'){ ESP.turboOn=!ESP.turboOn; try{ if(ESP.turboOn) freeTone(420,.35,'triangle',.1,1200); else audio.ui(); }catch(e){} }
   else if(id==='burbujas'){ if(ESP.blowT>1) return; ESP.blowT=1.6; ESP.spawnN=7; ESP.spawnT=.3; ESP.bubSeq++; try{ freeTone(620,.45,'sine',.05,820); }catch(e){} }
@@ -23202,7 +23216,7 @@ const espSpeedK=()=>ESP.turboOn?ESP_TURBO:1;
 function espJumpBoost(){ if(!ESP.sjOn || espMine()!=='saltar' || !espAllowed()) return; player.vy=Math.max(player.vy,ESP_SJ); ESP.sjSeq++; try{ freeTone(260,.3,'sine',.14,900); dustBurst(player.pos.x,player.pos.y,player.pos.z,12,1.8,'#ffffff',.35); sendPresence(true); }catch(e){} }
 const espGlide=()=>ESP.open || ESP.bl || ESP.jp;
 // cada cuadro: lo tuyo
-function espTick(dt){ const id=espMine(), ok=!!id && espAllowed(), now=performance.now()/1000; espJpTick(dt,id,ok);
+function espTick(dt){ espFrameSync(); const id=espMine(), ok=!!id && espAllowed() && !(SP.on && ESP_SPACE_NO.has(id)), now=performance.now()/1000; espJpTick(dt,id,ok);
   if(ESP.open && (!ok || id!=='paraguas')){ ESP.open=false; try{ sendPresence(true); }catch(e){} }   // se cierra solo (al nadar, manejar, en un minijuego…)
   if(ESP.turboOn && (!ok || id!=='veloz')) ESP.turboOn=false;
   if(ESP.sjOn && (!ok || id!=='saltar')) ESP.sjOn=false;
@@ -23214,7 +23228,8 @@ function espTick(dt){ const id=espMine(), ok=!!id && espAllowed(), now=performan
   espGkToes(plush,!!ESP.gk);
   if(ESP.blowT>0) ESP.blowT=Math.max(0,ESP.blowT-dt);
   if(ESP.spawnN>0){ ESP.spawnT-=dt; if(ESP.spawnT<=0){ ESP.spawnT=.13; ESP.spawnN--; espBlowOut(plush,player.facing,'me'); } }
-  if(ESP.turboOn && player.grounded && Math.hypot(player.vel.x,player.vel.z)>3){ ESP.dustT-=dt; if(ESP.dustT<=0){ ESP.dustT=.06; try{ dustBurst(player.pos.x,player.pos.y,player.pos.z,2,.6,groundDustCol(player.pos.x,player.pos.z,player.pos.y),.3); }catch(e){} } }
+  if(SP.on && ESP.bl && SP.hv<=.02 && clock.elapsedTime>ESP.blT){ ESP.bl=false; try{ sendPresence(true); scanActions(); }catch(e){} }   // v301: en un planeta el globo se va al tocar el piso
+  if(ESP.turboOn && !SP.on && player.grounded && Math.hypot(player.vel.x,player.vel.z)>3){ ESP.dustT-=dt; if(ESP.dustT<=0){ ESP.dustT=.06; try{ dustBurst(player.pos.x,player.pos.y,player.pos.z,2,.6,groundDustCol(player.pos.x,player.pos.z,player.pos.y),.3); }catch(e){} } }
   espTick4(dt,id,ok); espTick5(dt,id,ok);
   espPose(plush,ESP.blowT,ESP.open,ESP.bl,ESP.popT,ESP.spk,ESP.inst?id:'');
   if(ESP.spk) espSparkEmit(plush,ESP.spS||(ESP.spS={}),dt);
@@ -23233,20 +23248,21 @@ function espParse(r,pr){ const a=pr.eo, ok=Array.isArray(a) && a.length>=4 && a.
   if(r.eoJ!==undefined && a[3]!==r.eoJ && r.pos) try{ dustBurst(r.pos.x,r.pos.y,r.pos.z,12,1.8,'#ffffff',.35); }catch(e){}
   r.eoB=a[1]; r.eoJ=a[3]; r.eoOpen=!!a[0]; r.eoTurbo=!!a[2]; }
 function espRemoteTick(r,dt){ const id=espIdOf(r.obj); espJpFlames(r.obj, id==='jetpack' && !!r.eoJp);
-  if(r.espBlow>0){ r.espBlow=Math.max(0,r.espBlow-dt); if(r.espSpawn>0){ r.espSpT-=dt; if(r.espSpT<=0){ r.espSpT=.13; r.espSpawn--; espBlowOut(r.obj,r.facing||0,r.uid); } } }
-  if(r.eoTurbo && id==='veloz' && !r.air && (r.moving||0)>.5){ r.espDust=(r.espDust||0)-dt; if(r.espDust<=0){ r.espDust=.08; try{ dustBurst(r.pos.x,r.pos.y,r.pos.z,2,.6,groundDustCol(r.pos.x,r.pos.z,r.pos.y),.3); }catch(e){} } }
+  const rSp=!!(r.sp && r.sp[0]===2), same=rSp===ESPF.on && (!rSp || (SP.planet && r.sp[10]===(SP.planet.parent||SP.planet).key || SP.planet && r.sp[10]===SP.planet.key));   // v301: sus burbujas, confeti, notitas y chispitas solo si están en tu mismo mundo
+  if(r.espBlow>0){ r.espBlow=Math.max(0,r.espBlow-dt); if(r.espSpawn>0){ r.espSpT-=dt; if(r.espSpT<=0){ r.espSpT=.13; r.espSpawn--; if(same) espBlowOut(r.obj,r.facing||0,r.uid); } } }
+  if(r.eoTurbo && id==='veloz' && !rSp && !SP.on && !r.air && (r.moving||0)>.5){ r.espDust=(r.espDust||0)-dt; if(r.espDust<=0){ r.espDust=.08; try{ dustBurst(r.pos.x,r.pos.y,r.pos.z,2,.6,groundDustCol(r.pos.x,r.pos.z,r.pos.y),.3); }catch(e){} } }
   espPose(r.obj, id==='burbujas'?(r.espBlow||0):0, id==='paraguas' && r.eoOpen);
   const gk=id==='gecko'?(r.eoGk|0):0; if(gk){ r.pos.y=r.target.y; r.espGkPh=(r.espGkPh||0)+dt*9*Math.min(1,(r.moving||0)*1.5); espGkPlace(r.obj,gk,r.pos.x,r.pos.y,r.pos.z,r.facing||0); espGkPose(r.obj,gk,r.espGkPh,r.moving||0); }   // pegado a la pared o al techo
   if(id==='gecko') espGkToes(r.obj,!!gk);
-  if(r.espConf){ r.espConf=false; espPopAt(r.obj,_ept); r.obj.localToWorld(_ept); espConfBurst(_ept.x,_ept.y,_ept.z,Math.sin(r.facing||0),Math.cos(r.facing||0),45); }   // sus otros objetos
+  if(r.espConf){ r.espConf=false; if(same){ espPopAt(r.obj,_ept); r.obj.localToWorld(_ept); const [fx,fz]=espFwd(r.obj,r.facing||0); espConfBurst(_ept.x,_ept.y,_ept.z,fx,fz,45); } }   // sus otros objetos
   if(r.espBoom){ r.espBoom=false; espBoomThrow(r.pos.x,r.pos.y+1.1,r.pos.z,r.facing||0,r.uid,r.obj.userData.av==='k'); }
   if(r.eoPaint && id==='brocha') espPrintStep(r.espPrS||(r.espPrS={}),r.pos.x,r.pos.y,r.pos.z,r.facing||0,!r.air && !r.swim,r.obj.userData.av==='k'); else r.espPrS=null;
   if(r.espPop>0) r.espPop=Math.max(0,r.espPop-dt);
   if(r.espBall){ r.espBall=false; espBallThrow(r.uid,r.pos.x,r.pos.y+1.3,r.pos.z,r.facing||0,r.obj.userData.av==='k'); }   // su pelota (su mascota va por ella en tu pantalla)
   const inst=(id==='cajita' || id==='trompeta') && r.eoInst ? id : '';
-  if(r.mnQ && r.mnQ.length){ const d=Math.hypot(r.pos.x-player.pos.x,r.pos.z-player.pos.z), v=Math.max(0,1-d/28); for(const n of r.mnQ){ if(inst) espNoteSound(id,n,v); espNoteAdd(r.pos.x,r.pos.y+(r.obj.userData.av==='c'?1.6:2),r.pos.z,n); } r.mnQ.length=0; }   // lo que toca: lo escuchas (más bajito si está lejos)
+  if(r.mnQ && r.mnQ.length){ const d=Math.hypot(r.pos.x-player.pos.x,r.pos.z-player.pos.z), v=Math.max(0,1-d/28); for(const n of r.mnQ){ if(inst) espNoteSound(id,n,v); if(!same) continue; if(rSp){ r.obj.updateWorldMatrix(true,false); r.obj.localToWorld(_eph.set(0,r.obj.userData.av==='c'?1.6:2,0)); espNoteAdd(_eph.x,_eph.y,_eph.z,n); } else espNoteAdd(r.pos.x,r.pos.y+(r.obj.userData.av==='c'?1.6:2),r.pos.z,n); } r.mnQ.length=0; }   // lo que toca: lo escuchas (más bajito si está lejos)
   if(id==='globo' && r.eoBl || r.espPop>0 || r.obj.userData.espRig) espPose(r.obj, id==='burbujas'?(r.espBlow||0):0, id==='paraguas' && r.eoOpen, id==='globo' && r.eoBl, r.espPop||0, id==='chispitas' && r.eoSpk, inst);
-  if(id==='chispitas' && r.eoSpk && Math.hypot(r.pos.x-player.pos.x,r.pos.z-player.pos.z)<40) espSparkEmit(r.obj,r.espSpS||(r.espSpS={}),dt); }
+  if(id==='chispitas' && r.eoSpk && same && (rSp || Math.hypot(r.pos.x-player.pos.x,r.pos.z-player.pos.z)<40)) espSparkEmit(r.obj,r.espSpS||(r.espSpS={}),dt); }
 // ---- v289: el jetpack (se canjea por estrellas con Cometín): mantén «Saltar» para volar; el combustible se recarga en el piso ----
 const ESP_JP_V=7, ESP_JP_T=3.2, ESP_JP_MAXH=13, ESP_JP_FALL=-3.4;
 Object.assign(ESP,{jpFuel:1, jp:false, jpThr:false, jdt:.016, jpSnd:0, jpW:-1, jpNoteT:0});
@@ -23353,7 +23369,7 @@ function espGkAfter(dt){ const G=ESP.gk; if(!G) return false; if(G.fresh){ G.fre
     if(G.dy<=0 && player.pos.y<=gg+.02){ player.pos.y=gg; espGkLand(); return false; }   // bajaste hasta el piso
     player.facing=Math.atan2(-G.nx,-G.nz); return true; }
   const px=player.pos.x-G.px, pz=player.pos.z-G.pz, L=Math.hypot(px,pz);
-  if(L>.05 && (G.mx || G.mz)){ const nx=px/L, nz=pz/L; ESP.gk={m:'w', nx, nz, dy:0, ds:0, ph:G.ph, lost:0, px:player.pos.x, pz:player.pos.z}; player.pos.y=G.top-ESP_CT-PLAYER_H-.05; player.facing=Math.atan2(-nx,-nz); espGkSend(); return true; }   // del techo a una pared: bajas por ella
+  if(L>.12 && (G.mx || G.mz) && px*G.mx+pz*G.mz<0){ const nx=px/L, nz=pz/L; ESP.gk={m:'w', nx, nz, dy:0, ds:0, ph:G.ph, lost:0, px:player.pos.x, pz:player.pos.z}; player.pos.y=G.top-ESP_CT-PLAYER_H-.05; player.facing=Math.atan2(-nx,-nz); espGkSend(); return true; }   // del techo a una pared: bajas por ella
   player.pos.y=G.top-ESP_CT-.45; player.groundY=groundAt(player.pos.x,player.pos.z,player.pos.y); return true; }
 // la pose: en la pared, de frente a ella y trepando; en el techo, de panza hacia arriba (manos y pies en el techo)
 function espGkPose(o,mode,ph,moving){ const A=o.userData.arms, L=o.userData.legs; if(!A || !L) return; const sw=Math.sin(ph)*Math.min(1,moving*2+.15);
@@ -23375,8 +23391,8 @@ const espVy=()=>{ if(ESP.jp){ if(ESP.jpThr) player.vy=Math.min(ESP_JP_V,player.v
 const ESPC={N:140, L:[], im:null}, _ecM=new THREE.Matrix4(), _ecQ=new THREE.Quaternion(), _ecE=new THREE.Euler(), _ecS=new THREE.Vector3(1,1,1), _ecP=new THREE.Vector3(), _ecC=new THREE.Color();
 const ESPC_COL=['#ff6f9f','#ffd23f','#7ed957','#5aa0ff','#c99bff','#ff9a3c','#ffffff'];
 function espConfInit(){ if(ESPC.im) return; const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(.1,.15),new THREE.MeshLambertMaterial({color:0xffffff, side:THREE.DoubleSide}),ESPC.N);
-  for(let i=0;i<ESPC.N;i++) im.setColorAt(i,_ecC.set('#ffffff')); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); ESPC.im=im; }
-function espConfBurst(x,y,z,dx,dz,n){ espConfInit(); for(let i=0;i<n;i++){ if(ESPC.L.length>=ESPC.N) ESPC.L.shift(); const a=Math.atan2(dx,dz)+(Math.random()-.5)*2.6, sp=1.4+Math.random()*2.4;   // (en abanico hacia el frente y los lados)
+  for(let i=0;i<ESPC.N;i++) im.setColorAt(i,_ecC.set('#ffffff')); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; (ESPF.on?ESPF.g:scene).add(im); ESPC.im=im; }
+function espConfBurst(x,y,z,dx,dz,n){ espConfInit(); if(ESPF.on){ espL(_eph.set(x,y,z)); x=_eph.x; y=_eph.y; z=_eph.z; } for(let i=0;i<n;i++){ if(ESPC.L.length>=ESPC.N) ESPC.L.shift(); const a=Math.atan2(dx,dz)+(Math.random()-.5)*2.6, sp=1.4+Math.random()*2.4;   // (en abanico hacia el frente y los lados)
   ESPC.L.push({x,y,z, vx:Math.sin(a)*sp, vy:1.6+Math.random()*1.8, vz:Math.cos(a)*sp, rx:Math.random()*6, ry:Math.random()*6, sr:4+Math.random()*8, t:0, life:3+Math.random()*1.5, c:ESPC_COL[(Math.random()*ESPC_COL.length)|0], seed:Math.random()*9}); } }
 function espConfTick(dt){ const L=ESPC.L, im=ESPC.im; if(!im) return; if(!L.length){ if(im.count) im.count=0; return; } const T=clock.elapsedTime;
   for(let i=L.length-1;i>=0;i--){ const p=L[i]; p.t+=dt; if(p.t>p.life){ L.splice(i,1); continue; } p.vy=Math.max(-.9,p.vy-6*dt); const f=Math.max(0,1-1.2*dt); p.vx*=f; p.vz*=f;
@@ -23409,8 +23425,8 @@ function espBoomTick(dt){ const L=ESPR.L; for(let i=L.length-1;i>=0;i--){ const 
     if(b.t>=b.T){ scene.remove(b.m); L.splice(i,1); if(b.own==='me'){ ESP.boomOut=false; try{ audio.ui(); }catch(e){} } } } }
 // sus 4 cosas en la tienda, el botón y lo que pasa al usarlos
 function espUse4(id,now){
-  if(id==='globo'){ if(ESP.bl) return true; ESP.bl=true; ESP.blT=clock.elapsedTime+ESP_BL_UP; player.grounded=false; player.vy=ESP_BL_VY; player.lastGroundT=0; try{ freeTone(500,.35,'sine',.07,900); }catch(e){} return true; }
-  if(id==='confeti'){ if(now<ESP.cfT) return true; ESP.cfT=now+1; ESP.cfSeq++; ESP.popT=.7; espPopAt(plush,_ept); plush.localToWorld(_ept); espConfBurst(_ept.x,_ept.y,_ept.z,Math.sin(player.facing),Math.cos(player.facing),45); try{ audio.pop?audio.pop():freeTone(900,.12,'square',.08,300); freeTone(1200,.25,'sine',.05,1600); }catch(e){} return true; }
+  if(id==='globo'){ if(ESP.bl) return true; ESP.bl=true; ESP.blT=clock.elapsedTime+ESP_BL_UP; if(SP.on){ SP.vy=ESP_BL_VY; SP.hv=Math.max(SP.hv,.05); } else { player.grounded=false; player.vy=ESP_BL_VY; player.lastGroundT=0; } try{ freeTone(500,.35,'sine',.07,900); }catch(e){} return true; }
+  if(id==='confeti'){ if(now<ESP.cfT) return true; ESP.cfT=now+1; ESP.cfSeq++; ESP.popT=.7; espPopAt(plush,_ept); plush.localToWorld(_ept); { const [fx,fz]=espFwd(plush,player.facing); espConfBurst(_ept.x,_ept.y,_ept.z,fx,fz,45); } try{ audio.pop?audio.pop():freeTone(900,.12,'square',.08,300); freeTone(1200,.25,'sine',.05,1600); }catch(e){} return true; }
   if(id==='bumeran'){ if(ESP.boomOut) return true; ESP.boomOut=true; ESP.bmSeq++; ESP.popT=.35; espBoomThrow(player.pos.x,player.pos.y+1.1,player.pos.z,player.facing,'me',plush.userData.av==='k'); return true; }
   if(id==='brocha'){ ESP.paint=!ESP.paint; ESP.prS={}; flashNote(ESP.paint?'🖌️ ¡A pintar huellitas!':'Ya no pintas'); try{ audio.ui(); }catch(e){} return true; }
   return false; }
@@ -23421,7 +23437,7 @@ function espAction4(id,now){
   if(id==='brocha') return {label:ESP.paint?'🖌️ Dejar de pintar':'🖌️ Pintar huellitas', run:espUse};
   return null; }
 function espTick4(dt,id,ok){ const now=performance.now()/1000;
-  if(ESP.bl && (!ok || id!=='globo' || (clock.elapsedTime>ESP.blT && player.grounded))){ const was=ESP.bl; ESP.bl=false; if(was){ try{ sendPresence(true); scanActions(); }catch(e){} } }   // el globo se va al tocar el piso
+  if(ESP.bl && (!ok || id!=='globo' || (clock.elapsedTime>ESP.blT && (SP.on?SP.hv<=.02:player.grounded)))){ const was=ESP.bl; ESP.bl=false; if(was){ try{ sendPresence(true); scanActions(); }catch(e){} } }   // el globo se va al tocar el piso
   if(ESP.paint && (!ok || id!=='brocha')) ESP.paint=false;
   if(ESP.paint) espPrintStep(ESP.prS||(ESP.prS={}),player.pos.x,player.pos.y,player.pos.z,player.facing,player.grounded && !player.swim,plush.userData.av==='k');
   if(ESP.popT>0) ESP.popT=Math.max(0,ESP.popT-dt);
@@ -23454,8 +23470,8 @@ function espBallTick(dt){ const L=ESPP.L; for(let i=L.length-1;i>=0;i--){ const 
 const ESPS={N:160, L:[], im:null}, _esQ=new THREE.Quaternion(), _esQ2=new THREE.Quaternion(), _esZ=new THREE.Vector3(0,0,1);
 function espSparkInit(){ if(ESPS.im) return; const S=new THREE.Shape(); for(let i=0;i<10;i++){ const a=i/10*Math.PI*2+Math.PI/2, r=i%2?.4:1; if(i) S.lineTo(Math.cos(a)*r,Math.sin(a)*r); else S.moveTo(Math.cos(a)*r,Math.sin(a)*r); }
   const im=new THREE.InstancedMesh(new THREE.ShapeGeometry(S),new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.95, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending}),ESPS.N);
-  for(let i=0;i<ESPS.N;i++) im.setColorAt(i,_ecC.set('#ffffff')); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); ESPS.im=im; }
-function espSparkAdd(x,y,z){ espSparkInit(); if(ESPS.L.length>=ESPS.N) ESPS.L.shift(); ESPS.L.push({x:x+(Math.random()-.5)*.08, y:y+(Math.random()-.5)*.08, z:z+(Math.random()-.5)*.08, vy:-.15-Math.random()*.25, t:0, life:.9+Math.random()*.6, s:.035+Math.random()*.04, r:Math.random()*6, c:['#ffe066','#ff9ad5','#9ae6ff','#ffffff','#c7a6ff'][(Math.random()*5)|0]}); }
+  for(let i=0;i<ESPS.N;i++) im.setColorAt(i,_ecC.set('#ffffff')); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; (ESPF.on?ESPF.g:scene).add(im); ESPS.im=im; }
+function espSparkAdd(x,y,z){ espSparkInit(); if(ESPF.on){ espL(_eph.set(x,y,z)); x=_eph.x; y=_eph.y; z=_eph.z; } if(ESPS.L.length>=ESPS.N) ESPS.L.shift(); ESPS.L.push({x:x+(Math.random()-.5)*.08, y:y+(Math.random()-.5)*.08, z:z+(Math.random()-.5)*.08, vy:-.15-Math.random()*.25, t:0, life:.9+Math.random()*.6, s:.035+Math.random()*.04, r:Math.random()*6, c:['#ffe066','#ff9ad5','#9ae6ff','#ffffff','#c7a6ff'][(Math.random()*5)|0]}); }
 function espSparkTick(dt){ const L=ESPS.L, im=ESPS.im; if(!im) return; if(!L.length){ if(im.count) im.count=0; return; } _esQ.copy(camera.quaternion);
   for(let i=L.length-1;i>=0;i--){ const p=L[i]; p.t+=dt; if(p.t>p.life){ L.splice(i,1); continue; } p.y+=p.vy*dt; p.r+=dt*3; }
   for(let i=0;i<L.length;i++){ const p=L[i], k=Math.sin(Math.min(1,p.t/p.life)*Math.PI)*p.s*(1+.3*Math.sin(p.t*20)); _ecP.set(p.x,p.y,p.z); _esQ2.setFromAxisAngle(_esZ,p.r); _ecQ.copy(_esQ).multiply(_esQ2); _ecS.setScalar(k); _ecM.compose(_ecP,_ecQ,_ecS); im.setMatrixAt(i,_ecM); im.setColorAt(i,_ecC.set(p.c)); }
@@ -23467,8 +23483,8 @@ function espSparkEmit(o,S,dt){ const R=o.userData.espRig; if(!R || !R.spk || !R.
 const ESPN={N:48, L:[], im:null};
 function espNoteInit(){ if(ESPN.im) return; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#fff'; g.font='bold 56px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('♪',32,34);
   const t=new THREE.CanvasTexture(c); const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(.32,.32),new THREE.MeshBasicMaterial({map:t, transparent:true, depthWrite:false, side:THREE.DoubleSide}),ESPN.N);
-  for(let i=0;i<ESPN.N;i++) im.setColorAt(i,_ecC.set('#ffffff')); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); ESPN.im=im; }
-function espNoteAdd(x,y,z,n){ espNoteInit(); if(ESPN.L.length>=ESPN.N) ESPN.L.shift(); ESPN.L.push({x,y,z, t:0, life:1.6, c:ESP_NOTE_C[n]||'#fff', seed:Math.random()*9, sx:(Math.random()-.5)*.6}); }
+  for(let i=0;i<ESPN.N;i++) im.setColorAt(i,_ecC.set('#ffffff')); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; (ESPF.on?ESPF.g:scene).add(im); ESPN.im=im; }
+function espNoteAdd(x,y,z,n){ espNoteInit(); if(ESPF.on){ espL(_eph.set(x,y,z)); x=_eph.x; y=_eph.y; z=_eph.z; } if(ESPN.L.length>=ESPN.N) ESPN.L.shift(); ESPN.L.push({x,y,z, t:0, life:1.6, c:ESP_NOTE_C[n]||'#fff', seed:Math.random()*9, sx:(Math.random()-.5)*.6}); }
 function espNoteTick(dt){ const L=ESPN.L, im=ESPN.im; if(!im) return; if(!L.length){ if(im.count) im.count=0; return; }
   for(let i=L.length-1;i>=0;i--){ const p=L[i]; p.t+=dt; if(p.t>p.life){ L.splice(i,1); continue; } p.y+=.8*dt; p.x+=p.sx*dt; }
   for(let i=0;i<L.length;i++){ const p=L[i], k=Math.min(1,p.t/.15)*Math.min(1,(p.life-p.t)/.4); _ecP.set(p.x+Math.sin(p.t*4+p.seed)*.08,p.y,p.z); _ecQ.copy(camera.quaternion); _ecS.setScalar(k); _ecM.compose(_ecP,_ecQ,_ecS); im.setMatrixAt(i,_ecM); im.setColorAt(i,_ecC.set(p.c)); }
@@ -23480,7 +23496,7 @@ function espNoteSound(inst,n,vol){ try{ const A=audio.raw(); if(!A || vol<=.01) 
 // tocar una nota (tú)
 function espPlay(n){ const id=espMine(); if((id!=='cajita' && id!=='trompeta') || !ESP.inst || !espAllowed()) return; n=Math.max(0,Math.min(7,n|0));
   espNoteSound(id,n,1); ESP.ns++; ESP.nq.push([ESP.ns,n]); if(ESP.nq.length>8) ESP.nq.shift(); ESP.hitT=.25; ESP.hitN=n;
-  { const R=plush.userData.espRig, g=R && (id==='cajita'?R.box:R.tru); if(g && g.visible){ g.updateWorldMatrix(true,false); g.localToWorld(_ecP.set(0,id==='cajita'?.12:.05,id==='trompeta'?.3:0)); } else _ecP.set(player.pos.x,player.pos.y+1.8,player.pos.z); espNoteAdd(_ecP.x,_ecP.y+.1,_ecP.z,n); }
+  { const R=plush.userData.espRig, g=R && (id==='cajita'?R.box:R.tru); if(g && g.visible){ g.updateWorldMatrix(true,false); g.localToWorld(_ecP.set(0,id==='cajita'?.12:.05,id==='trompeta'?.3:0)); } else if(SP.on) _ecP.copy(SP.pos).addScaledVector(SP.up,1.8); else _ecP.set(player.pos.x,player.pos.y+1.8,player.pos.z); espNoteAdd(_ecP.x,_ecP.y+.1,_ecP.z,n); }
   const b=document.querySelector('#espNotes button[data-n="'+n+'"]'); if(b){ b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),140); }
   try{ sendPresence(true); }catch(e){} }
 // la filita de notas en la pantalla
@@ -38032,7 +38048,8 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
   const mag=Math.min(1,Math.hypot(f,s)), run=(settings.alwaysRun?!(keys.ShiftLeft||keys.ShiftRight):(keys.ShiftLeft||keys.ShiftRight))||Math.hypot(stick.x,stick.y)>.95;
   _r.crossVectors(SP.camFwd,up).normalize();   // derecha de la cámara
   _d.set(0,0,0).addScaledVector(SP.camFwd,f).addScaledVector(_r,s); const dl=_d.length();
-  const sp=(run?7.5:4.2)*mag*(SP.swim?(P.isSurf?liqK(P).spd:.6):1); const target=dl>.01?_d.multiplyScalar(sp/dl):_d.set(0,0,0);   // (v291: en la miel o el lodo vas más lento)
+  const sp=(run?7.5:4.2)*mag*(SP.swim?(P.isSurf?liqK(P).spd:.6):1)*(ESP.turboOn?ESP_TURBO:1); const target=dl>.01?_d.multiplyScalar(sp/dl):_d.set(0,0,0);   // (v291: en la miel o el lodo vas más lento)
+  // (v301: con las botas veloces, «sp» lleva el turbo)
   const D=SP.dive;
   if(D){ D.t+=dt;
     if(D.ph==='fall'){ if(SP.hv<=0 && D.t>.12){ D.ph='slide'; D.t=0; try{ audio.flop(.7); }catch(e){} player.squash=.6; } }
@@ -38057,8 +38074,9 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
     if(performance.now()-SURF.swimNote>20000){ SURF.swimNote=performance.now(); flashNote(P.type==='lava'?'¡Uy, lava! Es de peluche: solo hace cosquillas 🔥':'¡Al lago de '+P.sty.liqN+'!'); }
     if(P.type==='lava' && SP.hv<=.02 && Math.random()<dt*1.5){ SP.vy=6; } }
   if(NB.S===P && !SP.swim && g0-ground>1.2) SP.hv+=g0-ground;   // v296: si te caes de un piso o de un techo, caes (no apareces abajo)
-  if((keys.Space||touchHold.up) && SP.hv<=.02 && SP.vy<=0 && !D){ SP.vy=8.2; try{ audio.jump(); }catch(e){} }
-  SP.vy-=(P.ast?6:18)*dt; if(SP.soft){ SP.vy=Math.max(SP.vy,-3.5); if(SP.hv<=.01 && SP.vy<=0) SP.soft=false; } SP.hv+=SP.vy*dt; if(SP.hv<=0){ if(SP.vy<-6) player.squash=1; SP.hv=0; SP.vy=0; }   // (v290: en los asteroides saltas muchísimo más alto)   // (v296: bajando de la nave, flotas suavecito)
+  if((keys.Space||touchHold.up) && SP.hv<=.02 && SP.vy<=0 && !D){ SP.vy=8.2; if(ESP.sjOn && espMine()==='saltar'){ SP.vy=ESP_SJ*(P.ast?.6:1); ESP.sjSeq++; try{ freeTone(260,.3,'sine',.14,900); sendPresence(true); }catch(e){} } try{ audio.jump(); }catch(e){} }   // (v301: las botas saltarinas)
+  // v301: en un planeta el globo te sube y bajas flotando; con el paraguas, despacito
+  SP.vy-=(P.ast?6:18)*dt; if(SP.soft){ SP.vy=Math.max(SP.vy,-3.5); if(SP.hv<=.01 && SP.vy<=0) SP.soft=false; } if(ESP.bl){ if(ESP.blT>clock.elapsedTime) SP.vy=ESP_BL_VY; else if(SP.vy<ESP_BL_FALL) SP.vy=ESP_BL_FALL; } else if(ESP.open && SP.vy<ESP_GLIDE) SP.vy=ESP_GLIDE; SP.hv+=SP.vy*dt; if(SP.hv<=0){ if(SP.vy<-6) player.squash=1; SP.hv=0; SP.vy=0; }   // (v290: en los asteroides saltas muchísimo más alto)   // (v296: bajando de la nave, flotas suavecito)
   SP.pos.copy(P.c).addScaledVector(d,ground+SP.hv);
   SP.walkMv=Math.min(1,SP.vel.length()/4.2); SP.walk+=dt*(6+SP.walkMv*6)*(SP.walkMv>.05?1:0);
   if(!PCV.in) pcvAuto();   // v291: llegaste a la boca de una cueva
@@ -38115,7 +38133,9 @@ function spaceCamera0(dt){ if(!SP.on) return false; if(LR.fly) return lrCamera(d
   const back=SP.anim?55:SP.mode==='ride'?50:42+SP.speed*.04; _cw.copy(g.position).addScaledVector(_f,-back+14).addScaledVector(_u,-12); if(camera.position.distanceTo(_cw)>400) camera.position.copy(_cw);
   camera.up.lerp(_u.negate(),1-Math.exp(-dt*3)).normalize(); camera.position.lerp(_cw,1-Math.exp(-dt*(SP.anim?3:6))); camera.lookAt(_ct.copy(g.position).addScaledVector(_f,16)); return true; }
 // botones de acción en el espacio
-function spaceActions(){ if(SP.anim) return [null,null]; if(LR.fly) return [null,null]; if(PP.fly) return ppActions();
+// v301: en planetas y lunas también sale el botón de tu objeto especial: lo que traes en la mano manda (va en el grande; «Volver a la isla» sigue en la ✕ de arriba)
+function spaceActions(){ const r=spaceActions0(); if(SP.on && SP.mode==='walk' && !SP.seat && !SP.anim && !PCV.in && espMine()){ const e=espAction(); if(e) return [e, r[0]||r[1]||null]; } return r; }
+function spaceActions0(){ if(SP.anim) return [null,null]; if(LR.fly) return [null,null]; if(PP.fly) return ppActions();
   if(SP.mode==='fly'){ const P=SP.near; const land = SURF.on && SP.nearD<350 ? {label:'Aterrizar', run:startVLand}   // v290: en la atmósfera, bajas donde quieras
       : P && P.home && SP.nearD<P.R*.25+600 ? {label:'Aterrizar en la isla', run:()=>{ if(ATM.ph!=='in'){ ATM.P=P; ATM.ph='in'; atmWhoosh(); } }} : null;   // (entre nubes, hasta la plataforma)
     let A=stnNearShip()?{label:'🛰️ Entrar al hangar', run:stnAutoDock}:land, B=SURF.on && vehOn() && !SP.anim ? {label:'🚪 Abrir puerta', run:vehDoorExit} : null;
@@ -47879,6 +47899,8 @@ function update(dt,t){ try{ shipTickAll(dt); }catch(e){} myLabelUpdate(); try{ p
     plush.visible=true; fpCamNow=true;   // v251: antes se apagaba todo (y con él la linterna y la sombra)
     if(player.swim){
       camera.position.set(player.pos.x, player.pos.y+1.57, player.pos.z);
+    } else if(ESP.gk && ESP.gk.m==='c'){   // v301: colgado de un techo: los ojos van debajo (no arriba del techo)
+      camera.position.set(player.pos.x, ESP.gk.top-ESP_CT-1.45, player.pos.z);
     } else {
       const da=player.diveAngle, reach=Math.sin(da)*1.55;
       camera.position.set(player.pos.x+Math.sin(player.facing)*reach,
@@ -47889,9 +47911,10 @@ function update(dt,t){ try{ shipTickAll(dt); }catch(e){} myLabelUpdate(); try{ p
   } else {
     plush.visible=true;
     const frCam=AR.me.a===7 && frIn(myUid,AR.G[7]);   // v195: en la canasta de frutas la cámara va más alta y más lejos (para ver las sombras)
-    const p=Math.max(frCam?.6:-1, THREE.MathUtils.clamp(.32 - pitch, -.15, 1.35));
+    const gc=ESP.gk && ESP.gk.m==='c' ? ESP.gk : null;   // v301: colgado de un techo con las botas de gecko (la cámara va debajo, mirando hacia arriba)
+    const p=gc ? THREE.MathUtils.clamp(-.28 - pitch*.4, -.7, -.12) : Math.max(frCam?.6:-1, THREE.MathUtils.clamp(.32 - pitch, -.15, 1.35));
     const s=player.swim?0:Math.sin(player.diveAngle);
-    const target=_camT.set(player.pos.x+Math.sin(player.facing)*s*.8, player.pos.y+1.42-s*.9, player.pos.z+Math.cos(player.facing)*s*.8);
+    const target=gc ? _camT.set(player.pos.x, gc.top-ESP_CT-1.05, player.pos.z) : _camT.set(player.pos.x+Math.sin(player.facing)*s*.8, player.pos.y+1.42-s*.9, player.pos.z+Math.cos(player.facing)*s*.8);
     const aiming=bowHeld() && hook.mode!==3; camAim+=((aiming?1:0)-camAim)*(1-Math.exp(-dt*8));
     if(camAim>.01) target.add(_camO.set(Math.cos(yaw)*.85, .35, -Math.sin(yaw)*.85).multiplyScalar(camAim));   // con el arco: cámara sobre el hombro
     const off=_camO.set(Math.sin(yaw)*Math.cos(p), Math.sin(p), Math.cos(yaw)*Math.cos(p)).multiplyScalar((frCam?Math.max(camDist,8.5):camDist)*(1-.35*camAim));
@@ -47899,6 +47922,7 @@ function update(dt,t){ try{ shipTickAll(dt); }catch(e){} myLabelUpdate(); try{ p
     if(player.pos.y<CAVE_TOP) caveClampCam(target,want);   // en la mina: la cámara no atraviesa la roca
     else { const floorY=Math.max(terrainH(want.x,want.z), inLake(want.x,want.z,4)?WATER_Y:-999)+.45; if(want.y<floorY) want.y=floorY;
     clampCamToCake(target,want); clampCamToObstacles(target,want); stnClampCam(target,want); wiClampCam(target,want); clampCamToHouses(target,want); uwClampCam(target,want); stadClampCam(target,want); bbClampCam(target,want); }
+    if(gc && want.y>gc.top-ESP_CT-.3) want.y=gc.top-ESP_CT-.3;   // v301: nunca arriba del techo del que cuelgas
     if(camera.position.distanceTo(want)>40) camera.position.copy(want);   // recién teletransportado: sin volar la cámara por toda la isla
     camera.position.lerp(want, 1-Math.exp(-dt*14));
     if(cakeSolid(camera.position.x,camera.position.y,camera.position.z)) camera.position.copy(want);   // nunca quedarse dentro del pastel
