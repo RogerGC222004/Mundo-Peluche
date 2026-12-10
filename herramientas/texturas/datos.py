@@ -337,6 +337,7 @@ HECHAS_R6={
  'ca_hexagonos':'Ya está puesta.', 'ca_tejamanil':'Ya está puesta.', 'ca_lamina':'Ya está puesta.',
  'av_mezclilla':'Ya está puesta.', 'av_tejido':'Ya está puesta.', 'av_galaxia':'Ya está puesta.', 'av_holo':'Ya está puesta.', 'av_perla':'Ya está puesta.', 'av_brillo':'Ya está puesta.',
  'sp_neon_suelo':'Ya está puesta (el juego sigue dibujando las líneas de luz encima).', 'sp_neon_edif':'Ya está puesta en los edificios vistos de lejos: cada ventana sale al azar y las prendidas toman el color de las luces del techo de ese edificio.', 'sp_estacion_piso':'Ya está puesta (se repite 2 veces: cuadros de ~2.5 m).', 'sp_galeia_sup':'Ya está puesta (Galeia en el mapa del espacio).', 'sp_galleta_salada':'Ya está puesta en la concha del caracol.',
+ 'tortu_traje':'Ya está puesta: la piel de Cuco (cuello, cabeza, patas y cola), la tortuguita de la pecera y todo el disfraz de Tortu.', 'tortu_mancha':'Ya está puesta: a cada lado de la cabeza de Cuco, de la tortuguita y de la capucha de Tortu, con la orilla difuminada.',
  'is_pelotitas':'Ya está puesta (se repite 4 veces menos: la imagen trae pelotitas más chiquitas).', 'is_bloques':'Ya está puesta.',
 }
 for e in E:
