@@ -395,6 +395,8 @@ body.in-mg #hint{display:none!important;}
 #spmFichas[hidden]{display:none;}
 #spAim{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5;}
 #spAim[hidden]{display:none;}
+#spCross{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 4px rgba(0,0,0,.6);pointer-events:none;z-index:5;}
+#spCross[hidden]{display:none;}
 #spAim .spa-ring{position:absolute;border:2px solid rgba(165,215,255,.9);border-radius:50%;box-shadow:0 0 8px rgba(120,190,255,.7);transform:translate(-50%,-50%);}
 #spAim .spa-card{position:absolute;transform:translateY(-50%);background:rgba(18,22,58,.74);color:#eaf4ff;border:1px solid rgba(165,215,255,.6);border-radius:10px;padding:5px 9px;font-size:12px;line-height:1.3;white-space:nowrap;}
 #spAim b{display:block;font-size:14px;}
@@ -8379,7 +8381,7 @@ const peerNet = makePeerNet('mundopeluche-v1-');
 <script>
 window.__mpMain=() => {
 if(THREE.ColorManagement && 'enabled' in THREE.ColorManagement) THREE.ColorManagement.enabled=false;   // v294: three.js r152+ convierte solo los colores a lineal; el juego ya los maneja a su manera (como en r128)
-const GAME_VERSION='302';
+const GAME_VERSION='303';
 // ======================================================================================
 // ---------------- v242: ÍCONOS DIBUJADOS EN LUGAR DE EMOJIS ----------------
 // Cada emoji de la lista se cambia, donde aparezca en la pantalla, por un dibujo hecho a mano con el mismo estilo de la barra
@@ -13034,8 +13036,17 @@ const stars=(()=>{ const n=900, p=new Float32Array(n*3); let s=99;
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3));
   const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff, size:2, sizeAttenuation:false, transparent:true, opacity:0, fog:false, depthWrite:false}));
   m.frustumCulled=false; skyRoot.add(m); return m; })();
+// v303 (Roger): nebulosas de colores (rosa, morada y azul); de noche se ven tenues en el cielo de la isla
+function nebTex(cols,seed){ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); let q=seed; const rn=()=>{ q=(Math.imul(q,1664525)+1013904223)>>>0; return q/4294967296; };
+  for(let i=0;i<14;i++){ const a=rn()*Math.PI*2, d=rn()*70, x=128+Math.cos(a)*d, y=128+Math.sin(a)*d*.7, r=30+rn()*55, gr=g.createRadialGradient(x,y,2,x,y,r);
+    gr.addColorStop(0,cols[i%cols.length]); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,256,256); }
+  for(let i=0;i<40;i++){ const a=rn()*Math.PI*2, d=rn()*80; g.fillStyle='rgba(255,255,255,'+(.25+rn()*.5).toFixed(2)+')'; g.beginPath(); g.arc(128+Math.cos(a)*d,128+Math.sin(a)*d*.7,.6+rn()*1.2,0,7); g.fill(); }
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; }
+const NEB_TEX=[nebTex(['rgba(255,95,200,.3)','rgba(255,150,220,.22)','rgba(190,90,255,.2)'],11), nebTex(['rgba(150,90,255,.3)','rgba(110,70,220,.24)','rgba(255,110,210,.17)'],23), nebTex(['rgba(80,150,255,.3)','rgba(90,220,255,.2)','rgba(140,110,255,.2)'],37)];
+const NEB_ISLA=[[.62,.55,-.55,0,1.1],[-.7,.42,.4,1,1.25],[.1,.8,.62,2,1],[-.3,.3,-.9,0,.85]].map(([x,y,z,k,sc])=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:NEB_TEX[k], fog:false, depthWrite:false, transparent:true, opacity:0}));
+  sp.userData.dir=new THREE.Vector3(x,y,z).normalize(); sp.userData.sc=sc; sp.material.rotation=x*3; skyRoot.add(sp); return sp; });
 // sol, luna y estrellas se pintan antes que las montañas lejanas (así una montaña tapa al sol cuando se pone detrás)
-[sunSprite,moonSprite,neonSkySprite,stars].forEach(o=>{ o.material.transparent=false; o.material.blending=THREE.CustomBlending; o.renderOrder=-.9; });
+[...NEB_ISLA,sunSprite,moonSprite,neonSkySprite,stars].forEach(o=>{ o.material.transparent=false; o.material.blending=THREE.CustomBlending; o.renderOrder=-.9; });
 // Lluvia (rayitas) y nieve (copos) en una caja que sigue a la cámara
 const PRECIP_BOX=26, PRECIP_H=34, SNOW_BOX=16, SNOW_H=22;
 let rainFx=null, snowFx=null;
@@ -13276,6 +13287,7 @@ function updateSky(dt){
     ns.material.opacity=sm(-.08,.04,ny/nl)*(1-day*.6)*(.2+.8*clearSky); ns.visible=ns.material.opacity>.01 && !under; }
   stars.scale.setScalar(R*.97); stars.rotation.y=th*.5; stars.rotation.z=.4;
   stars.material.opacity=(1-sm(.0,.5,day))*clearSky*.9; stars.visible=stars.material.opacity>.01 && !under;
+  for(const n of NEB_ISLA){ n.position.copy(n.userData.dir).multiplyScalar(R*.97); n.scale.setScalar(R*.9*n.userData.sc); n.material.opacity=stars.material.opacity*.75; n.visible=stars.visible; }
   // Nubes: más grises con lluvia y tormenta, oscuras de noche
   cloudMat.color.copy(C.cloudW).lerp(C.cloudD, Math.min(1,W.storm*.85+W.rain*.35+W.snow*.15));
   cloudMat.emissive.copy(cloudMat.color); cloudMat.emissiveIntensity=.04+.22*day+fl*.8;
@@ -16535,8 +16547,11 @@ I18N.rx([[/^🌀 Salto a (.+) · (\d+) s$/, "🌀 Jump to $1 · $2 s"], [/^a ([\
 I18N.add({"Mapa del Sistema Galeia: empieza mostrando todo el sistema y tus planetas resaltados con su nombre; tócalos para verlos en 3D y teletransportarte. La barrita de lugares ahora se pliega en un botoncito, y Galeia tiene su ficha.": "Galeia System map: it starts by showing the whole system with your planets highlighted and named; tap them to see them in 3D and teleport. The places bar now folds into a little button, and Galeia has its own card.", "🌌 Lugares ▾": "🌌 Places ▾", "📍 Lugares ▾": "📍 Places ▾", "✨ Teletransportarse": "✨ Teleport", "✨ Ir cerca de Galeia": "✨ Go near Galeia", "Ir cerca de Galeia": "Go near Galeia", "Viajaste cerca de Galeia": "You traveled near Galeia", "Sistema Galeia": "Galeia System", "Toca para verlo de cerca": "Tap to see it up close", "Gira la estrella con un dedo · pellizca para acercar": "Turn the star with one finger · pinch to zoom", "Toca a Galeia o un planeta resaltado para verlo de cerca · pellizca para acercar": "Tap Galeia or a highlighted planet to see it up close · pinch to zoom", "Toca a Galeia para verla de cerca · aterriza en planetas para descubrirlos": "Tap Galeia to see it up close · land on planets to discover them", "Estrella azul · 30,000 km": "Blue star · 30,000 km", "Centro del Sistema Galeia": "Center of the Galeia System", "Ver Galeia": "View Galeia", "Qué es": "What it is", "Estrella azul tipo O": "O-type blue star", "30,000 km de ancho (como 17 soles)": "30,000 km wide (like 17 suns)", "Calor": "Heat", "Más de 30,000 °C": "Over 30,000 °C", "Lugar": "Place", "El centro del Sistema Galeia": "The center of the Galeia System", "Distancia a la isla": "Distance to the island", "¿Se puede aterrizar?": "Can you land?", "No, ¡quema! Te puedes acercar hasta 45,000 km de su centro": "No, it burns! You can get as close as 45,000 km from its center", "Las estrellas azules son de las más grandes y calientes. Viven menos que las amarillas porque queman su combustible muy rápido.": "Blue stars are among the biggest and hottest. They live shorter lives than yellow ones because they burn their fuel very fast."});   // v302 (ronda B)
 I18N.add({"30,000 km (escala del juego)": "30,000 km (game scale)", "30,000 km de ancho (unas 1,900 veces la Isla Peluche)": "30,000 km wide (about 1,900 times Plush Island)", "Si fuera de verdad": "If it were real", "Unos 24 millones de km de ancho: 17 veces el Sol": "About 24 million km wide: 17 times the Sun", "860,000 km (de verdad serían unos 685 millones de km, casi como de Júpiter al Sol)": "860,000 km (for real it would be about 685 million km, almost like Jupiter to the Sun)", "🔭 Escala del juego: aquí todo está en miniatura. La Isla Peluche mide 16 km y hace el papel de la Tierra (que mide unos 12,700 km). Con esa misma escala, Galeia sería unas 17 veces más ancha que el Sol de verdad, como las estrellas azules más grandes.": "🔭 Game scale: everything here is in miniature. Plush Island is 16 km wide and plays the role of Earth (which is about 12,700 km wide). At that same scale, Galeia would be about 17 times wider than the real Sun, like the biggest blue stars.", "Lugares": "Places"});   // v302 (barrita y escala)
 I18N.add({"Con las fichas de planetas abiertas, los botones del juego ya no tapan el texto.":"With the planet cards open, the game buttons no longer cover the text."});   // v302
+I18N.add({"El letrerito de los planetas y el 🌀 Salto ahora usan el centro de la pantalla (con una mirita en tercera persona), y el salto va a lo que apuntas en ese momento.": "The planet label and 🌀 Jump now use the center of the screen (with a little sight in third person), and the jump goes to whatever you're aiming at that moment.", "Las criaturas de la Luna de queso ya no se esconden en cuanto te acercas: los ratoncitos corren a su hoyo (ahora un hoyo de verdad) y se asoman, los gusanitos dejan su montoncito de tierra y a los caracoles se les ve el cuerpo.": "Cheese Moon creatures no longer hide as soon as you get close: mice run to their hole (now a real hole) and peek out, worms leave a little dirt mound and you can see the snails' bodies.", "Apunta a un planeta, una luna o a Galeia para saltar": "Aim at a planet, a moon or Galeia to jump"});   // v303
+I18N.add({"Nebulosas de colores: nubes rosas, moradas y azules en el espacio, que de noche también se ven en el cielo de la isla.": "Colorful nebulae: pink, purple and blue clouds in space, which you can also see in the island sky at night."});   // v303
 const NEWS_KEY='mundoPelucheNovedades';
 const NEWS={
+  '303':{add:["Nebulosas de colores: nubes rosas, moradas y azules en el espacio, que de noche también se ven en el cielo de la isla."], fix:["El letrerito de los planetas y el 🌀 Salto ahora usan el centro de la pantalla (con una mirita en tercera persona), y el salto va a lo que apuntas en ese momento.", "Las criaturas de la Luna de queso ya no se esconden en cuanto te acercas: los ratoncitos corren a su hoyo (ahora un hoyo de verdad) y se asoman, los gusanitos dejan su montoncito de tierra y a los caracoles se les ve el cuerpo."]},
   '302':{add:["¡Galeia! La estrella azul del centro del Sistema Galeia se ve desde el espacio y los planetas, con llamaradas azules. El sol de la isla ahora es blanco azulado.", "La Luna Neón se mudó junto a la Luna de queso y de noche también se ve en el cielo de la isla.", "Salto hiperespacial: apunta tu nave a un planeta, una luna o a Galeia para ver su letrerito, y toca 🌀 Salto para llegar en segundos.", "Mapa del Sistema Galeia: empieza mostrando todo el sistema y tus planetas resaltados con su nombre; tócalos para verlos en 3D y teletransportarte. La barrita de lugares ahora se pliega en un botoncito, y Galeia tiene su ficha."], fix:["Al ir muy rápido en el espacio, la cámara ya sigue a tu nave de cerca.", "Con las fichas de planetas abiertas, los botones del juego ya no tapan el texto."]},
   '301':{add:["¡Tus objetos especiales ya funcionan en planetas y lunas! Botas, paraguas, globo, burbujas, confeti, varita, cajita, trompetita, pelota, bumerán, brocha y jetpack.", "Con las botas de gecko puedes trepar los edificios de la Luna Neón hasta el techo."], fix:["Con las botas de gecko en un techo, la cámara ya no se queda arriba del techo."]},
   '300':{add:[], fix:["La mira de primera persona ya no tapa el inventario, el mapa ni las demás ventanas."]},
@@ -32032,8 +32047,8 @@ const spStars=(()=>{ const n=4000, p=new Float32Array(n*3), c=new Float32Array(n
 const spSunSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:sunSprite.material.map, depthWrite:false, transparent:true, fog:false})); spSunSprite.scale.setScalar(5000); spaceScene.add(spSunSprite);
 const spNebula=[];
 // un remolino de nebulosa de colores muy lejos, para que el espacio no se vea vacío
-{ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); [['rgba(255,90,200,.35)',90,110,90],['rgba(90,140,255,.35)',160,130,100],['rgba(150,90,255,.3)',120,170,80]].forEach(([col,x,y,r])=>{ const gr=g.createRadialGradient(x,y,4,x,y,r); gr.addColorStop(0,col); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,256,256); });
-  const t=new THREE.CanvasTexture(c); [[1,.3,-.4],[-.6,-.2,.8]].forEach(([x,y,z],i)=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthWrite:false, transparent:true, opacity:.8, fog:false})); s.position.set(x,y,z).normalize().multiplyScalar(26000); s.scale.setScalar(16000+i*5000); s.userData.dir=s.position.clone().normalize(); s.userData.k=(16000+i*5000)/26000; spaceScene.add(s); spNebula.push(s); }); }
+[[1,.3,-.4,0,1.2],[-.6,-.2,.8,2,1.5],[.2,-.9,.3,1,1.3],[-.8,.5,-.3,1,1],[.3,.6,.75,0,.9],[.5,-.3,-.85,2,1.1]].forEach(([x,y,z,k,sc])=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:NEB_TEX[k], depthWrite:false, transparent:true, opacity:.8, fog:false}));
+  s.userData.dir=new THREE.Vector3(x,y,z).normalize(); s.userData.k=sc; s.material.rotation=x*2+z; s.position.copy(s.userData.dir).multiplyScalar(26000); s.scale.setScalar(26000*sc); spaceScene.add(s); spNebula.push(s); });   // v303: 6 nebulosas de colores
 // v290: los planetas lejanos (que se verían de unos pocos puntitos) son solo un puntito de su color: muchísimo más ligero
 const DOT_N=160;
 const planetDots=(()=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(DOT_N*3),3)); g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(DOT_N*3),3)); g.setAttribute('size',new THREE.BufferAttribute(new Float32Array(DOT_N),1)); g.setDrawRange(0,0);
@@ -35894,7 +35909,7 @@ function setSurface(P,d){ if(SURF.on && SURF.P===P) return SURF.S; clearSurface(
   const S=makeSurf(P); SURF.S=S; SURF.P=P; SURF.on=true; if(P===NEON) nbInit(S); qtInit(S);   // (v296: los edificios de la Luna Neón, antes que el suelo: los adornos no se les enciman)
   // el espacio desaparece: solo queda el planeta de cerca
   for(const Q of planets.values()) if(Q && Q.mesh){ Q.mesh.visible=false; if(Q.ringMesh) Q.ringMesh.visible=false; if(Q.atmMesh) Q.atmMesh.visible=false; }
-  spNebula.forEach(s=>s.visible=false); planetDots.visible=false;
+  planetDots.visible=false;   // (v303: las nebulosas se quedan: tenues desde el planeta)
   if(P.ast || P===NEON){ for(const Q of [HOME,MOON,NEON,...ASTS]) if(Q!==P && Q.mesh) Q.mesh.visible=true; if(P.ast) vnBuild(S); }   // v290: desde un asteroide se ven la isla, la luna y los demás (v296: y desde la Luna Neón)
   if(P===NEON) neonShipBuild(S);
   spawnCritters(S); showFlags(S,true); return S; }
@@ -36269,8 +36284,8 @@ function lcMake(k){ const o=new THREE.Group(), st=new THREE.Group(), B={o, k, pa
     const s=new THREE.Group(); s.position.set(0,.37,-.1); const NG=4, top=(NG-1)*.135, ry=(NG-1)%2?.07:-.07;   // (v298, idea de Roger: 4 galletas saladas acostadas, una sobre otra, casi un cubo)
     for(let j=0;j<NG;j++){ const m=lcPart(s,boxG,sh,.56,.11,.56,0,j*.135,0); m.rotation.y=(j%2?1:-1)*.07; }
     for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const x=a*.16, z=b*.16; lcPart(s,sphereG,dot,.03,.012,.03,x*Math.cos(ry)+z*Math.sin(ry),top+.056,-x*Math.sin(ry)+z*Math.cos(ry)); } mergeStatic(s); o.add(s);
-    const soft=new THREE.Group(), sst=new THREE.Group(); soft.add(sst); o.add(soft); lcPart(sst,sphereG,body,.24,.17,.62,0,.17,.08); lcPart(sst,sphereG,body,.16,.15,.16,0,.3,.5);
-    for(const q of [-1,1]) lcPart(sst,fCyl,body,.03,.3,.03,q*.08,.5,.55); B.eyes=lcEyes(sst,soft,[[-.08,.68,.6],[.08,.68,.6]],.075); mergeStatic(sst); P.soft=soft; }
+    const soft=new THREE.Group(), sst=new THREE.Group(); soft.add(sst); o.add(soft); lcPart(sst,sphereG,body,.3,.17,.8,0,.15,.12); lcPart(sst,sphereG,body,.21,.2,.21,0,.3,.62);
+    for(const q of [-1,1]){ const a=lcPart(sst,fCyl,body,.035,.34,.035,q*.1,.55,.68); a.rotation.z=-q*.2; lcPart(sst,sphereG,body,.06,.06,.06,q*.135,.74,.68); } B.eyes=lcEyes(sst,soft,[[-.135,.76,.72],[.135,.76,.72]],.08); mergeStatic(sst); P.soft=soft; }
   else if(k==='medusa'){ const om=new THREE.MeshBasicMaterial({map:lcMedTex(0), transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}), m=new THREE.MeshStandardMaterial({color:'#ff3af0', emissive:'#ff3af0', emissiveIntensity:.25, transparent:true, opacity:.6, roughness:.3}), tm=new THREE.MeshStandardMaterial({color:'#ff3af0', emissive:'#18e8ff', emissiveIntensity:.5, transparent:true, opacity:.6, roughness:.3}), im=new THREE.MeshBasicMaterial({color:'#ffffff'}); B.mat=m; B.tmat=tm; B.imat=im; B.omat=om;
     lcPart(st,sphereG,m,.62,.45,.62,0,0,0); lcPart(st,sphereG,om,.64,.47,.64,0,0,0);   // (las líneas de luz: una capa que brilla encima de la piel)
     lcPart(st,sphereG,im,.26,.18,.26,0,.05,0); B.eyes=lcEyes(st,o,[[-.17,.08,.5],[.17,.08,.5]],.11);
@@ -36292,10 +36307,14 @@ function lcMake(k){ const o=new THREE.Group(), st=new THREE.Group(), B={o, k, pa
 function lcBody(k){ const L=LC.free[k]||(LC.free[k]=[]); const B=L.pop()||lcMake(k); B.o.visible=true; if(!B.o.parent) spaceScene.add(B.o); return B; }
 function lcDrop(B){ B.o.visible=false; (LC.free[B.k]||(LC.free[B.k]=[])).push(B); }
 // los hoyos de los ratoncitos (una sola malla para todos)
-function lcHoles(){ if(LC.holes) return LC.holes; const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,.04,18),new THREE.MeshStandardMaterial({color:'#5a3a0c', roughness:1}),60); m.count=0; m.frustumCulled=false; spaceScene.add(m); return LC.holes=m; }
+// v303 (Roger: «el hoyo es solo una placa»): un hoyo que se ve hundido: adentro oscuro (sin luz) que baja como embudo y una orillita de queso alrededor
+function lcHoles(){ if(LC.holes) return LC.holes; const g=new THREE.CylinderGeometry(1,.06,.55,20,1,true).translate(0,-.275,0);
+  const m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:'#1b1006', side:THREE.DoubleSide}),60); m.count=0; m.frustumCulled=false; spaceScene.add(m);
+  const rim=new THREE.InstancedMesh(new THREE.TorusGeometry(1.06,.12,6,22).rotateX(Math.PI/2),critMat('peluche','#f2b83a'),60); rim.count=0; rim.frustumCulled=false; spaceScene.add(rim); LC.rim=rim;
+  const mo=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,6,0,Math.PI*2,0,Math.PI/2),critMat('peluche','#b98a3e'),30); mo.count=0; mo.frustumCulled=false; spaceScene.add(mo); LC.mound=mo; return LC.holes=m; }
 // ---- empezar y terminar en la luna ----
 function lcInit(S){ lcFree(); const P=S.parent||S; if(!LC_SP[P.key]) return false; if(!P.lcD) P.lcD=lcGen(S); LC.S=S; LC.P=P; LC.D=P.lcD; LC.qT=0; LC.dcT=0; return true; }
-function lcFree(){ if(LC.stuck){ LC.stuck=null; try{ sendPresence(true); }catch(e){} } if(LC.halo) LC.halo.visible=false; for(const A of LC.ra.values()){ lcAuraOff(A); if(A.h) spaceScene.remove(A.h); } LC.ra.clear(); for(const c of LC.act.values()) lcDrop(c.B); LC.act.clear(); if(LC.holes){ LC.holes.count=0; } for(const k in LC.free) for(const B of LC.free[k]) B.o.visible=false; LC.S=null; LC.P=null; LC.D=null; }
+function lcFree(){ if(LC.stuck){ LC.stuck=null; try{ sendPresence(true); }catch(e){} } if(LC.halo) LC.halo.visible=false; for(const A of LC.ra.values()){ lcAuraOff(A); if(A.h) spaceScene.remove(A.h); } LC.ra.clear(); for(const c of LC.act.values()) lcDrop(c.B); LC.act.clear(); if(LC.holes){ LC.holes.count=0; LC.rim.count=0; LC.mound.count=0; } for(const k in LC.free) for(const B of LC.free[k]) B.o.visible=false; LC.S=null; LC.P=null; LC.D=null; }
 const lcMax=()=>({min:6, low:9, mid:12, high:14, max:14})[settings.quality]||10;
 // adornos grandes cerca de ti (para no atravesarlos); también los usan las criaturas de los demás planetas
 function lcDecoRefresh(S){ const L=LC.dc; L.length=0; const pd=_lcD.copy(SP.pos).sub(S.c).normalize(), R=S.R;
@@ -36318,8 +36337,11 @@ function lcWake(S,i){ const D=LC.D, k=D.sp[D.kind[i]].lc, home=new THREE.Vector3
   else if((c.k==='medusa'||c.k==='pixel') && S.key==='neon' && nbBlocked(S,home,2)) return null;
   if(c.k==='raton'){ c.holes=[]; for(let j=0;j<3;j++){ const a=H()*6.28, r=(4+H()*5)/S.R, q=home.clone().addScaledVector(c.hd,Math.cos(a)*r).addScaledVector(_lcC.crossVectors(home,c.hd),Math.sin(a)*r).normalize(); if(lcFree2(S,q,.6*s)) c.holes.push(q); } if(!c.holes.length) c.holes.push(home.clone()); }
   c.B=lcBody(k); c.o=c.B.o; c.B.o.scale.setScalar(s); if(k==='pixel'){ c.n=15+((H()*11)|0); lcPixN(c.B,c.n); } if(k==='medusa'){ const v=(Math.imul(i+1,2654435761)>>>0)%LC_MED.length, M=LC_MED[v]; c.v=v; c.B.mat.color.set(M.b); c.B.mat.emissive.set(M.b); c.B.omat.map=lcMedTex(v); c.B.tmat.color.set(M.b); c.B.tmat.emissive.set(M.l[0]); c.B.imat.color.set(M.l[1]); } if(c.k==='caracol') c.B.parts.soft.scale.setScalar(1); c.hide=0; return c; }
-function lcHolesSync(){ const m=lcHoles(); let n=0; const S=LC.S; if(S) for(const c of LC.act.values()){ if(!c.holes) continue; for(const q of c.holes){ if(n>=60) break; const r=surfSR(S,q); _lcO.position.copy(S.c).addScaledVector(q,r+.01); _lcO.quaternion.setFromUnitVectors(_y1,q); const w=.42*c.s; _lcO.scale.set(w,1,w); _lcO.updateMatrix(); m.setMatrixAt(n++,_lcO.matrix); } }
-  m.count=n; m.instanceMatrix.needsUpdate=true; }
+function lcHolesSync(){ const m=lcHoles(), rim=LC.rim, mo=LC.mound; let n=0, k=0; const S=LC.S;
+  if(S) for(const c of LC.act.values()){
+    if(c.holes) for(const q of c.holes){ if(n>=60) break; const r=surfSR(S,q); _lcO.position.copy(S.c).addScaledVector(q,r+.03); _lcO.quaternion.setFromUnitVectors(_y1,q); const w=.45*c.s; _lcO.scale.set(w,w,w); _lcO.updateMatrix(); m.setMatrixAt(n,_lcO.matrix); rim.setMatrixAt(n,_lcO.matrix); n++; }
+    if(c.k==='gusano' && c.mound && k<30){ const q=c.mound, r=surfSR(S,q); _lcO.position.copy(S.c).addScaledVector(q,r-.02); _lcO.quaternion.setFromUnitVectors(_y1,q); const w=.38*c.s; _lcO.scale.set(w,w*.45,w); _lcO.updateMatrix(); mo.setMatrixAt(k++,_lcO.matrix); } }
+  m.count=rim.count=n; mo.count=k; m.instanceMatrix.needsUpdate=rim.instanceMatrix.needsUpdate=mo.instanceMatrix.needsUpdate=true; }
 // caminar por la superficie: hacia adelante si se puede, si no se da la vuelta; no se aleja mucho de su casa
 function lcStep(S,c,v,dt,steer){ const R=S.R; if(steer){ _lcB.copy(steer).sub(S.c).normalize(); const dd=_lcB.dot(c.d); _lcC.copy(_lcB).addScaledVector(c.d,-dd); if(_lcC.lengthSq()>1e-12){ _lcC.normalize(); c.hd.lerp(_lcC,Math.min(1,dt*4)).normalize(); } }
   else { if(Math.random()<dt*.35) c.turn=(Math.random()-.5)*2; c.hd.applyAxisAngle(c.d,c.turn*dt); if(c.d.dot(c.home)<Math.cos(22/R)){ _lcC.copy(c.home).addScaledVector(c.d,-c.home.dot(c.d)).normalize(); c.hd.lerp(_lcC,Math.min(1,dt*1.5)).normalize(); } }
@@ -36336,21 +36358,22 @@ function lcTick(S,dt,t){ if(LC.S!==S || !LC.D) return; LC.fr++; const here=SP.on
   let holesMoved=false;
   for(const c of LC.act.values()){ c.t+=dt; const B=c.B, o=B.o, s=c.s, P=B.parts, pd=o.position.distanceTo(SP.pos), near=pd<(6+2*s), v0=Math.sqrt(s); c.stT-=dt; c.cool-=dt; let hop=0;
     if(c.k==='raton'){ // se esconde en el hoyo más lejos de ti y luego se asoma por otro
-      if(c.st==='walk'){ lcStep(S,c,.9*v0,dt); hop=Math.abs(Math.sin(c.t*9))*.06*s; if(near && c.cool<=0){ let best=null, bd=-1; for(const q of c.holes){ const m=_lcA.copy(S.c).addScaledVector(q,surfSR(S,q)).distanceTo(SP.pos); if(m>bd){ bd=m; best=q; } } c.goal=best; c.st='run'; } }
-      else if(c.st==='run'){ const g=_lcD.copy(S.c).addScaledVector(c.goal,surfSR(S,c.goal)); lcStep(S,c,5.5*v0,dt,g); hop=Math.abs(Math.sin(c.t*16))*.08*s; if(c.d.angleTo(c.goal)*S.R<.4*s+.3 || c.stT<-4){ c.d.copy(c.goal); c.st='in'; c.stT=.35; } }
-      else if(c.st==='in'){ c.hide=Math.min(1,c.hide+dt/.35); if(c.hide>=1){ c.st='under'; c.stT=2.5+Math.random()*2.5; } }
-      else if(c.st==='under'){ if(c.stT<=0){ let best=c.holes[0], bd=-1; for(const q of c.holes){ const m=_lcA.copy(S.c).addScaledVector(q,surfSR(S,q)).distanceTo(SP.pos); if(m>bd){ bd=m; best=q; } } c.d.copy(best); c.st='out'; } }
+      if(c.st==='walk'){ lcStep(S,c,.9*v0,dt); hop=Math.abs(Math.sin(c.t*9))*.06*s; if(pd<2.6+1.2*s && c.cool<=0){ let best=null, bd=-1; for(const q of c.holes){ const m=_lcA.copy(S.c).addScaledVector(q,surfSR(S,q)).distanceTo(SP.pos); if(m>bd){ bd=m; best=q; } } c.goal=best; c.st='run'; } }
+      else if(c.st==='run'){ const g=_lcD.copy(S.c).addScaledVector(c.goal,surfSR(S,c.goal)); lcStep(S,c,5.5*v0,dt,g); hop=Math.abs(Math.sin(c.t*16))*.08*s; if(c.d.angleTo(c.goal)*S.R<.4*s+.3 || c.stT<-4){ c.d.copy(c.goal); c.st='in'; c.stT=.9; } }
+      else if(c.st==='in'){ c.hide=Math.min(1,c.hide+dt/.9); if(c.hide>=1){ c.st='under'; c.stT=1.5+Math.random()*1.5; } }
+      else if(c.st==='under'){ if(c.stT<=0){ c.st='peek'; c.stT=2.5; } }
+      else if(c.st==='peek'){ c.hide+=(.5-c.hide)*Math.min(1,dt*3); lcStep(S,c,0,dt,SP.pos); if(c.stT<=0 && pd>3+1.2*s){ let best=c.holes[0], bd=-1; for(const q of c.holes){ const m=_lcA.copy(S.c).addScaledVector(q,surfSR(S,q)).distanceTo(SP.pos); if(m>bd){ bd=m; best=q; } } c.st='out'; } else if(c.stT<=0) c.stT=1; }
       else if(c.st==='out'){ c.hide=Math.max(0,c.hide-dt/.5); if(c.hide<=0){ c.st='walk'; c.cool=1.5; } }
       hop-=c.hide*.9*s; P.tail.rotation.y=Math.sin(c.t*6)*.5; }
     else if(c.k==='gusano'){ // se mete bajo el suelo y sale más allá
-      if(c.st==='walk'){ lcStep(S,c,.6*v0,dt); if((near && c.cool<=0) || Math.random()<dt*.03){ c.st='dig'; } }
-      else if(c.st==='dig'){ c.hide=Math.min(1,c.hide+dt/.7); if(c.hide>=1){ c.st='under'; c.stT=1.6; } }
+      if(c.st==='walk'){ lcStep(S,c,.6*v0,dt); if((pd<2.2+s && c.cool<=0) || Math.random()<dt*.008){ c.st='dig'; c.mound=c.d.clone(); lcHolesSync(); } }
+      else if(c.st==='dig'){ c.hide=Math.min(1,c.hide+dt/1.1); if(c.hide>=1){ c.st='under'; c.stT=1.6; } }
       else if(c.st==='under'){ if(c.stT<=0){ _lcA.copy(c.d).sub(_lcB.copy(SP.pos).sub(S.c).normalize()); _lcA.addScaledVector(c.d,-_lcA.dot(c.d)); if(_lcA.lengthSq()<1e-12) _lcA.copy(c.hd); _lcA.normalize(); const q=_lcC.copy(c.d).addScaledVector(_lcA,(6+Math.random()*4)/S.R).normalize(); if(lcFree2(S,q,.4*s)){ c.d.copy(q); c.hd.copy(_lcA); } c.st='up'; } }
-      else if(c.st==='up'){ c.hide=Math.max(0,c.hide-dt/.7); if(c.hide<=0){ c.st='walk'; c.cool=3; } }
+      else if(c.st==='up'){ c.hide=Math.max(0,c.hide-dt/.7); if(c.hide<=0){ c.st='walk'; c.cool=4; c.mound=null; lcHolesSync(); } }
       hop=-c.hide*1.1*s; P.seg.forEach((m,j)=>{ m.position.x=Math.sin(c.t*5-j*.9)*.12; m.position.y=(.32-(j+1)*.035)-Math.max(0,c.hide*1.4-(4-j)*.25)*.6; }); }
     else if(c.k==='caracol'){ // lento; se esconde en su concha si te acercas mucho
-      const hideNear=pd<(4+1.5*s), farOk=pd>(7+2*s); if(c.st==='walk'){ lcStep(S,c,.35*v0,dt); if(hideNear) c.st='shell'; } else if(farOk) c.st='walk';
-      c.hide+=((c.st==='shell'?1:0)-c.hide)*Math.min(1,dt*6); P.soft.scale.set(1,Math.max(.02,1-c.hide),Math.max(.02,1-c.hide*.85)); }
+      const hideNear=pd<(1.5+.7*s), farOk=pd>(2.6+1.1*s); if(c.st==='walk'){ lcStep(S,c,.35*v0,dt); if(hideNear) c.st='shell'; } else if(farOk) c.st='walk';
+      c.hide+=((c.st==='shell'?1:0)-c.hide)*Math.min(1,dt*(c.st==='shell'?6:2.5)); P.soft.scale.set(1,Math.max(.02,1-c.hide),Math.max(.02,1-c.hide*.85)); }
     else if(c.k==='robot'){ // camina en línea recta y da vueltas en esquina; te mira, parpadea y te sigue unos pasos
       if(c.st==='walk'){ c.turn=0; if(Math.random()<dt*.25) c.hd.applyAxisAngle(c.d,(Math.random()<.5?1:-1)*Math.PI/2); lcStep(S,c,1.1*v0,dt); if(pd<(8+2*s) && c.cool<=0){ c.st='look'; c.stT=1.4; } B.lamp.emissiveIntensity=.6+.4*Math.sin(c.t*3); }
       else if(c.st==='look'){ lcStep(S,c,0,dt,SP.pos); B.lamp.emissiveIntensity=(c.t*8|0)%2?1.4:.1; if(c.stT<=0){ c.st='follow'; c.stT=3; } }
@@ -36464,7 +36487,7 @@ function spaceAmbient(dt){ const far=camera.far, cp=camera.position, f=spaceScen
   if(A>0 && P){ atmColor(P.parent||P,_atc); _bg.lerp(_atc,A); F=THREE.MathUtils.lerp(Math.min(F,4e4),170,Math.min(1,A*1.25)); N=THREE.MathUtils.lerp(Math.min(N,2e4),40,A); }
   if(SP.jump && SP.jump.t>0) _bg.lerp(_jbg,.55*Math.sin(Math.PI*Math.min(1,SP.jump.t/SP.jump.dur)));
   spaceScene.background.copy(_bg); f.color.copy(_bg).convertSRGBToLinear(); f.near=N; f.far=Math.max(N+1,F);
-  const so=(1-sky*.94)*(1-A); spStars.material.opacity=so; spNebula.forEach(s=>s.material.opacity=.8*so); spSunSprite.material.opacity=1-A*.85; planetDots.visible=!SURF.on && A<.5;
+  const so=(1-sky*.94)*(1-A); spStars.material.opacity=so; spNebula.forEach(s=>s.material.opacity=(SURF.on?.35:.9)*Math.max(so,SURF.on?.25*(1-A):0)); spSunSprite.material.opacity=1-A*.85; planetDots.visible=!SURF.on && A<.5;
   // halo de atmósfera: solo en los planetas que se ven grandes, y se esconde si estás dentro de él
   for(const Q of spVisible) if(Q.atmMesh){ const D=cp.distanceTo(Q.c); Q.atmMesh.visible=!SURF.on && Q.mesh.visible && Q.R/Math.max(1,D)>.03 && D>atmTop(Q)*1.02; }
   atmStreaks(dt,A,!SURF.on && SP.mode==='fly' ? THREE.MathUtils.clamp((SP.speed-1500)/8000,0,1) : 0);
@@ -38304,9 +38327,9 @@ function spJumpDest(P,out){ const v=_aimV.copy(P.c).sub(SP.pos).normalize(); ret
 function spJumpDur(L){ return THREE.MathUtils.clamp(4+26*Math.log(Math.max(1,L/1e5))/Math.log(8600),4,30); }   // (100 km: 4 s · hasta Galeia: 30 s)
 // lo que estás apuntando: lo más cerca de la punta de la nave (un poquito de margen alrededor de cada uno)
 function spAimFind(){ if(!SP.on || SP.mode!=='fly' || SURF.on || SP.jump || SP.anim || LR.fly || PP.fly) return null;
-  const f=_aimF.set(0,1,0).applyQuaternion(SP.q), p=SP.pos; let best=null, bs=1e9;
+  const f=camera.getWorldDirection(_aimF), p=camera.position; let best=null, bs=1e9;   // v303 (Roger): con el centro de la pantalla (la mira), no con la punta de la nave (la cámara va arriba: no coincidían)
   for(const P of spVisible.concat([GALEIA])){ if(!P) continue; const v=_aimV.copy(P.c).sub(p), D=v.length(); if(D<1) continue;
-    const a=Math.asin(Math.min(.999,P.R/D)), ang=Math.acos(THREE.MathUtils.clamp(f.dot(v)/D,-1,1)); if(ang>a+.06) continue;
+    const a=Math.asin(Math.min(.999,P.R/D)), ang=Math.acos(THREE.MathUtils.clamp(f.dot(v)/D,-1,1)); if(ang>a+.105) continue;
     const sc=Math.max(0,ang-a)+D*1e-13; if(sc<bs){ bs=sc; best=P; } }
   return best; }
 function spAimInfo(P){ const T=x=>I18N.t(x), D=Math.max(0,SP.pos.distanceTo(P.c)-P.R), km=d=>d<1e4?(d/1000).toFixed(1)+' km':Math.round(d/1000).toLocaleString('es-MX')+' km';
@@ -38316,8 +38339,11 @@ function spAimInfo(P){ const T=x=>I18N.t(x), D=Math.max(0,SP.pos.distanceTo(P.c)
   return P.star ? name+'\n'+kind : name+'\n'+kind+' · '+km(P.R*2)+'\n'+far; }
 function spAimEl(){ if(SPJ.el) return SPJ.el; const e=document.createElement('div'); e.id='spAim'; e.hidden=true;
   e.innerHTML='<i class="spa-ring"></i><div class="spa-card"><b></b><span></span><small></small></div>'; document.body.appendChild(e); SPJ.el=e; return e; }
-function spAimHide(){ SPJ.tgt=null; if(SPJ.el && !SPJ.el.hidden) SPJ.el.hidden=true; }
+function spAimHide(){ SPJ.tgt=null; if(SPJ.el && !SPJ.el.hidden) SPJ.el.hidden=true; spCrossSet(false); }
+// la mira del centro en tercera persona (en primera ya está el puntero central)
+function spCrossSet(on){ let e=SPJ.x; if(!e){ if(!on) return; e=SPJ.x=document.createElement('i'); e.id='spCross'; document.body.appendChild(e); } if(e.hidden===!on) return; e.hidden=!on; }
 function spAimTick(dt){ SPJ.chkT-=dt; if(SPJ.chkT<=0){ SPJ.chkT=.2; SPJ.tgt=spAimFind(); }
+  spCrossSet(SP.on && SP.mode==='fly' && !SURF.on && !SP.jump && !SP.anim && !LR.fly && !PP.fly && camMode!=='first' && !VIEW.map && !VIEW.book && state==='play' && !document.body.classList.contains('inv-open'));
   const P=SPJ.tgt; if(!P || VIEW.map || VIEW.book || state!=='play' || document.body.classList.contains('inv-open')){ if(SPJ.el && !SPJ.el.hidden) SPJ.el.hidden=true; return; }
   const e=spAimEl(); camera.updateMatrixWorld(); const v=_aimS.copy(P.c).applyMatrix4(camera.matrixWorldInverse); if(v.z>=0){ e.hidden=true; return; }
   v.applyMatrix4(camera.projectionMatrix); const W=innerWidth, H=innerHeight, x=(v.x+1)/2*W, y=(1-v.y)/2*H, D=camera.position.distanceTo(P.c);
@@ -38328,7 +38354,9 @@ function spAimTick(dt){ SPJ.chkT-=dt; if(SPJ.chkT<=0){ SPJ.chkT=.2; SPJ.tgt=spAi
   const cw=card.offsetWidth||160; let cx=x+rp+10; if(cx+cw>W-8) cx=x-rp-10-cw;
   card.style.left=THREE.MathUtils.clamp(cx,8,Math.max(8,W-cw-8)).toFixed(1)+'px'; card.style.top=THREE.MathUtils.clamp(y,48,H-48).toFixed(1)+'px'; }
 function spJumpAct(){ if(SURF.on || SP.jump || SP.mode!=='fly' || stnNearShip()) return null; const P=SPJ.tgt; if(!P) return null;
-  if(SP.pos.distanceTo(P.c)-P.R<=SPJ_MIN) return null; return {label:'🌀 Salto', run:()=>spJumpGo(P)}; }
+  if(SP.pos.distanceTo(P.c)-P.R<=SPJ_MIN) return null; return {label:'🌀 Salto', run:spJumpNow}; }
+// v303 (Roger: «se regresaba al lado contrario»): el botón no cambia de texto y se quedaba con el destino de antes; ahora salta a lo que apuntas al tocarlo
+function spJumpNow(){ SPJ.tgt=spAimFind(); const P=SPJ.tgt; if(!P || SP.pos.distanceTo(P.c)-P.R<=SPJ_MIN){ flashNote('Apunta a un planeta, una luna o a Galeia para saltar'); return; } spJumpGo(P); }
 function spJumpGo(P){ if(SP.jump || !P) return; const to=spJumpDest(P,new THREE.Vector3()), L=SP.pos.distanceTo(to);
   const nose=_aimF.set(0,1,0).applyQuaternion(SP.q), dir=_aimV.copy(to).sub(SP.pos).normalize();
   SP.jump={P, from:SP.pos.clone(), to, L, t:-.9, dur:spJumpDur(L), q0:SP.q.clone(), q1:_jq.setFromUnitVectors(nose,dir).clone().multiply(SP.q)};
