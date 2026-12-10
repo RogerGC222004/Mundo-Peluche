@@ -39,7 +39,7 @@ h=h.replace(/<link rel="manifest"[^>]*>\n?/,'').replace(/<link rel="icon"[^>]*>\
 h=h.replace(/<script>if\('serviceWorker' in navigator[^<]*<\/script>\n?/,'');
 if(/serviceWorker\.register|fonts\.googleapis|cdnjs\.cloudflare|unpkg\.com/.test(h)) throw new Error('Quedó algo que necesita internet');
 fs.writeFileSync(path.join(WWW,'index.html'),h);
-fs.copyFileSync(path.join(tmp,'texturas-ia.json'), path.join(WWW,'texturas-ia.json'));   // v296: texturas de «Peluche mejorado» (dentro de la app: cargan sin internet)
+for(const p of ['isla','esp']) for(const t of ['sd','hd']){ const f='texturas-ia-'+p+'-'+t+'.json'; fs.copyFileSync(path.join(tmp,f), path.join(WWW,f)); }   // v296: texturas de «Peluche mejorado» (dentro de la app: cargan sin internet)
 fs.rmSync(tmp,{recursive:true,force:true});
 const ver=(/const GAME_VERSION='([^']+)'/.exec(h)||[])[1];
 console.log('www listo · versión', ver, '·', (h.length/1024).toFixed(0)+' KB');
