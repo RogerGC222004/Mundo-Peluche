@@ -356,3 +356,21 @@ SP_('lava_brillo','Brillo de la lava (planetas de lava)','media','Todo el suelo 
 SP_('hangar_piso','Piso de metal del hangar','media','El piso del hangar','El piso de placas de metal del hangar de la Estación espacial (donde se estacionan los cohetes)','Estación espacial: sal del cuarto por el pasillo al hangar','Se repite 16 veces (placas de ~1.5 m)','Gris claro (color real)','1024 × 1024',
  f"Texture 1024x1024, straight top-down view of a clean spaceship hangar floor made of light gray metal plates: 4 x 4 square plates with thin dark seams between them and a small round rivet in each corner of every plate, fine brushed-metal grain, a few faint scuffs. {END} {TILE}"),
 ]
+# ---------- v306 (11 dic): el fondo del mar (todo esto no tenía ninguna textura: solo color liso) ----------
+def MAR(k,n,p,piezas,donde,ver,pr,color='Gris (el juego le pone el color de cada pieza)',nota=None): return dict(k='mar_'+k, t='mar_'+k, n=n, p=p, piezas=piezas, donde=donde, ver=ver, tam='Se repite sobre cada pieza', color=color, out='1024 × 1024', nota=nota, pr=pr)
+E+=[
+MAR('coral','Bajo el mar: superficie de coral','alta','Miles (4 tipos de coral)','Los corales de cuerno de venado, de tubos, de burbujas y de mesa (el coral cerebro ya tiene la suya)','Arrecife Arcoíris, la plataforma alrededor de la isla y el Barco Hundido',
+ f"Texture 1024x1024, extreme close-up straight view of the surface of a living coral: densely packed small round polyp cups and tiny pores with fine ridges between them, slightly bumpy organic surface. {GRIS} {END} {TILE}",
+ nota='Una sola imagen para los 4 tipos: cada coral conserva su color (amarillo, menta, rosa…).'),
+MAR('alga','Bajo el mar: hoja de alga','alta','Cientos (algas gigantes y pasto marino)','Las algas altísimas del Bosque de Algas y el pasto marino de las praderas','Bosque de Algas y las praderas del fondo',
+ f"Texture 1024x1024, straight close-up view of a kelp seaweed blade: smooth leaf surface with fine parallel veins running from bottom to top, soft wrinkles and a few tiny air bubbles stuck to it. {GRIS} {END} {TILE}"),
+MAR('concha','Bajo el mar: concha','media','Cientos (conchas y almejas)','Las conchitas regadas por el fondo y la parte de abajo de las almejas (la tapa que se abre)','Por todo el fondo del mar',
+ f"Texture 1024x1024, straight close-up view of a seashell surface: fine radial ridges spreading out like a fan crossed by thin concentric growth lines, slightly glossy and smooth. {GRIS} {END} {TILE}"),
+MAR('esponja','Bajo el mar: esponja','media','Cientos','Las esponjas de mar con forma de jarrón','Cuevas Coral, la plataforma y lo hondo',
+ f"Texture 1024x1024, straight close-up view of a natural sea sponge: soft porous material full of small round holes and pores of different sizes, some deeper openings, spongy and fibrous. {GRIS} {END} {TILE}"),
+MAR('escamas','Bajo el mar: escamas de pez','media','Todos los peces (payaso, de colores, linterna y caballitos de mar)','La piel de los peces y de los caballitos de mar (las rayas y los colores los sigue poniendo el juego)','Todo el mar (los bancos de peces), Fosa Brillante (peces linterna)',
+ f"Texture 1024x1024, straight close-up view of fish skin: small overlapping rounded scales arranged in neat diagonal rows, each scale with a slightly lighter edge, subtle soft sheen. {GRIS} {END} {TILE}"),
+MAR('piel','Bajo el mar: piel lisa (delfín, ballena, mantarraya)','baja','Delfines, ballenas y mantarrayas','La piel de los delfines, las ballenas y las mantarrayas','Mar abierto',
+ f"Texture 1024x1024, straight close-up view of smooth marine mammal skin like a dolphin's: very subtle fine wrinkles, tiny pores and a few faint scratches, soft and slightly glossy, almost uniform. {GRIS} {END} {TILE}",
+ nota='Debe ser muy sutil: casi lisa. Las tortugas usan la piel de Cuco que ya está hecha.'),
+]

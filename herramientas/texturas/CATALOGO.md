@@ -1928,6 +1928,98 @@ Texture 1024x1024, glowing lava veins on a pure black background: a network of t
 Texture 1024x1024, straight top-down view of a clean spaceship hangar floor made of light gray metal plates: 4 x 4 square plates with thin dark seams between them and a small round rivet in each corner of every plate, fine brushed-metal grain, a few faint scuffs. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
+## Bajo el mar: superficie de coral — Prioridad alta
+
+![](actuales/mar_coral.png)
+
+- **Dónde se usa:** Los corales de cuerno de venado, de tubos, de burbujas y de mesa (el coral cerebro ya tiene la suya)
+- **Dónde verla:** Arrecife Arcoíris, la plataforma alrededor de la isla y el Barco Hundido
+- **Piezas:** Miles (4 tipos de coral)
+- **Tamaño en el juego:** Se repite sobre cada pieza
+- **Color:** Gris (el juego le pone el color de cada pieza)
+- **Pídela de:** 1024 × 1024
+- **Nota:** Una sola imagen para los 4 tipos: cada coral conserva su color (amarillo, menta, rosa…).
+
+```
+Texture 1024x1024, extreme close-up straight view of the surface of a living coral: densely packed small round polyp cups and tiny pores with fine ridges between them, slightly bumpy organic surface. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Bajo el mar: hoja de alga — Prioridad alta
+
+![](actuales/mar_alga.png)
+
+- **Dónde se usa:** Las algas altísimas del Bosque de Algas y el pasto marino de las praderas
+- **Dónde verla:** Bosque de Algas y las praderas del fondo
+- **Piezas:** Cientos (algas gigantes y pasto marino)
+- **Tamaño en el juego:** Se repite sobre cada pieza
+- **Color:** Gris (el juego le pone el color de cada pieza)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight close-up view of a kelp seaweed blade: smooth leaf surface with fine parallel veins running from bottom to top, soft wrinkles and a few tiny air bubbles stuck to it. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Bajo el mar: concha — Prioridad media
+
+![](actuales/mar_concha.png)
+
+- **Dónde se usa:** Las conchitas regadas por el fondo y la parte de abajo de las almejas (la tapa que se abre)
+- **Dónde verla:** Por todo el fondo del mar
+- **Piezas:** Cientos (conchas y almejas)
+- **Tamaño en el juego:** Se repite sobre cada pieza
+- **Color:** Gris (el juego le pone el color de cada pieza)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight close-up view of a seashell surface: fine radial ridges spreading out like a fan crossed by thin concentric growth lines, slightly glossy and smooth. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Bajo el mar: esponja — Prioridad media
+
+![](actuales/mar_esponja.png)
+
+- **Dónde se usa:** Las esponjas de mar con forma de jarrón
+- **Dónde verla:** Cuevas Coral, la plataforma y lo hondo
+- **Piezas:** Cientos
+- **Tamaño en el juego:** Se repite sobre cada pieza
+- **Color:** Gris (el juego le pone el color de cada pieza)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight close-up view of a natural sea sponge: soft porous material full of small round holes and pores of different sizes, some deeper openings, spongy and fibrous. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Bajo el mar: escamas de pez — Prioridad media
+
+![](actuales/mar_escamas.png)
+
+- **Dónde se usa:** La piel de los peces y de los caballitos de mar (las rayas y los colores los sigue poniendo el juego)
+- **Dónde verla:** Todo el mar (los bancos de peces), Fosa Brillante (peces linterna)
+- **Piezas:** Todos los peces (payaso, de colores, linterna y caballitos de mar)
+- **Tamaño en el juego:** Se repite sobre cada pieza
+- **Color:** Gris (el juego le pone el color de cada pieza)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight close-up view of fish skin: small overlapping rounded scales arranged in neat diagonal rows, each scale with a slightly lighter edge, subtle soft sheen. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Bajo el mar: piel lisa (delfín, ballena, mantarraya) — Prioridad baja
+
+![](actuales/mar_piel.png)
+
+- **Dónde se usa:** La piel de los delfines, las ballenas y las mantarrayas
+- **Dónde verla:** Mar abierto
+- **Piezas:** Delfines, ballenas y mantarrayas
+- **Tamaño en el juego:** Se repite sobre cada pieza
+- **Color:** Gris (el juego le pone el color de cada pieza)
+- **Pídela de:** 1024 × 1024
+- **Nota:** Debe ser muy sutil: casi lisa. Las tortugas usan la piel de Cuco que ya está hecha.
+
+```
+Texture 1024x1024, straight close-up view of smooth marine mammal skin like a dolphin's: very subtle fine wrinkles, tiny pores and a few faint scratches, soft and slightly glossy, almost uniform. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
 ## No conviene cambiar
 
 - **Letreros con letras:** Ya no hace falta dejarlos así: la IA hace el fondo sin letras y el juego escribe encima (ver las tarjetas «sin letras»).
