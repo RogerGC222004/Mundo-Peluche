@@ -10547,7 +10547,7 @@ function shareGeo(geo){ const g=new THREE.BufferGeometry(); for(const k in geo.a
 const _o=new THREE.Object3D();
 // Muchas copias de lo mismo (árboles, flores, corales…) repartidas en zonas de 90 m.
 // Cada zona sabe dónde está, así solo se dibujan (y hacen sombra) las zonas que se ven.
-const CHUNK=ULTRA?280:({min:170, low:130}[Q0]||90);   // en calidad baja, grupos más grandes = menos dibujos por cuadro
+const CHUNK=ULTRA?280:({min:170, low:130}[Q0]||120);   // (v305: en Media o más, grupos un poco más grandes: menos dibujos)   // en calidad baja, grupos más grandes = menos dibujos por cuadro
 function instanced(geo, mat, items, set, opts={}){
   const buckets=new Map(), where=new Array(items.length);
   items.forEach((it,i)=>{
@@ -48359,20 +48359,21 @@ function autoResolution(raw){
 }
 // Zonas enteras (feria, aeropuerto, coches, castillo…) que no se ven: se apagan solo mientras se dibuja.
 // Así three.js ni siquiera revisa sus cientos de piezas. Después del dibujo se vuelven a prender (la lógica del juego no lo nota).
-const AREA={list:[], t:-1e9, off:[], offN:0, fr:new THREE.Frustum(), m:new THREE.Matrix4(), s:new THREE.Sphere(), b:new THREE.Box3(), v:new THREE.Vector3()};
-function areaBounds(g,out){ const B=AREA.b.makeEmpty(), v=AREA.v; let n=0;
+const AREA_SM_R=3, AREA_SM_K={min:.016, low:.012, mid:.01, high:.009, max:.008};   // v305: piezas chiquitas (menos de 3 m) que se esconden cuando quedan lejos: radio < distancia × K (en Baja, una de 1 m a más de 83 m; se ve de unos 14 puntos)
+const AREA={list:[], t:-1e9, off:[], offN:0, sm:[], smN:0, fr:new THREE.Frustum(), m:new THREE.Matrix4(), s:new THREE.Sphere(), b:new THREE.Box3(), v:new THREE.Vector3()};
+function areaBounds(g,out){ const B=AREA.b.makeEmpty(), v=AREA.v, sm=[]; let n=0;
   g.traverse(o=>{ if(!(o.isMesh||o.isSprite||o.isPoints)) return; n++; const gs=o.geometry&&o.geometry.boundingSphere; if(o.isMesh && !gs && o.geometry) o.geometry.computeBoundingSphere(); const bs=o.geometry&&o.geometry.boundingSphere;
-    if(bs && !o.isInstancedMesh){ v.copy(bs.center).applyMatrix4(o.matrixWorld); const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis(); B.expandByPoint(v.set(v.x-r,v.y-r,v.z-r)); B.expandByPoint(v.set(v.x+2*r,v.y+2*r,v.z+2*r)); }
+    if(bs && !o.isInstancedMesh){ v.copy(bs.center).applyMatrix4(o.matrixWorld); const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis(); if(o.isMesh && r<AREA_SM_R){ o._smR=r; sm.push(o); } B.expandByPoint(v.set(v.x-r,v.y-r,v.z-r)); B.expandByPoint(v.set(v.x+2*r,v.y+2*r,v.z+2*r)); }
     else { v.setFromMatrixPosition(o.matrixWorld); B.expandByPoint(v.set(v.x-3,v.y-3,v.z-3)); B.expandByPoint(v.set(v.x+6,v.y+6,v.z+6)); } });
-  AREA.nb=n; if(!n || B.isEmpty()) return null; const sp=out||new THREE.Sphere(); B.getBoundingSphere(sp); return sp; }   // v223: puede llenar una esfera que ya existe
+  g._areaSm=sm; AREA.nb=n; if(!n || B.isEmpty()) return null; const sp=out||new THREE.Sphere(); B.getBoundingSphere(sp); return sp; }   // v223: puede llenar una esfera que ya existe
 // v279: medir una zona grande (miles de piezas) daba un tirón de 20–40 ms cada minuto; ahora se mide de a poco, en varios cuadros, y mientras sigue la medida anterior
-function areaBoundsInc(it,c,bud){ let S=it[6]; if(!S) S=it[6]={st:[c], B:new THREE.Box3().makeEmpty(), n:0}; const t0=performance.now(), v=AREA.v, B=S.B; let k=0;
+function areaBoundsInc(it,c,bud){ let S=it[6]; if(!S) S=it[6]={st:[c], B:new THREE.Box3().makeEmpty(), n:0, sm:[]}; const t0=performance.now(), v=AREA.v, B=S.B; let k=0;
   while(S.st.length){ const o=S.st.pop();
     if(o.isMesh||o.isSprite||o.isPoints){ S.n++; if(o.isMesh && o.geometry && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const bs=o.geometry&&o.geometry.boundingSphere;
-      if(bs && !o.isInstancedMesh){ v.copy(bs.center).applyMatrix4(o.matrixWorld); const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis(); B.expandByPoint(v.set(v.x-r,v.y-r,v.z-r)); B.expandByPoint(v.set(v.x+2*r,v.y+2*r,v.z+2*r)); }
+      if(bs && !o.isInstancedMesh){ v.copy(bs.center).applyMatrix4(o.matrixWorld); const r=bs.radius*o.matrixWorld.getMaxScaleOnAxis(); if(o.isMesh && r<AREA_SM_R){ o._smR=r; S.sm.push(o); } B.expandByPoint(v.set(v.x-r,v.y-r,v.z-r)); B.expandByPoint(v.set(v.x+2*r,v.y+2*r,v.z+2*r)); }
       else { v.setFromMatrixPosition(o.matrixWorld); B.expandByPoint(v.set(v.x-3,v.y-3,v.z-3)); B.expandByPoint(v.set(v.x+6,v.y+6,v.z+6)); } }
     const ch=o.children; for(let i=ch.length-1;i>=0;i--) S.st.push(ch[i]); if((++k&63)===0 && performance.now()-t0>bud) return undefined; }
-  it[6]=null; AREA.nb=S.n; if(!S.n || B.isEmpty()) return null; const sp=it[1]||it[5]||(it[5]=new THREE.Sphere()); B.getBoundingSphere(sp); return sp; }
+  it[6]=null; c._areaSm=S.sm; AREA.nb=S.n; if(!S.n || B.isEmpty()) return null; const sp=it[1]||it[5]||(it[5]=new THREE.Sphere()); B.getBoundingSphere(sp); return sp; }
 function areaCullBegin(){ const now=performance.now();
   if(now-AREA.t>600 && (scene.children.length!==AREA.nc || now-AREA.t2>3000)){ AREA.t=now; AREA.t2=now; AREA.nc=scene.children.length; /* v223: solo si cambió lo que hay en la escena (o cada 3 s) */ const have=new Map(AREA.list.map(it=>[it[0],it])), L=[];   // v197: solo se revisa quién está; las medidas se van haciendo poco a poco abajo
     for(const c of scene.children){ if(c===plush || c.userData.isPlushRoot || c.isMesh || c.isLight || c.isCamera || !c.children.length) continue; L.push(have.get(c)||[c,null]); }
@@ -48391,8 +48392,15 @@ function areaCullBegin(){ const now=performance.now();
     const sp=it[1], S=AREA.s; S.center.copy(sp.center); S.radius=sp.radius+20;   // margen: algunas cosas se mueven (coches, aviones)
     const d=cp.distanceTo(S.center)-S.radius; let out=d>far; if(!out && !shadows && d>8) out=!AREA.fr.intersectsSphere(S);
     if(out){ const p=c.position, q=c._aq||(c._aq=[NaN,NaN,NaN]); c._acQuiet=!c.userData._areaDyn && q[0]===p.x && q[1]===p.y && q[2]===p.z; q[0]=p.x; q[1]=p.y; q[2]=p.z;   // v221: quieta (ni se movió ni es de las que se mueven)
-      c.visible=false; c._acOff=true; AREA.off[AREA.offN++]=c; } } }
-function areaCullEnd(){ const A=AREA.off; for(let i=0;i<AREA.offN;i++){ const c=A[i]; c.visible=true; c._acOff=false; c._acQuiet=false; A[i]=null; } AREA.offN=0; const B=LEJOS.off; for(let i=0;i<LEJOS.offN;i++){ B[i].visible=true; B[i]=null; } LEJOS.offN=0; }   // (v222: listas que se reusan, sin basura)
+      c.visible=false; c._acOff=true; AREA.off[AREA.offN++]=c; } }
+  areaSmallCull(cp); }
+// v305: dentro de cada zona que sí se ve, las piezas chiquitas que quedan lejos no se dibujan (letreros, postes, adornos de otras zonas): en el inicio eran ~70 dibujos de ~310
+function areaSmallCull(cp){ const K=AREA_SM_K[settings.quality]||AREA_SM_K.low, M=AREA.sm, v=AREA.v; AREA.smF=(AREA.smF|0)+1;
+  if(AREA.smF%3===0 || !AREA.smH){ const H=AREA.smH||(AREA.smH=[]); H.length=0; let n=0;   // (la lista se rehace cada 3 cuadros; en medio se usa la misma)
+    for(const it of AREA.list){ const c=it[0], L=c._areaSm, sp=it[1]; if(!L || !L.length || !c.visible || !sp) continue; n+=L.length;
+      for(let i=0;i<L.length;i++){ const o=L[i]; v.setFromMatrixPosition(o.matrixWorld); if(o._smR<K*v.distanceTo(cp)) H.push(o); } } AREA.smT=n; }
+  const H=AREA.smH; for(let i=0;i<H.length;i++){ const o=H[i]; if(o.visible){ o.visible=false; M[AREA.smN++]=o; } } }
+function areaCullEnd(){ { const M=AREA.sm; for(let i=0;i<AREA.smN;i++){ M[i].visible=true; M[i]=null; } AREA.smN=0; } const A=AREA.off; for(let i=0;i<AREA.offN;i++){ const c=A[i]; c.visible=true; c._acOff=false; c._acQuiet=false; A[i]=null; } AREA.offN=0; const B=LEJOS.off; for(let i=0;i<LEJOS.offN;i++){ B[i].visible=true; B[i]=null; } LEJOS.offN=0; }   // (v222: listas que se reusan, sin basura)
 // v221: las piezas sueltas (una sola malla, sin hijos) que quedan más allá de la niebla tampoco se revisan al dibujar.
 // three.js revisaba cada cuadro las ~1000 de toda la isla (y en el Modo libre, todas). Solo las quietas: si una se mueve, ya no se esconde.
 const LEJOS={L:[], hid:[], off:[], offN:0, x:NaN, y:NaN, z:NaN, R:-1, ts:-1e9, tp:-1e9};
