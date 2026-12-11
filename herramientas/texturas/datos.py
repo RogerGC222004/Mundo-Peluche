@@ -388,3 +388,14 @@ HECHAS_R7={
 }
 for e in E:
     if e['k'] in HECHAS_R7: e['p']='hecha'; e['nota']=HECHAS_R7[e['k']]
+# ---------- v306 (11 dic): piezas sin ninguna textura que encontró la revisión de lo escondido ----------
+E+=[
+IS('fresa','Piel de fresa','media','Las fresas grandes','Las fresas rojas con semillitas (en gris: el juego les pone el rojo)','El huerto de Fresita (cuando crecen)','Se repite sobre cada fresa','Gris (el juego le pone el color)','1024 × 1024',
+ f"Texture 1024x1024, straight close-up view of strawberry skin: smooth slightly bumpy surface covered with small evenly spaced seeds sitting in tiny dimples, soft glossy look. {GRIS} {END} {TILE}",
+ nota='En gris: el rojo y el amarillo de las semillitas los sigue poniendo el juego.'),
+IS('plumas','Plumas (gaviotas y pingüinos)','media','150 gaviotas y los pingüinos','Las plumas de las gaviotas que caminan por las playas y vuelan alrededor de la isla, y de los pingüinos','Las playas y la costa de la isla (gaviotas); también los pingüinos','Se repite sobre cada pájaro','Gris (el juego le pone el color)','1024 × 1024',
+ f"Texture 1024x1024, straight close-up view of soft bird plumage: small overlapping rounded feathers in neat rows, each with a fine central shaft and soft fluffy edges. {GRIS} {END} {TILE}",
+ nota='Debe ser suave y de plumas chiquitas: los pájaros son pequeños.'),
+IS('naranja','Cáscara de naranja','baja','Las naranjas','La cáscara de las naranjas (en gris: el juego les pone el naranja)','Las frutas de la isla','Se repite sobre cada naranja','Gris (el juego le pone el color)','512 × 512',
+ f"Texture 512x512, extreme close-up straight view of orange peel: dense small round pores and a slightly dimpled, waxy surface. {GRIS} {END} {TILE}"),
+]

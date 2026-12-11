@@ -2026,6 +2026,53 @@ Texture 1024x1024, straight close-up view of fish skin: small overlapping rounde
 Texture 1024x1024, straight close-up view of smooth marine mammal skin like a dolphin's: very subtle fine wrinkles, tiny pores and a few faint scratches, soft and slightly glossy, almost uniform. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
+## Piel de fresa — Prioridad media
+
+![](actuales/is_fresa.png)
+
+- **Dónde se usa:** Las fresas rojas con semillitas (en gris: el juego les pone el rojo)
+- **Dónde verla:** El huerto de Fresita (cuando crecen)
+- **Piezas:** Las fresas grandes
+- **Tamaño en el juego:** Se repite sobre cada fresa
+- **Color:** Gris (el juego le pone el color)
+- **Pídela de:** 1024 × 1024
+- **Nota:** En gris: el rojo y el amarillo de las semillitas los sigue poniendo el juego.
+
+```
+Texture 1024x1024, straight close-up view of strawberry skin: smooth slightly bumpy surface covered with small evenly spaced seeds sitting in tiny dimples, soft glossy look. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Plumas (gaviotas y pingüinos) — Prioridad media
+
+![](actuales/is_plumas.png)
+
+- **Dónde se usa:** Las plumas de las gaviotas que caminan por las playas y vuelan alrededor de la isla, y de los pingüinos
+- **Dónde verla:** Las playas y la costa de la isla (gaviotas); también los pingüinos
+- **Piezas:** 150 gaviotas y los pingüinos
+- **Tamaño en el juego:** Se repite sobre cada pájaro
+- **Color:** Gris (el juego le pone el color)
+- **Pídela de:** 1024 × 1024
+- **Nota:** Debe ser suave y de plumas chiquitas: los pájaros son pequeños.
+
+```
+Texture 1024x1024, straight close-up view of soft bird plumage: small overlapping rounded feathers in neat rows, each with a fine central shaft and soft fluffy edges. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Cáscara de naranja — Prioridad baja
+
+![](actuales/is_naranja.png)
+
+- **Dónde se usa:** La cáscara de las naranjas (en gris: el juego les pone el naranja)
+- **Dónde verla:** Las frutas de la isla
+- **Piezas:** Las naranjas
+- **Tamaño en el juego:** Se repite sobre cada naranja
+- **Color:** Gris (el juego le pone el color)
+- **Pídela de:** 512 × 512
+
+```
+Texture 512x512, extreme close-up straight view of orange peel: dense small round pores and a slightly dimpled, waxy surface. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
 ## No conviene cambiar
 
 - **Letreros con letras:** Ya no hace falta dejarlos así: la IA hace el fondo sin letras y el juego escribe encima (ver las tarjetas «sin letras»).
