@@ -426,6 +426,7 @@ Solo el dueño los abre. «Sacar todo» / «Guardar todo»; mantener presionado 
 
 ### Mapa
 - Botón fijo 🗺️. Usa toda la pantalla. Los botones dorados son para **viajar** (43 lugares); los muy juntos se agrupan con un número (tocarlo acerca).
+- Al viajar (`teleportTo`) te bajas solo de todo: globo, cohete, avión, camello/juegos del parque, minijuego, arco, y desde v306 también del **coche** (sin animación), la **caña de pescar** se guarda y se corta la **subida al trampolín**. Si agregas algo nuevo en lo que el avatar «queda subido», agrégalo también ahí (prueba `test_v306_viajar`).
 - «Más»: tus casitas, la leyenda y tus banderas. «🌌 Planetas»: mapa del espacio (sección 18). «📖 Fichas»: el Libro de planetas.
 - En el Modo libre es «Mapa de tu planicie» (tocar = ir ahí).
 - Una línea guía con flechitas lleva a la placa de un minijuego si llevas un rato cerca sin pisarla (solo hasta que lo juegues una vez).
