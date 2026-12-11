@@ -152,6 +152,9 @@ Código: `state`, `startPlay`, `scanActions`, `pactSlots`, `toolActions`, `LAYOU
 - **Modo ultra ligero:** más sencillo y sin adornos de fondo que se mueven; el juego se vuelve a abrir al cambiarlo.
 - **Otros jugadores sencillos:** los demás se ven como peluches base de su color (25 jugadores: de 1,219 a 32 dibujos).
 - **Límite de FPS «Automático»** (de fábrica): baja si más del 25 % de los cuadros llegan tarde y prueba subir cada 20 s.
+- **Nitidez por calidad** (`QPR`, cuántos píxeles dibuja comparado con la pantalla «normal»; nunca más que la pantalla real): Mínima 0.5 · Baja 0.75 · Media 1.25 · **Alta 1.5** · **Máxima 2.25** (v306: antes 2 y 3; en el Doogee Alta dibujaba 1.2 millones de píxeles y no llegaba a 60). Máxima además: suavizado x2 cuando hay muchos píxeles (antes x4), sombras de 3072 (antes 4096) y bolitas de 20×16 (Alta 16×12).
+- **Resolución automática:** baja de 10 % en 10 % (sube de 6 %) cada 3 s si va lento; el cambio se aplica al empezar el siguiente dibujo (`resPend`; v306: antes se cambiaba después de dibujar y se veía negro un instante).
+- **Sin trabones al llegar a lugares nuevos (v306, calidad Media o más):** cada ~2 s se revisa el mundo por pedacitos (`texIANormStep`, 1200 piezas cada 0.15 s): pone los relieves de IA de uno en uno, prepara la forma de dibujar de lo que cambió o se armó después de la carga (`texIAPrecAdd`/`texIAPrecStep`, con una copia en una escena aparte), sube las imágenes a la tarjeta de una en una (`texIAUpStep`) y «termina» las formas ya preparadas (`prgStep`). Antes todo eso pasaba la primera vez que algo salía en pantalla (al meterte al mar: ~20 imágenes y 2-3 formas de golpe = medio segundo congelado).
 - En la app de Play no salen «Copiar ubicación», «Mostrar coordenadas» ni el diagnóstico.
 
 ### Estilos visuales (solo cambian cómo lo ves tú)
@@ -640,7 +643,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Código: `MES`, `MES_GL`, `MF`, `mesGround`, `mesCollide`.
 
 ### Bosque Frondoso
-- **205 árboles gigantes**, piso muy frondoso con helechos y matitas, troncos caídos que se caminan.
+- **205 árboles gigantes**, piso muy frondoso con helechos y matitas, troncos caídos que se caminan. Con «Peluche mejorado» (v306) los troncos y copas usan la corteza y las hojas de IA (`FOR_BARK_M`/`FOR_LEAF_M`, repetidas según el tamaño de cada pieza); los pinos de toda la isla también (`VEG_GEO.pinePut`: tronco, ramas y nieve en partes).
 - **Casa del árbol**: escalera en espiral, plataforma redonda con barandal de cuerda y red, casita de tablas con techo de dos aguas, puerta, 3 ventanas, mesita y farolito; 3 árboles vecinos con plataformas y **puentes colgantes** que se mecen.
 - **Arroyo** con agua de verdad (se nada): nace en un **manantial**, tiene una **cascadita** y una pocita; piedras para cruzar.
 - **Estanque** con muelle, **4 cañas** y 4 baldes (v295): aquí salen los **12 peces de agua dulce** (sección 14).
