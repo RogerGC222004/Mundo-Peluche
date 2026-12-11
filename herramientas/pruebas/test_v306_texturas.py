@@ -34,12 +34,13 @@ async def m():
     # 2. el mar: los materiales llevan la imagen y las figuras sus coordenadas; el coral cerebro a 512; con el estilo de siempre se quitan
     a=json.loads(await ev("""JSON.stringify((()=>{ const key=m=>m&&m.map&&m.map.userData&&m.map.userData.texIA&&TEX_IA_REG[m.map.userData.texIA-1]?TEX_IA_REG[m.map.userData.texIA-1].key:''; const seen=new Map();
       for(const C of UWP.cells) for(const m of C.ms){ const k=key(m.material); if(k && !seen.has(k)) seen.set(k,!!m.geometry.attributes.uv); }
-      const an={}; for(const S of UWA.sp){ an[S.k]=[key(S.m.material), !!S.m.geometry.attributes.uv]; }
+      const an={}; for(const S of UWA.sp){ an[S.k]=[key(S.m.material), !!S.m.geometry.attributes.uv]; } const gf=UWA.sp.find(x=>x.k==='fish').m.geometry, gl=UWA.sp.find(x=>x.k==='lantern').m.geometry; an.propia=gf!==gl && gl.attributes.position.count!==gf.attributes.position.count;
       const br=TEX_IA_REG.find(x=>x.key==='brain'), bw=br&&br.ai?br.ai.width:0;
       texIASet(false); let off=0; for(const C of UWP.cells) for(const m of C.ms) if(m.material.map && key(m.material).startsWith('mar_')) off++; for(const S of UWA.sp) if(key(S.m.material).startsWith('mar_')||key(S.m.material)==='tortu_piel') off++; texIASet(true);
       return {plantas:Object.fromEntries(seen), an, bw, off}; })())"""))
     p=a['plantas']; n=a['an']
     ok(all(p.get(k) for k in ['mar_coral','mar_alga','mar_concha','mar_esponja']), 'fondo del mar: corales, algas, conchas y esponjas llevan su imagen y sus coordenadas %s'%p)
+    ok(n['angler'][0]=='mar_piel' and n['angler'][1] and n['propia'], 'pez de la lucecita (angler) con piel de IA y el pez linterna con su propia figura (ya no la del pececito con rayas) %s'%{k:n[k] for k in ['angler','lantern','propia']})
     ok(n['fish'][0]=='mar_escamas' and n['clown'][0]=='mar_escamas' and n['dolphin'][0]=='mar_piel' and n['whale'][0]=='mar_piel' and n['turtle'][0]=='tortu_piel' and all(n[k][1] for k in ['fish','dolphin','turtle']), 'animales: escamas en los peces, piel lisa en delfines y ballenas, piel de Cuco en las tortugas %s'%n)
     ok(a['bw']==512 and a['off']==0, 'coral cerebro a 512 (antes 256) y con el estilo de siempre las piezas del mar quedan como antes (sin imagen) %s %s'%(a['bw'],a['off']))
     # 3. la pista: cada vuelta mide lo que el ancho de la pista (piezas cuadradas); con el estilo de siempre, como antes
