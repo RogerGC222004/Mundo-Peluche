@@ -17,7 +17,7 @@ async def m():
     await pg.add_init_script("localStorage.clear(); localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'high', qDef:1, hints:false, weather:false, vstyle:'mejor'}));")
     async def route(r):
       if await fuentes(r): return
-      if "texturas-ia-" in r.request.url and r.request.url.endswith(".json"): await r.fulfill(path=os.path.join(RAIZ, r.request.url.split('/')[-1]), content_type="application/json")
+      if "texturas-ia-" in r.request.url and r.request.url.endswith(".json"): await r.fulfill(path=(lambda n: os.path.join(RAIZ,'fuente',n) if os.path.exists(os.path.join(RAIZ,'fuente',n)) else os.path.join(RAIZ,n))(r.request.url.split('/')[-1]), content_type="application/json")
       elif r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
       elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
       else: await r.abort()

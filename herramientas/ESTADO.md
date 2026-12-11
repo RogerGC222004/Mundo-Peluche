@@ -4,6 +4,7 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## En borrador (sin publicar)
+- v306 (texturas, ronda 7): las 10 de Roger (calle, pista arcoíris, lava, hangar y 6 del fondo del mar) + helipuerto del hangar + tortugas con piel de Cuco + coral cerebro a 512. Prueba `test_v306_texturas.py`.
 - v306 (rendimiento, pedido de Roger con su Doogee a 60 Hz): Alta 1.5 y Máxima 2.25 de nitidez, Máxima con suavizado x2, sombras 3072 y bolitas 20×16 (Alta 16×12); resolución automática sin pantalla negra; formas de dibujar e imágenes preparadas con calma (sin trabones al meterte al mar); árboles gigantes y pinos con corteza y hojas de IA. Prueba nueva `test_v306_rendimiento.py`. Falta que Roger mida los FPS en el Doogee.
 - v306: revisión con robot (38 acciones de la isla, 14 planetas, 32 botones, textos en inglés). Arreglado: al viajar con el mapa te bajas del coche, se guarda la caña y se corta la subida al trampolín. Prueba nueva `test_v306_viajar.py`.
 

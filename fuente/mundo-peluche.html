@@ -8493,9 +8493,9 @@ const TK=(()=>{
 // v296: texturas mejoradas que hizo Roger con otra IA (estilo «Peluche mejorado»). Van en un archivo aparte, texturas-ia.json, junto al juego:
 // solo se descargan cuando alguien elige ese estilo, y se guardan en el teléfono (IndexedDB) para no bajarlas otra vez mientras no cambien.
 // Mientras cargan se ve la textura de siempre y en cuanto están listas se cambian solas. Si no hay internet ni copia guardada, se queda el estilo Peluche.
-const TEX_IA_VER='304-1', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
+const TEX_IA_VER='306-1', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
 let TEX_IA_LOAD={};
-const TEX_IA_MB={'isla-sd':3.5,'isla-hd':7.6,'esp-sd':2.0,'esp-hd':2.5};   // v304: cuánto pesa cada paquete (lo dice herramientas/texturas/paquetes.py)
+const TEX_IA_MB={'isla-sd':4.0,'isla-hd':8.7,'esp-sd':2.0,'esp-hd':2.6};   // v304: cuánto pesa cada paquete (lo dice herramientas/texturas/paquetes.py)
 function texIADB(mode,fn){ return new Promise((ok,no)=>{ if(typeof indexedDB==='undefined') return no(); const r=indexedDB.open('mundoPeluche',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onerror=()=>no(r.error);
   r.onsuccess=()=>{ try{ const t=r.result.transaction('kv',mode), q=fn(t.objectStore('kv')); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }catch(e){ no(e); } }; }); }   // la misma base de datos de la copia de seguridad
 // v304: las imágenes van en 4 paquetes: la isla y el espacio (este se baja hasta que algo del espacio lo pide), cada uno chico (sd: calidad Mínima o Baja y ultra ligero) o completo (hd)
@@ -8593,6 +8593,15 @@ function texIAPat(t,c){ try{ const k=c&&c.__kind; if(!k || k==='metal' || k==='l
   if(key==='galaxia'||key==='holo'||key==='perla') texIAReg(t,key,texIARaw(key,256,256)); else texIAReg(t,key,texIADetail(key,c,texIASD()?256:512,null,key==='algodon'?.45:.7,2)); }catch(e){} return t; }
 // v296: planetas cuyo color cambia de un planeta a otro (gomitas verdes, rosas, azules…): su imagen de IA va en gris, así cada uno conserva su color limpio
 const PL_GRIS=new Set(['algodon','malvavisco','gomita','caramelo','nubes','hielo','cristal','hongos','metal','roca','juguetes','luciernagas']), PL_NK={algodon:4, malvavisco:4, nubes:3, hielo:3};
+// v306: una textura propia que solo lleva imagen con «Peluche mejorado» (las piezas del mar y sus animales no tenían ninguna): texIAOwnMap la crea,
+// texIAMapHook se la pone a los materiales al prender el estilo (y se la quita al apagarlo: el estilo de siempre queda igual) y uvBox le da coordenadas a una figura que no tenía.
+function texIAOwnMap(key,mk,rep){ const c=document.createElement('canvas'); c.width=c.height=4; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,4,4);
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; if(rep) t.repeat.set(rep,rep); texIAReg(t,key,mk||(im=>texIABright(im,key))); return t; }
+function texIAMapHook(mats,t){ const f=on=>{ for(const m of mats){ if(!m) continue; const w=on?t:null; if(m.map!==w){ m.map=w; m.needsUpdate=true; } } }; TEX_IA_HOOK.push(f); f(TEX_IA_ON); }
+function uvBox(geo,s){ if(!geo || geo.attributes.uv) return; const P=geo.attributes.position, N=geo.attributes.normal, U=new Float32Array(P.count*2);
+  for(let i=0;i<P.count;i++){ const x=P.getX(i), y=P.getY(i), z=P.getZ(i), ax=N?Math.abs(N.getX(i)):0, ay=N?Math.abs(N.getY(i)):1, az=N?Math.abs(N.getZ(i)):0;
+    if(ay>=ax && ay>=az){ U[i*2]=x*s; U[i*2+1]=z*s; } else if(ax>=az){ U[i*2]=z*s; U[i*2+1]=y*s; } else { U[i*2]=x*s; U[i*2+1]=y*s; } }
+  geo.setAttribute('uv',new THREE.BufferAttribute(U,2)); }
 function texIAGray(im){ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d'); g.drawImage(im,0,0); const D=g.getImageData(0,0,c.width,c.height), d=D.data;
   for(let i=0;i<d.length;i+=4){ const l=.3*d[i]+.59*d[i+1]+.11*d[i+2]; d[i]=d[i+1]=d[i+2]=l; } g.putImageData(D,0,0); return c; }
 function texIATint(key,hex,w,h){ const ck='tint'+key+hex+w+'x'+h; return im=>TEX_IA_C[ck]||(TEX_IA_C[ck]=(()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.drawImage(im,0,0,w,h);
@@ -10787,6 +10796,8 @@ const inPark=(x,z)=>(Math.abs(x-PARK.x)<PARK.hx && Math.abs(z-PARK.z)<PARK.hz) |
   { const R=TK.rng(33); for(let i=0;i<420;i++){ lg.fillStyle=R()<.6?'rgba(30,30,40,.2)':'rgba(220,220,230,.16)'; lg.fillRect(R()*128,R()*256,1+R(),1+R()); } for(let k=0;k<5;k++){ lg.fillStyle='rgba(20,20,30,.12)'; lg.beginPath(); lg.ellipse(70,40+k*44,18,9,0,0,6.3); lg.fill(); } }   // manchitas de aceite en cada lugar
   for(let k=0;k<=5;k++){ const y=18+k*44; TK.stitch(lg,TK.line(30,y,110,y),{dash:6,gap:4,lw:2.5,col:'#f4f1e6',shadow:'rgba(0,0,0,.35)',hole:'rgba(0,0,0,.3)'}); }
   const lt=new THREE.CanvasTexture(lc); lt.encoding=THREE.sRGBEncoding; lt.anisotropy=4;
+  texIALive(lt,'is_calle',(q,im,W,H)=>{ q.drawImage(im,0,0,W,W); q.drawImage(im,0,W,W,W); for(let k=0;k<5;k++){ q.fillStyle='rgba(20,20,30,.12)'; q.beginPath(); q.ellipse(70,40+k*44,18,9,0,0,6.3); q.fill(); }
+    for(let k=0;k<=5;k++){ const y=18+k*44; TK.stitch(q,TK.line(30,y,110,y),{dash:6,gap:4,lw:2.5,col:'#f4f1e6',shadow:'rgba(0,0,0,.35)',hole:'rgba(0,0,0,.3)'}); } },4);   // v306: asfalto de IA (dos vueltas a lo largo, así no sale estirado) con sus manchitas de aceite y las rayas cosidas encima
   const lot=new THREE.Mesh(new THREE.PlaneGeometry(PARK.hx*2, PARK.hz*2, 12, 26), new THREE.MeshStandardMaterial({map:lt, roughness:1, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-6}));
   lot.rotation.x=-Math.PI/2;
   { const pos=lot.geometry.attributes.position; for(let i=0;i<pos.count;i++){ const x=PARK.x+pos.getX(i), z=PARK.z-pos.getY(i); pos.setZ(i, terrainH(x,z)+TRACK_Y); } lot.geometry.computeVertexNormals(); }
@@ -12398,7 +12409,7 @@ const UW_ZONES={reef:{a0:-.82, a1:-.68, c0:1.02, c1:1.28}, kelp:{a0:-.35, a1:-.1
     g.strokeStyle='rgba(60,30,40,.45)'; g.lineWidth=3.2; g.lineCap='round';
     for(let i=0;i<16;i++){ g.beginPath(); let x=(i*37)%128, y=(i*53)%128; g.moveTo(x,y); for(let k=0;k<9;k++){ x+=Math.cos(i*1.7+k*.9)*9; y+=Math.sin(i*1.1+k*1.3)*9; g.lineTo(x,y); } g.stroke(); }
     const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.encoding=THREE.sRGBEncoding; return t; })();
-  texIAReg(brainTex,'brain',im=>texIAFit(im,texIASD()?128:256,texIASD()?128:256,brainTex.image));   // v296: coral cerebro de IA (con el mismo tono que el de antes)
+  texIAReg(brainTex,'brain',im=>texIAFit(im,texIASD()?128:512,texIASD()?128:512,brainTex.image));   // v296: coral cerebro de IA (con el mismo tono que el de antes). v306: 512 en Media o más (antes 256: de cerca se veía borroso)
   const netTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,128,128); g.strokeStyle='#fff'; g.lineCap='round';
     for(let i=0;i<14;i++){ const a=Math.PI*(i+.5)/14; g.lineWidth=3; g.beginPath(); g.moveTo(64,64); g.lineTo(64-Math.cos(a)*64, 64-Math.sin(a)*64); g.stroke(); }
     for(let r=8;r<66;r+=7){ g.lineWidth=2.2; g.beginPath(); g.arc(64,64,r,Math.PI,2*Math.PI); g.stroke(); }
@@ -12487,6 +12498,10 @@ const UW_ZONES={reef:{a0:-.82, a1:-.68, c0:1.02, c1:1.28}, kelp:{a0:-.35, a1:-.1
     urchin:std({vertexColors:true}), clamB:std({side:THREE.DoubleSide}),
     ganem:sway(new THREE.MeshBasicMaterial({vertexColors:true}),.5,1.6), gtubes:new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide}), gfan:sway(new THREE.MeshBasicMaterial({alphaMap:netTex, alphaTest:.5, side:THREE.DoubleSide}),.12,1.1) };
   const GEO={...G, clamB:G.clamB, ganem:G.anem, gtubes:G.tubes, gfan:G.fan};
+  // v306: «Peluche mejorado» en el fondo del mar: corales, algas, esponjas y conchas con su imagen de IA (en gris: cada pieza conserva su color)
+  { for(const k of ['stag','table','tubes','bubble']) uvBox(G[k],2); uvBox(G.kelp,1.5); uvBox(G.grass,2); uvBox(G.anem,2);
+    texIAMapHook([MAT.stag,MAT.tubes,MAT.bubble,MAT.table],texIAOwnMap('mar_coral')); texIAMapHook([MAT.kelp,MAT.grass],texIAOwnMap('mar_alga'));
+    texIAMapHook([MAT.sponge],texIAOwnMap('mar_esponja',null,2)); texIAMapHook([MAT.shell,MAT.clamB],texIAOwnMap('mar_concha')); }
   const cells=new Map(), col=new THREE.Color(), o=new THREE.Object3D();
   const place=(k,[x,y,z,s,c,ry])=>{ o.position.set(x,y,z); o.rotation.set(0,ry,0); o.scale.setScalar(s);
     if(k==='brain'){ o.position.y-=s*.06; } else if(k==='fan'||k==='gfan'){ o.position.y-=.05; o.scale.set(s*.9,s*1.1,s); } else if(k==='kelp'){ o.scale.set(1,s,1); } else if(k==='sponge'){ o.scale.set(s,s*1.15,s); }
@@ -12677,6 +12692,10 @@ const UWA={sp:[], on:false};
     if(k==='angler'){ sp.lure=new THREE.InstancedMesh(G.lure,MAT.lure,L[k].length); sp.lure.frustumCulled=false; sp.lure.count=0; sp.lure.userData.noCol=true; scene.add(sp.lure); }
     UWA.sp.push(sp); }
 })();
+// v306: los animales del mar con «Peluche mejorado»: escamas en los peces, piel lisa en delfines, ballenas y mantarrayas, y la piel de Cuco en las tortugas
+(function uwAnimalsIA(){ const K={fish:'e', clown:'e', lantern:'e', seahorse:'e', dolphin:'p', whale:'p', manta:'p', turtle:'t'}, L={e:[], p:[], t:[]};
+  for(const S of UWA.sp){ const k=K[S.k]; if(!k || !S.m) continue; uvBox(S.m.geometry,k==='e'?3:k==='t'?2:1); const m=S.m.material; if(m && !L[k].includes(m)) L[k].push(m); }
+  texIAMapHook(L.e,texIAOwnMap('mar_escamas')); texIAMapHook(L.p,texIAOwnMap('mar_piel')); texIAMapHook(L.t,texIAOwnMap('tortu_piel',im=>texIABright(texIAGray(im),'tortu_gris'))); })();
 // dónde está cada animal ahora (todo sale de la hora del agua: igual para todos)
 const _ua={p:new THREE.Vector3(), v:new THREE.Vector3(), yaw:0, pitch:0, roll:0}, _uaM=new THREE.Matrix4(), _uaQ=new THREE.Quaternion(), _uaE=new THREE.Euler(0,0,0,'YXZ'), _uaS=new THREE.Vector3(), _uaC=new THREE.Color(), _uaL=new THREE.Vector3();
 function uwPose(e,t){ const o=_ua; o.roll=0;
@@ -16444,6 +16463,7 @@ function exitAsk(){ const ov=onlineCard('<h2>¿Quieres salir del juego?</h2><p>T
 // solo guarda la versión, para no llenar de avisos a quien apenas empieza.
 I18N.add({"¡La isla está llena de vida! Hay muchos más animalitos por todo el pasto, en grupitos y con sus crías.": "The island is full of life! Lots more little animals all over the grass, in small groups with their babies.", "Más animales en cada zona: 50 pingüinos en la Isla Invierno; tucanes, monitos y ranitas por toda la Isla Selva; peluchitos hongo por toda la Meseta Champiñón y búhos en todo el Bosque Frondoso.": "More animals in every area: 50 penguins on Winter Island; toucans, monkeys and frogs all over Jungle Island; mushroom plushies across Mushroom Mesa and owls throughout the Leafy Forest.", "En el mar: delfines que brincan, ballenas que salen a respirar, tortugas, peces voladores y gaviotas en todas las playas.": "At sea: jumping dolphins, whales coming up to breathe, turtles, flying fish and seagulls on every beach.", "Todos los animalitos y las mascotas se ven más bonitos y con más detalle.": "All the little animals and pets look cuter and more detailed.", "¡Gavin, la gaviota, abrió su puesto en el estanque del bosque! Compra todos tus peces.": "Gavin the seagull opened his stand at the forest pond! He buys all your fish.", "Árboles de frutas y de dulces que puedes sacudir: lo que cae lo juntas caminando sobre ello.": "Fruit and candy trees you can shake: pick up what falls by walking over it.", "El Tucán y el Cubito de gomita atienden sus puestos, y Tortu, el Topo, Fresita y el Michi galáctico están más bonitos.": "The Toucan and the Gummy Cubie run their stands, and Tortu, Mole, Fresita and Space Kitty look cuter.", "Lo que pescas va a tu balde, y en la estación espacial puedes llamar a tu cohete.": "Your catch goes into your bucket, and at the space station you can call your rocket.", "Muchos íconos nuevos o mejorados, para que se entienda mejor cada botón.": "Many new or improved icons, so every button is easier to understand."});   // v295: novedades en inglés
 I18N.add({"Descargando texturas": "Downloading textures"});   // v304
+I18N.add({"Con «Peluche mejorado», el fondo del mar (corales, algas, esponjas, conchas, peces, delfines, ballenas y tortugas), la pista arcoíris, el estacionamiento, las grietas de lava y el hangar de la estación tienen texturas HD, y el coral cerebro se ve más nítido.":"With «Enhanced Plush», the sea floor (corals, kelp, sponges, shells, fish, dolphins, whales and turtles), the rainbow runway, the parking lot, the lava cracks and the station hangar have HD textures, and the brain coral looks sharper."});
 I18N.add({"El juego va más fluido en calidad Alta y Máxima, y ya no se traba al meterte al mar o al llegar a lugares nuevos.":"The game runs smoother on High and Max quality, and no longer stutters when you dive into the sea or reach new places.", "La resolución automática ya no hace parpadear la pantalla en negro cuando cambia.":"Automatic resolution no longer flashes the screen black when it changes.", "Con «Peluche mejorado», los árboles gigantes del Bosque y los pinos ya tienen corteza y hojas en HD.":"With «Enhanced Plush», the giant Forest trees and the pine trees now have HD bark and leaves."});
 I18N.add({"Al viajar con el mapa ahora te bajas solo del coche y guardas la caña de pescar (antes te quedabas sentado o seguías pescando en el otro lugar).":"Traveling with the map now gets you out of the car and puts away your fishing rod (before, you stayed seated or kept fishing in the new place)."});
 I18N.add({"El juego va más fluido: los planetas con muchos adornos (otoño, flores, gomita, pan…) y la isla se dibujan con menos trabajo, sobre todo en calidad Alta y Máxima.": "Smoother game: planets with lots of decorations (autumn, flowers, gummy, bread…) and the island take less work to draw, especially on High and Max quality."});   // v305
@@ -16466,7 +16486,7 @@ I18N.add({"Nuevo estilo visual «Peluche mejorado» (en Opciones): texturas much
 I18N.add({"Nebulosas de colores: nubes rosas, moradas y azules en el espacio, que de noche también se ven en el cielo de la isla.": "Colorful nebulae: pink, purple and blue clouds in space, which you can also see in the island sky at night."});   // v303
 const NEWS_KEY='mundoPelucheNovedades';
 const NEWS={
-  '306':{add:["Con «Peluche mejorado», los árboles gigantes del Bosque y los pinos ya tienen corteza y hojas en HD."], fix:["El juego va más fluido en calidad Alta y Máxima, y ya no se traba al meterte al mar o al llegar a lugares nuevos.", "La resolución automática ya no hace parpadear la pantalla en negro cuando cambia.", "Al viajar con el mapa ahora te bajas solo del coche y guardas la caña de pescar (antes te quedabas sentado o seguías pescando en el otro lugar)."]},
+  '306':{add:["Con «Peluche mejorado», el fondo del mar (corales, algas, esponjas, conchas, peces, delfines, ballenas y tortugas), la pista arcoíris, el estacionamiento, las grietas de lava y el hangar de la estación tienen texturas HD, y el coral cerebro se ve más nítido.", "Con «Peluche mejorado», los árboles gigantes del Bosque y los pinos ya tienen corteza y hojas en HD."], fix:["El juego va más fluido en calidad Alta y Máxima, y ya no se traba al meterte al mar o al llegar a lugares nuevos.", "La resolución automática ya no hace parpadear la pantalla en negro cuando cambia.", "Al viajar con el mapa ahora te bajas solo del coche y guardas la caña de pescar (antes te quedabas sentado o seguías pescando en el otro lugar)."]},
 '305':{fix:["El juego va más fluido: los planetas con muchos adornos (otoño, flores, gomita, pan…) y la isla se dibujan con menos trabajo, sobre todo en calidad Alta y Máxima."]},
   '304':{add:["Nuevo estilo visual «Peluche mejorado» (en Opciones): texturas mucho más detalladas en toda la isla, el espacio, tu casita y la ropa de tu avatar."]},
   '303':{add:["Nebulosas de colores: nubes rosas, moradas y azules en el espacio, que de noche también se ven en el cielo de la isla."], fix:["El letrerito de los planetas y el 🌀 Salto ahora usan el centro de la pantalla (con una mirita en tercera persona), y el salto va a lo que apuntas en ese momento.", "Las criaturas de la Luna de queso ya no se esconden en cuanto te acercas: los ratoncitos corren a su hoyo (ahora un hoyo de verdad) y se asoman, los gusanitos dejan su montoncito de tierra y a los caracoles se les ve el cuerpo."]},
@@ -19092,7 +19112,8 @@ const AIR_PARK=[[60,-52],[112,-52],[150,-58],[177,-58]];   // estacionamientos (
       x.strokeStyle='rgba(70,40,60,.3)'; x.lineWidth=2; for(let i=0;i<=n;i++){ x.beginPath(); x.moveTo(i*cs,0); x.lineTo(i*cs,h); x.stroke(); } for(let j=0;j<=m;j++){ x.beginPath(); x.moveTo(0,j*cs); x.lineTo(w,j*cs); x.stroke(); }
       for(let i=0;i<n;i++) for(let j=0;j<m;j++){ if((i+j)%2) continue; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const cx=(i+.5+dx*.59)*cs, cy=(j+.5+dy*.59)*cs; if(cx<0||cx>w||cy<0||cy>h) continue; x.fillStyle=col(i,j); x.beginPath(); x.arc(cx,cy,cs*.15,0,7); x.fill(); x.stroke(); } }
       x.fillStyle='#ffffff'; x.fillRect(0,h/2-7,w*.55,14); });
-    flat(runTex, rl, RUNWAY.w, (RUNWAY.u0+RUNWAY.u1)/2, 0, .07, [rl/16,1]); }
+    texIALive(runTex,'is_pista_arcoiris',(q,im,W,H)=>{ q.drawImage(im,0,0,W,H); q.fillStyle='#ffffff'; q.fillRect(0,H/2-7,W*.55,14); },2);   // v306: tapetes de rompecabezas de IA (12 carriles, igual que antes) y la línea blanca encima
+    flat(runTex, rl, RUNWAY.w, (RUNWAY.u0+RUNWAY.u1)/2, 0, .07, [rl/16,1]); { const f=on=>runTex.repeat.set(on?rl/RUNWAY.w:rl/16,1); TEX_IA_HOOK.push(f); f(TEX_IA_ON); } }   // (la imagen de IA es cuadrada: cada vuelta mide lo que el ancho de la pista, así las piezas no salen aplastadas)
   const white=new THREE.MeshStandardMaterial({color:0xf4f1e6, roughness:1, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-6});
   const stripe=(w,d,u,v)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),white); m.rotation.x=-Math.PI/2; m.position.set(u,.075,v); g.add(m); };
   // v272: las rayas de la orilla y los umbrales, de colores del valle (una sola figura con colores por punto)
@@ -35405,7 +35426,7 @@ let lavaGT=null;
 function lavaGlowTex(){ if(lavaGT) return lavaGT; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'), R=rngOf(4242); g.fillStyle='#000'; g.fillRect(0,0,N,N);
   const L=[]; for(let i=0;i<34;i++){ const p=[[R()*N,R()*N]]; for(let k=0;k<6;k++){ const [x,y]=p[p.length-1]; p.push([x+R()*44-22,y+R()*44-22]); } L.push(p); }
   for(const [w,col] of [[7,'rgba(255,120,40,.35)'],[3,'#ffb060']]){ g.strokeStyle=col; g.lineWidth=w; g.lineCap='round'; for(const ox of [-N,0,N]) for(const oy of [-N,0,N]) L.forEach(p=>{ g.beginPath(); p.forEach(([x,y],i)=>i?g.lineTo(x+ox,y+oy):g.moveTo(x+ox,y+oy)); g.stroke(); }); }
-  lavaGT=new THREE.CanvasTexture(c); lavaGT.encoding=THREE.sRGBEncoding; lavaGT.wrapS=lavaGT.wrapT=THREE.RepeatWrapping; return lavaGT; }
+  lavaGT=new THREE.CanvasTexture(c); lavaGT.encoding=THREE.sRGBEncoding; lavaGT.wrapS=lavaGT.wrapT=THREE.RepeatWrapping; texIAReg(lavaGT,'sp_lava_brillo',texIARaw('sp_lava_brillo',1024,1024)); return lavaGT; }   // v306: las grietas que brillan, de IA
 // v291: los líquidos de los planetas se portan como las sustancias del Modo libre (sus olitas, su brillo y qué tan espesos y pesados son):
 // agua (transparente en la orilla, más honda y azul en medio), leche, espeso (miel, caramelo, chocolate…), slime, lodo, lava y mercurio.
 // su = la sustancia del Modo libre cuyas olitas usa; dn = qué tan pesado (más pesado, flotas más arriba); spd = qué tan rápido te mueves adentro
@@ -37292,10 +37313,10 @@ function stnClampCam(target,want){ if(!stnIn(target) || (player.rk && player.rk.
 function hgPlates(){ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='#c9ccd8'; g.fillRect(0,0,256,256);
   g.strokeStyle='rgba(70,72,90,.28)'; g.lineWidth=3; for(let k=0;k<=256;k+=64){ g.beginPath(); g.moveTo(k,0); g.lineTo(k,256); g.stroke(); g.beginPath(); g.moveTo(0,k); g.lineTo(256,k); g.stroke(); }
   g.fillStyle='rgba(70,72,90,.38)'; for(let x=0;x<256;x+=64) for(let y=0;y<256;y+=64) [[7,7],[57,7],[7,57],[57,57]].forEach(([a,b])=>{ g.beginPath(); g.arc(x+a,y+b,2.2,0,7); g.fill(); });
-  TK.finish(c,{seed:2901, amp:.04, grain:.04, fuzzDiv:24, len:1.6}); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; return t; }
+  TK.finish(c,{seed:2901, amp:.04, grain:.04, fuzzDiv:24, len:1.6}); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; texIAReg(t,'sp_hangar_piso',texIARaw('sp_hangar_piso',1024,1024)); return t; }   // v306: placas de metal de IA (4×4 placas, igual que antes)
 function hgPadTex(){ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='#b8bcc6'; g.fillRect(0,0,256,256);
   g.strokeStyle='#f6c445'; g.lineWidth=16; g.beginPath(); g.arc(128,128,96,0,7); g.stroke(); g.fillStyle='#33343b'; g.font='900 92px Nunito, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('H',128,134);
-  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; }
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; texIAReg(t,'is_cohete_base',texIARaw('is_cohete_base',768,768)); return t; }   // v306: el helipuerto del hangar usa la base del cohete de IA (también gris con su «H»)
 // v291: el vidrio de las ventanas: un azulito muy suave con reflejos en diagonal (para que no parezcan huecos)
 function stnGlassTex(nf){ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='rgba(190,228,255,.2)'; g.fillRect(0,0,256,256);
   g.lineCap='round'; for(const [x,w,a] of [[40,26,.3],[82,8,.4],[150,40,.16],[205,10,.32]]){ g.strokeStyle='rgba(255,255,255,'+a+')'; g.lineWidth=w; g.beginPath(); g.moveTo(x-120,256+20); g.lineTo(x+120,-20); g.stroke(); }

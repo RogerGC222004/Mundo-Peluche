@@ -1866,7 +1866,7 @@ Texture 1024x512 (2:1 equirectangular, wraps around a sphere), surface of a hot 
 Texture 1024x1024, straight top-down view of a single square salted soda cracker filling the whole image: golden toasted surface with a regular grid of small docking holes, a few coarse salt crystals, slightly darker toasted edges and tiny bubbles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
 ```
 
-## Calle de los coches (asfalto) — Prioridad alta
+## Calle de los coches (asfalto) — Hecha
 
 ![](actuales/is_calle.png)
 
@@ -1876,13 +1876,13 @@ Texture 1024x1024, straight top-down view of a single square salted soda cracker
 - **Tamaño en el juego:** Se repite a lo largo de la calle
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
-- **Nota:** Sin rayas pintadas: el juego pone las líneas blancas encima, así no se ven dobles.
+- **Nota:** Ya está puesta en el estacionamiento (dos vueltas a lo largo para que no se estire), con las manchitas de aceite y las rayas cosidas encima. Se le quitaron las manchas grandes que se notaban al repetirla.
 
 ```
 Texture 1024x1024, straight top-down view of a soft, slightly worn gray asphalt road: fine dark gravel grain, a few small cracks and patched spots, subtle tire marks. No painted lines or markings at all (the game draws the lines on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Pista arcoíris de rompecabezas — Prioridad media
+## Pista arcoíris de rompecabezas — Hecha
 
 ![](actuales/is_pista_arcoiris.png)
 
@@ -1892,12 +1892,13 @@ Texture 1024x1024, straight top-down view of a soft, slightly worn gray asphalt 
 - **Tamaño en el juego:** Se repite 15 veces a lo largo
 - **Color:** Color real
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta: cada vuelta mide lo que el ancho de la pista (piezas cuadradas) y la línea blanca la sigue pintando el juego.
 
 ```
 Texture 1024x1024, straight top-down view of a floor made of soft foam puzzle mat pieces (interlocking jigsaw tiles), arranged in horizontal rainbow stripes from top to bottom: red, orange, yellow, green, blue, purple, then again purple, blue, green, yellow, orange, red. Each stripe is one row of puzzle tiles with visible interlocking tabs and slightly rounded edges, soft foam texture. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Brillo de la lava (planetas de lava) — Prioridad media
+## Brillo de la lava (planetas de lava) — Hecha
 
 ![](actuales/sp_lava_brillo.png)
 
@@ -1907,13 +1908,13 @@ Texture 1024x1024, straight top-down view of a floor made of soft foam puzzle ma
 - **Tamaño en el juego:** Se repite cada pocos metros
 - **Color:** Naranja brillante sobre negro puro
 - **Pídela de:** 1024 × 1024
-- **Nota:** El negro se vuelve «sin brillo» en el juego: solo las grietas se encienden, así que el fondo debe ser negro puro.
+- **Nota:** Ya está puesta en los planetas de lava (las grietas que brillan).
 
 ```
 Texture 1024x1024, glowing lava veins on a pure black background: a network of thin, branching cracks glowing bright orange and yellow-white in the center of each crack, fading to deep red at the edges. About 70% of the image must stay pure black (only the cracks glow). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. No rocks visible, no text, no logos, no watermark, no border, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Piso de metal del hangar — Prioridad media
+## Piso de metal del hangar — Hecha
 
 ![](actuales/sp_hangar_piso.png)
 
@@ -1923,12 +1924,13 @@ Texture 1024x1024, glowing lava veins on a pure black background: a network of t
 - **Tamaño en el juego:** Se repite 16 veces (placas de ~1.5 m)
 - **Color:** Gris claro (color real)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en el piso del hangar (se le agregó la ranura de la orilla para que las placas no se peguen al repetirla). El helipuerto usa la base del cohete.
 
 ```
 Texture 1024x1024, straight top-down view of a clean spaceship hangar floor made of light gray metal plates: 4 x 4 square plates with thin dark seams between them and a small round rivet in each corner of every plate, fine brushed-metal grain, a few faint scuffs. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Bajo el mar: superficie de coral — Prioridad alta
+## Bajo el mar: superficie de coral — Hecha
 
 ![](actuales/mar_coral.png)
 
@@ -1938,13 +1940,13 @@ Texture 1024x1024, straight top-down view of a clean spaceship hangar floor made
 - **Tamaño en el juego:** Se repite sobre cada pieza
 - **Color:** Gris (el juego le pone el color de cada pieza)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Una sola imagen para los 4 tipos: cada coral conserva su color (amarillo, menta, rosa…).
+- **Nota:** Ya está puesta en los corales de cuerno, tubos, burbujas y mesa (cada uno con su color).
 
 ```
 Texture 1024x1024, extreme close-up straight view of the surface of a living coral: densely packed small round polyp cups and tiny pores with fine ridges between them, slightly bumpy organic surface. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Bajo el mar: hoja de alga — Prioridad alta
+## Bajo el mar: hoja de alga — Hecha
 
 ![](actuales/mar_alga.png)
 
@@ -1954,12 +1956,13 @@ Texture 1024x1024, extreme close-up straight view of the surface of a living cor
 - **Tamaño en el juego:** Se repite sobre cada pieza
 - **Color:** Gris (el juego le pone el color de cada pieza)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en las algas gigantes y el pasto marino.
 
 ```
 Texture 1024x1024, straight close-up view of a kelp seaweed blade: smooth leaf surface with fine parallel veins running from bottom to top, soft wrinkles and a few tiny air bubbles stuck to it. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Bajo el mar: concha — Prioridad media
+## Bajo el mar: concha — Hecha
 
 ![](actuales/mar_concha.png)
 
@@ -1969,12 +1972,13 @@ Texture 1024x1024, straight close-up view of a kelp seaweed blade: smooth leaf s
 - **Tamaño en el juego:** Se repite sobre cada pieza
 - **Color:** Gris (el juego le pone el color de cada pieza)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en las conchitas y las almejas.
 
 ```
 Texture 1024x1024, straight close-up view of a seashell surface: fine radial ridges spreading out like a fan crossed by thin concentric growth lines, slightly glossy and smooth. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Bajo el mar: esponja — Prioridad media
+## Bajo el mar: esponja — Hecha
 
 ![](actuales/mar_esponja.png)
 
@@ -1984,12 +1988,13 @@ Texture 1024x1024, straight close-up view of a seashell surface: fine radial rid
 - **Tamaño en el juego:** Se repite sobre cada pieza
 - **Color:** Gris (el juego le pone el color de cada pieza)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en las esponjas (se repite 2 veces).
 
 ```
 Texture 1024x1024, straight close-up view of a natural sea sponge: soft porous material full of small round holes and pores of different sizes, some deeper openings, spongy and fibrous. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Bajo el mar: escamas de pez — Prioridad media
+## Bajo el mar: escamas de pez — Hecha
 
 ![](actuales/mar_escamas.png)
 
@@ -1999,12 +2004,13 @@ Texture 1024x1024, straight close-up view of a natural sea sponge: soft porous m
 - **Tamaño en el juego:** Se repite sobre cada pieza
 - **Color:** Gris (el juego le pone el color de cada pieza)
 - **Pídela de:** 1024 × 1024
+- **Nota:** Ya está puesta en los peces de colores, payaso, linterna y caballitos de mar.
 
 ```
 Texture 1024x1024, straight close-up view of fish skin: small overlapping rounded scales arranged in neat diagonal rows, each scale with a slightly lighter edge, subtle soft sheen. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
-## Bajo el mar: piel lisa (delfín, ballena, mantarraya) — Prioridad baja
+## Bajo el mar: piel lisa (delfín, ballena, mantarraya) — Hecha
 
 ![](actuales/mar_piel.png)
 
@@ -2014,7 +2020,7 @@ Texture 1024x1024, straight close-up view of fish skin: small overlapping rounde
 - **Tamaño en el juego:** Se repite sobre cada pieza
 - **Color:** Gris (el juego le pone el color de cada pieza)
 - **Pídela de:** 1024 × 1024
-- **Nota:** Debe ser muy sutil: casi lisa. Las tortugas usan la piel de Cuco que ya está hecha.
+- **Nota:** Ya está puesta en delfines, ballenas y mantarrayas. Las tortugas usan la piel de Cuco.
 
 ```
 Texture 1024x1024, straight close-up view of smooth marine mammal skin like a dolphin's: very subtle fine wrinkles, tiny pores and a few faint scratches, soft and slightly glossy, almost uniform. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.

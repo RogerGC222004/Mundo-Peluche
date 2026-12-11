@@ -374,3 +374,17 @@ MAR('piel','Bajo el mar: piel lisa (delfín, ballena, mantarraya)','baja','Delfi
  f"Texture 1024x1024, straight close-up view of smooth marine mammal skin like a dolphin's: very subtle fine wrinkles, tiny pores and a few faint scratches, soft and slightly glossy, almost uniform. {GRIS} {END} {TILE}",
  nota='Debe ser muy sutil: casi lisa. Las tortugas usan la piel de Cuco que ya está hecha.'),
 ]
+HECHAS_R7={
+ 'is_calle':'Ya está puesta en el estacionamiento (dos vueltas a lo largo para que no se estire), con las manchitas de aceite y las rayas cosidas encima. Se le quitaron las manchas grandes que se notaban al repetirla.',
+ 'is_pista_arcoiris':'Ya está puesta: cada vuelta mide lo que el ancho de la pista (piezas cuadradas) y la línea blanca la sigue pintando el juego.',
+ 'sp_lava_brillo':'Ya está puesta en los planetas de lava (las grietas que brillan).',
+ 'sp_hangar_piso':'Ya está puesta en el piso del hangar (se le agregó la ranura de la orilla para que las placas no se peguen al repetirla). El helipuerto usa la base del cohete.',
+ 'mar_coral':'Ya está puesta en los corales de cuerno, tubos, burbujas y mesa (cada uno con su color).',
+ 'mar_alga':'Ya está puesta en las algas gigantes y el pasto marino.',
+ 'mar_concha':'Ya está puesta en las conchitas y las almejas.',
+ 'mar_esponja':'Ya está puesta en las esponjas (se repite 2 veces).',
+ 'mar_escamas':'Ya está puesta en los peces de colores, payaso, linterna y caballitos de mar.',
+ 'mar_piel':'Ya está puesta en delfines, ballenas y mantarrayas. Las tortugas usan la piel de Cuco.',
+}
+for e in E:
+    if e['k'] in HECHAS_R7: e['p']='hecha'; e['nota']=HECHAS_R7[e['k']]
