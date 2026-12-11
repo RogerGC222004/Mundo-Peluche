@@ -4,7 +4,7 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## En borrador (sin publicar)
-- (nada)
+- **Adornos de los planetas más ligeros:** bolita sencilla `decoSphG` (~120 triángulos en cualquier calidad) en `decoObj` y `surfProp` (antes `sphereG`, hasta 640 en Alta); montoncitos de hojas de otoño con 3 bolitas. Medido en Alta: otoño adornos ~4,050k → ~1,090k y dibujados 956k → 427k; flores 1,065k → 419k; bosque 969k → 354k.
 
 ## Última versión publicada
 - **v304 PUBLICADA (10 dic 2026, lista completa: 175 pruebas; fallan solo las 2 conocidas test_v115 y test_race_mp; test_v229_sala (build.js buscaba los paquetes junto al juego), test_v262_estilos (nombre en inglés «Enhanced Plush»), test_v282_futbol_red (se cerró por el entorno) y test_v295_arboles (aviso encimado) pasaron al repetir)**: estilo visual «Peluche mejorado» ya sale en Opciones: 116 texturas de IA de Roger en 4 paquetes WebP (isla/espacio × chico/completo) con aviso de descarga; en Mínima/Baja imágenes de 512 (memoria ~143 MB vs ~98 MB de Peluche). Pruebas cambiadas: test_v262_estilos (1z: el estilo ya se ve; 1e: «Enhanced Plush»).
