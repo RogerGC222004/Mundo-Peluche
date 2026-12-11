@@ -343,3 +343,16 @@ HECHAS_R6={
 }
 for e in E:
     if e['k'] in HECHAS_R6: e['p']='hecha'; e['nota']=HECHAS_R6[e['k']]
+# ---------- v306 (11 dic): lo que faltaba según la revisión con robot (texturas que se veían igual en «Peluche mejorado») ----------
+E+=[
+IS('calle','Calle de los coches (asfalto)','alta','Las calles de la isla','Las calles grises por donde andan los coches (junto al taller y el aeropuerto); las rayitas blancas las sigue dibujando el juego encima','Aeropuerto (frente al taller de coches)','Se repite a lo largo de la calle','Color real','1024 × 1024',
+ f"Texture 1024x1024, straight top-down view of a soft, slightly worn gray asphalt road: fine dark gravel grain, a few small cracks and patched spots, subtle tire marks. No painted lines or markings at all (the game draws the lines on top). {END} {TILE}",
+ nota='Sin rayas pintadas: el juego pone las líneas blancas encima, así no se ven dobles.'),
+IS('pista_arcoiris','Pista arcoíris de rompecabezas','media','1 (muy larga)','La pista de colores hecha de piezas de rompecabezas (franjas de arcoíris)','Pista (donde están los aviones y helicópteros)','Se repite 15 veces a lo largo','Color real','1024 × 1024',
+ f"Texture 1024x1024, straight top-down view of a floor made of soft foam puzzle mat pieces (interlocking jigsaw tiles), arranged in horizontal rainbow stripes from top to bottom: red, orange, yellow, green, blue, purple, then again purple, blue, green, yellow, orange, red. Each stripe is one row of puzzle tiles with visible interlocking tabs and slightly rounded edges, soft foam texture. {END} {TILE}"),
+SP_('lava_brillo','Brillo de la lava (planetas de lava)','media','Todo el suelo de esos planetas','Las grietas que brillan de naranja en el suelo de los planetas de lava (se suma encima del suelo de lava)','En el espacio: aterriza en un planeta de lava','Se repite cada pocos metros','Naranja brillante sobre negro puro','1024 × 1024',
+ f"Texture 1024x1024, glowing lava veins on a pure black background: a network of thin, branching cracks glowing bright orange and yellow-white in the center of each crack, fading to deep red at the edges. About 70% of the image must stay pure black (only the cracks glow). {DET} No rocks visible, no text, no logos, no watermark, no border, no perspective. {REF} {TILE}",
+ nota='El negro se vuelve «sin brillo» en el juego: solo las grietas se encienden, así que el fondo debe ser negro puro.'),
+SP_('hangar_piso','Piso de metal del hangar','media','El piso del hangar','El piso de placas de metal del hangar de la Estación espacial (donde se estacionan los cohetes)','Estación espacial: sal del cuarto por el pasillo al hangar','Se repite 16 veces (placas de ~1.5 m)','Gris claro (color real)','1024 × 1024',
+ f"Texture 1024x1024, straight top-down view of a clean spaceship hangar floor made of light gray metal plates: 4 x 4 square plates with thin dark seams between them and a small round rivet in each corner of every plate, fine brushed-metal grain, a few faint scuffs. {END} {TILE}"),
+]

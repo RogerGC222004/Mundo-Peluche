@@ -1,6 +1,6 @@
 # Catálogo de texturas de Mundo Peluche
 
-Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026; actualizado el 10 dic). Las imágenes de ahora están en `actuales/`.
+Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026; actualizado el 11 dic). Las imágenes de ahora están en `actuales/`.
 
 ## Fieltro de los peluches — Hecha
 
@@ -1864,6 +1864,68 @@ Texture 1024x512 (2:1 equirectangular, wraps around a sphere), surface of a hot 
 
 ```
 Texture 1024x1024, straight top-down view of a single square salted soda cracker filling the whole image: golden toasted surface with a regular grid of small docking holes, a few coarse salt crystals, slightly darker toasted edges and tiny bubbles. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version.
+```
+
+## Calle de los coches (asfalto) — Prioridad alta
+
+![](actuales/is_calle.png)
+
+- **Dónde se usa:** Las calles grises por donde andan los coches (junto al taller y el aeropuerto); las rayitas blancas las sigue dibujando el juego encima
+- **Dónde verla:** Aeropuerto (frente al taller de coches)
+- **Piezas:** Las calles de la isla
+- **Tamaño en el juego:** Se repite a lo largo de la calle
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+- **Nota:** Sin rayas pintadas: el juego pone las líneas blancas encima, así no se ven dobles.
+
+```
+Texture 1024x1024, straight top-down view of a soft, slightly worn gray asphalt road: fine dark gravel grain, a few small cracks and patched spots, subtle tire marks. No painted lines or markings at all (the game draws the lines on top). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Pista arcoíris de rompecabezas — Prioridad media
+
+![](actuales/is_pista_arcoiris.png)
+
+- **Dónde se usa:** La pista de colores hecha de piezas de rompecabezas (franjas de arcoíris)
+- **Dónde verla:** Pista (donde están los aviones y helicópteros)
+- **Piezas:** 1 (muy larga)
+- **Tamaño en el juego:** Se repite 15 veces a lo largo
+- **Color:** Color real
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight top-down view of a floor made of soft foam puzzle mat pieces (interlocking jigsaw tiles), arranged in horizontal rainbow stripes from top to bottom: red, orange, yellow, green, blue, purple, then again purple, blue, green, yellow, orange, red. Each stripe is one row of puzzle tiles with visible interlocking tabs and slightly rounded edges, soft foam texture. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Brillo de la lava (planetas de lava) — Prioridad media
+
+![](actuales/sp_lava_brillo.png)
+
+- **Dónde se usa:** Las grietas que brillan de naranja en el suelo de los planetas de lava (se suma encima del suelo de lava)
+- **Dónde verla:** En el espacio: aterriza en un planeta de lava
+- **Piezas:** Todo el suelo de esos planetas
+- **Tamaño en el juego:** Se repite cada pocos metros
+- **Color:** Naranja brillante sobre negro puro
+- **Pídela de:** 1024 × 1024
+- **Nota:** El negro se vuelve «sin brillo» en el juego: solo las grietas se encienden, así que el fondo debe ser negro puro.
+
+```
+Texture 1024x1024, glowing lava veins on a pure black background: a network of thin, branching cracks glowing bright orange and yellow-white in the center of each crack, fading to deep red at the edges. About 70% of the image must stay pure black (only the cracks glow). Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. No rocks visible, no text, no logos, no watermark, no border, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Piso de metal del hangar — Prioridad media
+
+![](actuales/sp_hangar_piso.png)
+
+- **Dónde se usa:** El piso de placas de metal del hangar de la Estación espacial (donde se estacionan los cohetes)
+- **Dónde verla:** Estación espacial: sal del cuarto por el pasillo al hangar
+- **Piezas:** El piso del hangar
+- **Tamaño en el juego:** Se repite 16 veces (placas de ~1.5 m)
+- **Color:** Gris claro (color real)
+- **Pídela de:** 1024 × 1024
+
+```
+Texture 1024x1024, straight top-down view of a clean spaceship hangar floor made of light gray metal plates: 4 x 4 square plates with thin dark seams between them and a small round rivet in each corner of every plate, fine brushed-metal grain, a few faint scuffs. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
 ## No conviene cambiar
