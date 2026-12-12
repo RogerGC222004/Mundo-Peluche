@@ -2074,6 +2074,22 @@ Texture 1024x1024, straight close-up view of soft bird plumage: small overlappin
 Texture 512x512, extreme close-up straight view of orange peel: dense small round pores and a slightly dimpled, waxy surface. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
 
+## Metal del balde de pesca — Prioridad baja
+
+![](actuales/is_metal_balde.png)
+
+- **Dónde se usa:** El metal de los baldes donde guardas los peces (cuerpo, orilla, aros y asa)
+- **Dónde verla:** El muelle de Tortu y el estanque
+- **Piezas:** Los baldes de pesca
+- **Tamaño en el juego:** Se repite alrededor de cada balde
+- **Color:** Gris (el juego le pone su gris azulado)
+- **Pídela de:** 512 × 512
+- **Nota:** Debe ser suave y limpia: el balde es pequeño y de juguete. Sin óxido ni abolladuras.
+
+```
+Texture 512x512, straight close-up view of a galvanized metal bucket surface: soft brushed metal with faint fine horizontal streaks, a few tiny light scratches and a very subtle crystalline spangle pattern, matte and clean, no rust, no dents. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
 ## No conviene cambiar
 
 - **Letreros con letras:** Ya no hace falta dejarlos así: la IA hace el fondo sin letras y el juego escribe encima (ver las tarjetas «sin letras»).

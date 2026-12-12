@@ -406,3 +406,9 @@ HECHAS_R8={
 }
 for e in E:
     if e['k'] in HECHAS_R8: e['p']='hecha'; e['nota']=HECHAS_R8[e['k']]
+# ---------- v306 (11 dic): la última que falta, pedida por Roger ----------
+E+=[
+IS('metal_balde','Metal del balde de pesca','baja','Los baldes de pesca','El metal de los baldes donde guardas los peces (cuerpo, orilla, aros y asa)','El muelle de Tortu y el estanque','Se repite alrededor de cada balde','Gris (el juego le pone su gris azulado)','512 × 512',
+ f"Texture 512x512, straight close-up view of a galvanized metal bucket surface: soft brushed metal with faint fine horizontal streaks, a few tiny light scratches and a very subtle crystalline spangle pattern, matte and clean, no rust, no dents. {GRIS} {END} {TILE}",
+ nota='Debe ser suave y limpia: el balde es pequeño y de juguete. Sin óxido ni abolladuras.'),
+]
