@@ -1,6 +1,6 @@
 # v306 (ronda de letreros y texturas nuevas de Roger): letreros de madera de IA (cima, muelle, playa, lago, isla flotante, terrenos), tela de fieltro encima de
 # tableros, flechas del valle, letreros de la estación, Gavin y pizarrones «¿Cómo se juega?»; placas de estadios con balón de IA; baldosas de Plataformas flotantes;
-# delfines de la orilla; plumas en gaviotas y pingüinos; naranja y fresa de la Canasta de frutas. En Alta con «Peluche mejorado».
+# delfines de la orilla; plumas en gaviotas y pingüinos; naranja y fresa de la Canasta de frutas; bloques de foami, «Sigue los colores» y la mina. En Alta con «Peluche mejorado».
 import asyncio, os, json
 from playwright.async_api import async_playwright
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -53,6 +53,11 @@ async def m():
     ok(o['dol']=='mar_piel' and o['uv'] and not f['dol'], 'delfines, ballenas y tortugas de la orilla con piel lisa de IA %s'%a)
     ok(o['gull']=='is_plumas' and o['guv'] and o['peng']=='is_plumas' and not f['gull'] and f['peng'] and a['back']=='is_plumas', 'gaviotas y pingüinos con plumas de IA; sin el estilo, los pingüinos vuelven a su fieltro %s'%a)
     ok(o['nar']=='is_naranja' and o['fre']=='is_fresa' and o['hoja']=='' and o['gr']==2 and not f['nar'], 'Canasta de frutas: naranja y fresa con su cáscara de IA solo en la fruta (hojitas y rabito como antes) %s'%a)
+    # 4. última ronda: bloques de foami (valle, ¡Al número!, aeropuerto), baldosas y tablas de «Sigue los colores», madera de la mina y letreros oscuros de la mina
+    a=json.loads(await ev("JSON.stringify((()=>{ "+K+" const vb=Object.values(_vbm), on={vbm:vb.length>0 && vb.every(m=>key(m)==='felt'), col:COL.ims.every(im=>key(im.material)==='felt'), tabla:key(COL.plank.material), mina:key(cvWoodM), osc:TEX_IA_REG.filter(r=>r.key==='is_letrero_madera' && r.classic && r.classic.width===512 && r.classic.height===200 && r.ai && r.cur===r.ai).length};"
+      "  texIASet(false); const off=vb.some(m=>m.map) || !!cvWoodM.map || !!COL.plank.material.map; texIASet(true); return {on, off}; })())"))
+    o=a['on']
+    ok(o['vbm'] and o['col'] and o['tabla']=='plank' and o['mina']=='plank' and o['osc']>=3 and not a['off'], 'bloques de foami y baldosas con fieltro, tablas y vigas de la mina con madera de IA, letreros oscuros de la mina de madera; sin el estilo, como antes %s'%a)
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
