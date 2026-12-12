@@ -2,6 +2,7 @@
 # bifurcación, objetos, 5 minijuegos con ruleta (todos contra todos o azules contra rojos), final con premios extra, podio y premio en monedas amarillas
 # (contra puros bots: la mitad y solo 3 partidas al día). Con amigos: sala de fiesta, el anfitrión manda la partida, si alguien se va juega un bot por él
 # y si se va el anfitrión sigue otra persona. La parte de un jugador usa un reloj de mentira (rápida); la de red usa dos ventanas con una sala de mentira.
+# v308: el botón está en la pantalla de Jugar; en cada momento solo salen los controles que se usan (Saltar en tu turno del dado; joystick y/o Saltar según el minijuego).
 import asyncio, os, json, time
 from playwright.async_api import async_playwright
 import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -35,19 +36,21 @@ async def m():
     ctx=await b.new_context(viewport={"width":876,"height":393}, locale='es-MX', has_touch=True, is_mobile=True); await ctx.route("https://**/*", route)
     A=await open_(ctx,'Peluche',0); ev=lambda s: A.evaluate("s=>__T.ev(s)", s)
     a=json.loads(await ev("""JSON.stringify((()=>{ ui('pfBtn').click(); const o=ui('pfStart'), t10=ui('pfPrizeT').textContent; ui('pfTurns').querySelector('[data-t="20"]').click(); const t20=ui('pfPrizeT').textContent; ui('pfTurns').querySelector('[data-t="10"]').click();
-      return {btn:!!ui('pfBtn') && ui('pfBtn').closest('#menuMain')!==null, vis:!o.hidden, t10, t20}; })())"""))
-    ok(a['btn'] and a['vis'] and '120' in a['t10'] and '80' in a['t10'] and '60' in a['t10'] and '40' in a['t10'] and '240' in a['t20'], 'botón «🎉 Modo fiesta» en el menú; la pantalla dice el premio según los turnos (10: 120/80/60/40; 20: 240…)', a)
+      return {btn:!!ui('pfBtn') && ui('pfBtn').closest('#menuModes')!==null && !ui('menuMain').querySelector('#pfBtn'), vis:!o.hidden, t10, t20}; })())"""))
+    ok(a['btn'] and a['vis'] and '120' in a['t10'] and '80' in a['t10'] and '60' in a['t10'] and '40' in a['t10'] and '240' in a['t20'], 'botón «Modo fiesta» en la pantalla de Jugar (v308: ya no en el menú principal); la pantalla dice el premio según los turnos (10: 120/80/60/40; 20: 240…)', a)
     await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__ft=0; pfNow=()=>window.__ft;
       window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); window.__ft+=50; update(.05,t); if(fn && fn(i)===true) return true; } return false; };
       window.__until=(ph,sec)=>__run(sec||120,()=>PF.S && PF.S.ph===ph);
       window.__draw=()=>{ renderer.info.reset(); renderer.render(scene,camera); return renderer.info.render.calls; }; return 1; })()""")
     a=json.loads(await ev("""JSON.stringify((()=>{ PF.nb=3; ui('pfSolo').click(); const S=PF.S, me=pfMe(); S.ord=[me,...S.ord.filter(i=>i!==me)];
       const okIntro=S.ph==='int'; const got=__until('rol',20); __run(1.5); const d=__draw();
-      return {n:S.pl.length, bots:S.pl.filter(p=>p.k===1).length, okIntro, got, my:pfMyTurn(), y:Math.round((player.pos.y-PF.Y)*100)/100, built:PF.built && PF.g.visible, d, bar:PF.ui.bar.textContent}; })())"""))
+      const hid=['tGest','camChip','coinChip','pauseChip','hudTog'].filter(id=>getComputedStyle(ui(id)).display!=='none'), cl=[...document.body.classList].filter(c=>c==='pf-stick'||c==='pf-jump').join(' ');
+      return {n:S.pl.length, bots:S.pl.filter(p=>p.k===1).length, okIntro, got, my:pfMyTurn(), y:Math.round((player.pos.y-PF.Y)*100)/100, built:PF.built && PF.g.visible, d, bar:PF.ui.bar.textContent, hid, cl}; })())"""))
     ok(a['n']==4 and a['bots']==3 and a['okIntro'] and a['got'] and a['my'] and abs(a['y']-.13)<.2 and a['built'] and 'Salta' in a['bar'], 'contra 3 bots: zona del tablero, empieza tu turno parado en tu casilla y te dice que saltes', a)
     ok(a['d']<260, 'dibujos por cuadro en el tablero (calidad Baja)', a['d'])
-    a=json.loads(await ev("""JSON.stringify((()=>{ const S=PF.S, ps=S.ps; jump(); let hit=false; __run(1.2,()=>{ if(PF.hitPs===ps) hit=true; return S.ph==='mov'; }); return {hit, ph:S.ph, rv:S.rv}; })())"""))
-    ok(a['hit'] and a['ph']=='mov' and a['rv'] and 1<=a['rv'][0]<=6, 'saltas, golpeas el dado de encima y avanzas lo que salió', a)
+    ok(a['cl']=='pf-jump' and not a['hid'], 'v308: en tu turno del dado solo sale Saltar (sin joystick, Gestos, cámara, monedas ni la otra pausa)', [a['cl'],a['hid']])
+    a=json.loads(await ev("""JSON.stringify((()=>{ const S=PF.S, ps=S.ps; jump(); let hit=false; __run(1.2,()=>{ if(PF.hitPs===ps) hit=true; return S.ph==='mov'; }); return {hit, ph:S.ph, rv:S.rv, cl:[...document.body.classList].filter(c=>c==='pf-stick'||c==='pf-jump').join(' ')}; })())"""))
+    ok(a['hit'] and a['ph']=='mov' and a['rv'] and 1<=a['rv'][0]<=6 and a['cl']=='', 'saltas, golpeas el dado de encima y avanzas lo que salió (y Saltar se esconde)', a)
     # tu turno siguiente, preparado: dado de oro para caer donde se quiere
     prep="""(ti,co,bt,it)=>{ __until('whl',200); const S=PF.S, P=S.pl[pfMe()]; P.ti=ti; P.co=co; P.it=it; S.bt=bt; __until('rol',200); return pfMyTurn(); }"""
     await ev("window.__prep="+prep+"; 1")
@@ -60,10 +63,11 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ __prep(21,40,20,[1]); const S=PF.S, P=S.pl[pfMe()]; pfAct({use:[S.ps,0]}); pfAct({ch:[S.ps,3]}); const s=__until('shp',10); __run(.3); const n=PF.ui.bar.querySelectorAll('button').length; pfAct({ch:[S.ps,2]}); return {s, n, it:P.it, co:P.co}; })())"""))
     ok(a['s'] and a['n']==5 and a['it']==[2] and a['co']==30, 'tienda: 4 objetos y «Nada, gracias»; te llevas el Imán por 10', a)
     # los 5 minijuegos (la ruleta escoge; aquí se fuerza cada uno)
+    CTLMG={'lluvia':'pf-stick','color':'pf-stick','barre':'pf-jump pf-stick','globo':'pf-jump','memo':''}
     for i,(k,chk) in enumerate([('lluvia',"PF.M.bA.count+PF.M.bG.count>0"),('color',"PF.M.sq.visible"),('barre',"PF.M.pole.visible && PF.M.bars[0].visible"),('globo',"(()=>{ const n=PF.mgL.pumps; for(let j=0;j<5;j++) jump(); return PF.mgL.pumps===n+5; })()"),('memo',"!PF.ui.mem.hidden")]):
-      a=json.loads(await ev("""JSON.stringify((()=>{ PF.forceMg=%d; const w=__until('whl',300); const name=PF.ui.cardIn.textContent; __until('mgp',30); __run(4); const vis=%s, me=pfMe(), [ax,az]=pfArena(), near=Math.hypot(player.pos.x-ax,player.pos.z-az)<16, cam=PF_MG[%d].walk ? !PF.lock : PF.lock;
-        __until('mgr',80); __run(.6); const S=PF.S; return {w, k:PF_MG[S.mg.i].k, wheel:name.indexOf('minijuego')>=0, vis, near, cam, sc:S.mg.sc, aw:S.mg.aw, res:PF.ui.cardIn.textContent.indexOf('Resultados')>=0}; })())"""%(i,chk,i)))
-      ok(a['w'] and a['k']==k and a['vis'] and a['near'] and a['cam'] and a['sc'] and len(a['sc'])==4 and all(isinstance(x,(int,float)) for x in a['sc']) and sum(a['aw'])>0 and a['res'], 'minijuego %s: ruleta, se juega en la arena, puntajes y monedas azules para los ganadores'%k, a)
+      a=json.loads(await ev("""JSON.stringify((()=>{ PF.forceMg=%d; const w=__until('whl',300); const name=PF.ui.cardIn.textContent; const ci=[...document.body.classList].filter(c=>c==='pf-stick'||c==='pf-jump').sort().join(' '); __until('mgp',30); __run(.3); const cl=[...document.body.classList].filter(c=>c==='pf-stick'||c==='pf-jump').sort().join(' '); __run(3.7); const vis=%s, me=pfMe(), [ax,az]=pfArena(), near=Math.hypot(player.pos.x-ax,player.pos.z-az)<16, cam=PF_MG[%d].walk ? !PF.lock : PF.lock;
+        __until('mgr',80); __run(.6); const S=PF.S; return {w, k:PF_MG[S.mg.i].k, wheel:name.indexOf('minijuego')>=0, vis, near, cam, sc:S.mg.sc, aw:S.mg.aw, res:PF.ui.cardIn.textContent.indexOf('Resultados')>=0, ci, cl}; })())"""%(i,chk,i)))
+      ok(a['w'] and a['k']==k and a['vis'] and a['near'] and a['cam'] and a['sc'] and len(a['sc'])==4 and all(isinstance(x,(int,float)) for x in a['sc']) and sum(a['aw'])>0 and a['res'] and a['ci']=='' and a['cl']==CTLMG[k], 'minijuego %s: ruleta, se juega en la arena, puntajes y monedas azules para los ganadores; v308: solo sus controles (%s)'%(k,CTLMG[k] or 'ninguno'), a)
     # el final: premios extra, podio y premio en monedas amarillas (contra puros bots: la mitad)
     a=json.loads(await ev("""JSON.stringify((()=>{ PF.forceMg=-1; const S=PF.S; S.T=S.t; const c0=coins; const f=__until('fin',400); const fin=PF.ui.cardIn.textContent; __until('pod',20); __run(2); const R=pfRank(), me=pfMe();
       return {f, fin:fin.slice(0,80), pod:PF.M.pod.every(m=>m.visible), place:R.pl[me], prize:PF.prize, got:coins-c0, card:PF.ui.cardIn.textContent.slice(0,120), day:JSON.parse(localStorage.getItem('mundoPelucheFiestaBots')||'{}').n}; })())"""))
@@ -71,7 +75,7 @@ async def m():
     ok(a['f'] and a['pod'] and a['prize'] and a['prize']['half'] and a['got']==a['prize']['n'] and a['day']==1 and 'premio' in a['card'], 'al final: premios extra, podio y premio en monedas (contra puros bots, la mitad)', a)
     a=json.loads(await ev("""JSON.stringify((()=>{ localStorage.setItem('mundoPelucheFiestaBots',JSON.stringify({d:pfDayKey(), n:3})); PF.ui.cardIn.querySelector('.pf-again').click(); const S=PF.S; const ph=S.ph; S.T=1; const c0=coins; __until('pod',600); __run(2); return {ph, prize:PF.prize, got:coins-c0}; })())"""))
     ok(a['ph']=='int' and a['prize'] and a['prize']['none'] and a['got']==0, '«Otra partida» empieza de nuevo; la 4ª partida del día contra bots ya no da monedas', a)
-    a=json.loads(await ev("""JSON.stringify((()=>{ ui('toMenuBtn').click(); return {on:PF.on, bots:[...mp.remotes.values()].filter(r=>r.pfBot).length, x:Math.round(player.pos.x), busy:player.busy, cls:document.body.classList.contains('in-pf'), hud:PF.ui.hud.hidden}; })())"""))
+    a=json.loads(await ev("""JSON.stringify((()=>{ ui('toMenuBtn').click(); return {on:PF.on, bots:[...mp.remotes.values()].filter(r=>r.pfBot).length, x:Math.round(player.pos.x), busy:player.busy, cls:document.body.classList.contains('in-pf')||document.body.classList.contains('pf-stick')||document.body.classList.contains('pf-jump'), hud:PF.ui.hud.hidden}; })())"""))
     ok(not a['on'] and a['bots']==0 and abs(a['x'])<2000 and not a['busy'] and not a['cls'] and a['hud'], 'al salir: se quitan los bots, la pantalla de la fiesta y regresas a la isla', a)
     await ctx.close()
     # ======== con amigos: dos ventanas en una sala de mentira ========

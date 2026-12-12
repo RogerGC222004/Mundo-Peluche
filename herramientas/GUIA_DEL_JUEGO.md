@@ -92,8 +92,7 @@ Código: `SHOP`, `SHOP_CATS`, `PETS`, `ESP_DEF`, `GESTS`, `PAINTS`, `PL_DEF`, `F
 ### Menú principal
 | Botón | Qué hace |
 |---|---|
-| Jugar | Abre los modos: **Un jugador**, **+ Multijugador**, **Minijuegos**, **Modo libre** y **Crear mapa** (`soloBtn`, `mpBtn`, `mgBtn`, `freeBtn`, `mapBtn`) |
-| 🎉 Modo fiesta | Tablero por turnos (sección 20b) (`pfBtn`) |
+| Jugar | Abre los modos: **Un jugador**, **+ Multijugador**, **Modo fiesta** (v308: antes estaba en el menú principal), **Minijuegos**, **Modo libre** y **Crear mapa** (`soloBtn`, `mpBtn`, `pfBtn`, `mgBtn`, `freeBtn`, `mapBtn`) |
 | Personalizar | La tienda y el ropero (sección 5) |
 | Mi progreso | Código de progreso y nube (sección 24) |
 | Logros | Solo desde el menú principal (`lgBtn`) |
@@ -1029,7 +1028,7 @@ Código: `FREE`, `FREE_SOLO`, `FREE_NET`, `FREE_SHAPES`, `FREE_MATS`, `FREE_PHYS
 
 ## 20b. 🎉 Modo fiesta (v307, idea de Roger)
 
-Tablero por turnos para 2 a 8 peluches (personas y bots), estilo «fiesta de tablero» pero de peluche. Botón propio en el menú principal (`pfBtn` → pantalla `pfStart`).
+Tablero por turnos para 2 a 8 peluches (personas y bots), estilo «fiesta de tablero» pero de peluche. Botón en la pantalla de Jugar, después de Multijugador (`pfBtn` → pantalla `pfStart`; v307 estaba en el menú principal, v308 se movió a pedido de Roger). Icono: gorrito de fiesta (`#icoFiesta`).
 
 ### Cómo se juega
 - **Antes de empezar:** turnos 10, 15 o 20 (se ve el premio), cuántos bots (1 a 7) y «Jugar con bots», o «Crear sala de fiesta» / «Unirse» con código (piden «Jugar en línea»).
@@ -1056,10 +1055,13 @@ Tablero por turnos para 2 a 8 peluches (personas y bots), estilo «fiesta de tab
 - **Ojo:** a los materiales de fieltro (`felt()`) no se les pone `texIAMapHook` (les quita su textura y se ven blancos); el fieltro ya se ve HD solo.
 - **Estado:** `PF.S` (lo decide el anfitrión): `pl` (personas `k:0`, bots `k:1`, persona desconectada `k:2` = juega un bot por ella), `ord`, `cur`, `ph` (lob, int, anc, rol, gld, mov, frk, buy, til, shp, whl, mgi, mgp, mgr, fin, pod), `ps` (número de fase), `bt` (casilla del Botón dorado), `mg`, `msg`+`mk` (avisos). `pfGo(fase)`, `pfSay(aviso)`, `pfHostTick`, `pfHostInput`. Cada teléfono dibuja con `pfTick`, `pfOnPhase`, `pfCamera`.
 - **Red:** el anfitrión manda la partida en su presencia (`fy.S`); los demás mandan lo que escogen (`fy.hit/use/ch/ms/pm`, con el número de fase). Si una persona deja de verse 6 s → `k:2`; cuando regresa → `k:0`. Si el anfitrión deja de verse 7 s, sigue la persona con el código más chiquito. Los muñequitos de bots (`r.pfBot`) no se reusan al reconectar a alguien y no se marcan «se fue» en `onPeers`.
+- **Controles (v308, Roger: «sale el joystick y botones innecesarios»):** `pfCtl()` pone en el `body` las clases `pf-stick` y `pf-jump`; el CSS del Modo fiesta esconde siempre Gestos, «3ª persona», monedas, «ocultar botones» y la pausa de la isla (queda solo «II» en la barra del turno), y el joystick/Saltar si falta su clase. Saltar: solo en tu turno del dado (hasta golpearlo). Minijuegos: Lluvia y ¡Al color! joystick; Barredora joystick y Saltar; Globo solo Saltar; Memoria nada (si quedas fuera, nada). Se recalcula cada cuadro, al cambiar de fase y al golpear el dado. Al salir se quitan las clases.
+- **Tablero (v308, «se ve muy simple»):** `pfDecor(g)`: camino de tela crema con costuras rosas (vuelta y atajo, `pfStrip`), aro de botón en cada casilla, ribete rosa y costura blanca en la orilla, borlitas de colores colgando y mantel de rayas en el costado (`pfStripeTex`), banderines altos (Y+10.6, arriba de la cámara del tablero que va a Y+7) entre 8 postes puestos entre dos casillas (así ningún poste queda entre la cámara y quien tira), globos en los postes, regalo con 7 globos gigantes, banderita de cuadros de la salida (`pfCheckTex`, detrás de la casilla 0), pastel de 3 pisos con velitas, puestos de la tienda del lado de adentro de sus casillas, 6 arbolitos dentro del tablero y confeti. Casi todo es `InstancedMesh` con color por pieza: ~+26 dibujos y ~+40 mil triángulos (Baja: 138 dibujos en la prueba).
+- **Ajustes al jugarlo (v308):** la cámara del dado mira a Y+2.3 (el dado queda al centro) y los avisos van debajo del turno (`top:82px`); la Memoria va más abajo y sin título repetido (no tapa la pausa); en el Modo fiesta los avisos de la isla van a la derecha y no sale el aviso de lluvia de estrellas; los bots que están lejos (al volver de la arena) se teletransportan en vez de volar sobre el mar.
 - **Dibujitos:** 🔘 Botón dorado (`EMI_SVG.botondorado`) y 👑 anfitrión en la sala (`EMI_SVG.corona`). Los dos van en la tabla `EMI_EMO` (si se ponen aparte, `test_v245_sin_emojis` no los ve).
 - **Tu peluche** es el jugador de siempre: en el tablero no camina (`PF.lock`), solo salta; los brincos de casilla los mueve el juego (`player.busy='pf'`). En los minijuegos de caminar sí se mueve. `pfJump` cuenta las infladas.
 - **Minijuegos:** `PF_MG`, `pfMgStart`, `pfMgTick`, `pfMgCollect`. Los bots se mueven igual en cada teléfono (semilla `S.mg.seed` y `rlHash`); vale lo que calcula el anfitrión. Las personas mandan su puntaje al terminar.
-- Prueba: `test_v307_fiesta.py` (23: tablero, dado, casillas, Botón dorado, bifurcación, tienda, los 5 minijuegos, final y premio, salir; y en red: sala, sincronía, desconexión, regreso y cambio de anfitrión). Para probar rápido: `pfNow` se puede cambiar por un reloj de mentira y `PF.forceMg` fuerza un minijuego.
+- Prueba: `test_v307_fiesta.py` (24 desde v308: botón en la pantalla de Jugar, controles de cada momento, tablero, dado, casillas, Botón dorado, bifurcación, tienda, los 5 minijuegos, final y premio, salir; y en red: sala, sincronía, desconexión, regreso y cambio de anfitrión). Para probar rápido: `pfNow` se puede cambiar por un reloj de mentira y `PF.forceMg` fuerza un minijuego.
 - Pendiente (ideas): música propia de la fiesta, más tableros y más minijuegos.
 
 ## 21. Jugar con amigos (salas)
