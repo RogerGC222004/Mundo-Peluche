@@ -8493,9 +8493,9 @@ const TK=(()=>{
 // v296: texturas mejoradas que hizo Roger con otra IA (estilo «Peluche mejorado»). Van en un archivo aparte, texturas-ia.json, junto al juego:
 // solo se descargan cuando alguien elige ese estilo, y se guardan en el teléfono (IndexedDB) para no bajarlas otra vez mientras no cambien.
 // Mientras cargan se ve la textura de siempre y en cuanto están listas se cambian solas. Si no hay internet ni copia guardada, se queda el estilo Peluche.
-const TEX_IA_VER='306-1', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
+const TEX_IA_VER='306-2', TEX_IA={};   // (TEX_IA_VER: cambiarlo cada vez que se cambie texturas-ia.json, así los teléfonos bajan la nueva)
 let TEX_IA_LOAD={};
-const TEX_IA_MB={'isla-sd':4.0,'isla-hd':8.7,'esp-sd':2.0,'esp-hd':2.6};   // v304: cuánto pesa cada paquete (lo dice herramientas/texturas/paquetes.py)
+const TEX_IA_MB={"isla-sd":4.2,"isla-hd":9.0,"esp-sd":2.0,"esp-hd":2.6};   // v304: cuánto pesa cada paquete (lo dice herramientas/texturas/paquetes.py)
 function texIADB(mode,fn){ return new Promise((ok,no)=>{ if(typeof indexedDB==='undefined') return no(); const r=indexedDB.open('mundoPeluche',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onerror=()=>no(r.error);
   r.onsuccess=()=>{ try{ const t=r.result.transaction('kv',mode), q=fn(t.objectStore('kv')); t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }catch(e){ no(e); } }; }); }   // la misma base de datos de la copia de seguridad
 // v304: las imágenes van en 4 paquetes: la isla y el espacio (este se baja hasta que algo del espacio lo pide), cada uno chico (sd: calidad Mínima o Baja y ultra ligero) o completo (hd)
@@ -8598,6 +8598,13 @@ const PL_GRIS=new Set(['algodon','malvavisco','gomita','caramelo','nubes','hielo
 function texIAOwnMap(key,mk,rep){ const c=document.createElement('canvas'); c.width=c.height=4; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,4,4);
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; if(rep) t.repeat.set(rep,rep); texIAReg(t,key,mk||(im=>texIABright(im,key))); return t; }
 function texIAMapHook(mats,t){ const f=on=>{ for(const m of mats){ if(!m) continue; const w=on?t:null; if(m.map!==w){ m.map=w; m.needsUpdate=true; } } }; TEX_IA_HOOK.push(f); f(TEX_IA_ON); }
+// v306: carteles de papel o tela (cremitas con letras y dibujos que el juego pinta): con «Peluche mejorado» se les pone encima la tela de fieltro de IA
+// (multiplicada, así quedan sus colores, letras y dibujos). texIAFeltOver(t) para texturas fijas o que se redibujan sobre su propio lienzo (llamar texIARedo(t) al redibujar).
+let FELT_OV=null; const FELT_OV_CB=[];
+function feltOv(cb){ if(FELT_OV){ cb(FELT_OV); return; } FELT_OV_CB.push(cb); if(FELT_OV_CB.length===1) texIA('felt',im=>{ FELT_OV=texIABright(texIAGray(im),'felt_ov'); FELT_OV_CB.splice(0).forEach(f=>{ try{ f(FELT_OV); }catch(e){} }); }); }
+function feltOvPaint(q,W,H,k=.45,rp=3){ if(!FELT_OV) return; q.save(); q.globalCompositeOperation='multiply'; q.globalAlpha=k; const s=Math.ceil(Math.max(W,H)/rp); for(let x=0;x<W;x+=s) for(let y=0;y<H;y+=s) q.drawImage(FELT_OV,x,y,s,s); q.restore(); }
+function texIAFeltOver(t,k=.45,rp=3,sc=1){ const cls=t.image; texIALive(t,'felt',(q,im,W,H)=>{ if(!FELT_OV) FELT_OV=texIABright(texIAGray(im),'felt_ov'); q.drawImage(cls,0,0,W,H); feltOvPaint(q,W,H,k,rp); },sc); }
+function texIAPlateBall(t,key,R){ const cls=t.image; texIALive(t,key,(q,im,W,H)=>{ q.drawImage(cls,0,0,W,H); const iw=im.width, ih=im.height, r=R*W/256; q.save(); q.beginPath(); q.arc(W/2,H/2,r,0,7); q.clip(); q.drawImage(im,iw*.3,ih*.1,iw*.4,ih*.8,W/2-r,H/2-r,2*r,2*r); q.restore(); q.lineWidth=6*W/256; q.strokeStyle='#3b2f2a'; q.beginPath(); q.arc(W/2,H/2,r,0,7); q.stroke(); },2); }   // v306: placa de estadio con el balón de IA en medio
 function uvBox(geo,s){ if(!geo || geo.attributes.uv) return; const P=geo.attributes.position, N=geo.attributes.normal, U=new Float32Array(P.count*2);
   for(let i=0;i<P.count;i++){ const x=P.getX(i), y=P.getY(i), z=P.getZ(i), ax=N?Math.abs(N.getX(i)):0, ay=N?Math.abs(N.getY(i)):1, az=N?Math.abs(N.getZ(i)):0;
     if(ay>=ax && ay>=az){ U[i*2]=x*s; U[i*2+1]=z*s; } else if(ax>=az){ U[i*2]=z*s; U[i*2+1]=y*s; } else { U[i*2]=x*s; U[i*2+1]=y*s; } }
@@ -10100,7 +10107,8 @@ function gullInit(){ const NW=MIN_Q?40:75, NF=MIN_Q?40:75, S=new THREE.SphereGeo
   const cyl=new THREE.CylinderGeometry(1,1,1,5), bodyW=vegMerge([[body.clone(),'#ffffff',M(0,0,0,1,1,1)],[cyl.clone(),'#f2a03d',M(.06,-.27,-.05,.018,.26,.018)],[cyl.clone(),'#f2a03d',M(-.06,-.27,-.05,.018,.26,.018)],[S.clone(),'#f2a03d',M(.06,-.4,0,.05,.015,.08)],[S.clone(),'#f2a03d',M(-.06,-.4,0,.05,.015,.08)]]);   // la que camina: con sus patitas largas
   const wing=vegMerge([[S.clone(),'#a9b2bc',M(.42,0,0,.45,.025,.17)],[S.clone(),'#2b2f36',M(.83,0,-.03,.12,.022,.1)]]), N=NW+NF;
   const mk=(g,m)=>{ const im=new THREE.InstancedMesh(g,m,N); im.count=0; im.frustumCulled=false; im.castShadow=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); return im; };
-  const bm=new THREE.MeshStandardMaterial({vertexColors:true, roughness:1}); GULLS.I={b:mk(body,bm), bw:mk(bodyW,bm), wr:mk(wing,new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, side:THREE.DoubleSide})), wl:null}; GULLS.I.wl=mk(wing,GULLS.I.wr.material);
+  uvBox(body,1.6); uvBox(bodyW,1.6); uvBox(wing,1.6);   // v306: plumas de IA en las gaviotas
+  const bm=new THREE.MeshStandardMaterial({vertexColors:true, roughness:1}); GULLS.I={b:mk(body,bm), bw:mk(bodyW,bm), wr:mk(wing,new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, side:THREE.DoubleSide})), wl:null}; GULLS.I.wl=mk(wing,GULLS.I.wr.material); texIAMapHook([bm,GULLS.I.wr.material],texIAOwnMap('is_plumas'));
   const shore=a=>{ let last=null; for(let d=coastRN(a)-420; d<coastRN(a)+120; d+=4){ if(terrainH(Math.cos(a)*d,Math.sin(a)*d)>SEA_Y+.25) last=d; else if(last!==null) break; } return last; };   // dónde termina la arena (viendo desde el centro)
   for(let g=0, tries=0; GULLS.walk.length<NW && tries<600; tries++){ const a=rlHash(tries,901)*Math.PI*2, d=shore(a); if(d===null) continue; const n=2+(rlHash(tries,903)*3|0);
     for(let k=0;k<n && GULLS.walk.length<NW;k++){ const aa=a+(k-n/2)*2/d, dd=d-5-rlHash(tries*5+k,905)*12, x=Math.cos(aa)*dd, z=Math.sin(aa)*dd; if(terrainH(x,z)<SEA_Y+.2) continue;
@@ -10116,7 +10124,9 @@ function sealInit(){ const G=UWA.G; if(!G || !G.dolphin) return false; const R=(
   const NW=lo?4:8; for(let i=0;i<NW;i++){ const a=R(i,971)*Math.PI*2, P=deepAt(a,coastRN(a)+300,coastRN(a)+1000,i+50); if(!P) continue; SEAL.wha.push({cx:P[0], cz:P[1], r:120+R(i,973)*140, sp:(R(i,975)<.5?-1:1)*(.008+R(i,977)*.006), ph:R(i,979)*6.28, per:28+R(i,981)*16, s:6+R(i,983)*3}); }
   const NT=lo?10:20; for(let i=0;i<NT;i++){ const a=R(i,991)*Math.PI*2, P=deepAt(a,coastRN(a)+15,coastRN(a)+160,i+90); if(!P) continue; SEAL.tur.push({cx:P[0], cz:P[1], r:6+R(i,993)*14, sp:(R(i,995)<.5?-1:1)*(.04+R(i,997)*.04), ph:R(i,999)*6.28, s:1+R(i,1001)*.5}); }
   for(let i=0;i<20;i++) SEAL.ff.push({life:0});
-  const mat=new THREE.MeshStandardMaterial({vertexColors:true, roughness:.85}), mk=(g,n,m)=>{ const im=new THREE.InstancedMesh(g,m||mat,Math.max(1,n)); im.count=0; im.frustumCulled=false; im.castShadow=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); return im; };
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true, roughness:.85}); texIAMapHook([mat],UWA.piel||(UWA.piel=texIAOwnMap('mar_piel')));   // v306: delfines, ballenas y tortugas de la superficie con piel lisa de IA
+  uvBox(G.dolphin,1); uvBox(G.whale,1); uvBox(G.turtle,2); uvBox(G.fish,3);
+  const mk=(g,n,m)=>{ const im=new THREE.InstancedMesh(g,m||mat,Math.max(1,n)); im.count=0; im.frustumCulled=false; im.castShadow=false; im.userData.noBatch=true; im.userData.noCol=true; scene.add(im); return im; };
   SEAL.I={dol:mk(G.dolphin,SEAL.dol.length), wha:mk(G.whale,SEAL.wha.length), tur:mk(G.turtle,SEAL.tur.length), ff:mk(G.fish,SEAL.ff.length), sp:mk(new THREE.SphereGeometry(1,7,5),SEAL.wha.length*6,new THREE.MeshBasicMaterial({color:'#eaf6ff', transparent:true, opacity:.75, depthWrite:false}))}; SEAL.I.sp.renderOrder=8;
   for(let i=0;i<SEAL.ff.length;i++) SEAL.I.ff.setColorAt(i,_slC[i%3]);
   return true; }
@@ -10931,8 +10941,10 @@ function vegMerge(parts){ let n=0; const nn=parts.map(([g])=>{ const q=g.index?g
     flag(G,S.x+Math.cos(inA+1.6)*3.6,S.z+Math.sin(inA+1.6)*3.6,y+.31,4.2,'mx');   // v129: bandera de México
     // letrero
     { const cv=document.createElement('canvas'); cv.width=256; cv.height=96; const g=cv.getContext('2d'); let t=null; const dr=()=>{ g.fillStyle='#f6ead0'; g.fillRect(0,0,256,96); g.strokeStyle='#8a6a3e'; g.lineWidth=6; g.strokeRect(3,3,250,90);
-      g.fillStyle='#5a4426'; g.textAlign='center'; g.font='800 30px Sniglet, Nunito, sans-serif'; g.fillText('Cima Nevada',128,42); g.font='700 24px Nunito, sans-serif'; g.fillText(Math.round(S.y)+' m',128,76); if(t) t.needsUpdate=true; }; dr(); relang(dr);   // v256: se redibuja al cambiar de idioma
-      t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding; const sx=S.x+Math.cos(ea+.5)*(R-.9), sz=S.z+Math.sin(ea+.5)*(R-.9);
+      g.fillStyle='#5a4426'; g.textAlign='center'; g.font='800 30px Sniglet, Nunito, sans-serif'; g.fillText('Cima Nevada',128,42); g.font='700 24px Nunito, sans-serif'; g.fillText(Math.round(S.y)+' m',128,76); if(t){ t.needsUpdate=true; texIARedo(t); } }; dr(); relang(dr);   // v256: se redibuja al cambiar de idioma
+      // v306: tabla de madera de IA
+      t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding; texIALive(t,'is_letrero_madera',(q,im,W,H)=>{ texIASignBg(q,im,W,H,H*.14); texIASignTxt(q,'Cima Nevada',W,'#4a3418',30,220,38); texIASignTxt(q,Math.round(S.y)+' m',W,'#4a3418',24,200,68); },2);
+      const sx=S.x+Math.cos(ea+.5)*(R-.9), sz=S.z+Math.sin(ea+.5)*(R-.9);
       // v131: el poste va detrás del letrero y por detrás se ve la tabla de madera (antes el poste tapaba la altura y por detrás se leía al revés)
       const ry=Math.atan2(Math.cos(ea),Math.sin(ea)), nx=Math.cos(ea), nz=Math.sin(ea);
       add(G,cyl,woodD,sx-nx*.1,y+.9,sz-nz*.1,.07,1.8,.07); add(G,box,wood,sx-nx*.035,y+1.55,sz-nz*.035,1.52,.62,.05,ry);
@@ -16471,6 +16483,7 @@ I18N.add({"¡La isla está llena de vida! Hay muchos más animalitos por todo el
 I18N.add({"Descargando texturas": "Downloading textures"});   // v304
 I18N.add({"Con «Peluche mejorado», el fondo del mar (corales, algas, esponjas, conchas, peces, delfines, ballenas, tortugas y el pez de la lucecita), la pista arcoíris, el estacionamiento, las grietas de lava y el hangar de la estación tienen texturas HD, y el coral cerebro se ve más nítido.":"With «Enhanced Plush», the sea floor (corals, kelp, sponges, shells, fish, dolphins, whales, turtles and the anglerfish), the rainbow runway, the parking lot, the lava cracks and the station hangar have HD textures, and the brain coral looks sharper."});
 I18N.add({"Los peces linterna de la Fosa Brillante tienen su propia figura (alargados, de ojos grandes y con puntitos de luz) y ya no parecen peces payaso.":"The lanternfish in the Glowing Trench have their own shape (long, big-eyed and with little lights) and no longer look like clownfish."});
+I18N.add({"Con «Peluche mejorado», los letreros de la isla son de madera HD y los tableros, carteles y pizarrones «¿Cómo se juega?» tienen tela de fieltro; las placas de los estadios llevan el balón y la pelota HD.": "With «Enhanced Plush», the island's signs are HD wood and the boards, posters and «How to play?» boards have felt fabric; the stadium plates show the HD soccer ball and baseball.", "Con «Peluche mejorado», las baldosas de Plataformas flotantes, los delfines y ballenas de la orilla, las gaviotas, los pingüinos y la naranja y la fresa de la Canasta de frutas tienen texturas HD.": "With «Enhanced Plush», the Floating platforms tiles, the dolphins and whales near the shore, the seagulls, the penguins and the orange and strawberry in Fruit basket have HD textures."});   // v306: novedades de letreros y texturas nuevas
 I18N.add({"El juego va más fluido en calidad Alta y Máxima, y ya no se traba al meterte al mar o al llegar a lugares nuevos.":"The game runs smoother on High and Max quality, and no longer stutters when you dive into the sea or reach new places.", "La resolución automática ya no hace parpadear la pantalla en negro cuando cambia.":"Automatic resolution no longer flashes the screen black when it changes.", "Con «Peluche mejorado», los árboles gigantes del Bosque y los pinos ya tienen corteza y hojas en HD.":"With «Enhanced Plush», the giant Forest trees and the pine trees now have HD bark and leaves."});
 I18N.add({"Al viajar con el mapa ahora te bajas solo del coche y guardas la caña de pescar (antes te quedabas sentado o seguías pescando en el otro lugar).":"Traveling with the map now gets you out of the car and puts away your fishing rod (before, you stayed seated or kept fishing in the new place)."});
 I18N.add({"El juego va más fluido: los planetas con muchos adornos (otoño, flores, gomita, pan…) y la isla se dibujan con menos trabajo, sobre todo en calidad Alta y Máxima.": "Smoother game: planets with lots of decorations (autumn, flowers, gummy, bread…) and the island take less work to draw, especially on High and Max quality."});   // v305
@@ -16493,7 +16506,7 @@ I18N.add({"Nuevo estilo visual «Peluche mejorado» (en Opciones): texturas much
 I18N.add({"Nebulosas de colores: nubes rosas, moradas y azules en el espacio, que de noche también se ven en el cielo de la isla.": "Colorful nebulae: pink, purple and blue clouds in space, which you can also see in the island sky at night."});   // v303
 const NEWS_KEY='mundoPelucheNovedades';
 const NEWS={
-  '306':{add:["Los peces linterna de la Fosa Brillante tienen su propia figura (alargados, de ojos grandes y con puntitos de luz) y ya no parecen peces payaso.", "Con «Peluche mejorado», el fondo del mar (corales, algas, esponjas, conchas, peces, delfines, ballenas, tortugas y el pez de la lucecita), la pista arcoíris, el estacionamiento, las grietas de lava y el hangar de la estación tienen texturas HD, y el coral cerebro se ve más nítido.", "Con «Peluche mejorado», los árboles gigantes del Bosque y los pinos ya tienen corteza y hojas en HD."], fix:["El juego va más fluido en calidad Alta y Máxima, y ya no se traba al meterte al mar o al llegar a lugares nuevos.", "La resolución automática ya no hace parpadear la pantalla en negro cuando cambia.", "Al viajar con el mapa ahora te bajas solo del coche y guardas la caña de pescar (antes te quedabas sentado o seguías pescando en el otro lugar)."]},
+  '306':{add:["Los peces linterna de la Fosa Brillante tienen su propia figura (alargados, de ojos grandes y con puntitos de luz) y ya no parecen peces payaso.", "Con «Peluche mejorado», el fondo del mar (corales, algas, esponjas, conchas, peces, delfines, ballenas, tortugas y el pez de la lucecita), la pista arcoíris, el estacionamiento, las grietas de lava y el hangar de la estación tienen texturas HD, y el coral cerebro se ve más nítido.", "Con «Peluche mejorado», los árboles gigantes del Bosque y los pinos ya tienen corteza y hojas en HD.", "Con «Peluche mejorado», los letreros de la isla son de madera HD y los tableros, carteles y pizarrones «¿Cómo se juega?» tienen tela de fieltro; las placas de los estadios llevan el balón y la pelota HD.", "Con «Peluche mejorado», las baldosas de Plataformas flotantes, los delfines y ballenas de la orilla, las gaviotas, los pingüinos y la naranja y la fresa de la Canasta de frutas tienen texturas HD."], fix:["El juego va más fluido en calidad Alta y Máxima, y ya no se traba al meterte al mar o al llegar a lugares nuevos.", "La resolución automática ya no hace parpadear la pantalla en negro cuando cambia.", "Al viajar con el mapa ahora te bajas solo del coche y guardas la caña de pescar (antes te quedabas sentado o seguías pescando en el otro lugar)."]},
 '305':{fix:["El juego va más fluido: los planetas con muchos adornos (otoño, flores, gomita, pan…) y la isla se dibujan con menos trabajo, sobre todo en calidad Alta y Máxima."]},
   '304':{add:["Nuevo estilo visual «Peluche mejorado» (en Opciones): texturas mucho más detalladas en toda la isla, el espacio, tu casita y la ropa de tu avatar."]},
   '303':{add:["Nebulosas de colores: nubes rosas, moradas y azules en el espacio, que de noche también se ven en el cielo de la isla."], fix:["El letrerito de los planetas y el 🌀 Salto ahora usan el centro de la pantalla (con una mirita en tercera persona), y el salto va a lo que apuntas en ese momento.", "Las criaturas de la Luna de queso ya no se esconden en cuanto te acercas: los ratoncitos corren a su hoyo (ahora un hoyo de verdad) y se asoman, los gusanitos dejan su montoncito de tierra y a los caracoles se les ve el cuerpo."]},
@@ -16829,7 +16842,7 @@ function qBoardDraw(){ const c=QB.cv, g=c.getContext('2d'), Q=qList(); QB.day=LG
   g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=ink; qFit(g,'⭐ Misiones del día ⭐',370,42,'800','Sniglet, Nunito, sans-serif'); g.fillText('⭐ Misiones del día ⭐',256,92);
   Q.forEach((q,i)=>{ const t=q.t; g.fillStyle='#4a3826'; qFit(g,t,370,26,'800','Nunito, sans-serif'); g.fillText(t,256,158+i*52); });
   g.fillStyle=ink; g.globalAlpha=.75; qFit(g,'Acércate para ver tu progreso',340,21,'700','Nunito, sans-serif'); g.fillText('Acércate para ver tu progreso',256,318); g.globalAlpha=1;
-  if(QB.tex) QB.tex.needsUpdate=true; }
+  if(QB.tex){ QB.tex.needsUpdate=true; texIARedo(QB.tex); } }
 const qStripeTex=(a,b,n)=>{ const c=document.createElement('canvas'); c.width=64; c.height=64; const g=c.getContext('2d'); g.fillStyle=a; g.fillRect(0,0,64,64); g.fillStyle=b;
   for(let x=-64;x<128;x+=32){ g.beginPath(); g.moveTo(x,0); g.lineTo(x+16,0); g.lineTo(x+80,64); g.lineTo(x+64,64); g.closePath(); g.fill(); }
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(1,n); return t; };
@@ -16853,7 +16866,7 @@ function qBoardParts(G,st){ const candy=(o)=>new THREE.MeshStandardMaterial(Obje
 function qBoardBuild(st){ if(QB.g) return; QB.st=st||QB_STYLE; const r=CAKE_ST.r0-1.1, a=QB.a; QB.x=Math.cos(a)*r; QB.z=Math.sin(a)*r; let y=0; try{ y=groundAt(QB.x,QB.z,5); }catch(e){} if(!Number.isFinite(y)) y=0; QB.y=y;
   const G=new THREE.Group(); G.position.set(QB.x,y,QB.z); G.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));
   qBoardParts(G,QB.st); G.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
-  QB.cv=document.createElement('canvas'); QB.cv.width=512; QB.cv.height=384; QB.tex=new THREE.CanvasTexture(QB.cv); QB.tex.encoding=THREE.sRGBEncoding;
+  QB.cv=document.createElement('canvas'); QB.cv.width=512; QB.cv.height=384; QB.tex=new THREE.CanvasTexture(QB.cv); QB.tex.encoding=THREE.sRGBEncoding; texIAFeltOver(QB.tex,.4,3);   // v306: con tela de fieltro de IA
   const face=new THREE.Mesh(new THREE.PlaneGeometry(3,2.25),new THREE.MeshStandardMaterial({map:QB.tex, roughness:.9})); face.position.set(0,1.75,0); G.add(face);
   G.scale.setScalar(1.3); try{ mergeStatic(G); }catch(e){}   // las piezas del mismo material se juntan
   scene.add(G); QB.g=G; qBoardDraw(); try{ document.fonts.ready.then(relang(qBoardDraw)); }catch(e){} }
@@ -20594,8 +20607,10 @@ const inHouse=(x,z,y)=>{ const P=PIER, [lx,lz]=pL(x,z); return Math.abs(lx)<P.HH
   // letrero sobre la puerta
   { const c=document.createElement('canvas'); c.width=512; c.height=128; const g=c.getContext('2d'); let t=null; const dr=()=>{ g.fillStyle='#e9c48a'; g.fillRect(0,0,512,128); g.strokeStyle='#8a5a32'; g.lineWidth=10; g.strokeRect(5,5,502,118);
     g.setLineDash([12,9]); g.lineWidth=3; g.strokeRect(18,18,476,92); g.setLineDash([]); g.fillStyle='#3a5a2a'; g.font='800 54px Sniglet, Nunito, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('Pesca de Tortu',256,66);
-    TK.fuzz(g,512,128,{n:1500, len:6, dir:0, spread:.15, cols:['rgba(120,80,40,.12)','rgba(255,240,210,.12)'], seed:529}); TK.tone(g,512,128,{amp:.05, grain:.025, cells:5, seed:530, warm:.04}); if(t) t.needsUpdate=true; }; dr(); relang(dr);   // v256
-    t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65), new THREE.MeshStandardMaterial({map:t, roughness:.9})); m.position.set(0,Y+3.0,z0-1.52); m.rotation.y=Math.PI; gS.add(m); P.sign=m; P.signTex=t;
+    TK.fuzz(g,512,128,{n:1500, len:6, dir:0, spread:.15, cols:['rgba(120,80,40,.12)','rgba(255,240,210,.12)'], seed:529}); TK.tone(g,512,128,{amp:.05, grain:.025, cells:5, seed:530, warm:.04}); if(t){ t.needsUpdate=true; texIARedo(t); } }; dr(); relang(dr);   // v256
+    // v306: tabla de madera de IA
+    t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; texIALive(t,'is_letrero_madera',(q,im,W,H)=>{ texIASignBg(q,im,W,H,H*.14); texIASignTxt(q,'Pesca de Tortu',W,'#2f4a20',54,440,66); },2);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65), new THREE.MeshStandardMaterial({map:t, roughness:.9})); m.position.set(0,Y+3.0,z0-1.52); m.rotation.y=Math.PI; gS.add(m); P.sign=m; P.signTex=t;
     // v128: colgado al frente del alero (antes quedaba debajo del techo de paja y no se veía al llegar): tabla de atrás y dos soportes al techo
     B(woodD,0,Y+3.0,z0-1.49,2.72,.77,.05); [-1,1].forEach(sd=>B(woodD,sd*1.0,Y+3.25,z0-1.32,.07,.07,.3)); }
   // techo de pirámide cubierto de paja (aparte, para quitarlo cuando estás adentro)
@@ -20650,8 +20665,10 @@ const inHouse=(x,z,y)=>{ const P=PIER, [lx,lz]=pL(x,z); return Math.abs(lx)<P.HH
     const pc=document.createElement('canvas'); pc.width=384; pc.height=256; const g=pc.getContext('2d'); let pt=null; const dr=()=>{ g.fillStyle='#fbf1e2'; g.fillRect(0,0,384,256); g.strokeStyle='#8a5a32'; g.lineWidth=8; g.strokeRect(4,4,376,248);
     g.fillStyle='#3a5a8a'; g.font='800 30px Sniglet, Nunito, sans-serif'; g.textAlign='center'; g.fillText('Peces del muelle',192,40);
     [[2,40,60],[3,150,60],[9,262,60],[17,40,150],[28,150,150],[45,262,150]].forEach(([id,x,y])=>g.drawImage(fishIcon(id,true),x,y,90,60));
-    TK.tone(g,384,256,{amp:.04, grain:.02, cells:3, seed:540, warm:.05}); TK.puff(g,8,8,368,240,{depth:26, alpha:.06}); if(pt) pt.needsUpdate=true; }; dr(); relang(dr);   // v256
-    pt=new THREE.CanvasTexture(pc); pt.encoding=THREE.sRGBEncoding; const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.2), new THREE.MeshStandardMaterial({map:pt, roughness:.9})); poster.position.set(-2.6,Y+2.05,z1-.15); poster.rotation.y=Math.PI; gS.add(poster);
+    TK.tone(g,384,256,{amp:.04, grain:.02, cells:3, seed:540, warm:.05}); TK.puff(g,8,8,368,240,{depth:26, alpha:.06}); if(pt){ pt.needsUpdate=true; texIARedo(pt); } }; dr(); relang(dr);   // v256
+    // v306: cartel de madera de IA con los peces
+    pt=new THREE.CanvasTexture(pc); pt.encoding=THREE.sRGBEncoding; texIALive(pt,'is_letrero_madera',(q,im,W,H)=>{ texIASignBg(q,im,W,H,H*.07); texIASignTxt(q,'Peces del muelle',W,'#2f4a7a',30,320,40); [[2,40,60],[3,150,60],[9,262,60],[17,40,150],[28,150,150],[45,262,150]].forEach(([id,x,y])=>q.drawImage(fishIcon(id,true),x,y,90,60)); },2);
+    const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.2), new THREE.MeshStandardMaterial({map:pt, roughness:.9})); poster.position.set(-2.6,Y+2.05,z1-.15); poster.rotation.y=Math.PI; gS.add(poster);
     C(felt('#3a3a3a'),0,Y+HW+.95,HZ,.02,1.9); const shade=new THREE.Mesh(new THREE.ConeGeometry(.45,.4,16,1,true), new THREE.MeshStandardMaterial({color:0xf2c35a, roughness:.8, side:THREE.DoubleSide})); shade.position.set(0,Y+HW-.05,HZ); gS.add(shade);
     const bulb=new THREE.Mesh(sphereG,new THREE.MeshBasicMaterial({color:0xfff2b0})); bulb.scale.setScalar(.13); bulb.position.set(0,Y+HW-.22,HZ); gS.add(bulb);
     C(woodD,-HH+.65,Y+.55,z1-.7,.45,1.1); for(const y of [Y+.25,Y+.85]) C(felt('#7a7f8c'),-HH+.65,y,z1-.7,.47,.06);
@@ -20742,8 +20759,10 @@ const inHouse=(x,z,y)=>{ const P=PIER, [lx,lz]=pL(x,z); return Math.abs(lx)<P.HH
   rail(S.LX0+.06,S.LZ0+.06,S.LY,S.X1,S.LZ0+.06,S.LY); rail(S.LX0+.06,S.SZ-.06,S.LY,S.X0,S.SZ-.06,S.LY);
   // letrerito en el barandal de arriba
   { const c=document.createElement('canvas'); c.width=256; c.height=96; const q=c.getContext('2d'); let t=null; const dr=()=>{ q.fillStyle='#f6e7c6'; q.fillRect(0,0,256,96); q.strokeStyle='#86562f'; q.lineWidth=8; q.strokeRect(4,4,248,88);
-    q.fillStyle='#2f86c9'; q.font='bold 34px sans-serif'; q.textAlign='center'; q.fillText('Bajada al mar',128,44); q.fillStyle='#86562f'; q.font='bold 24px sans-serif'; q.fillText('para surfear',128,78); if(t) t.needsUpdate=true; }; dr(); relang(dr);   // v256
-    t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.34),new THREE.MeshStandardMaterial({map:t,roughness:.8,side:THREE.DoubleSide}));
+    q.fillStyle='#2f86c9'; q.font='bold 34px sans-serif'; q.textAlign='center'; q.fillText('Bajada al mar',128,44); q.fillStyle='#86562f'; q.font='bold 24px sans-serif'; q.fillText('para surfear',128,78); if(t){ t.needsUpdate=true; texIARedo(t); } }; dr(); relang(dr);   // v256
+    // v306: tabla de madera de IA
+    t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; texIALive(t,'is_letrero_madera',(q,im,W,H)=>{ texIASignBg(q,im,W,H,H*.14); texIASignTxt(q,'Bajada al mar',W,'#1f6aa8',32,220,38); texIASignTxt(q,'para surfear',W,'#6a4022',22,200,68); },2);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.34),new THREE.MeshStandardMaterial({map:t,roughness:.8,side:THREE.DoubleSide}));
     m.position.set(S.X0+.0,P.Y+1.25,(S.G0+S.G1)/2); m.rotation.y=Math.PI/2; G.add(m); B(woodD,S.X0+.06,P.Y+1.12,(S.G0+S.G1)/2,.08,.25,.08); }
   G.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); mergeStatic(G); scene.add(G); TBL_ST.g=G; })();
 // ---------- datos del jugador: baldes, pez en la mano y catálogo ----------
@@ -20853,7 +20872,7 @@ function takeBait(b,s){ if(b){ const k=b.items.findIndex(id=>FISH[id].s===s); if
     c2.fillStyle='#fbf6ee'; c2.beginPath(); c2.arc(278,57,5.5,0,6.283); c2.fill(); c2.fillStyle='#2a221c'; c2.beginPath(); c2.arc(279,57,3,0,6.283); c2.fill();
     c2.strokeStyle='#d9852a'; c2.lineWidth=3; c2.beginPath(); c2.arc(256,62,10,-1,1); c2.stroke(); c2.strokeStyle='#4aa3d8'; c2.lineWidth=3; c2.beginPath(); for(let x=222;x<=298;x+=4) c2.lineTo(x,100+Math.sin(x*.18)*3); c2.stroke();
     TK.finish(cv,{seed:77, amp:.04, fuzzDiv:14, len:2});
-    const tx=new THREE.CanvasTexture(cv); tx.encoding=THREE.sRGBEncoding; const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.56,.62),new THREE.MeshStandardMaterial({map:tx, roughness:.9})); { const [gx,gz]=L2W(0,.955); sg.position.set(gx,g0+2.98,gz); } sg.rotation.y=ry; sg.userData.noBatch=true; scene.add(sg);
+    const tx=new THREE.CanvasTexture(cv); tx.encoding=THREE.sRGBEncoding; texIAFeltOver(tx,.4,2,2); const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.56,.62),new THREE.MeshStandardMaterial({map:tx, roughness:.9})); { const [gx,gz]=L2W(0,.955); sg.position.set(gx,g0+2.98,gz); } sg.rotation.y=ry; sg.userData.noBatch=true; scene.add(sg);
     // Gavin: gaviota de peluche (cabezota, ojitos ovalados como los del frijolito, pico con manchita roja, lomo y alas grises con puntas oscuras, patitas con membrana y pañoleta azul)
     const G=new THREE.Group(), W0='#f3f1ea', GR='#aeb8c2', DK='#3b3f46', OR='#f2a23a', BK='#151210';
     const body=[]; const b=(geo,x,y,z,sx,sy,sz,rx,c,r2,rz)=>body.push([geo,x,y,z,sx,sy,sz,rx||0,r2||0,rz||0,c]);
@@ -24814,14 +24833,15 @@ function fiUpdate(dt,t){
 }
 // ---------------- v288b: cartel abajo de cada isla flotante (solo si todavía no tienes el arco) ----------------
 const FIS={L:null, t:0, lang:'', tex:null};
-function fiSignDraw(){ const c=FIS.tex.image, g=c.getContext('2d'), W=c.width, H=c.height; g.fillStyle='#c8955f'; g.fillRect(0,0,W,H); g.fillStyle='#b5824e'; for(let y=0;y<H;y+=32) g.fillRect(0,y+28,W,4);
+function fiSignDraw(){ const c=FIS.cv||FIS.tex.image, g=c.getContext('2d'), W=c.width, H=c.height; g.fillStyle='#c8955f'; g.fillRect(0,0,W,H); g.fillStyle='#b5824e'; for(let y=0;y<H;y+=32) g.fillRect(0,y+28,W,4);
   g.strokeStyle='#7a5232'; g.lineWidth=12; g.strokeRect(6,6,W-12,H-12); g.fillStyle='#3d2a18'; g.textAlign='center'; g.textBaseline='middle';
-  const t1=I18N.t('Necesitas un objeto especial para subir…'), t2=I18N.t('¿Cuál será?'), w=t1.split(' ');
+  fiSignText(g,W,H); FIS.tex.needsUpdate=true; FIS.lang=I18N.lang; texIARedo(FIS.tex); }
+function fiSignText(g,W,H){ g.fillStyle='#3d2a18'; g.textAlign='center'; g.textBaseline='middle'; const t1=I18N.t('Necesitas un objeto especial para subir…'), t2=I18N.t('¿Cuál será?'), w=t1.split(' ');
   let L=[t1,''], best=1e9; for(let i=1;i<w.length;i++){ const a=w.slice(0,i).join(' '), b=w.slice(i).join(' '), d=Math.abs(a.length-b.length); if(d<best){ best=d; L=[a,b]; } }   // en dos renglones, para que se lea de lejos
   const fit=(t,f,mw)=>{ g.font='800 '+f+'px Sniglet, Nunito, sans-serif'; while(g.measureText(t).width>mw && f>22){ f-=2; g.font='800 '+f+'px Sniglet, Nunito, sans-serif'; } return f; };
   const f=Math.min(fit(L[0],54,W-56), fit(L[1],54,W-56)); g.font='800 '+f+'px Sniglet, Nunito, sans-serif'; g.fillText(L[0],W/2,H*.25); g.fillText(L[1],W/2,H*.48);
-  fit(t2,60,W-56); g.fillStyle='#8a3fb0'; g.fillText(t2,W/2,H*.76); FIS.tex.needsUpdate=true; FIS.lang=I18N.lang; }
-function fiSignBuild(){ FIS.L=[]; const c=document.createElement('canvas'); c.width=640; c.height=256; FIS.tex=new THREE.CanvasTexture(c); FIS.tex.encoding=THREE.sRGBEncoding; fiSignDraw();
+  fit(t2,60,W-56); g.fillStyle='#8a3fb0'; g.fillText(t2,W/2,H*.76); }   // (v306: aparte, para escribirlo también sobre la madera de IA)
+function fiSignBuild(){ FIS.L=[]; const c=document.createElement('canvas'); c.width=640; c.height=256; FIS.cv=c; FIS.tex=new THREE.CanvasTexture(c); FIS.tex.encoding=THREE.sRGBEncoding; fiSignDraw(); texIALive(FIS.tex,'is_letrero_madera',(q,im,W,H)=>{ texIASignBg(q,im,W,H,H*.1); fiSignText(q,W,H); });   // v306: tabla de madera de IA
   const bm=new THREE.MeshStandardMaterial({map:FIS.tex, roughness:.9}), pm=felt('#8a5a34','rgba(40,20,5,.2)');
   const blocked=(x,z,g)=>obsNear(x,z).some(o=>Math.hypot(o.x-x,o.z-z)<o.r+1.6 && o.top>g && !(o.bot>g+2.6));   // solo lo que estorba a nivel del piso (no la isla de arriba)
   for(const I of FI){ let best=null; for(const f of [.8,.6,1.05,1.35,1.7,2.1]) for(let k=0;k<24 && !best;k++){ const a=k/24*Math.PI*2, r=I.R*f, x=I.x+Math.cos(a)*r, z=I.z+Math.sin(a)*r, g=terrainH(x,z); if(g>(swimLevel(x,z)??-99)+.4 && g>waterSurfaceY(x,z)+.3 && !blocked(x,z,g)) best={x,z,g,a}; }   // (ni en el lago ni en el agua bajita)
@@ -26659,7 +26679,7 @@ const platIdx=(f,i,j)=>f*PLAT.N*PLAT.N+j*PLAT.N+i;
 const PLAT_COL=['#ff7aa2','#ffc23d','#6fd15a','#4fb0ff','#a77bff'];
 (function buildPlat(){ const A=AR_SPOTS[0], N=PLAT.N, T=PLAT.T, o=new THREE.Object3D(), c=new THREE.Color(), geo=new THREE.BoxGeometry(T*.94,.4,T*.94), yaw=Math.atan2(A.v[0],A.v[1]);
   for(let f=0;f<PLAT.F;f++){ const gf=geo.clone(); gf.boundingSphere=new THREE.Sphere(arW(A,0,0,platTop(f)),N*T*.75);   // así solo se dibuja cuando está a la vista
-    const m=new THREE.InstancedMesh(gf,new THREE.MeshStandardMaterial({roughness:.75}),N*N); m.userData.noCol=true;   /* v197 */ m.receiveShadow=true; m.castShadow=f===PLAT.F-1;
+    const pm=new THREE.MeshStandardMaterial({roughness:.75}); texIAMapHook([pm],PLAT.felt||(PLAT.felt=texIAOwnMap('felt',im=>texIABright(texIAGray(im),'felt_plat')))); const m=new THREE.InstancedMesh(gf,pm,N*N); m.userData.noCol=true;   /* v197 */   /* v306: baldosas con tela de fieltro de IA */ m.receiveShadow=true; m.castShadow=f===PLAT.F-1;
     for(let j=0;j<N;j++) for(let i=0;i<N;i++){ arW(A,(j-(N-1)/2)*T,(i-(N-1)/2)*T,platTop(f)-.2,o.position); o.rotation.set(0,yaw,0); o.scale.set(1,1,1); o.updateMatrix(); m.setMatrixAt(j*N+i,o.matrix);
       c.set(PLAT_COL[f]); if((i+j)%2) c.multiplyScalar(.9); m.setColorAt(j*N+i,c); }
     m.frustumCulled=true; m.instanceMatrix.needsUpdate=true; m.instanceColor.needsUpdate=true; scene.add(m); PLAT.meshes.push(m); PLAT.orig.push(m.instanceMatrix.array.slice()); }
@@ -27135,7 +27155,7 @@ const FR_GEO=(()=>{ const sph=new THREE.SphereGeometry(1,14,10), cyl=new THREE.C
     qs.forEach((g,j)=>{ const [,c,m]=parts[j]; g.applyMatrix4(m); const p=g.attributes.position, q=g.attributes.normal, cc=typeof c==='function'?null:hexLin(c);
       for(let i=0;i<p.count;i++,o++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i); pos[o*3]=x; pos[o*3+1]=y; pos[o*3+2]=z; nor[o*3]=q.getX(i); nor[o*3+1]=q.getY(i); nor[o*3+2]=q.getZ(i);
         const k=cc||hexLin(c(x,y,z)); col[o*3]=k.r; col[o*3+1]=k.g; col[o*3+2]=k.b; } });
-    const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.BufferAttribute(nor,3)); G.setAttribute('color',new THREE.BufferAttribute(col,3)); G.computeBoundingSphere(); return G; }
+    const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.BufferAttribute(nor,3)); G.setAttribute('color',new THREE.BufferAttribute(col,3)); G.computeBoundingSphere(); G.userData.n0=qs[0].attributes.position.count; return G; }
   const stem=(y,c='#6b4a2b')=>[cyl,c,M(0,y,0,.022,.13,.022,0,0,.15)], leaf=(y,c='#5fae3e')=>[sph,c,M(.075,y,0,.1,.022,.055,0,0,.45)];
   const apple=c=>[[sph,c,M(0,0,0,.27,.25,.27)],[sph,c,M(0,.05,0,.2,.2,.2)],stem(.27),leaf(.29)];
   const banana=()=>{ const out=[], Rb=.4; for(let i=0;i<15;i++){ const a=-1.1+i*.157, r=.105*(1-Math.pow(Math.abs(a)/1.25,2)*.6);
@@ -27159,7 +27179,8 @@ const FR_GEO=(()=>{ const sph=new THREE.SphereGeometry(1,14,10), cyl=new THREE.C
 // sombras, frutas y los "+1" que salen al atrapar
 (function frBuild(){ const N=40;
   const matN=new THREE.MeshStandardMaterial({vertexColors:true, roughness:.55}), matG=new THREE.MeshStandardMaterial({vertexColors:true, roughness:.22, metalness:.55, emissive:0x5a3c00, emissiveIntensity:.35});
-  FR_GEO.forEach((g,k)=>{ const m=new THREE.InstancedMesh(g,k===7?matG:matN,N); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count=0; m.frustumCulled=false; m.castShadow=true; m.userData.noCol=true; scene.add(m); FR.meshes.push(m); });
+  const matO=matN.clone(), matB=matN.clone(); uvBox(FR_GEO[1],2.2); uvBox(FR_GEO[4],1.6); for(const k of [1,4]){ const g=FR_GEO[k], n=g.attributes.position.count, n0=g.userData.n0; g.clearGroups(); g.addGroup(0,n0,0); g.addGroup(n0,n-n0,1); } texIAMapHook([matO],texIAOwnMap('is_naranja')); texIAMapHook([matB],texIAOwnMap('is_fresa'));   // v306: naranja y fresa con su cáscara de IA (solo en la fruta; hojitas, rabito y semillas como antes)
+  FR_GEO.forEach((g,k)=>{ const m=new THREE.InstancedMesh(g,k===7?matG:k===1?[matO,matN]:k===4?[matB,matN]:matN,N); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count=0; m.frustumCulled=false; m.castShadow=true; m.userData.noCol=true; scene.add(m); FR.meshes.push(m); });
   const st=(()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const q=c.getContext('2d'); q.fillStyle='rgba(0,0,0,.42)'; q.beginPath(); q.arc(64,64,60,0,7); q.fill();
     q.strokeStyle='rgba(0,0,0,.55)'; q.lineWidth=7; q.beginPath(); q.arc(64,64,58,0,7); q.stroke(); q.fillStyle='rgba(0,0,0,.2)'; q.beginPath(); q.arc(64,64,30,0,7); q.fill(); return new THREE.CanvasTexture(c); })();
   const sm=new THREE.MeshBasicMaterial({color:0x3a2a1c, map:st, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:0, polygonOffsetUnits:-4});
@@ -29418,10 +29439,11 @@ const HOWTO=(()=>{ const F='Sniglet, Nunito, sans-serif', W=512, H=512;
     const paint=()=>{ if(c.width!==W){ c=document.createElement('canvas'); c.width=W; c.height=H; t.dispose(); t.image=c; } const q=c.getContext('2d'); q.setTransform(1,0,0,1,0,0); q.drawImage(paper(kind),0,0);   // v228: el papel de fieltro se pinta una sola vez y se copia (antes se volvía a pintar en cada cartel: 100+ ms de tirón al llegar a un minijuego)
       q.fillStyle=col; q.fillRect(0,0,W,70); label(q,kind,W/2,38,34,'#ffffff');
       try{ TK.stitch(q,[[12,12],[W-12,12],[W-12,H-12],[12,H-12],[12,12]],{dash:18,gap:12,lw:7,col,shadow:'rgba(0,0,0,.22)',hole:'rgba(0,0,0,.25)'}); }catch(e){}
-      draw(q); t.needsUpdate=true; };
-    t.__paint=()=>{ if(t.__done) return; t.__done=true; paint(); relang(paint); if(document.fonts && document.fonts.status!=='loaded') document.fonts.ready.then(paint); };
+      draw(q); if(TEX_IA_ON && FELT_OV) feltOvPaint(q,W,H,.4,3); t.needsUpdate=true; };   // v306: con «Peluche mejorado», tela de fieltro de IA encima del papel
+    t.__rp=paint; t.__paint=()=>{ if(t.__done) return; t.__done=true; paint(); relang(paint); if(document.fonts && document.fonts.status!=='loaded') document.fonts.ready.then(paint); };
     LAZY.push(t); return t; }
   const LAZY=[], SPOTS=[]; let lzT=0;
+  { const f=on=>{ const go=()=>{ for(const t of LAZY) if(t.__done && t.__rp) t.__rp(); }; if(on) feltOv(go); else go(); }; TEX_IA_HOOK.push(f); if(TEX_IA_ON) feltOv(()=>{}); }   // v306: al prender o apagar el estilo se vuelven a pintar los carteles ya pintados
   // cada medio segundo: pinta el cartel más cercano que falte (si estás a menos de 70 m); uno a la vez para que no dé tirones
   function tick(){ const now=performance.now(); if(now-lzT<500 || !SPOTS.length) return; lzT=now; const px=player.pos.x, pz=player.pos.z; let best=null, bd=70*70;
     for(const S of SPOTS){ if(S.t.__done) continue; const d=(S.x-px)**2+(S.z-pz)**2; if(d<bd){ bd=d; best=S; } } if(best) best.t.__paint(); }   /* (las texturas de esta versión no tienen userData) */
@@ -30741,7 +30763,7 @@ var HS={mine:null, claimT:0, str:'', hash:'', shown:new Map(), cache:new Map(), 
     for(const [lx,lz,sx,sz] of [[0,H,2*H,.35],[0,-H,2*H,.35],[H,0,.35,2*H],[-H,0,.35,2*H]]){ const m=new THREE.Mesh(new THREE.BoxGeometry(sx,.08,sz),line); const [x,z]=lotW(L,lx,lz); m.position.set(x,L.y+.04,z); m.rotation.y=L.yaw; m.userData.noBatch=true; scene.add(m); }
     const [px,pz]=lotPlate(L); const pm=padMesh(scene,px,pz,.9); pm.position.y=L.y+.05;
     // letrero junto a la placa: libre, o de quién es
-    const c=document.createElement('canvas'); c.width=512; c.height=200; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; L.cv=c; L.tex=t; L.label=null;
+    const c=document.createElement('canvas'); c.width=512; c.height=200; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; L.cv=c; L.tex=t; L.label=null; texIALive(t,'is_letrero_madera',(q,im,W,H)=>lotLabelIA(L,q,im,W,H));   // v306: tabla de madera de IA
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.0), new THREE.MeshStandardMaterial({map:t, roughness:.8, emissive:0xffffff, emissiveIntensity:0})); fairGlow.push(sg.material);
     const [sx2,sz2]=lotW(L,2.6,HZ.H-1.2); sg.position.set(sx2,L.y+1.9,sz2); sg.rotation.y=L.yaw; scene.add(sg); { const bk=sg.clone(); bk.rotation.y+=Math.PI; scene.add(bk); }
     for(const k of [-1,1]){ const [qx,qz]=lotW(L,2.6+k*1.15,HZ.H-1.25); const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.4,8),FM('#fbf3e4')); p.position.set(qx,L.y+1.2,qz); scene.add(p); obstacles.push({x:qx,z:qz,r:.1,top:L.y+2.4,walk:false}); }
@@ -30749,7 +30771,9 @@ var HS={mine:null, claimT:0, str:'', hash:'', shown:new Map(), cache:new Map(), 
 function lotLabel(L,who,extra=''){ const key=who+'|'+extra; if(L.label===key) return; L.label=key; L.lw=[who,extra]; const q=L.cv.getContext('2d'), w=512, h=200;
   q.fillStyle=who?'#ffe3ef':'#fff3d6'; q.fillRect(0,0,w,h); q.strokeStyle=who?'#d81b60':'#c79a2a'; q.lineWidth=10; q.strokeRect(8,8,w-16,h-16);
   q.fillStyle='#7a2b2b'; q.textAlign='center'; q.textBaseline='middle'; q.font='800 56px Sniglet, Nunito, sans-serif'; q.fillText('Terreno '+(L.b+1)+'-'+L.n,w/2,68,w-40);
-  q.font='700 38px Sniglet, Nunito, sans-serif'; q.fillText(who?('Casa de '+who+(extra?'  '+extra:'')):'Libre: pisa la placa',w/2,140,w-40); L.tex.needsUpdate=true; }
+  q.font='700 38px Sniglet, Nunito, sans-serif'; q.fillText(who?('Casa de '+who+(extra?'  '+extra:'')):'Libre: pisa la placa',w/2,140,w-40); L.tex.needsUpdate=true; texIARedo(L.tex); }
+function lotLabelIA(L,q,im,W,H){ const [who,extra]=L.lw||['','']; texIASignBg(q,im,W,H,H*.12); if(who){ q.fillStyle='rgba(255,170,205,.35)'; q.fillRect(H*.12,H*.12,W-H*.24,H-H*.24); }   // (v306: con dueño, el centro un poco rosita como antes)
+  texIASignTxt(q,'Terreno '+(L.b+1)+'-'+L.n,W,'#6a2222',56,460,70); texIASignTxt(q,who?('Casa de '+who+(extra?'  '+extra:'')):'Libre: pisa la placa',W,'#6a2222',38,460,138); }
 // ---- v171: casas que ocultaste (solo tú dejas de verlas) y los "me gusta" que diste hoy ----
 const hToday=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 const HHIDE=(()=>{ let s=new Set(); try{ const a=JSON.parse(localStorage.getItem('mundoPelucheCasasOcultas')||'[]'); if(Array.isArray(a)) s=new Set(a.filter(x=>typeof x==='string').slice(-200)); }catch(e){}
@@ -32667,7 +32691,8 @@ function* wiBuild2(){
       for(const P of WI_PEAKS) if(Math.hypot(su-P.su,sv-P.sv)<P.r*.5) return false; if(Math.hypot(su-WI_LAKE.su,sv-WI_LAKE.sv)<WI_LAKE.r+4 || Math.hypot(su-WI_PLAZA.su,sv-WI_PLAZA.sv)<WI_PLAZA.r+3) return false;
       if(su>WI_PEAKS[0].su+20 && su<WI_SLED.finish+70 && Math.abs(sv-WI_SLED.sv)<36) return false; for(const F of [WI_CAVE,WI_SNOWF]) if(Math.hypot(su-F.su,sv-F.sv)<F.r+6) return false;
       return !obsNear(x,z).some(o=>Math.hypot(o.x-x,o.z-z)<(o.r||1)+1.2); };
-    const mk=(x,z,i)=>{ const G=new THREE.Group(), s=.75+rlHash(i,61)*.35, m=new THREE.Mesh(bodyG,DES_FVC); G.add(m); const ey=googlyEyes(G,.1,1.29,.27,.09,{dir:[.35,.1,1]});
+    const pgM=new THREE.MeshStandardMaterial({vertexColors:true, roughness:1}), pgL=[]; texIAMapHook([pgM],texIAOwnMap('is_plumas',null,2)); { const f=on=>{ for(const m of pgL) m.material=on?pgM:DES_FVC; }; TEX_IA_HOOK.push(f); WI2.pgSet=f; }   // v306: con «Peluche mejorado» los pingüinos llevan plumas de IA (y sin él, su fieltro de siempre)
+    const mk=(x,z,i)=>{ const G=new THREE.Group(), s=.75+rlHash(i,61)*.35, m=new THREE.Mesh(bodyG,TEX_IA_ON?pgM:DES_FVC); pgL.push(m); G.add(m); const ey=googlyEyes(G,.1,1.29,.27,.09,{dir:[.35,.1,1]});
       const fl=[-1,1].map(e=>{ const f=new THREE.Group(); f.position.set(e*.36,.85,0); G.add(f); wiAdd(f,sphereG,black,0,-.28,0,.07,.3,.14); return f; });
       G.scale.setScalar(s); G.userData.noBatch=true; G.position.set(x,terrainH(x,z),z); scene.add(G); return {G, fl, ey, x, z, hx:x, hz:z, R:6+rlHash(i,77)*4, h:rlHash(i,73)*6.28, tx:x, tz:z, wait:rlHash(i,79)*4, ph:rlHash(i,83)*6, flap:0}; };
     const NP=MIN_Q?25:50; let n=0;
@@ -37237,7 +37262,8 @@ function stnBuildRoom(){ if(STN.room) return STN.room; const G=new THREE.Group()
   G.updateMatrixWorld(true);   // (ya con su lugar: si no, la revisión de zonas lo mide en el centro del mundo y lo esconde)
   G.userData.stnKeep=true;   // (v291: si no, al dibujar solo la estación el cuarto de Cometín no salía)
   G.visible=false; scene.add(G); STN.room=G; return G; }
-function stnSignTex(text,col){ return stnTex(512,128,(g,w,h)=>{ g.fillStyle='#fbf3df'; g.beginPath(); g.roundRect?g.roundRect(4,4,w-8,h-8,28):g.rect(4,4,w-8,h-8); g.fill(); g.strokeStyle=col; g.lineWidth=7; g.setLineDash([16,10]); g.stroke(); g.setLineDash([]);
+function stnSignTex(text,col){ const t=stnSignTex0(text,col); texIAFeltOver(t,.4,3,2); return t; }   // v306: letreros de la estación con tela de fieltro de IA
+function stnSignTex0(text,col){ return stnTex(512,128,(g,w,h)=>{ g.fillStyle='#fbf3df'; g.beginPath(); g.roundRect?g.roundRect(4,4,w-8,h-8,28):g.rect(4,4,w-8,h-8); g.fill(); g.strokeStyle=col; g.lineWidth=7; g.setLineDash([16,10]); g.stroke(); g.setLineDash([]);
   g.fillStyle=col; g.textAlign='center'; g.textBaseline='middle'; let f=58; g.font='800 '+f+'px Sniglet, Nunito, sans-serif'; const T=I18N.t(text); while(g.measureText(T).width>w-60 && f>24){ f-=2; g.font='800 '+f+'px Sniglet, Nunito, sans-serif'; } g.fillText(T,w/2,h/2+3); }); }
 // v291: el Michi galáctico: un gatito marcianito de peluche verde, de pie (de tu tamaño), con antenitas, ojos grandes y brillosos y nariz verde oscuro
 const GLOSS_M=new THREE.MeshStandardMaterial({color:'#10160d', roughness:.12, metalness:.15});
@@ -42707,7 +42733,7 @@ const VDEC={board:null, boardT:0, boardKey:''};
     // tablero de récords
     { const a=A+Math.PI*.78, bx=P.x+Math.cos(a)*(P.R+7), bz=P.z+Math.sin(a)*(P.R+7), by=terrainH(bx,bz), yaw=Math.atan2(P.x-bx,P.z-bz), cx=Math.cos(yaw), sx=Math.sin(yaw);
       for(const q of [-4.5,4.5]){ let yy=by; for(let k=0;k<4;k++){ blk(bx+cx*q,yy+.55,bz-sx*q,.9,1.1,.9,yaw,COLS[(k+(q>0?2:5))%8]); yy+=1.1; } obstacles.push({x:bx+cx*q,z:bz-sx*q,r:.7,top:yy,walk:false}); }
-      const cv=document.createElement('canvas'); cv.width=512; cv.height=320; const tex=new THREE.CanvasTexture(cv); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=4;
+      const cv=document.createElement('canvas'); cv.width=512; cv.height=320; const tex=new THREE.CanvasTexture(cv); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=4; texIAFeltOver(tex,.4,3);   // v306: tablero con tela de fieltro de IA
       const m=new THREE.Mesh(new THREE.PlaneGeometry(7.6,4.75), new THREE.MeshBasicMaterial({map:tex})); m.position.set(bx,by+4.2,bz); m.rotation.y=yaw; m.userData.noCol=true; scene.add(m);
       const back=new THREE.Mesh(new THREE.BoxGeometry(8,5.1,.25), felt('#5a4426')); back.position.set(bx-Math.sin(yaw)*.16,by+4.2,bz-Math.cos(yaw)*.16); back.rotation.y=yaw; scene.add(back);
       VDEC.board={cv, tex, x:bx, z:bz}; valleBoardDraw(); relang(()=>{ VDEC.boardKey=''; valleBoardDraw(); }); } }
@@ -42774,8 +42800,10 @@ const VDEC={board:null, boardT:0, boardKey:''};
   const upSign=(col,name)=>{ const cv=document.createElement('canvas'); cv.width=256; cv.height=160; const g=cv.getContext('2d'); let tex=null;
     const dr=()=>{ g.fillStyle=col; g.fillRect(0,0,256,160); g.fillStyle='#fffaf0'; g.fillRect(8,8,240,144);
       g.fillStyle=col; g.beginPath(); g.moveTo(128,16); g.lineTo(168,62); g.lineTo(144,62); g.lineTo(144,84); g.lineTo(112,84); g.lineTo(112,62); g.lineTo(88,62); g.closePath(); g.fill();   // flecha: «sigue por aquí»
-      g.fillStyle='#5a4426'; g.textAlign='center'; g.textBaseline='middle'; let fs=30; const t=I18N.t(name); g.font='800 '+fs+'px Sniglet, Nunito, sans-serif'; while(fs>14 && g.measureText(t).width>226){ fs-=2; g.font='800 '+fs+'px Sniglet, Nunito, sans-serif'; } g.fillText(t,128,118); if(tex) tex.needsUpdate=true; };
-    dr(); relang(dr); try{ document.fonts.ready.then(dr); }catch(e){} tex=new THREE.CanvasTexture(cv); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=4; return new THREE.MeshStandardMaterial({map:tex, roughness:.9, side:THREE.DoubleSide}); };
+      g.fillStyle='#5a4426'; g.textAlign='center'; g.textBaseline='middle'; let fs=30; const t=I18N.t(name); g.font='800 '+fs+'px Sniglet, Nunito, sans-serif'; while(fs>14 && g.measureText(t).width>226){ fs-=2; g.font='800 '+fs+'px Sniglet, Nunito, sans-serif'; } g.fillText(t,128,118); if(tex){ tex.needsUpdate=true; texIARedo(tex); } };
+    // v306: con tela de fieltro de IA
+    dr(); relang(dr); try{ document.fonts.ready.then(dr); }catch(e){} tex=new THREE.CanvasTexture(cv); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=4; texIAFeltOver(tex,.45,2,2);
+    return new THREE.MeshStandardMaterial({map:tex, roughness:.9, side:THREE.DoubleSide}); };
   const postL=[];
   // v276: si dos caminos salen juntos de la plaza, el cartel va a la orilla de afuera (antes quedaba en medio del otro camino)
   const sideOf=W=>{ const sib=VALLE_PATHS.slice(1).filter(S=>S!==W && Math.hypot(S.pts[0][0]-W.pts[0][0],S.pts[0][1]-W.pts[0][1])<12); if(!sib.length) return 1;
@@ -42798,7 +42826,7 @@ function valleBoardDraw(){ const B=VDEC.board; if(!B) return; const recs=soloRec
   for(let i=0;i<16;i++){ g.fillStyle=C[i%8]; g.fillRect(i*32,0,32,14); g.fillRect(i*32,306,32,14); }
   g.fillStyle='#5a4426'; g.textAlign='center'; g.textBaseline='middle'; g.font='900 34px Sniglet, Nunito, sans-serif'; g.fillText(I18N.t('Tus récords'),256,40);
   g.font='800 21px Nunito, sans-serif'; rows.slice(0,9).forEach(([n,v],i)=>{ const y=78+i*25; g.textAlign='left'; g.fillStyle=C[i%8]; g.fillRect(24,y-8,14,14); g.fillStyle='#5a4426'; g.fillText(n,46,y); g.textAlign='right'; g.fillText(v,488,y); });
-  B.tex.needsUpdate=true; }
+  B.tex.needsUpdate=true; texIARedo(B.tex); }
 { const O=DES.oasis, a=Math.atan2(O.z,O.x); TELEPORTS.push({id:'desierto', name:'Desierto Canela', x:O.x-Math.cos(a)*(O.R+22), z:O.z-Math.sin(a)*(O.R+22), noPortal:true}); }   // v273
 { const [x,z]=mesAt(MES.acc[0],0,MES.stair.L+6); TELEPORTS.push({id:'meseta', name:'Meseta Champiñón', x, z, noPortal:true}); }   // v274: al pie de la escalera
 { const C=FOR.fire, a=Math.atan2(-C.z,-C.x); TELEPORTS.push({id:'bosque', name:'Bosque Frondoso', x:C.x+Math.cos(a)*14, z:C.z+Math.sin(a)*14, noPortal:true}); }   // v275: junto a la fogata
@@ -42844,8 +42872,10 @@ function grnBuild(){ GRN.built=true; const P=GREEN3.pic, L0=GREEN3.lake[0], L1=G
   // letrero
   { const cv=document.createElement('canvas'); cv.width=256; cv.height=96; const g=cv.getContext('2d'); let t=null;
     const dr=()=>{ g.fillStyle='#f6ead0'; g.fillRect(0,0,256,96); g.strokeStyle='#8a6a3e'; g.lineWidth=6; g.strokeRect(3,3,250,90); g.fillStyle='#5a4426'; g.textAlign='center';
-      g.font='800 28px Sniglet, Nunito, sans-serif'; g.fillText('Lago de los patitos',128,44); g.font='700 22px Nunito, sans-serif'; g.fillText('Picnic',128,76); if(t) t.needsUpdate=true; };
-    dr(); relang(dr); t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding; const [sx,sz]=W(-6.5,-1.5), ry=toLake+Math.PI;
+      g.font='800 28px Sniglet, Nunito, sans-serif'; g.fillText('Lago de los patitos',128,44); g.font='700 22px Nunito, sans-serif'; g.fillText('Picnic',128,76); if(t){ t.needsUpdate=true; texIARedo(t); } };
+    // v306: tabla de madera de IA
+    dr(); relang(dr); t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding; texIALive(t,'is_letrero_madera',(q,im,W,H)=>{ texIASignBg(q,im,W,H,H*.14); texIASignTxt(q,'Lago de los patitos',W,'#4a3418',28,224,38); texIASignTxt(q,'Picnic',W,'#4a3418',22,200,68); },2);
+    const [sx,sz]=W(-6.5,-1.5), ry=toLake+Math.PI;
     add(G,cylG,woodD,sx,y+.9,sz,.07,1.8,.07); const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.52), new THREE.MeshStandardMaterial({map:t, roughness:1})); sg.position.set(sx,y+1.55,sz); sg.rotation.y=ry; G.add(sg);
     add(G,box,wood,sx-Math.sin(ry)*.04,y+1.55,sz-Math.cos(ry)*.04,1.52,.62,.05,ry); }
   // nenúfares en el lago
@@ -43829,7 +43859,7 @@ const FB_DIFF=[{steal:.35, react:.1, shot:.85},{steal:.6, react:0, shot:1},{stea
   g.fillStyle='#ffffff'; g.beginPath(); g.arc(128,128,72,0,7); g.fill(); g.lineWidth=6; g.strokeStyle='#3b2f2a'; g.stroke(); g.fillStyle='#3b2f2a';
   const pent=(px,py,r,a0)=>{ g.beginPath(); for(let i=0;i<5;i++){ const a=a0+i*Math.PI*2/5; g.lineTo(px+Math.cos(a)*r,py+Math.sin(a)*r); } g.closePath(); g.fill(); };
   pent(128,128,22,-Math.PI/2); for(let i=0;i<5;i++){ const a=-Math.PI/2+i*Math.PI*2/5+Math.PI/5; pent(128+Math.cos(a)*62,128+Math.sin(a)*62,14,a); }
-  const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding;
+  const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding; texIAPlateBall(tex,'is_futbol',72);   // v306: con el balón de IA en medio
   const m=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.3,.14,28), [new THREE.MeshStandardMaterial({color:'#e0a92a', roughness:.8}), new THREE.MeshStandardMaterial({map:tex, roughness:.7}), new THREE.MeshStandardMaterial({color:'#e0a92a'})]);
   m.position.set(x,y+.07,z); m.rotation.y=S.TS>0?Math.PI:0; m.receiveShadow=true; m.userData.noCol=true; m.userData.noBatch=true; m.userData.solo=true; scene.add(m); FB.plateMesh=m; })();
 function fbActions(){ if(!FB.plate || player.car||player.ac||player.pg||player.mg) return null; const [x,z]=FB.plate; if(Math.hypot(player.pos.x-x,player.pos.z-z)>1.6) return null;
@@ -45393,7 +45423,7 @@ try{ I18N.add({'Al bat':'At bat','Corredores':'Runners','Corriendo a':'Running t
   const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='#7ed37e'; g.beginPath(); g.arc(128,128,126,0,7); g.fill(); g.lineWidth=12; g.strokeStyle='#4f9a4a'; g.stroke();
   g.fillStyle='#fffdf6'; g.beginPath(); g.arc(128,128,76,0,7); g.fill(); g.lineWidth=6; g.strokeStyle='#3b2f2a'; g.stroke(); g.strokeStyle='#e5534b'; g.lineWidth=5; g.setLineDash([9,7]);
   for(const s of [-1,1]){ g.beginPath(); g.arc(128+s*96,128,70,Math.PI*(s>0?.78:-.22),Math.PI*(s>0?1.22:.22)); g.stroke(); }
-  const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding;
+  const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding; texIAPlateBall(tex,'is_beisbol',76);   // v306: con el balón de IA en medio
   const m=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.3,.14,28),[new THREE.MeshStandardMaterial({color:'#4f9a4a', roughness:.8}),new THREE.MeshStandardMaterial({map:tex, roughness:.7}),new THREE.MeshStandardMaterial({color:'#4f9a4a'})]);
   m.position.set(S.x+lx,y,S.z+lz); m.receiveShadow=true; m.userData.noCol=true; m.userData.noBatch=true; m.userData.solo=true; scene.add(m); BBM.plateMesh=m;
   try{ I18N.add({'Adelantar':'Skip ahead','Adelantando…':'Skipping ahead…','al bat':'at bat','Outs':'Outs','Tú':'You','¡Out!':'Out!','¡Out! Elevado atrapado':'Out! Fly ball caught','¡Out en la base!':'Out at the base!','¡Lo tocaron! ¡Out!':'Tagged! Out!',

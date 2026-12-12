@@ -399,3 +399,10 @@ IS('plumas','Plumas (gaviotas y pingüinos)','media','150 gaviotas y los pingüi
 IS('naranja','Cáscara de naranja','baja','Las naranjas','La cáscara de las naranjas (en gris: el juego les pone el naranja)','Las frutas de la isla','Se repite sobre cada naranja','Gris (el juego le pone el color)','512 × 512',
  f"Texture 512x512, extreme close-up straight view of orange peel: dense small round pores and a slightly dimpled, waxy surface. {GRIS} {END} {TILE}"),
 ]
+HECHAS_R8={
+ 'is_fresa':'Ya está puesta en las fresas de la Canasta de frutas (solo en la fruta; las hojitas, el rabito y las semillitas amarillas quedan como antes). Las del huerto de Fresita se quedaron igual: son bolitas muy chiquitas.',
+ 'is_plumas':'Ya está puesta en las 150 gaviotas (cuerpo y alas) y en los 50 pingüinos de Isla Invierno.',
+ 'is_naranja':'Ya está puesta en las naranjas de la Canasta de frutas (solo en la fruta; la hojita queda como antes).',
+}
+for e in E:
+    if e['k'] in HECHAS_R8: e['p']='hecha'; e['nota']=HECHAS_R8[e['k']]
