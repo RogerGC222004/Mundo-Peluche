@@ -32,6 +32,7 @@
 18. El espacio: cohete, planetas, estación, cinturón, cuevas y eventos
 19. La casita
 20. Modo libre, Mis creaciones y Crear mapa
+20b. 🎉 Modo fiesta (v307)
 21. Jugar con amigos (salas)
 22. Logros, misiones del día, novedades y guía de bienvenida
 23. Para papás, privacidad, anuncios y la app de Android
@@ -92,6 +93,7 @@ Código: `SHOP`, `SHOP_CATS`, `PETS`, `ESP_DEF`, `GESTS`, `PAINTS`, `PL_DEF`, `F
 | Botón | Qué hace |
 |---|---|
 | Jugar | Abre los modos: **Un jugador**, **+ Multijugador**, **Minijuegos**, **Modo libre** y **Crear mapa** (`soloBtn`, `mpBtn`, `mgBtn`, `freeBtn`, `mapBtn`) |
+| 🎉 Modo fiesta | Tablero por turnos (sección 20b) (`pfBtn`) |
 | Personalizar | La tienda y el ropero (sección 5) |
 | Mi progreso | Código de progreso y nube (sección 24) |
 | Logros | Solo desde el menú principal (`lgBtn`) |
@@ -1024,6 +1026,40 @@ Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `NB`, `STY`, `
 Código: `FREE`, `FREE_SOLO`, `FREE_NET`, `FREE_SHAPES`, `FREE_MATS`, `FREE_PHYS`, `FNET`, `fnPresence`, `SU`, `SU_T`, `FU`, `WV`, `ST` (manchas), `MED` (editor de mapas), `MGI_MAX`, `CR_OPTS`, `CR_MAX`, `OB_OPTS`, `OB_MAX`, `MAPS_MAX`.
 
 ---
+
+## 20b. 🎉 Modo fiesta (v307, idea de Roger)
+
+Tablero por turnos para 2 a 8 peluches (personas y bots), estilo «fiesta de tablero» pero de peluche. Botón propio en el menú principal (`pfBtn` → pantalla `pfStart`).
+
+### Cómo se juega
+- **Antes de empezar:** turnos 10, 15 o 20 (se ve el premio), cuántos bots (1 a 7) y «Jugar con bots», o «Crear sala de fiesta» / «Unirse» con código (piden «Jugar en línea»).
+- **Monedas azules** (solo de la partida, empiezas con 10) y **🔘 Botones dorados** (20 azules cada uno). Gana quien tenga más Botones dorados; si hay empate, más monedas azules.
+- **Tu turno:** sale un dado de fieltro girando arriba de tu avatar; **saltas y lo golpeas** (si no saltas en 10 s, se tira solo). Avanzas casilla por casilla.
+- **Casillas:** 🔵 +3 · 🔴 −3 (en los últimos 3 turnos, el doble) · ❓ sorpresa (8 monedas, cambiar de lugar con alguien, un objeto gratis, el Botón dorado se mueve, todos te dan 2, avanzas 3) · 🎁 tienda. El Botón dorado flota sobre una casilla azul: **al pasar** te pregunta si lo compras y luego se va a otra casilla.
+- **Camino:** vuelta de 32 casillas y un atajo de 5 por en medio (bifurcación en la casilla 6: «Seguir la vuelta» o «Tomar el atajo»).
+- **Tienda (máx. 3 objetos):** 🎲 Dado doble (8, dos dados) · ⭐ Dado de oro (15, escoges el número) · 🧲 Imán (10, le quitas 5 al que va primero) · 🌀 Remolino (20, te lleva al Botón dorado). Se usan al empezar tu turno, antes de saltar.
+- **A la mitad:** lluvia de monedas (todos +5). **Últimos 3 turnos:** casillas al doble.
+- **Minijuego al final de cada ronda** (ruleta 🎡, explicación de 5 s, en la arena junto al tablero). Si hay gente en casillas azules y rojas (y son 3 o más) es **azules contra rojos** (el equipo es el color de tu última casilla; los del equipo ganador +8, empate +4); si no, todos contra todos (+10, +6, +3).
+
+| Minijuego | Cómo | Puntaje |
+|---|---|---|
+| 🔘 Lluvia de botones (30 s) | Caminar debajo de los botones que caen (dorados 3) | botones |
+| 🌈 ¡Al color! (5 rondas) | 4×4 casillas de colores; las que no son del color de arriba se caen | rondas que aguantas |
+| 🌀 Salta la barredora (30 s) | Una barra gira por el piso (dos desde los 15 s); saltarla | segundos |
+| 🎈 Infla tu globo (12 s) | Tocar Saltar muy rápido | infladas |
+| 🧸 Memoria de peluches | 5 dibujitos (🍓🍎🍌🧸🔔🎵) y tocarlos en orden | aciertos (+ rapidez) |
+
+- **Final:** 🏆 Rey de los minijuegos y 🪙 Más monedas juntadas (+1 Botón dorado cada uno; empates, todos), podio con los 3 primeros y **premio en monedas de verdad por turno**: 1º 12 · 2º 8 · 3º 6 · los demás 4 (×turnos; 10 turnos = 120/80/60/40). **Contra puros bots:** la mitad y solo las primeras 3 partidas del día (`localStorage` `mundoPelucheFiestaBots`); con 2 o más personas, completo siempre.
+
+### Cómo está hecho (código)
+- Zona aparte en **x −6400, z −6400, arriba del mar a y 40** (`PF.X/Z/Y`; dentro del rango que aceptan las presencias). Se arma la primera vez (`pfBuild`): isla de fieltro, casillas (`PF_TILES`, un `InstancedMesh` por tipo), caminito, adornos, **arena** de minijuegos (`PF_ARENA`, 52 m al sur) y un **colchón** 12 m abajo para que nadie caiga al mar. Al entrar se reinicia su medida de `AREA` (si no, se medía en el origen y no se dibujaba).
+- **Ojo:** a los materiales de fieltro (`felt()`) no se les pone `texIAMapHook` (les quita su textura y se ven blancos); el fieltro ya se ve HD solo.
+- **Estado:** `PF.S` (lo decide el anfitrión): `pl` (personas `k:0`, bots `k:1`, persona desconectada `k:2` = juega un bot por ella), `ord`, `cur`, `ph` (lob, int, anc, rol, gld, mov, frk, buy, til, shp, whl, mgi, mgp, mgr, fin, pod), `ps` (número de fase), `bt` (casilla del Botón dorado), `mg`, `msg`+`mk` (avisos). `pfGo(fase)`, `pfSay(aviso)`, `pfHostTick`, `pfHostInput`. Cada teléfono dibuja con `pfTick`, `pfOnPhase`, `pfCamera`.
+- **Red:** el anfitrión manda la partida en su presencia (`fy.S`); los demás mandan lo que escogen (`fy.hit/use/ch/ms/pm`, con el número de fase). Si una persona deja de verse 6 s → `k:2`; cuando regresa → `k:0`. Si el anfitrión deja de verse 7 s, sigue la persona con el código más chiquito. Los muñequitos de bots (`r.pfBot`) no se reusan al reconectar a alguien y no se marcan «se fue» en `onPeers`.
+- **Tu peluche** es el jugador de siempre: en el tablero no camina (`PF.lock`), solo salta; los brincos de casilla los mueve el juego (`player.busy='pf'`). En los minijuegos de caminar sí se mueve. `pfJump` cuenta las infladas.
+- **Minijuegos:** `PF_MG`, `pfMgStart`, `pfMgTick`, `pfMgCollect`. Los bots se mueven igual en cada teléfono (semilla `S.mg.seed` y `rlHash`); vale lo que calcula el anfitrión. Las personas mandan su puntaje al terminar.
+- Prueba: `test_v307_fiesta.py` (23: tablero, dado, casillas, Botón dorado, bifurcación, tienda, los 5 minijuegos, final y premio, salir; y en red: sala, sincronía, desconexión, regreso y cambio de anfitrión). Para probar rápido: `pfNow` se puede cambiar por un reloj de mentira y `PF.forceMg` fuerza un minijuego.
+- Pendiente (ideas): música propia de la fiesta, más tableros y más minijuegos.
 
 ## 21. Jugar con amigos (salas)
 

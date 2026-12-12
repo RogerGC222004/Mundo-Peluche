@@ -1,0 +1,111 @@
+# v307: 🎉 Modo fiesta (idea de Roger). Tablero por turnos: el dado se golpea saltando, casillas azul/roja/sorpresa/tienda, Botón dorado (20 monedas azules),
+# bifurcación, objetos, 5 minijuegos con ruleta (todos contra todos o azules contra rojos), final con premios extra, podio y premio en monedas amarillas
+# (contra puros bots: la mitad y solo 3 partidas al día). Con amigos: sala de fiesta, el anfitrión manda la partida, si alguien se va juega un bot por él
+# y si se va el anfitrión sigue otra persona. La parte de un jugador usa un reloj de mentira (rápida); la de red usa dos ventanas con una sala de mentira.
+import asyncio, os, json, time
+from playwright.async_api import async_playwright
+import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from fuentes import fuentes
+REAL=open('threerepo/build/three.min.js').read()
+JUEGO=os.environ.get('JUEGO','/home/claude/mundo-peluche.html')
+html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+open(JUEGO).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
+BUS=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'test_real_mp.py')).read().split('BUS = """')[1].split('"""')[0]
+RES=[]
+def ok(c,t,x=''):
+  RES.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t, x, flush=True)
+async def m():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
+    async def route(r):
+      if await fuentes(r): return
+      u=r.request.url
+      if u.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
+      elif "three" in u: await r.fulfill(body=REAL, content_type="application/javascript")
+      else: await r.abort()
+    errs=[]
+    async def open_(ctx,name,color,bus=False):
+      pg=await ctx.new_page(); pg.on("pageerror",lambda e:errs.append(name+': '+str(e)[:300]))
+      if bus: await pg.add_init_script(BUS)
+      await pg.add_init_script("localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
+      await pg.goto("https://test.local/", timeout=120000); await pg.wait_for_function("window.__T", timeout=180000)
+      await pg.wait_for_function("(()=>{const l=document.getElementById('loader'); return !l || l.hidden || getComputedStyle(l).display==='none';})()", polling=250, timeout=180000)
+      await pg.evaluate("s=>__T.ev(s)", "profile.name='%s'; profile.color=%d; 1"%(name,color))
+      return pg
+    # ======== un jugador (contra bots), con reloj de mentira ========
+    ctx=await b.new_context(viewport={"width":876,"height":393}, locale='es-MX', has_touch=True, is_mobile=True); await ctx.route("https://**/*", route)
+    A=await open_(ctx,'Peluche',0); ev=lambda s: A.evaluate("s=>__T.ev(s)", s)
+    a=json.loads(await ev("""JSON.stringify((()=>{ ui('pfBtn').click(); const o=ui('pfStart'), t10=ui('pfPrizeT').textContent; ui('pfTurns').querySelector('[data-t="20"]').click(); const t20=ui('pfPrizeT').textContent; ui('pfTurns').querySelector('[data-t="10"]').click();
+      return {btn:!!ui('pfBtn') && ui('pfBtn').closest('#menuMain')!==null, vis:!o.hidden, t10, t20}; })())"""))
+    ok(a['btn'] and a['vis'] and '120' in a['t10'] and '80' in a['t10'] and '60' in a['t10'] and '40' in a['t10'] and '240' in a['t20'], 'botón «🎉 Modo fiesta» en el menú; la pantalla dice el premio según los turnos (10: 120/80/60/40; 20: 240…)', a)
+    await ev("""(()=>{ window.requestAnimationFrame=()=>0; window.__ft=0; pfNow=()=>window.__ft;
+      window.__run=(sec,fn)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); window.__ft+=50; update(.05,t); if(fn && fn(i)===true) return true; } return false; };
+      window.__until=(ph,sec)=>__run(sec||120,()=>PF.S && PF.S.ph===ph);
+      window.__draw=()=>{ renderer.info.reset(); renderer.render(scene,camera); return renderer.info.render.calls; }; return 1; })()""")
+    a=json.loads(await ev("""JSON.stringify((()=>{ PF.nb=3; ui('pfSolo').click(); const S=PF.S, me=pfMe(); S.ord=[me,...S.ord.filter(i=>i!==me)];
+      const okIntro=S.ph==='int'; const got=__until('rol',20); __run(1.5); const d=__draw();
+      return {n:S.pl.length, bots:S.pl.filter(p=>p.k===1).length, okIntro, got, my:pfMyTurn(), y:Math.round((player.pos.y-PF.Y)*100)/100, built:PF.built && PF.g.visible, d, bar:PF.ui.bar.textContent}; })())"""))
+    ok(a['n']==4 and a['bots']==3 and a['okIntro'] and a['got'] and a['my'] and abs(a['y']-.13)<.2 and a['built'] and 'Salta' in a['bar'], 'contra 3 bots: zona del tablero, empieza tu turno parado en tu casilla y te dice que saltes', a)
+    ok(a['d']<260, 'dibujos por cuadro en el tablero (calidad Baja)', a['d'])
+    a=json.loads(await ev("""JSON.stringify((()=>{ const S=PF.S, ps=S.ps; jump(); let hit=false; __run(1.2,()=>{ if(PF.hitPs===ps) hit=true; return S.ph==='mov'; }); return {hit, ph:S.ph, rv:S.rv}; })())"""))
+    ok(a['hit'] and a['ph']=='mov' and a['rv'] and 1<=a['rv'][0]<=6, 'saltas, golpeas el dado de encima y avanzas lo que salió', a)
+    # tu turno siguiente, preparado: dado de oro para caer donde se quiere
+    prep="""(ti,co,bt,it)=>{ __until('whl',200); const S=PF.S, P=S.pl[pfMe()]; P.ti=ti; P.co=co; P.it=it; S.bt=bt; __until('rol',200); return pfMyTurn(); }"""
+    await ev("window.__prep="+prep+"; 1")
+    a=json.loads(await ev("""JSON.stringify((()=>{ const mine=__prep(0,10,20,[1]); const S=PF.S, P=S.pl[pfMe()]; pfAct({use:[S.ps,0]}); const g=S.ph; pfAct({ch:[S.ps,1]}); __until('til',10); const co=P.co; return {mine, g, ti:P.ti, co}; })())"""))
+    ok(a['mine'] and a['g']=='gld' and a['ti']==1 and a['co']==13, 'dado de oro: escoges el número; caer en casilla azul da 3 monedas azules', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ __prep(1,25,3,[1]); const S=PF.S, P=S.pl[pfMe()]; pfAct({use:[S.ps,0]}); pfAct({ch:[S.ps,4]}); const st=__until('buy',10); __run(.3); const bar=PF.ui.bar.textContent; pfAct({ch:[S.ps,1]}); const b=P.b, co=P.co, bt=S.bt; __until('til',10); return {st, bar:bar.slice(0,60), b, co, bt, ti:P.ti}; })())"""))
+    ok(a['st'] and 'Botón dorado' in a['bar'] and a['b']==1 and a['co']==5 and a['bt']!=3 and a['ti']==5, 'al pasar por el Botón dorado te pregunta; lo compras por 20 y se va a otra casilla; sigues avanzando', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ __prep(5,10,20,[1]); const S=PF.S, P=S.pl[pfMe()]; pfAct({use:[S.ps,0]}); pfAct({ch:[S.ps,3]}); const f=__until('frk',10); __run(.3); const bar=PF.ui.bar.textContent; pfAct({ch:[S.ps,1]}); __until('til',10); return {f, bar:bar.slice(0,80), ti:P.ti}; })())"""))
+    ok(a['f'] and 'atajo' in a['bar'] and a['ti']==33, 'en la bifurcación escoges camino (el atajo de en medio)', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ __prep(21,40,20,[1]); const S=PF.S, P=S.pl[pfMe()]; pfAct({use:[S.ps,0]}); pfAct({ch:[S.ps,3]}); const s=__until('shp',10); __run(.3); const n=PF.ui.bar.querySelectorAll('button').length; pfAct({ch:[S.ps,2]}); return {s, n, it:P.it, co:P.co}; })())"""))
+    ok(a['s'] and a['n']==5 and a['it']==[2] and a['co']==30, 'tienda: 4 objetos y «Nada, gracias»; te llevas el Imán por 10', a)
+    # los 5 minijuegos (la ruleta escoge; aquí se fuerza cada uno)
+    for i,(k,chk) in enumerate([('lluvia',"PF.M.bA.count+PF.M.bG.count>0"),('color',"PF.M.sq.visible"),('barre',"PF.M.pole.visible && PF.M.bars[0].visible"),('globo',"(()=>{ const n=PF.mgL.pumps; for(let j=0;j<5;j++) jump(); return PF.mgL.pumps===n+5; })()"),('memo',"!PF.ui.mem.hidden")]):
+      a=json.loads(await ev("""JSON.stringify((()=>{ PF.forceMg=%d; const w=__until('whl',300); const name=PF.ui.cardIn.textContent; __until('mgp',30); __run(4); const vis=%s, me=pfMe(), [ax,az]=pfArena(), near=Math.hypot(player.pos.x-ax,player.pos.z-az)<16, cam=PF_MG[%d].walk ? !PF.lock : PF.lock;
+        __until('mgr',80); __run(.6); const S=PF.S; return {w, k:PF_MG[S.mg.i].k, wheel:name.indexOf('minijuego')>=0, vis, near, cam, sc:S.mg.sc, aw:S.mg.aw, res:PF.ui.cardIn.textContent.indexOf('Resultados')>=0}; })())"""%(i,chk,i)))
+      ok(a['w'] and a['k']==k and a['vis'] and a['near'] and a['cam'] and a['sc'] and len(a['sc'])==4 and all(isinstance(x,(int,float)) for x in a['sc']) and sum(a['aw'])>0 and a['res'], 'minijuego %s: ruleta, se juega en la arena, puntajes y monedas azules para los ganadores'%k, a)
+    # el final: premios extra, podio y premio en monedas amarillas (contra puros bots: la mitad)
+    a=json.loads(await ev("""JSON.stringify((()=>{ PF.forceMg=-1; const S=PF.S; S.T=S.t; const c0=coins; const f=__until('fin',400); const fin=PF.ui.cardIn.textContent; __until('pod',20); __run(2); const R=pfRank(), me=pfMe();
+      return {f, fin:fin.slice(0,80), pod:PF.M.pod.every(m=>m.visible), place:R.pl[me], prize:PF.prize, got:coins-c0, card:PF.ui.cardIn.textContent.slice(0,120), day:JSON.parse(localStorage.getItem('mundoPelucheFiestaBots')||'{}').n}; })())"""))
+    want=[12,8,6,4][min(a['place'],4)-1]*7//2 if a.get('place') else -1
+    ok(a['f'] and a['pod'] and a['prize'] and a['prize']['half'] and a['got']==a['prize']['n'] and a['day']==1 and 'premio' in a['card'], 'al final: premios extra, podio y premio en monedas (contra puros bots, la mitad)', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ localStorage.setItem('mundoPelucheFiestaBots',JSON.stringify({d:pfDayKey(), n:3})); PF.ui.cardIn.querySelector('.pf-again').click(); const S=PF.S; const ph=S.ph; S.T=1; const c0=coins; __until('pod',600); __run(2); return {ph, prize:PF.prize, got:coins-c0}; })())"""))
+    ok(a['ph']=='int' and a['prize'] and a['prize']['none'] and a['got']==0, '«Otra partida» empieza de nuevo; la 4ª partida del día contra bots ya no da monedas', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ ui('toMenuBtn').click(); return {on:PF.on, bots:[...mp.remotes.values()].filter(r=>r.pfBot).length, x:Math.round(player.pos.x), busy:player.busy, cls:document.body.classList.contains('in-pf'), hud:PF.ui.hud.hidden}; })())"""))
+    ok(not a['on'] and a['bots']==0 and abs(a['x'])<2000 and not a['busy'] and not a['cls'] and a['hud'], 'al salir: se quitan los bots, la pantalla de la fiesta y regresas a la isla', a)
+    await ctx.close()
+    # ======== con amigos: dos ventanas en una sala de mentira ========
+    ctx=await b.new_context(viewport={"width":876,"height":393}, locale='es-MX', has_touch=True, is_mobile=True); await ctx.route("https://**/*", route)
+    H=await open_(ctx,'Ana',1,True); G=await open_(ctx,'Beto',2,True); eH=lambda s: H.evaluate("s=>__T.ev(s)", s); eG=lambda s: G.evaluate("s=>__T.ev(s)", s)
+    await eH("ui('pfBtn').click(); PF.T=10; ui('pfNew').click(); 1"); await H.wait_for_timeout(2500); code=await eH("mp.code")
+    await eG("ui('pfBtn').click(); ui('pfCode').value='%s'; ui('pfJoinF').requestSubmit(); 1"%code); await G.wait_for_timeout(4500)
+    a=json.loads(await eH("JSON.stringify({ph:PF.S.ph, pl:PF.S.pl.map(p=>p.n+':'+p.k), lob:PF.ui.lob.textContent})")); c=json.loads(await eG("JSON.stringify({host:PF.host, ph:PF.S&&PF.S.ph, lob:PF.ui.lob.textContent})"))
+    ok(a['ph']=='lob' and a['pl']==['Ana:0','Beto:0'] and code in a['lob'] and '¡Empezar!' in a['lob'] and not c['host'] and c['ph']=='lob' and 'Esperando' in c['lob'], 'sala de fiesta: Beto entra con el código; Ana (anfitriona) ve a los dos y el botón de empezar; Beto espera', [a,c])
+    await eH("PF.S.tot=3; document.querySelector('.pf-go').click(); 1")
+    for e in (eH,eG): await e("pfNow=()=>performance.now()*3; PF.pt0=pfNow()-pfEl()*0; 1")
+    await H.wait_for_timeout(3500)
+    a=json.loads(await eH("JSON.stringify({g:PF.S.g, ph:PF.S.ph, pl:PF.S.pl.map(p=>p.n+':'+p.k), hm:PF.S.hm})")); c=json.loads(await eG("JSON.stringify({g:PF.S.g, n:PF.S.pl.length, bots:PF.bots.size, sees:[...mp.remotes.values()].some(r=>!r.pfBot && r.uid===PF.S.h)})"))
+    ok(a['g']==c['g'] and len(a['pl'])==3 and a['hm']==2 and c['n']==3 and c['bots']==1 and c['sees'], 'empiezan: 2 personas y 1 bot; los dos ven la misma partida (y Beto ve al bot)', [a,c])
+    t0=time.time(); same=0; tot=0
+    while time.time()-t0<70:
+      x=await eH("PF.S.ps+':'+PF.S.ph"); y=await eG("PF.S.ps+':'+PF.S.ph"); tot+=1; same+=x==y
+      if 'mgp' in x: break
+      await H.wait_for_timeout(500)
+    ok(tot and same/tot>.7 and 'mgp' in x, 'turnos sincronizados hasta el minijuego (fases iguales en las dos ventanas)', [same,tot,x,y])
+    # Beto se desconecta (deja de mandar su presencia): juega un bot por él; cuando regresa, vuelve a jugar él
+    await eG("window.__sp=sendPresence; sendPresence=()=>{}; mp.room.presence({p:null}); 1"); await H.wait_for_timeout(8000)
+    a=json.loads(await eH("JSON.stringify({pl:PF.S.pl.map(p=>p.n+':'+p.k), bot:[...PF.bots.values()].some(r=>r.name==='Beto')})"))
+    ok('Beto:2' in a['pl'] and a['bot'], 'si alguien se va, un bot juega por él (con su nombre) hasta que regrese', a)
+    await eG("sendPresence=window.__sp; mp.lastPayload=''; sendPresence(true); 1"); await H.wait_for_timeout(3000)
+    a=json.loads(await eH("JSON.stringify({pl:PF.S.pl.map(p=>p.n+':'+p.k), bot:[...PF.bots.values()].some(r=>r.name==='Beto')})"))
+    ok('Beto:0' in a['pl'] and not a['bot'], 'cuando regresa, vuelve a jugar él', a)
+    # Ana (anfitriona) se va: sigue Beto
+    await eH("sendPresence=()=>{}; mp.room.presence({p:null}); 1"); await G.wait_for_timeout(10000)
+    c=json.loads(await eG("JSON.stringify({host:PF.host, h:PF.S.h===myUid, ana:PF.S.pl.find(p=>p.n==='Ana').k})"))
+    ok(c['host'] and c['h'] and c['ana']==2, 'si se va el anfitrión, otra persona sigue llevando la partida', c)
+    await ctx.close()
+    e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
+    ok(not e, 'sin errores', e[:3])
+    print('RESUMEN', sum(RES), '/', len(RES))
+    await b.close()
+asyncio.run(m())
