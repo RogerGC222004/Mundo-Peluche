@@ -58,6 +58,9 @@ async def m():
       "  texIASet(false); const off=vb.some(m=>m.map) || !!cvWoodM.map || !!COL.plank.material.map; texIASet(true); return {on, off}; })())"))
     o=a['on']
     ok(o['vbm'] and o['col'] and o['tabla']=='plank' and o['mina']=='plank' and o['osc']>=3 and not a['off'], 'bloques de foami y baldosas con fieltro, tablas y vigas de la mina con madera de IA, letreros oscuros de la mina de madera; sin el estilo, como antes %s'%a)
+    # 5. baldes de pesca con el metal galvanizado de IA (3 vueltas alrededor)
+    a=json.loads(await ev("JSON.stringify((()=>{ "+K+" const ms=[]; PIER.buckets[0].o.traverse(o=>{ if(o.isMesh && o.material.metalness>.3) ms.push(o.material); }); const on=ms.map(key), rep=ms[0]&&ms[0].map?ms[0].map.repeat.x:0; texIASet(false); const off=ms.some(m=>m.map); texIASet(true); return {on, rep, off}; })())"))
+    ok(a['on'] and all(k=='is_metal_balde' for k in a['on']) and a['rep']==3 and not a['off'], 'baldes de pesca con metal galvanizado de IA (y como antes sin el estilo) %s'%a)
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))

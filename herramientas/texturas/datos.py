@@ -412,3 +412,6 @@ IS('metal_balde','Metal del balde de pesca','baja','Los baldes de pesca','El met
  f"Texture 512x512, straight close-up view of a galvanized metal bucket surface: soft brushed metal with faint fine horizontal streaks, a few tiny light scratches and a very subtle crystalline spangle pattern, matte and clean, no rust, no dents. {GRIS} {END} {TILE}",
  nota='Debe ser suave y limpia: el balde es pequeño y de juguete. Sin óxido ni abolladuras.'),
 ]
+HECHAS_R9={'is_metal_balde':'Ya está puesta en los baldes de pesca del muelle y del estanque (cuerpo, orilla, aros y asa), con 3 vueltas alrededor para que las manchitas se vean redondas.'}
+for e in E:
+    if e['k'] in HECHAS_R9: e['p']='hecha'; e['nota']=HECHAS_R9[e['k']]
