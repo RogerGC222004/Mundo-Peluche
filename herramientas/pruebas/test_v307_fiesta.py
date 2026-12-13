@@ -4,6 +4,7 @@
 # y si se va el anfitrión sigue otra persona. La parte de un jugador usa un reloj de mentira (rápida); la de red usa dos ventanas con una sala de mentira.
 # v308: el botón está en la pantalla de Jugar; en cada momento solo salen los controles que se usan (Saltar en tu turno del dado; joystick y/o Saltar según el minijuego).
 # v309: caminan por el camino con el número que va bajando, cámara siempre del mismo lado, marcador a la derecha con fotos, «Ver tablero» y pradera en vez de mar.
+# v310: orden al empezar con los dados (empates vuelven a tirar), gestos mientras esperas y resumen de cada ronda.
 # v310: reacciones de los peluches, monedas que flotan, confeti, fuegos artificiales y música propia.
 # v309: 8 minijuegos (Canasta de frutas, ¡Al número!, Barredora, Globo, Memoria con plataformas, Cojines musicales, Pinta el piso, Plataformas flotantes).
 import asyncio, os, json, time
@@ -46,12 +47,14 @@ async def m():
       window.__until=(ph,sec)=>__run(sec||120,()=>PF.S && PF.S.ph===ph);
       window.__draw=()=>{ renderer.info.reset(); renderer.render(scene,camera); return renderer.info.render.calls; };
       try{ audio.unlock(); }catch(e){} window.__mn=0; const _m=audio.mnote; audio.mnote=function(){ window.__mn++; return _m.apply(this,arguments); }; return 1; })()""")
-    a=json.loads(await ev("""JSON.stringify((()=>{ PF.nb=3; ui('pfSolo').click(); const S=PF.S, me=pfMe(); S.ord=[me,...S.ord.filter(i=>i!==me)];
-      const okIntro=S.ph==='int'; const got=__until('rol',20); __run(1.5); const d=__draw();
+    a=json.loads(await ev("""JSON.stringify((()=>{ PF.nb=3; ui('pfSolo').click(); const S=PF.S, me=pfMe(); PF.forceOrd=S.pl.map((p,i)=>i===me?6:3);
+      const okIntro=S.ph==='int'; const og=__until('ord',10); __run(.6); const obar=PF.ui.bar.textContent, ojp=document.body.classList.contains('pf-jump'); jump(); __run(1.2); const myRoll=S.od.r[me][0];
+      const got=__until('rol',40), ord={og, obar, ojp, myRoll, first:S.ord[0]===me, k:S.od.k, meAgain:S.od.nd[me], done:S.od.done, msg:S.msg&&S.msg[0]}; __run(1.5); const d=__draw();
       const hid=['tGest','camChip','coinChip','pauseChip','hudTog'].filter(id=>getComputedStyle(ui(id)).display!=='none'), cl=[...document.body.classList].filter(c=>c==='pf-stick'||c==='pf-jump').join(' ');
-      return {n:S.pl.length, bots:S.pl.filter(p=>p.k===1).length, okIntro, got, my:pfMyTurn(), y:Math.round((player.pos.y-PF.Y)*100)/100, built:PF.built && PF.g.visible, d, bar:PF.ui.bar.textContent, hid, cl, sea:[seaSurface.visible,farFloor.visible,deepFloor.visible].some(v=>v), bgq:audio.bgQuiet, mn:window.__mn, raw:!!audio.raw(), note:(()=>{ ui('toast').hidden=true; flashNote('Aviso de la isla de prueba'); return ui('toast').hidden; })(), meadow:!!PF.meadow && PF.meadow.visible, hills:!!PF.hills && PF.hills.count>0}; })())"""))
+      return {n:S.pl.length, bots:S.pl.filter(p=>p.k===1).length, okIntro, got, my:pfMyTurn(), y:Math.round((player.pos.y-PF.Y)*100)/100, built:PF.built && PF.g.visible, d, bar:PF.ui.bar.textContent, hid, cl, ord, sea:[seaSurface.visible,farFloor.visible,deepFloor.visible].some(v=>v), bgq:audio.bgQuiet, mn:window.__mn, raw:!!audio.raw(), note:(()=>{ ui('toast').hidden=true; flashNote('Aviso de la isla de prueba'); return ui('toast').hidden; })(), meadow:!!PF.meadow && PF.meadow.visible, hills:!!PF.hills && PF.hills.count>0}; })())"""))
     ok(a['n']==4 and a['bots']==3 and a['okIntro'] and a['got'] and a['my'] and abs(a['y']-.13)<.2 and a['built'] and 'Salta' in a['bar'], 'contra 3 bots: zona del tablero, empieza tu turno parado en tu casilla y te dice que saltes', a)
     ok(a['d']<260, 'dibujos por cuadro en el tablero (calidad Baja)', a['d'])
+    o=a['ord']; ok(o['og'] and 'Salta' in o['obar'] and o['ojp'] and o['myRoll']==6 and o['first'] and o['k']>=1 and o['meAgain']==0 and o['done'] and o['msg']=='ord', 'v310: al empezar todos golpean su dado para ver quién empieza; los que empatan vuelven a tirar (solo ellos) y el que saca más va primero', o)
     ok(a['cl']=='pf-jump' and not a['hid'], 'v308: en tu turno del dado solo sale Saltar (sin joystick, Gestos, cámara, monedas ni la otra pausa)', [a['cl'],a['hid']])
     ok(not a['sea'] and a['meadow'] and a['hills'], 'v309: en la fiesta hay pradera con lomitas y no se dibuja el mar', [a['sea'],a['meadow'],a['hills']])
     ok(a['bgq'] and (a['mn']>0 or not a['raw']), 'v310: en la fiesta se calla la música de la isla y suena la de la fiesta', [a['bgq'],a['mn'],a['raw']])
@@ -70,6 +73,10 @@ async def m():
       return {n0, ymax:+ymax.toFixed(2), mv, cnts, ncam:cam.length, cx:+Math.max(...cam.map(c=>Math.abs(c[0]))).toFixed(2), cz:+Math.min(...cam.map(c=>c[1])).toFixed(2), cy:+Math.min(...cam.map(c=>c[2])).toFixed(2)}; })())"""))
     ok(a['n0']==6 and a['ymax']<.3 and a['mv']==1 and a['cnts'] and a['cnts'][0]==6 and all(a['cnts'][i]==a['cnts'][i-1]-1 for i in range(1,len(a['cnts']))), 'v309: camina por el camino (ya no brinca) con el número de casillas que le faltan arriba de la cabeza, que baja en cada casilla', a)
     ok(a['ncam']>10 and a['cx']<3.5 and a['cz']>6 and a['cy']>5, 'v309: la cámara lo sigue siempre del mismo lado (de frente y desde arriba, sin dar vueltas)', a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ __until('rol',60); __run(.5); const mine=pfMyTurn(), cls=document.body.classList.contains('pf-gest'), disp=getComputedStyle(ui('tGest')).display; gestStart('saludar'); const g1=plush.userData.gs&&plush.userData.gs.id; gestStart('aplaudir'); const g2=plush.userData.gs&&plush.userData.gs.id;
+      __until('sum',200); __run(.4); const S=PF.S, card=PF.ui.cardIn.textContent, rows=PF.ui.cardIn.querySelectorAll('.pf-sum div').length, okd=S.sm.co.every((c,i)=>c===S.pl[i].co-S.rs.co[i]); PF.ui.cardIn.click(); __run(.3); return {mine, cls, disp, g1, g2, card:card.slice(0,60), rows, okd, ph:S.ph}; })())"""))
+    ok(not a['mine'] and a['cls'] and a['disp']!='none' and a['g1']=='saludar' and a['g2']=='saludar', 'v310: mientras esperas tu turno sale el botón de Gestos y tu peluche saluda (un gesto a la vez)', a)
+    ok('Resumen de la ronda' in a['card'] and a['rows']==4 and a['okd'] and a['ph']=='whl', 'v310: al terminar la ronda sale el resumen (quién ganó o perdió monedas y quién subió o bajó) y con un toque sigue la ruleta', a)
     # tu turno siguiente, preparado: dado de oro para caer donde se quiere
     prep="""(ti,co,bt,it)=>{ __until('whl',200); const S=PF.S, P=S.pl[pfMe()]; P.ti=ti; P.it=it; S.bt=bt; __until('rol',200); P.co=co; return pfMyTurn(); }"""   # (v309: las monedas se ponen ya en tu turno: en los minijuegos nuevos hay empates y equipos que también te dan monedas)
     await ev("window.__prep="+prep+"; 1")
@@ -88,7 +95,7 @@ async def m():
     for i,(k,chk) in enumerate([('fruta',"PF.M.fr.some(m=>m.count>0) || PF.M.sh.count>0"),('numero',"PF.M.sq.visible && PF.M.numQ.visible && PF.M.sign.visible"),('barre',"PF.M.pole.visible && PF.M.bars[0].visible && PF.M.floor.visible"),
       ('globo',"(()=>{ const n=PF.mgL.pumps; for(let j=0;j<5;j++) jump(); __run(.1); const B=PF.M.bal[pfMe()]; return PF.mgL.pumps===n+5 && B.visible && B.position.y>player.pos.y+2; })()"),
       ('memo',"(()=>{ const x=pfX(); if(!x) return false; const k=x.f.findIndex(f=>f===-1), [tx,tz]=pfMmXY(k); player.pos.set(tx,PF.Y+.35,tz); player.vel.set(0,0,0); player.vy=0; __run(.2); jump(); __run(1.1); return PF.M.mmBody.visible && pfX().f[k]===10+pfMe(); })()"),
-      ('cojin',"(()=>{ const L=PF.mgL; __run(8,()=>pfCjAt(L.t,L.seed).ph==='s' && L.cjSpots && L.cjSpots.length>0); __run(.2); const x=pfX(), c=L.cjSpots.findIndex((p,c)=>!x.s.includes(c)); if(c<0) return false; const p=L.cjSpots[c]; player.pos.x=p[0]; player.pos.z=p[1]; __run(.4); return pfX().s[pfMe()]===c && PF.M.cjB.count>0; })()"),
+      ('cojin',"(()=>{ const L=PF.mgL; __run(8,()=>pfCjAt(L.t,L.seed).ph==='s' && L.cjSpots && L.cjSpots.length>0); __run(.2); for(let tr=0;tr<3;tr++){ const x=pfX(); if(x.s[pfMe()]>=0) break; let c=-1, bd=-1; L.cjSpots.forEach((p,k)=>{ if(x.s.includes(k)) return; const d=Math.min(...L.bots.filter((b,i)=>i!==pfMe()).map(b=>Math.hypot(b.x-p[0],b.z-p[1]))); if(d>bd){ bd=d; c=k; } }); if(c<0) break; const p=L.cjSpots[c]; player.pos.x=p[0]; player.pos.z=p[1]; __run(.3); } return pfX().s[pfMe()]>=0 && PF.M.cjB.count>0; })()"),
       ('pinta',"(()=>{ const [ax,az]=pfArena(); for(let k=0;k<30;k++){ player.pos.x=ax+Math.cos(k*.2)*6; player.pos.z=az+Math.sin(k*.2)*6; __run(.05); } return PF.M.floor.visible && PF.mgL.cnt[pfMe()]>3; })()"),
       ('plata',"PF.M.pl[0].visible && PF.M.pl[1].visible && PF.mgL.pt.length>80 && PF.mgL.pt.some(T=>T.gone)")]):
 
