@@ -22,9 +22,9 @@ async def m():
     W=lambda ms: pg.wait_for_timeout(ms)
     a=json.loads(await ev("""(()=>{ const o={}, L=SHOP.filter(it=>it.cat==='placa'); o.n=L.length; o.kinds=['fr','ft','st','sk'].map(k=>L.filter(it=>it.pl.k===k).length); o.free=L.filter(it=>it.free).map(it=>it.id);
       o.p=[SHOP_BY['pl_fr_rojo'].price, SHOP_BY['pl_fr_arcoiris'].price, SHOP_BY['pl_sk_estrella'].price, SHOP_BY['pl_ft_brillos'].price]; o.cat=!!SHOP_CATS.find(c=>c.id==='placa');
-      o.th=L.every(it=>/^data:image/.test(plThumb(it.pl.k,it.pl.v))); o.pres=plPres(); return JSON.stringify(o); })()"""))
-    ok(a['cat'] and a['n']==71 and a['kinds']==[24,12,15,20] and len(a['free'])==4 and a['p']==[100,600,50,500] and a['th'] and a.get('pres') is None,
-       'Personalizar tiene la sección «Placa»: 24 marcos, 12 letras, 15 franjas y 20 stickers (precios de 50 a 600; los de siempre gratis)', a)
+      o.th=L.every(it=>/^data:image/.test(plThumb(it.pl.k,it.pl.v))); o.pres=plPres(); o.prize=[!!SHOP_BY['pl_fr_fiesta'].hide, !!SHOP_BY['pl_sk_botondorado'].hide]; return JSON.stringify(o); })()"""))
+    ok(a['cat'] and a['n']==73 and a['kinds']==[25,12,15,21] and len(a['free'])==4 and a['p']==[100,600,50,500] and a['th'] and a.get('pres') is None and a['prize']==[True,True],
+       'Personalizar tiene la sección «Placa»: 25 marcos, 12 letras, 15 franjas y 21 stickers (precios de 50 a 600; los de siempre gratis; v310: el Marco de fiesta y el sticker de Botón dorado no se venden, se ganan en el Modo fiesta)', a)
     await ev("profile.name='Roger'; coins=5000; openShop(); shopCat='placa'; renderShop(); 1"); await W(600)
     b2=json.loads(await ev("""(()=>{ const o={}; o.row=!ui('shopPlRow').hidden; o.img=/^data:image/.test(ui('shopPlImg').src);
       shopPick(SHOP_BY['pl_fr_dorado']); o.tryOnly=!wardrobe.placa.fr && plStyle(shopTry).fr==='dorado'; ui('shopBuyBtn').click(); o.fr=wardrobe.placa.fr; o.coins=coins;
