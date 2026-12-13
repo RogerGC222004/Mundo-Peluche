@@ -322,10 +322,10 @@ Sobre cada peluche sale una placa con la **foto real de tu peluche** y tu nombre
 
 | Cosa | Cuántas | Precios |
 |---|---|---|
-| Marcos | 24 (blanco gratis) | 20 a 120 (galaxia y arcoíris, 120) |
+| Marcos | 25 (blanco gratis; el **Marco de fiesta** no se vende: se gana con 3 fiestas, v310) | 20 a 120 (galaxia y arcoíris, 120) |
 | Letras | 12 (redondita gratis) | 40 a 100 (brillos, arcoíris, neón: 100) |
 | Franjas | 15 (crema gratis) | 20 a 100 |
-| Stickers | 20 (incluye «Sin sticker») | 10 a 60; **se compran por pieza** (cada compra suma 1) |
+| Stickers | 21 (incluye «Sin sticker»; el de **Botón dorado** no se vende: uno por cada fiesta ganada, v310) | 10 a 60; **se compran por pieza** (cada compra suma 1) |
 
 - «📸 Tomar foto»: escoges el ángulo (girar, subir/bajar, acercar).
 - «✏️ Acomodar stickers»: hasta **10** pegados, con tamaño y giro.
@@ -1094,6 +1094,13 @@ Tablero por turnos para 2 a 8 peluches (personas y bots), estilo «fiesta de tab
   - **Pinta el piso por equipos:** en equipos cada equipo pinta de su color y el puntaje es lo que pintó su equipo (`L.tid`, `L.pcol`).
   - **🥔 Papa caliente** (de la isla, versión corta; `PF_MG[11]`, hasta 45 s): un piso de pasto con florecitas y una raya blanca de orilla (no te puedes salir). La papa (la misma de la isla, más grande) flota sobre quien la tiene; tócale a alguien para pasarla (vuela de uno a otro); **no se la puedes regresar luego luego** (2.5 s). Parpadea y hace tic tac más rápido antes de explotar. Al explotar (fuegos y confeti, «¡Pum!»), el que la tenía queda fuera y a los 1.5 s sale otra papa. Mecha: 30 s ÷ (jugadores − 1), entre 4.5 y 10 s. Termina cuando queda uno. Puntaje: cuántas explosiones aguantaste (+0.5 si quedaste). Lo decide el anfitrión (`S.mg.x`: `h` quién la tiene, `ft` cuándo explota, `al`, `or`, `lp`/`lt` el que se la pasó); las personas piden pasarla (`fy.pp`) y los bots los mueve el anfitrión (el de la papa persigue, los demás huyen) y manda dónde van (`bp`).
   - Prueba: `test_v307_fiesta.py` — 49 (Papa caliente en la lista de minijuegos; 2 contra 2 con Pinta el piso; la revisión de Pinta el piso ahora cuenta lo que pintó tu equipo).
+
+- **Ronda 5 del plan (v310): segundo tablero y premios.** Roger estaba trabajando y pidió hacerla sin esperar; **lo escogió Claude** (se puede cambiar): tema de dulces, truco del puente y premio de sticker + marco.
+  - **Escoger tablero:** en la pantalla del Modo fiesta (y en la sala, el anfitrión) hay dos botones: 🎉 Pradera de fiesta (el de siempre) y 🍭 Dulcelandia (`PF.bo` → `S.bo`). En la sala los invitados ven cuál escogió.
+  - **Dulcelandia:** el mismo camino (vuelta de 32 y atajo de 5, mismos números de casilla) pero con otra forma (más ondulado: `pfMakeTiles(1)`, `PF_TB[1]`) y otras casillas. Colchón de betún rosa con orilla de chocolate, camino de vainilla, postes de bastón de caramelo, pastel de chocolate, paletas gigantes de remolino, gomitas y bastones de caramelo (`pfCandy`, `PF_THEME`). Cada tablero es su propio grupo (`pfBoardBuild`, `PF.gb`) y se arma la primera vez que se usa; `pfSetBoard`/`pfBoardSync` cambian `PF_TILES` y lo que se ve (también en el teléfono de los amigos).
+  - **Truco: el puente de caramelo.** Entre la bifurcación (casilla 6) y el atajo hay un río de chocolate con un puente levadizo. Se abre en las rondas nones y se cierra en las pares (`S.brc`); al empezar cada ronda sale el aviso «¡El puente de caramelo se abrió / se cerró!». Cerrado: nadie puede tomar el atajo (no sale la pregunta de la bifurcación: `pfShut`). El puente sube y baja despacito (`pfBridgeTick`). (Los avisos de inicio de ronda ya no se saltan entre sí: después de uno sale el siguiente.)
+  - **Premios de la fiesta (para tu perfil, no se venden):** cada vez que quedas en 1er lugar ganas un **sticker de Botón dorado** (para pegarlo con «Acomodar stickers»); al ganar **3 fiestas** se desbloquea el **Marco de fiesta** (confeti de colores). Se cuentan en `wardrobe.pfw`. Salen en la tarjeta del podio («Gana 3 fiestas para el Marco de fiesta. Llevas: N»).
+  - Prueba: `test_v307_fiesta.py` — 51 (premios: el final de la prueba te pone en 1er lugar con 2 fiestas ganadas para revisar el sticker y el marco; Dulcelandia: tablero, aviso del puente y bifurcación cerrada). Probado en 2 teléfonos: el amigo ve el tablero que escogió el anfitrión.
 
 ### Plan para mejorar el Modo fiesta (Roger, 12 dic 2026: «todas me gustaron»)
 Las 13 ideas, en 5 rondas (de 2 a 4 ideas cada una). Antes de cada ronda se le pregunta a Roger lo que falte decidir; cada ronda se prueba completa y se juega con bots y con 2 teléfonos.
