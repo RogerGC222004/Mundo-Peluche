@@ -108,7 +108,7 @@ async def m():
     ok(a['cs'] and 'cambias' in a['bar'] and a['sw']['me']==0 and a['sw']['b']==9 and a['sw']['ph']=='rol' and a['x2']==1 and a['ti']==1 and a['d']==6*a['l3'] and a['x2b']==0, 'v310: 🔁 Cambiazo: escoges con quién cambiar de lugar; ✨ Doble: la siguiente casilla azul da el doble', a)
     # los 5 minijuegos (la ruleta escoge; aquí se fuerza cada uno)
     CTLMG={'fruta':'pf-stick','numero':'pf-stick','barre':'pf-jump pf-stick','globo':'pf-jump','memo':'pf-jump pf-stick','cojin':'pf-stick','pinta':'pf-stick','plata':'pf-jump pf-stick','papa':'pf-stick'}
-    for i,(k,chk) in [(j if j<8 else 11,q) for j,q in enumerate([('fruta',"PF.M.fr.some(m=>m.count>0) || PF.M.sh.count>0"),('numero',"PF.M.sq.visible && PF.M.numQ.visible && PF.M.sign.visible"),('barre',"PF.M.pole.visible && PF.M.bars[0].visible && PF.M.floor.visible"),
+    for i,(k,chk) in [(j if j<8 else 11,q) for j,q in enumerate([('fruta',"PF.M.fr.some(m=>m.count>0) || PF.M.sh.count>0"),('numero',"PF.M.sq.visible && PF.M.numQ.visible && PF.M.sign.visible && (()=>{ const p=PF.M.numQ.geometry.attributes.position, [ax,az]=pfArena(), rx=p.getX(1)-p.getX(0), rz=p.getZ(1)-p.getZ(0), cx=camera.position.x-ax, cz=camera.position.z-az, l=Math.hypot(rx,rz)*Math.hypot(cx,cz); return Math.abs((rx*cx+rz*cz)/l)<.2; })()"),('barre',"PF.M.pole.visible && PF.M.bars[0].visible && PF.M.floor.visible"),
       ('globo',"(()=>{ const n=PF.mgL.pumps; for(let j=0;j<5;j++) jump(); __run(.1); const B=PF.M.bal[pfMe()]; return PF.mgL.pumps===n+5 && B.visible && B.position.y>player.pos.y+2; })()"),
       ('memo',"(()=>{ const x=pfX(); if(!x) return false; const k=x.f.findIndex(f=>f===-1), [tx,tz]=pfMmXY(k); player.pos.set(tx,PF.Y+.35,tz); player.vel.set(0,0,0); player.vy=0; __run(.2); jump(); __run(1.1); return PF.M.mmBody.visible && pfX().f[k]===10+pfMe(); })()"),
       ('cojin',"(()=>{ const L=PF.mgL; __run(8,()=>pfCjAt(L.t,L.seed).ph==='s' && L.cjSpots && L.cjSpots.length>0); __run(.2); for(let tr=0;tr<3;tr++){ const x=pfX(); if(x.s[pfMe()]>=0) break; let c=-1, bd=-1; L.cjSpots.forEach((p,k)=>{ if(x.s.includes(k)) return; const d=Math.min(...L.bots.filter((b,i)=>i!==pfMe()).map(b=>Math.hypot(b.x-p[0],b.z-p[1]))); if(d>bd){ bd=d; c=k; } }); if(c<0) break; const p=L.cjSpots[c]; player.pos.x=p[0]; player.pos.z=p[1]; __run(.3); } return pfX().s[pfMe()]>=0 && PF.M.cjB.count>0; })()"),
@@ -120,7 +120,7 @@ async def m():
         let fell=null; if(PF_MG[%d].k==='fruta'){ player.pos.set(ax+19,PF.Y+.5,az); player.vel.set(0,0,0); player.vy=0; let low=9; __run(1.6,()=>{ low=Math.min(low,player.pos.y-PF.Y); }); fell={out:PF.mgL.out, low:+low.toFixed(2)}; }
         __until('mgr',80); __run(1.9); const S=PF.S, rxok=S.mg.aw.every((w,i)=>PF.rxLast[i]===(w>0?'cheer':'shrug')); return {w, rxok, k:PF_MG[S.mg.i].k, wheel:name.indexOf('minijuego')>=0, vis, near, cam, sc:S.mg.sc, aw:S.mg.aw, res:PF.ui.cardIn.textContent.indexOf('Resultados')>=0, ci, cl, mh, fell}; })())"""%(i,chk,i,i)))
       if k=='papa': ok(len([v for v in a['sc'] if v<1])>=1 and max(a['sc'])%1==.5, 'v310: 🥔 Papa caliente: la papa explota, el que la tiene queda fuera y gana el último (puntaje: cuántas explosiones aguantaste)', a['sc'])
-      ok(a['w'] and a['k']==k and a['vis'] and a['near'] and a['cam'] and a['sc'] and len(a['sc'])==4 and all(isinstance(x,(int,float)) for x in a['sc']) and sum(a['aw'])>0 and a['res'] and a['ci']=='' and a['cl']==CTLMG[k] and a['mh'] and a['rxok'] and (k!='fruta' or (a['fell'] and a['fell']['out'] and a['fell']['low']<-2.5)), 'minijuego %s: ruleta, se juega en la arena, puntajes y monedas azules para los ganadores; v308: solo sus controles (%s); v309: sin marcador ni «Ver tablero»; v310: los que ganan festejan y los demás se encogen de hombros%s'%(k,CTLMG[k] or 'ninguno',' y si te sales de la arena caes al pasto y quedas fuera' if k=='fruta' else ''), a)
+      ok(a['w'] and a['k']==k and a['vis'] and a['near'] and a['cam'] and a['sc'] and len(a['sc'])==4 and all(isinstance(x,(int,float)) for x in a['sc']) and sum(a['aw'])>0 and a['res'] and a['ci']=='' and a['cl']==CTLMG[k] and a['mh'] and a['rxok'] and (k!='fruta' or (a['fell'] and a['fell']['out'] and a['fell']['low']<-2.5)), 'minijuego %s (v311: en ¡Al número! los números miran a tu cámara): ruleta, se juega en la arena, puntajes y monedas azules para los ganadores; v308: solo sus controles (%s); v309: sin marcador ni «Ver tablero»; v310: los que ganan festejan y los demás se encogen de hombros%s'%(k,CTLMG[k] or 'ninguno',' y si te sales de la arena caes al pasto y quedas fuera' if k=='fruta' else ''), a)
     # v310 (Ronda 4): 2 contra 2 (con 4 jugadores): el que va mejor con el que va peor; cada pareja pinta de su color
     a=json.loads(await ev("""JSON.stringify((()=>{ PF.forceMg=6; PF.forceTm=2; PF.S.T=Math.max(PF.S.T,PF.S.t+12); const w=__until('whl',300); __until('mgi',30); __run(.3); const card=PF.ui.cardIn.textContent; const S=PF.S, pr=S.mg.pr, R=pfRank().ix, bal=pr && pr[R[0]]===pr[R[3]] && pr[R[1]]===pr[R[2]] && pr[R[0]]!==pr[R[1]];
       __until('mgp',30); __run(.5); const [ax,az]=pfArena(), me=pfMe(), L=PF.mgL; for(let k=0;k<40;k++){ player.pos.x=ax+Math.cos(k*.2)*6; player.pos.z=az+Math.sin(k*.2)*6; __run(.05); }
@@ -160,12 +160,16 @@ async def m():
     await H.wait_for_timeout(3500)
     a=json.loads(await eH("JSON.stringify({g:PF.S.g, ph:PF.S.ph, pl:PF.S.pl.map(p=>p.n+':'+p.k), hm:PF.S.hm})")); c=json.loads(await eG("JSON.stringify({g:PF.S.g, n:PF.S.pl.length, bots:PF.bots.size, sees:[...mp.remotes.values()].some(r=>!r.pfBot && r.uid===PF.S.h)})"))
     ok(a['g']==c['g'] and len(a['pl'])==3 and a['hm']==2 and c['n']==3 and c['bots']==1 and c['sees'], 'empiezan: 2 personas y 1 bot; los dos ven la misma partida (y Beto ve al bot)', [a,c])
-    t0=time.time(); same=0; tot=0
+    t0=time.time(); same=0; tot=0; wk=[]
     while time.time()-t0<70:
       x=await eH("PF.S.ps+':'+PF.S.ph"); y=await eG("PF.S.ps+':'+PF.S.ph"); tot+=1; same+=x==y
+      for e in (eH,eG):
+        d=await e("(()=>{ const S=PF.S, i=S.ord[S.cur], P=S.pl[i]; if(S.ph!=='mov' || !P || P.k!==0 || P.u===myUid) return -1; const r=pfRemote(P.u), q=r && r.pfQ; return q ? (clock.elapsedTime-r.pfQt<.3 && r.pfQs ? Math.hypot(r.pos.x-q.x,r.pos.z-q.z) : 9) : -1; })()")
+        if d>=0: wk.append(round(d,2))
       if 'mgp' in x: break
       await H.wait_for_timeout(500)
     ok(tot and same/tot>.7 and 'mgp' in x, 'turnos sincronizados hasta el minijuego (fases iguales en las dos ventanas)', [same,tot,x,y])
+    ok(len(wk)>0 and max(wk)<.5, 'v311: el amigo que camina por el tablero se ve donde lo calcula tu teléfono (igual que los bots; ya no medio paso atrás)', wk[:12])
     for _ in range(20):
       if 'mgp' in await eG("PF.S&&PF.S.ph||''"): break
       await G.wait_for_timeout(250)

@@ -1102,6 +1102,8 @@ Tablero por turnos para 2 a 8 peluches (personas y bots), estilo «fiesta de tab
   - **Premios de la fiesta (para tu perfil, no se venden):** cada vez que quedas en 1er lugar ganas un **sticker de Botón dorado** (para pegarlo con «Acomodar stickers»); al ganar **3 fiestas** se desbloquea el **Marco de fiesta** (confeti de colores). Se cuentan en `wardrobe.pfw`. Salen en la tarjeta del podio («Gana 3 fiestas para el Marco de fiesta. Llevas: N»).
   - Prueba: `test_v307_fiesta.py` — 51 (premios: el final de la prueba te pone en 1er lugar con 2 fiestas ganadas para revisar el sticker y el marco; Dulcelandia: tablero, aviso del puente y bifurcación cerrada). Probado en 2 teléfonos: el amigo ve el tablero que escogió el anfitrión.
 
+- **Arreglos (v311, ideas chicas):** en línea, durante el tablero cada teléfono calcula por dónde camina el amigo (igual que con los bots: `pfBoardPos` → `r.pfQ`), así ya no se ve medio paso atrás; al golpear el dado su brinco sigue llegando por la red. En ¡Al número! los 16 números giran poco a poco hacia tu cámara (`pfNumFace`), así se leen derechitos desde cualquier lado.
+
 ### Plan para mejorar el Modo fiesta (Roger, 12 dic 2026: «todas me gustaron»)
 Las 13 ideas, en 5 rondas (de 2 a 4 ideas cada una). Antes de cada ronda se le pregunta a Roger lo que falte decidir; cada ronda se prueba completa y se juega con bots y con 2 teléfonos.
 
