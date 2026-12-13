@@ -1076,7 +1076,18 @@ Tablero por turnos para 2 a 8 peluches (personas y bots), estilo «fiesta de tab
 - **Pradera (v309, idea de Roger para que vaya más ligero):** `pfMeadow`: un círculo de fieltro verde de 420 m en Y−3 (se pierde en la neblina) y 26 lomitas (un solo `InstancedMesh` de medias esferas) a ~68% de la distancia de dibujo (`pfHills` al entrar). Al entrar `pfSea(false)` apaga el mar (`seaSurface`), su fondo cercano (`deepFloor`) y el lejano (`farFloor`); al salir regresan. Suelo: `pfGround` da la pradera (Y−3) en ±400 m; quien se cae de la arena queda en el pasto (abajo de Y−2.5 = fuera). Tablero medido en la prueba: Baja 108 dibujos (antes 138) y ~311 mil triángulos (antes ~344 mil).
 - **Arreglo (v309):** en los minijuegos los bots se buscaban con la llave equivocada (`PF.bots.get(uid)` en vez de `'pf:'+uid`) y se quedaban quietos; ya se mueven. Al quedar fuera caen al pasto.
 - Prueba: `test_v307_fiesta.py` (33 desde v309 con los 8 minijuegos: cada uno revisa lo suyo (frutas, casillas y letrero, carrete, globo arriba de las manos, voltear una plataforma, sentarse en un cojín, pintar, baldosas que se caen) y en red Beto voltea una plataforma de la Memoria y se ve en las dos ventanas; antes 29: además pradera sin mar, marcador, Ver tablero, caminar con el número, cámara del mismo lado, sin marcador en minijuegos, caer al pasto = fuera y el mar regresa al salir; 24 desde v308: botón en la pantalla de Jugar, controles de cada momento, tablero, dado, casillas, Botón dorado, bifurcación, tienda, los 5 minijuegos, final y premio, salir; y en red: sala, sincronía, desconexión, regreso y cambio de anfitrión). Para probar rápido: `pfNow` se puede cambiar por un reloj de mentira y `PF.forceMg` fuerza un minijuego.
-- Pendiente (ideas): música propia de la fiesta, más tableros y más minijuegos.
+### Plan para mejorar el Modo fiesta (Roger, 12 dic 2026: «todas me gustaron»)
+Las 13 ideas, en 5 rondas (de 2 a 4 ideas cada una). Antes de cada ronda se le pregunta a Roger lo que falte decidir; cada ronda se prueba completa y se juega con bots y con 2 teléfonos.
+
+| Ronda | Ideas | Por qué juntas | Modelo y esfuerzo |
+|---|---|---|---|
+| 1. Que se sienta vivo | Reacciones de los peluches (brincan, aplauden, se ponen tristes; los que esperan aplauden) · Monedas que flotan («+3» / «−3» sobre la cabeza con su sonido) · Música de fiesta (otra en los últimos 3 turnos; baja en los minijuegos) · Confeti y fuegos artificiales (Botón dorado y podio) | Todo es festejo y se dispara en los mismos momentos | Opus · Alto |
+| 2. Mejor inicio y amigos | Decidir el orden al empezar (todos golpean su dado; el más alto va primero) · Gestos en el tablero (saludar o aplaudir mientras esperas) · Repetición del último turno (resumen de quién subió y bajó) | Ritmo de la partida; los gestos usan las reacciones de la ronda 1 | Opus · Alto |
+| 3. Más emoción en el tablero | Casillas de evento ⭐ (p. ej. un globo gigante que te lleva a otra parte) y de duelo 🎲 · Minijuegos rápidos de duelo (10 s, de 2) · Objetos nuevos (🔁 cambiar con quien escojas, 🛡️ escudo contra el Imán, ✨ duplica tu siguiente casilla) | El duelo necesita sus minijuegos y los objetos le dan sentido a las casillas | Opus · Extra alto |
+| 4. Más minijuegos | Minijuegos 2 contra 2 (con 4 o más jugadores; los equipos ya existen) y quizá 1 o 2 más de la isla en versión corta | Usa el sistema de equipos | Opus · Alto |
+| 5. Segundo tablero y premios | Un segundo tablero con otro tema (dulces, invierno u otro) y su truco (camino que cambia, puente que se abre…) · Premios de la fiesta (sticker o marco para la placa al ganar) | Lo más grande; usa todo lo anterior | Opus · Extra alto |
+
+Por decidir con Roger: qué hace la casilla de evento y cuánto se gana en un duelo (ronda 3); tema y truco del segundo tablero y qué premio dan las victorias (ronda 5).
 
 ## 21. Jugar con amigos (salas)
 
