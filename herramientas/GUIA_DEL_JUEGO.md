@@ -1099,6 +1099,8 @@ Las 13 ideas, en 5 rondas (de 2 a 4 ideas cada una). Antes de cada ronda se le p
 | 4. Más minijuegos | Minijuegos 2 contra 2 (con 4 o más jugadores; los equipos ya existen) y quizá 1 o 2 más de la isla en versión corta | Usa el sistema de equipos | Opus · Alto |
 | 5. Segundo tablero y premios | Un segundo tablero con otro tema (dulces, invierno u otro) y su truco (camino que cambia, puente que se abre…) · Premios de la fiesta (sticker o marco para la placa al ganar) | Lo más grande; usa todo lo anterior | Opus · Extra alto |
 
+**Pendiente (Roger, 13 dic 2026): hacerlo más lento.** «Contra la CPU pasa todo muy rápido y casi no me entero de nada». Propuesta: bots golpean el dado a los 1.8–3 s y escogen (tienda, bifurcación, Botón) a los 1.5–2.5 s; caminar a ~7 m/s; casilla 3.2 s; avisos 3.4 s; explicación del minijuego 7 s; resultados 6.5 s; pausita de 0.5 s entre jugadores. Tu turno sigue a tu ritmo.
+
 Por decidir con Roger: qué hace la casilla de evento y cuánto se gana en un duelo (ronda 3); tema y truco del segundo tablero y qué premio dan las victorias (ronda 5).
 
 ## 21. Jugar con amigos (salas)
