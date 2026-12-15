@@ -1223,7 +1223,7 @@ Código: `LOGROS`, `LG`, `lgAdd`, `QPOOL`, `qToday`, `QB`, `NEWS`, `GUIA`, `TUT`
 - Capacitor; se arma en GitHub Actions al cambiar `fuente/`, `app/` o la versión web. Release `app-vN` con .aab (firma 935B…A5B6) y .apk (firma B4EC…47D2). La versión de la app = `GAME_VERSION` (número entero, sin 1.0.0).
 - En la app no salen «Actualizar el juego», «Instala el juego», copiar ubicación ni coordenadas. El botón Atrás pregunta antes de salir.
 - Solo horizontal. Icono navideño desde v277.
-- Anuncios de AdMob apagados en la app (`pruebas:true`: sin botones ▶) hasta que Roger decida. Mensaje de Europa (GDPR) en AdMob: **publicado** el 6 dic (32 idiomas, inglés predeterminado, «No consentir» en todos los países). Falta vincular la app a Google Play en AdMob (se puede cuando el juego sea público).
+- Anuncios de AdMob apagados en la app (`pruebas:true`: sin botones ▶) hasta que Roger decida. Mensaje de Europa (GDPR) en AdMob: **publicado** el 6 dic (32 idiomas, inglés predeterminado, «No consentir» en todos los países). App vinculada a Google Play en AdMob (15 dic).
 - **En Play:** **¡ya está publicado en producción!** (acceso a producción aprobado; la **294** salió al 100 % el 7 dic 2026, en 177 países y el resto del mundo, sin publicación administrada). La prueba cerrada (alpha) se quedó en la 292. Siguiente: subir la versión más nueva (el `.aab` de Releases). Saludo del juego: **«¡Bienvenid@ a Mundo Peluche!»** (con @, para todos; Roger, v312). Ojo: «¿Qué hay de nuevo?» solo enseña lo de la versión actual, así que cuando se sube a Play después de varias versiones conviene que la última traiga un resumen.
 
 Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `app/config.json`, `app/preparar-android.js`.
@@ -1351,7 +1351,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
   - **Mascotas (45–68):** las 24, en el orden de la tienda.
   - Fuera de la lista: criaturas de los planetas (un solo molde para todas), pájaros/mariposas/luciérnagas, Almohadita y Llantita (solo tutoriales), mini Cuco.
   - Las fotos se sacan con `herramientas/fotos/` (ver su LEEME).
-- **AdMob:** vincular la app a Google Play cuando el juego sea público; luego el archivo app-ads.txt.
+- **AdMob:** ✅ app vinculada a Google Play el 15 dic 2026 (AdMob la revisa en 2–3 días y avisa por correo). ✅ `app-ads.txt` ya estaba publicado en la raíz de `rogergc222004.github.io` con el código de editor correcto (el sitio del desarrollador en Play es `rogergc222004.github.io/Mundo-Peluche/`, y AdMob lo busca en la raíz). Mensaje de Europa ya publicado (6 dic). Los anuncios siguen apagados en la app hasta que Roger decida.
 
 - **Errores de la revisión del 5 dic:** arreglados en la v293 (código de progreso, barrida del fútbol, pose en la casita, gorros de hongo, destello al llegar, globo de pintura y Pogo, inglés, 5 pruebas). El código que ya no se usaba (`dustPuff`, actualizador viejo de puertas, `lapCheck`) se quitó en la v295; la prueba de meteoritos se arregló (ahora espera hasta 8 ciclos) y «Pausa» en inglés no era error (sí dice «Pause»).
 - **Ideas guardadas (no hacer sin el «listo» de Roger):** extras de las cuevas (lucecita, murciélagos, cristales musicales, eco, cuevas en el Libro), los 6 personajes de Roger (Sukia, Yukina, Midnight, Roger, Maori, Marie), códigos secretos para cosméticos, colaboraciones con creadores (después de producción), Google Play Juegos (guardado en la nube), crayones de verdad, botón de salto (área más grande).
