@@ -1224,7 +1224,7 @@ Código: `LOGROS`, `LG`, `lgAdd`, `QPOOL`, `qToday`, `QB`, `NEWS`, `GUIA`, `TUT`
 - En la app no salen «Actualizar el juego», «Instala el juego», copiar ubicación ni coordenadas. El botón Atrás pregunta antes de salir.
 - Solo horizontal. Icono navideño desde v277.
 - Anuncios de AdMob apagados en la app (`pruebas:true`: sin botones ▶) hasta que Roger decida. Mensaje de Europa (GDPR) en AdMob: **publicado** el 6 dic (32 idiomas, inglés predeterminado, «No consentir» en todos los países). Falta vincular la app a Google Play en AdMob (se puede cuando el juego sea público).
-- **En Play:** prueba cerrada con 12 verificadores; la última versión subida es la **292**; se espera el acceso a producción.
+- **En Play:** **¡ya está publicado en producción!** (acceso a producción aprobado; la **294** salió al 100 % el 7 dic 2026, en 177 países y el resto del mundo, sin publicación administrada). La prueba cerrada (alpha) se quedó en la 292. Siguiente: subir la versión más nueva (el `.aab` de Releases).
 
 Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `app/config.json`, `app/preparar-android.js`.
 
