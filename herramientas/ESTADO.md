@@ -4,7 +4,7 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## En borrador (sin publicar)
-- (nada)
+- **v313 (lista; pruebas: privacidad, tienda en la app, idioma, emojis y novedades: todas bien)**: anuncios con premio PRENDIDOS en la app (`pruebas:false`), política de privacidad (15 dic) sin «por ahora apagados» y novedad que lo explica. **Se publica cuando Google apruebe la 312** (Roger: no subir otra versión a Play mientras la 312 está en revisión). Al publicar: cambiar la fecha de la política si es otro día.
 
 ## Siguiente (plan de Roger)
 - Modo fiesta: las 5 rondas del plan están hechas (v310) y las 2 ideas chicas (v311). Roger puede cambiar lo que escogió Claude en la Ronda 5 (tema, truco y premio).
