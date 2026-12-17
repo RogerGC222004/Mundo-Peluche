@@ -1,6 +1,6 @@
 # Pone la orilla de la referencia (rojo) encima de las 6 vistas del modelo y dice qué tanto coinciden. Uso: python3 encima6.py referencia.jpg modelo_6_vistas.png salida.jpg
 import sys,cv2,numpy as np
-ref=cv2.imread(sys.argv[1]); mod=cv2.imread(sys.argv[2]); OUT=sys.argv[3]; HW=float(sys.argv[4]) if len(sys.argv)>4 else 0   # con HW: el modelo se fotografió con el marco fijo (FIX=HW) y la referencia se pone igual que en el ajuste
+ref=cv2.imread(sys.argv[1]); mod=cv2.imread(sys.argv[2]); OUT=sys.argv[3]; HW,R2=(list(map(float,sys.argv[4].split(':')))+[0])[:2] if len(sys.argv)>4 else (0,0); R2=R2 or HW*.62; MAPA=cv2.imread(sys.argv[5]) if len(sys.argv)>5 else None   # con HW: el modelo se fotografió con el marco fijo (FIX=HW) y la referencia se pone igual que en el ajuste
 NOM=['Frente','Atrás','Perfil der.','Perfil izq.','Arriba','Abajo']
 def cells(im):
   h,w=im.shape[:2]; return [im[r*h//2:(r+1)*h//2, c*w//3:(c+1)*w//3] for r in (0,1) for c in (0,1,2)]
@@ -10,13 +10,18 @@ def mask(im):
   for j in range(1,k):
     if st[j,4]>st[1:,4].max()*.02: keep[cc==j]=1
   return keep
+def hsin(c):
+  g=c.astype(int); fg=mask(c)>0; ear=((g[:,:,2]>200)&(g[:,:,1]<90)&(g[:,:,0]>200))|((g>215).all(2)); m=fg&~ear; ys=np.where(m.any(1))[0]; ys2=np.where(fg.any(1))[0]; return ys2.max()-ys.min(), ys2.max()-ys2.min()
 tiles=[];res=[]
 for n,(rc,mc) in enumerate(zip(cells(ref),cells(mod))):
   mr=mask(rc); mm=mask(mc); ys,xs=np.where(mr); y0,y1,x0,x1=ys.min(),ys.max(),xs.min(),xs.max(); Y,X=np.where(mm); Y0,Y1,X0,X1=Y.min(),Y.max(),X.min(),X.max()
   k=(Y1-Y0)/(y1-y0) if n<4 else ((Y1-Y0)/(y1-y0)+(X1-X0)/(x1-x0))/2   # mismo alto (en arriba y abajo: el promedio de alto y ancho)
   M=np.float32([[k,0,(X0+X1)/2-k*(x0+x1)/2],[0,k,(Y0+Y1)/2-k*(y0+y1)/2]])
   if HW and n<4:
-    S=mc.shape[0]; ppu=(S/2)/(HW*.62); k=HW*ppu/(y1-y0); low=mr[int(y0+(y1-y0)*.45):]; xx=np.where(low.any(0))[0]; cxr=(xx.min()+xx.max())/2 if n<2 else (x0+x1)/2
+    S=mc.shape[0]; ppu=(S/2)/R2; k=HW*ppu/(y1-y0)
+    if MAPA is not None and n>0:   # como en el ajuste: cada vista se iguala al frente por su alto SIN orejas (la IA dibuja unas vistas más chicas)
+      hf,tf=hsin(cells(MAPA)[0]); hv,_=hsin(cells(MAPA)[n]); k=hf*HW/tf*ppu/hv
+    low=mr[int(y0+(y1-y0)*.45):]; xx=np.where(low.any(0))[0]; cxr=(xx.min()+xx.max())/2 if n<2 else (x0+x1)/2
     M=np.float32([[k,0,S/2-k*cxr],[0,k,S/2+HW/2*ppu-k*y1]])
   mr2=cv2.warpAffine(mr,M,(mc.shape[1],mc.shape[0]),flags=cv2.INTER_NEAREST)
   iou=(mr2&mm).sum()/max(1,(mr2|mm).sum()); res.append(iou)

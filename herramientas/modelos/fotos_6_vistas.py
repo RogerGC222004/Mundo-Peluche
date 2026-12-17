@@ -1,5 +1,5 @@
 # Hoja de 6 vistas rectas (sin perspectiva) con fondo verde, como la que se le pide a la IA: python3 fotos_6_vistas.py salida.png [especie]
-# HTML=otro_juego.html para fotografiar otra copia; FIX=1.2 (el alto del animal) usa un marco fijo, para medir con encima6.py igual que en el ajuste
+# HTML=otro_juego.html para fotografiar otra copia; FIX=alto del animal (y FIXR=medio marco, si es largo) usa un marco fijo para medir con encima6.py
 import asyncio, os, json, base64, sys
 from playwright.async_api import async_playwright
 REAL=open('/home/claude/trabajo/threerepo/build/three.min.js').read()
@@ -18,7 +18,7 @@ async def m():
     await pg.route("https://**/*", route); await pg.goto("https://test.local/"); await pg.wait_for_function("window.__T", timeout=180000)
     await pg.wait_for_function("(()=>{const l=document.getElementById('loader'); return !l || l.hidden || getComputedStyle(l).display==='none';})()", polling=250, timeout=180000)
     ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
-    await ev("window.__BG=%s; window.__OJ=%s; window.__FIX=%s; 1" % (json.dumps(os.environ.get('BG','#ffffff')), 'true' if os.environ.get('OREJA') else 'false', os.environ.get('FIX','0'))); await pg.wait_for_timeout(1500)
+    await ev("window.__BG=%s; window.__OJ=%s; window.__FIX=%s; window.__FIXR=%s; 1" % (json.dumps(os.environ.get('BG','#ffffff')), 'true' if os.environ.get('OREJA') else 'false', os.environ.get('FIX','0'), os.environ.get('FIXR','0'))); await pg.wait_for_timeout(1500)
     for n,az,el in VIEWS:
       u=await ev("""(()=>{ const c=critters.find(c=>c.kind===%s && (c.g.scale.x>.9)); const obj=c.g.clone(true); obj.scale.setScalar(1); obj.rotation.set(0,0,0); obj.position.set(0,0,0); obj.children[0].position.set(0,0,0); obj.children[0].rotation.set(0,0,0); obj.children[0].scale.set(1,1,1); obj.visible=true;
         const [ex,ey,ez,er]=c.def.eyes, W=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.2}), K=new THREE.MeshBasicMaterial({color:'#151515'});
@@ -26,7 +26,7 @@ async def m():
         const S=new THREE.Scene(); S.background=new THREE.Color('#00ff00'); S.add(new THREE.HemisphereLight(0xffffff,0xb8a890,.95)); const d=new THREE.DirectionalLight(0xffffff,.85); d.position.set(3,6,5); S.add(d);
         obj.traverse(q=>{ if(q.isSprite) q.visible=false; q.frustumCulled=false; }); S.add(obj); obj.updateMatrixWorld(true);
         const B=new THREE.Box3().setFromObject(obj), C=B.getCenter(new THREE.Vector3()), Z=B.getSize(new THREE.Vector3()); let R=Math.max(Z.x,Z.y,Z.z)*.62; if(window.__OJ){ C.set(0,.9,.18); R=.36; }
-        let R2=Math.max(Z.x,Z.y,Z.z)*.56; if(window.__FIX){ R2=window.__FIX*.62; C.set(0,window.__FIX/2,0); } const cam=new THREE.OrthographicCamera(-R2,R2,R2,-R2,.01,50), az=%f, el=%f, dist=10;
+        let R2=Math.max(Z.x,Z.y,Z.z)*.56; if(window.__FIX){ R2=window.__FIXR||window.__FIX*.62; C.set(0,window.__FIX/2,0); } const cam=new THREE.OrthographicCamera(-R2,R2,R2,-R2,.01,50), az=%f, el=%f, dist=10;
         const dir=new THREE.Vector3(Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el));
         cam.position.copy(C).addScaledVector(dir,dist); if(Math.abs(el)>1) cam.up.set(0,0,1); cam.lookAt(C);
         const L2=new THREE.DirectionalLight(0xffffff,.45); L2.position.copy(cam.position); S.add(L2);

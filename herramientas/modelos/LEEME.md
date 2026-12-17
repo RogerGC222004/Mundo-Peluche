@@ -37,11 +37,22 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Las orejitas van un poquito más adelante que lo que da el ajuste, para que su frente clarito no quede tapado por la cabeza.
 - Archivos: `ajustar_huesos_osito.py`, `piel_osito.py`, `meter_osito_al_juego.py` (en el juego, el conejito y el osito usan las mismas funciones `pielBase`/`pielParts`), `osito_huesos.json`.
 
+### Lo que se aprendió con el cerdito (#3)
+
+- La IA dibujó los **perfiles más chicos** que el frente: cada vista lleva su propia escala, igualando su alto **sin orejas** con el del frente
+  (las orejas pueden verse más altas o más bajas según de dónde se miren). `encima6.py` hace lo mismo si se le da el mapa.
+- El mapa pintó solo la **cara de enfrente del hocico** de azul (los lados, de rojo): el ajuste estira la cabeza para cubrirlos. En la piel, el hocico es un
+  **cilindrito redondeado acostado** (frente plano, donde van las naricitas) con el tamaño del mapa, y la cabeza se redondea un poquito para que salga.
+- Las partes de color chiquitas con forma (hocico, pezuñas) se quedaban sin triángulos al simplificar: ahora les tocan 2.5 veces más.
+- La **colita de resorte** no se ajusta con bolitas (en el mapa se ignora): es el resorte de una sola pieza del juego (`G.r`), del tamaño de la mancha gris del perfil
+  y pegado atrás a su altura. Las 2 naricitas también van aparte (manchas rosas del mapa).
+- Archivos: `ajustar_huesos_cerdito.py`, `piel_cerdito.py`, `meter_cerdito_al_juego.py`, `cerdito_huesos.json`.
+
 ### Medir qué tanto coincide (con fotos)
 
 - `fotos_6_vistas.py salida.png especie` saca la hoja de 6 vistas rectas con fondo verde (la que se adjunta al prompt de la IA). Con `FIX=1.2` (el alto del animal)
   usa un marco fijo.
-- `encima6.py referencia.jpg modelo.png salida.jpg 1.2` pone la **orilla de la referencia en rojo** encima del modelo y dice el % de cada vista
+- `encima6.py referencia.jpg modelo.png salida.jpg 1.2[:medio_marco] [mapa.jpg]` pone la **orilla de la referencia en rojo** encima del modelo y dice el % de cada vista
   (frente, atrás y perfiles se acomodan igual que en el ajuste; arriba y abajo, por su tamaño). Osito: frente 97 %, atrás 97 %, perfiles 93–94 %, arriba y abajo 90 %.
 
 ## Método anterior (solo silueta, bolitas visibles)
