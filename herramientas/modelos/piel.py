@@ -1,5 +1,7 @@
-# Una sola piel suave sobre los huesos (bolitas) del conejito, con los colores pintados encima y costuras limpias
-import numpy as np,json,sys,base64
+# Una sola piel suave sobre los huesos (bolitas), con los colores pintados encima y orillas de color limpias.
+# Uso (en la misma carpeta): python3 piel.py huesos.json 2200 9000   → out/piel.json (para el juego) y out/costura.json (la costura del centro)
+# (2200: triángulos al final; 9000: piel mediana donde se cortan las orillas de color)
+import numpy as np,json,sys,base64,os
 from scipy.spatial.transform import Rotation as Rot
 from skimage.measure import marching_cubes,find_contours
 import pyfqmr
@@ -135,7 +137,12 @@ for ro in range(4):
   u,inv=np.unique(Fr,return_inverse=True); Vr=V[u]; Fr=inv.reshape(-1,3)
   T=max(40,int(TRI*area[role==ro].sum()/area.sum()))
   S=pyfqmr.Simplify(); S.setMesh(Vr,Fr); S.simplify_mesh(target_count=T,aggressiveness=7,preserve_border=True,verbose=0); Vr,Fr,_=S.getMesh()
-  Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)+off); Rs.append(np.full(len(Vr),ro)); off+=len(Vr)
+  Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)); Rs.append(np.full(len(Vr),ro))
+def _proj(V,n=2):
+  for _ in range(n): d=sdf(V); gg=grad(V); V=V-(d/np.maximum((gg*gg).sum(1),1e-9))[:,None]*gg
+  return V
+import sys as _s; _s.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from orillas import alisar   # las orillas entre colores, derechitas
+_pp=alisar(list(zip(Ps,Fs)),_proj); Ps=[v for v,_ in _pp]; _o=np.cumsum([0]+[len(v) for v in Ps[:-1]]); Fs=[f_+o_ for (_,f_),o_ in zip(_pp,_o)]
 P=np.concatenate(Ps); NF=np.concatenate(Fs); RB=(np.concatenate(Rs)*8).astype(np.uint8)
 for _ in range(3): d=sdf(P); gg=grad(P); P=P-(d/np.maximum((gg*gg).sum(1),1e-9))[:,None]*gg
 N=nrm(P); role=RB[NF[:,0]]//8

@@ -68,6 +68,15 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
   (desde abajo se veían despegados). Se revisa con una foto desde abajo (`9_abajo_frente`).
 - Archivos: `ajustar_huesos_gatito.py`, `piel_gatito.py`, `meter_gatito_al_juego.py`, `gatito_huesos.json`, `oreja_gatito.py`.
 
+### Orillas de color limpias (todos; Roger, 17 dic)
+
+- Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
+  `orillas.py` (lo usan todos los `piel*.py`) **endereza cada orilla**: sus puntitos se mueven a lo largo de la línea para seguir una curva suave
+  (un paso que suaviza y otro que devuelve el tamaño, para que las rayitas no se encojan) y se vuelven a pegar a la piel. Los dos lados del corte comparten
+  los mismos puntos, así que no se abre ningún hueco, y **no agrega triángulos**. Donde se juntan 3 colores el punto se queda quieto.
+- Lo blanco que sale de la foto (pancita del gatito) se suaviza mucho antes de cortar: queda una forma suave y no la mancha de la foto.
+- `poner_pieles.py` cambia solo los datos de las pieles en el juego (CJ_PIEL, OS_PIEL, CE_PIEL, GA_PIEL) cuando se vuelven a sacar.
+
 ### Medir qué tanto coincide (con fotos)
 
 - `fotos_6_vistas.py salida.png especie` saca la hoja de 6 vistas rectas con fondo verde (la que se adjunta al prompt de la IA). Con `FIX=1.2` (el alto del animal)

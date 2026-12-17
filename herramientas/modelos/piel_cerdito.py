@@ -1,6 +1,6 @@
 # Una sola piel suave sobre los huesos del cerdito, con los colores pintados (frente del hocico, adentro de las orejitas y pezuñas), narices oscuritas y colita de resorte.
 # Uso (en la carpeta del ajuste): python3 piel_cerdito.py huesos.json 2200 9000 → out/piel.json. Las orejitas dobladas salen de oreja_cerdito.py (OREJA_CERDO='{...}' para probar medidas)
-import numpy as np,json,sys,base64,os
+import numpy as np,json,sys,base64,os,os
 from scipy.spatial.transform import Rotation as Rot
 from skimage.measure import marching_cubes,find_contours
 import pyfqmr
@@ -125,7 +125,9 @@ for ro in range(2):
   u,inv=np.unique(Fr,return_inverse=True); Vr=V[u]; Fr=inv.reshape(-1,3)
   T=max(40,int(TRI*area[role==ro].sum()/area.sum()*(1 if ro==0 else 2.5)))   # las partes de color son chiquitas y con forma (hocico, pezuñas): les tocan más triángulos
   S=pyfqmr.Simplify(); S.setMesh(Vr,Fr); S.simplify_mesh(target_count=T,aggressiveness=7,preserve_border=True,verbose=0); Vr,Fr,_=S.getMesh()
-  Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)+off); Rs.append(np.full(len(Vr),ro)); off+=len(Vr)
+  Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)); Rs.append(np.full(len(Vr),ro))
+import sys as _s; _s.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from orillas import alisar   # las orillas entre colores, derechitas
+_pp=alisar(list(zip(Ps,Fs)),proj); Ps=[v for v,_ in _pp]; _o=np.cumsum([0]+[len(v) for v in Ps[:-1]]); Fs=[f_+o_ for (_,f_),o_ in zip(_pp,_o)]
 P=proj(np.concatenate(Ps)); NF=np.concatenate(Fs); RB=np.concatenate(Rs).astype(np.uint8); N=nrm(P)
 print('final',len(P),'puntos',len(NF),'triángulos','por parte',np.bincount(RB[NF[:,0]],minlength=2))
 # colita de resorte: se pega atrás, a la altura de la mancha gris del perfil; su tamaño, el de la mancha

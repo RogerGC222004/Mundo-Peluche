@@ -86,7 +86,7 @@ for k,n in enumerate(VN):
   hsv=cv2.cvtColor(ph,cv2.COLOR_BGR2HSV); white=(hsv[:,:,1]<70)&(hsv[:,:,2]>140)&(C!=0)
   eyes=cv2.dilate((C==4).astype(np.uint8),np.ones((9,9),np.uint8))>0; white&=~eyes&(O!=3)&(O!=2)
   white=cv2.morphologyEx(white.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5),np.uint8))>0   # sin bigotes ni brillitos
-  white=cv2.GaussianBlur(white.astype(np.float32),(0,0),5)>.5   # orillas lisas (sin dientitos)
+  white=cv2.GaussianBlur(white.astype(np.float32),(0,0),9)>.5   # orillas lisas (sin dientitos)
   white|=(O==13)   # el hocico es blanco
   masks={'blanco':white,'raya':(O==11),'orejain':(O==3)}
   if n=='frente': cu=cxf(C); mf=lambda P,cu=cu,s=SC['frente'],hh=hh:(P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,1.])
@@ -221,7 +221,9 @@ for ro in range(4):
   u,inv=np.unique(Fr,return_inverse=True); Vr=V[u]; Fr=inv.reshape(-1,3)
   T_=max(40,int(TRI*area[role==ro].sum()/area.sum()*(1 if ro in (0,3) else 1.8)))
   S=pyfqmr.Simplify(); S.setMesh(Vr,Fr); S.simplify_mesh(target_count=T_,aggressiveness=7,preserve_border=True,verbose=0); Vr,Fr,_=S.getMesh()
-  Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)+off); Rs.append(np.full(len(Vr),ro)); off+=len(Vr)
+  Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)); Rs.append(np.full(len(Vr),ro))
+import sys as _s; _s.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from orillas import alisar   # las orillas entre colores, derechitas
+_pp=alisar(list(zip(Ps,Fs)),proj); Ps=[v for v,_ in _pp]; _o=np.cumsum([0]+[len(v) for v in Ps[:-1]]); Fs=[f_+o_ for (_,f_),o_ in zip(_pp,_o)]
 P=proj(np.concatenate(Ps)); NF=np.concatenate(Fs); RB=np.concatenate(Rs).astype(np.uint8); N=nrm(P)
 print('final',len(P),'puntos',len(NF),'triángulos','por parte',np.bincount(RB[NF[:,0]],minlength=4))
 # 5) costura del centro, pegada a la piel que se dibuja; sin pasar por el hocico ni la colita
