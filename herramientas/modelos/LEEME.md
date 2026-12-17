@@ -56,8 +56,9 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 
 - **Colores leídos de la foto:** el blanco de la pancita no venía en el mapa; se lee directo de la foto de la IA (pixeles casi blancos, sin los ojos ni las orejas),
   porque la foto y el mapa salen acomodados igual (1 pixel de diferencia). Se pinta «proyectando»: cada punto de la piel toma el color de la vista que mejor lo ve
-  y que no esté tapada por otra parte. Para arriba y abajo, la escala sale del cuerpo (sin cabeza ni colita).
-- **Rayitas:** proyectar las manchas tal cual salía manchado (las rayitas son delgaditas). Ahora cada mancha café del mapa se vuelve un **trazo limpio**
+  y que no esté tapada por otra parte. Para arriba y abajo, la escala sale de la silueta entera sin colita ni orejitas (antes salía del cuerpo y quedaba corrida:
+  desde arriba la cabeza tapa el frente del cuerpo).
+- **Rayitas (primera forma, ya cambiada; ver «Rayitas dibujadas a propósito»):** proyectar las manchas tal cual salía manchado. Cada mancha café del mapa era un **trazo limpio**
   (centro, dirección, largo y ancho, afilado en las puntas): las del lomo y la colita (de perfil) dan la vuelta por arriba; las de los cachetes solo de lado; las de la frente solo de frente.
 - **Colita en S:** la línea del centro de la mancha gris del perfil (con su grosor) se vuelve un tubito que es parte de la misma piel (unido suavecito al cuerpo).
 - La nariz (conito rosa) y los bigotes (4 palitos blancos) van aparte, con la misma tela. Sin boca (la IA dibujó una: no se pone).
@@ -66,7 +67,7 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
   (si sobresale, se ve como una tabla plana a un lado de la cabeza). Rayitas con orillas lisas y puntas redondas (campo continuo), **rayitas en las patitas** (de frente, de lado y de atrás),
   la piel más fina para que no se corten (12,000 triángulos al cortar), lo blanco con orillas lisas (la mancha de la foto se suaviza) y los **ojitos un poquito metidos** en la cabeza
   (desde abajo se veían despegados). Se revisa con una foto desde abajo (`9_abajo_frente`).
-- Archivos: `ajustar_huesos_gatito.py`, `piel_gatito.py`, `meter_gatito_al_juego.py`, `gatito_huesos.json`, `oreja_gatito.py`.
+- Archivos: `ajustar_huesos_gatito.py`, `piel_gatito.py`, `rayas_gatito.py`, `afinar.py`, `meter_gatito_al_juego.py`, `gatito_huesos.json`, `oreja_gatito.py`.
 
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
@@ -81,6 +82,22 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - **Piel igualita de los dos lados** (gatito; Roger vio una patita de atrás más corta): la piel se corta a la mitad (x=0), se pintan y simplifican solo los colores
   de la mitad derecha (la orilla del centro no se mueve) y al final la mitad izquierda es la derecha en espejo. Los 4 pies tocan el piso a la misma altura.
 - **Punta de la colita:** la línea del centro de la mancha siempre acaba antes de la punta; se alarga un poquito y termina en **bolita redonda** (como la referencia).
+### Rayitas dibujadas a propósito (gatito, Roger, 17 dic)
+
+- Proyectar las rayitas desde cada vista daba pedacitos rotos (las chiquitas de las patas) o nada (nuca, caderas). Ahora `rayas_gatito.py` **dibuja cada rayita a propósito**,
+  como una tira de fieltro: es la franja donde un plano corta la piel, entre dos puntas que se pegan a la piel con rayos, gordita en medio y afilada en las puntas.
+  Cuántas hay, a qué altura y de dónde a dónde salen del mapa de partes (sus medidas se pasan a medidas del modelo).
+  Cabeza: 3 por arriba (una en la costura) de la frente a la nuca y 2 en cada cachete. Lomo: 3 bandas que cruzan la espalda y bajan hasta media altura.
+  Caderas: una curvita de cada lado junto a la colita (`trazo3d`: franja a lo largo de puntos sobre la piel). Patitas: 2 por pata (las de adelante, del frente al lado;
+  las de atrás, del lado hasta atrás). Colita: 3 anillos solo por arriba y los lados (de atrás se ve lisa, como la referencia).
+- **Pancita blanca:** óvalo limpio visto desde abajo que sube poquito por los lados (de perfil se ve la franjita blanca); la foto de abajo ya no se usa para el blanco (dejaba piquitos).
+- **Orillas limpias con pocos triángulos** (`afinar.py`, sirve para cualquier animal): antes de cortar los colores, la piel se parte en triangulitos **solo junto a las orillas**
+  (así una rayita delgada ya no se rompe ni se come entre dos puntos); después se quitan puntitos de más a lo largo de cada orilla (la orilla sigue suave y no suben los triángulos).
+  Gatito: 7,174 triángulos (antes 7,150).
+- **Revisión de las rayitas:** la piel se dibuja en las 6 vistas con las mismas medidas del ajuste, con el contorno de las rayitas del mapa en rojo encima; el % dice cuánto
+  coinciden (con un margencito). Gatito: antes 66 % en promedio, ahora 79 % (de atrás 31 → 77 %). Las vistas de la IA no siempre cuadran entre sí
+  (de lado la colita sube en S; desde arriba sale larga hacia atrás): se sigue el perfil.
+
 - `poner_pieles.py` cambia solo los datos de las pieles en el juego (CJ_PIEL, OS_PIEL, CE_PIEL, GA_PIEL) cuando se vuelven a sacar.
 
 ### Medir qué tanto coincide (con fotos)

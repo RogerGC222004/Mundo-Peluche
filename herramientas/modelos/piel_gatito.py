@@ -1,6 +1,7 @@
-# Una sola piel suave sobre los huesos del gatito: los colores (blanco del hocico, pechito y pancita, rosa de las orejitas y rayitas) se pintan
-# «proyectando» la foto y el mapa desde cada vista sobre la piel; la colita es un tubito en S (sale del perfil) unido suavecito al cuerpo.
-# Uso (en la carpeta del ajuste, con ref.jpg y mapa.jpg): python3 piel_gatito.py huesos.json 2200 10000 → out/piel.json. Las orejitas salen de oreja_gatito.py
+# Una sola piel suave sobre los huesos del gatito: el blanco del hocico y el pechito y el rosa de las orejitas se pintan «proyectando» la foto y el mapa
+# desde cada vista sobre la piel; las rayitas y la pancita se dibujan a propósito (rayas_gatito.py); la colita es un tubito en S (sale del perfil) unido suavecito al cuerpo.
+# Uso (en la carpeta del ajuste, con ref.jpg y mapa.jpg): python3 piel_gatito.py huesos.json 2200 10000 → out/piel.json. Las orejitas salen de oreja_gatito.py,
+# las rayitas y la pancita de rayas_gatito.py, y afinar.py deja limpias las orillas de color con pocos triángulos
 import numpy as np,json,sys,base64,os,cv2
 from scipy.spatial.transform import Rotation as Rot
 from scipy import ndimage as ndi
@@ -92,16 +93,17 @@ for k,n in enumerate(VN):
   white=cv2.morphologyEx(white.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5),np.uint8))>0   # sin bigotes ni brillitos
   white=cv2.GaussianBlur(white.astype(np.float32),(0,0),9)>.5   # orillas lisas (sin dientitos)
   white|=(O==13)   # el hocico es blanco
+  if n=='abajo': white&=False   # la pancita de abajo es un óvalo limpio (fPanza); la foto de abajo la dejaba con piquitos entre las patas
   masks={'blanco':white,'raya':(O==11),'orejain':(O==3)}
   if n=='frente': cu=cxf(C); mf=lambda P,cu=cu,s=SC['frente'],hh=hh:(P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,1.])
   elif n=='atras': cu=cxf(C); mf=lambda P,cu=cu,s=SC['atras'],hh=hh:(-P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,-1.])
   elif n=='perfil_der': mf=lambda P,s=SC['perfil_der'],hh=hh,ww=ww:(P[:,2]/s+ww/2, hh-P[:,1]/s); cam=np.array([-1.,0,0])
   elif n=='perfil_izq': mf=lambda P,s=SC['perfil_izq'],hh=hh,ww=ww:(-P[:,2]/s+ww/2, hh-P[:,1]/s); cam=np.array([1.,0,0])
-  else:   # arriba y abajo: su escala sale del cuerpo (sin cabeza ni colita), que de frente y de perfil se ve bien
-    BODY=[6,7,8,9,10]; Cs=np.load('seg/C_perfil_der.npy').astype(int); Cf=np.load('seg/C_frente.npy').astype(int)
-    xs=np.where(np.isin(Cs,BODY).any(0))[0]; zmin,zmax=(xs.min()-Cs.shape[1]/2)*SC['perfil_der'],(xs.max()-Cs.shape[1]/2)*SC['perfil_der']
-    xs=np.where(np.isin(Cf,BODY).any(0))[0]; xw=(xs.max()-xs.min())*SC['frente']
-    vv=np.where(np.isin(C,BODY).any(1))[0]; uu=np.where(np.isin(C,BODY).any(0))[0]; kz=(zmax-zmin)/(vv.max()-vv.min()); kx=xw/(uu.max()-uu.min()); ux=(uu.min()+uu.max())/2; v0=vv.min()
+  else:   # arriba y abajo: su escala sale de la silueta entera sin colita ni orejitas (de arriba la cabeza tapa el frente del cuerpo), comparada con el perfil (largo) y el frente (ancho)
+    sinCO=lambda M:(M!=0)&(M!=12)&(M!=2)&(M!=3); Cs=np.load('seg/C_perfil_der.npy').astype(int); Cf=np.load('seg/C_frente.npy').astype(int)
+    xs=np.where(sinCO(Cs).any(0))[0]; zmin,zmax=(xs.min()-Cs.shape[1]/2)*SC['perfil_der'],(xs.max()-Cs.shape[1]/2)*SC['perfil_der']
+    xs=np.where(sinCO(Cf).any(0))[0]; xw=(xs.max()-xs.min())*SC['frente']
+    vv=np.where(sinCO(C).any(1))[0]; uu=np.where(sinCO(C).any(0))[0]; kz=(zmax-zmin)/(vv.max()-vv.min()); kx=xw/(uu.max()-uu.min()); ux=(uu.min()+uu.max())/2; v0=vv.min()
     sg=-1 if n=='arriba' else 1
     mf=lambda P,kx=kx,kz=kz,ux=ux,v0=v0,zmax=zmax,sg=sg:(ux+sg*P[:,0]/kx, v0+(zmax-P[:,2])/kz); cam=np.array([0,1.,0]) if n=='arriba' else np.array([0,-1.,0])
   sc=SC.get(n) or (kx+kz)/2
@@ -135,55 +137,8 @@ def pintar(P,key):
 def isPart(P,ids):
   D=np.stack([esdf(P,i) for i in range(len(E))],1); m=np.zeros(len(E),bool); m[ids]=True
   return D[:,~m].min(1)-D[:,m].min(1)
-def fBlanco(P): return np.minimum(np.maximum(pintar(P,'blanco'),isPart(P,[IX['hocico']])*20),-isPart(P,[IX['oreja'],IX['oreja_b']])*30)
-def seg_field(Q,R,sc):   # Q: puntos en el plano de la vista (pixeles); cada rayita es un trazo (centro, dirección, medio largo, medio ancho) que se afila en las puntas
-  best=np.full(len(Q),-9.)
-  for c0,d,L,W in R:
-    D=Q-c0; t=D@d; pp=np.abs(D@np.array([-d[1],d[0]])); Wt=W*np.sqrt(np.clip(1-(t/L)**2,0,1))
-    best=np.maximum(best,np.where(np.abs(t)<=L,Wt-pp,-(np.abs(t)-L)-pp)*sc)
-  return best
-def trazos(O,lab=11,keep=None):
-  R=[]; k_,cc_,st_,_=cv2.connectedComponentsWithStats((O==lab).astype(np.uint8),8)
-  for j in range(1,k_):
-    if st_[j,4]<25: continue
-    yy,xx=np.where(cc_==j)
-    if keep is not None and not keep(yy,xx): continue
-    Q=np.stack([xx,yy],1).astype(float); c0=Q.mean(0); _,_,Vt=np.linalg.svd(Q-c0,full_matrices=False); d=Vt[0]; t=(Q-c0)@d
-    L=max((t.max()-t.min())/2,2)*1.05; R.append((c0+d*(t.max()+t.min())/2,d,L,max(len(xx)/(2*L)/2*1.3,2.2)))
-  return R
-_Cs=np.load('seg/C_perfil_der.npy').astype(int); _Os=np.load('seg/O_perfil_der.npy').astype(int); _Cf=np.load('seg/C_frente.npy').astype(int); _Of=np.load('seg/O_frente.npy').astype(int)
-def _maj(C,yy,xx): v=np.bincount(C[yy,xx],minlength=14); return v.argmax()
-R_CUERPO=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx)==7)   # lomo (de perfil)
-R_COLA=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx)==12)     # colita (de perfil)
-def _subir(R,px):   # alarga cada rayita del lomo por su punta de arriba, para que cruce la espalda
-  out=[]
-  for c0,d,L,W in R:
-    up=d if d[1]<0 else -d; out.append((c0+up*px/2,d,L+px/2,W))
-  return out
-R_CUERPO=_subir(R_CUERPO,45)
-R_CARA_L=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx)==1)          # cachetes (de perfil)
-R_CARA_F=trazos(_Of,keep=lambda yy,xx:_maj(_Cf,yy,xx)==1)          # frente de la cabeza
-R_PATA_L=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx) in (8,9,10))   # patitas (de perfil)
-R_PATA_F=trazos(_Of,keep=lambda yy,xx:_maj(_Cf,yy,xx) in (8,9,10))   # patitas (de frente)
-_Ob=np.load('seg/O_atras.npy').astype(int); _Cb=np.load('seg/C_atras.npy').astype(int)
-R_PATA_B=trazos(_Ob,keep=lambda yy,xx:_maj(_Cb,yy,xx) in (8,9,10))   # patitas (de atrás)
-print('rayitas: cuerpo',len(R_CUERPO),'cachetes',len(R_CARA_L),'frente',len(R_CARA_F),'patitas',len(R_PATA_L),len(R_PATA_F),len(R_PATA_B))
-def fRaya(P):
-  # cada grupo de rayitas solo vale en su parte y mirando hacia su vista, pero sin cortes de golpe: se van afinando hasta desaparecer
-  N=nrm(P); mfS,_,_,_,_,scS=VIEW['perfil_der']; mfF,_,_,_,_,scF=VIEW['frente']; mfB,_,_,_,_,scB=VIEW['atras']
-  u,v=mfS(P); QS=np.stack([u,v],1); u,v=mfF(P); QF=np.stack([u,v],1); u,v=mfB(P); QB=np.stack([u,v],1)
-  hp=isPart(P,[IX['cabeza'],IX['cachete'],IX['cachete_b']])*6
-  lp=isPart(P,[IX[n] for n in ['pata_del','pata_del_b','anca','anca_b','pata_tras','pata_tras_b','pie_del','pie_del_b','pie_tras','pie_tras_b']])*6
-  cp_=-cola_sdf(P)*6; bp=np.minimum.reduce([-hp,-lp,-cp_+.02])
-  suave=lambda x,u0:(x-u0)*.12   # qué tanto se afina al voltear
-  a=np.minimum.reduce([seg_field(QS,R_CUERPO,scS),bp,suave(N[:,1],-.45)])
-  t_=np.minimum(seg_field(QS,R_COLA,scS),cp_+.02)
-  b=np.minimum.reduce([seg_field(QS,R_CARA_L,scS),hp,suave(np.abs(N[:,0]),.35)])
-  c=np.minimum.reduce([seg_field(QF,R_CARA_F,scF),hp,suave(N[:,2],.25)])
-  d_=np.minimum.reduce([seg_field(QS,R_PATA_L,scS),lp,suave(np.abs(N[:,0]),.3)])
-  e_=np.minimum.reduce([seg_field(QF,R_PATA_F,scF),lp,suave(N[:,2],.3)])
-  g_=np.minimum.reduce([seg_field(QB,R_PATA_B,scB),lp,suave(-N[:,2],.3)])
-  return np.minimum(np.maximum.reduce([a,t_,b,c,d_,e_,g_]),-isPart(P,[IX['oreja'],IX['oreja_b'],IX['hocico']])*20)
+def fBlanco(P): return np.minimum(np.maximum.reduce([pintar(P,'blanco'),isPart(P,[IX['hocico']])*20,fPanza(P)]),-isPart(P,[IX['oreja'],IX['oreja_b']])*30)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rayas_gatito.py')).read())   # las rayitas y la pancita blanca, dibujadas a propósito
 def fOrejaIn(P):
   out=np.full(len(P),-9.)
   for nm in ('oreja','oreja_b'): out=np.maximum(out,np.minimum(isPart(P,[IX[nm]])*30,OREJAS[nm][1](P)))
@@ -240,10 +195,13 @@ def mitad(V,F):   # corta por x=0 y se queda con la mitad derecha (los puntos de
     else: out+=[[p,b,c],[p,c,q]]
   V2=np.concatenate(NV); F2=np.array(out); u,inv=np.unique(F2,return_inverse=True); return V2[u],inv.reshape(-1,3)
 V,F=mitad(V,F); print('mitad',len(V),len(F))
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from afinar import afinar,juntar_orillas
+V,F=afinar(V,F,[fBlanco,fRaya,fOrejaIn],proj,2); print('afinada (triangulitos solo junto a las orillas)',len(V),len(F))   # las rayitas delgadas no se rompen
 VAL={}
 for f in [fBlanco,fRaya,fOrejaIn]: V,F=split(V,F,f,VAL); print(f.__name__,len(F))
 role=np.zeros(len(F),int); TV=lambda n:VAL[n][F].mean(1)>0
 role[TV('fRaya')]=3; role[TV('fBlanco')]=2; role[TV('fOrejaIn')]=1
+V,F,role=juntar_orillas(V,F,role,tol=.0025,lmax=.035); print('orillas con menos puntitos',len(V),len(F))
 # 4) cada color se simplifica aparte sin mover su orilla
 area=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)/2; Ps=[];Fs=[];Rs=[];off=0
 for ro in range(4):
@@ -279,4 +237,4 @@ print('costuras',[len(s) for s in seams])
 QS=float(np.abs(P).max())*1.002; buf=np.round(P/QS*32767).astype('<i2').tobytes()+np.round(N*127).astype('i1').tobytes()+RB.tobytes(); buf+=b'\0'*(len(buf)%2); buf+=NF.astype('<u2').tobytes()
 json.dump({'n':len(P),'f':len(NF),'q':round(QS,5),'eyes':[round(float(v),3) for v in [ex,ey,zc+.004,er]],'nariz':[round(float(v),3) for v in [*nc,nrx,nry]],
   'hocico':[round(float(v),3) for v in [hx,hy,hz]],'costura':seams,'b':base64.b64encode(buf).decode()},open('out/piel.json','w'))
-print('bytes',len(buf))
+print('bytes',len(buf)); np.savez('out/malla.npz',P=P,F=NF,R=RB)
