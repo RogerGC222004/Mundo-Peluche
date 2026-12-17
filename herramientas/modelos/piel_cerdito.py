@@ -1,5 +1,5 @@
-# Una sola piel suave sobre los huesos del cerdito, con los colores pintados (hocico, adentro de las orejitas y pezuñas), narices oscuritas y colita de resorte.
-# Uso (en la carpeta del ajuste): python3 piel_cerdito.py huesos.json 2200 9000 → out/piel.json
+# Una sola piel suave sobre los huesos del cerdito, con los colores pintados (frente del hocico, adentro de las orejitas y pezuñas), narices oscuritas y colita de resorte.
+# Uso (en la carpeta del ajuste): python3 piel_cerdito.py huesos.json 2200 9000 → out/piel.json. Las orejitas dobladas salen de oreja_cerdito.py (OREJA_CERDO='{...}' para probar medidas)
 import numpy as np,json,sys,base64,os
 from scipy.spatial.transform import Rotation as Rot
 from skimage.measure import marching_cubes,find_contours
@@ -14,6 +14,9 @@ for p in H:
   if p['lab']==2: r=np.maximum(r,.03); r[1]=min(r[1],.045)   # orejitas de tela: planas (largo, ancho y poquito grosor)
   E.append((p['n'],c,r,Rot.from_euler('XYZ',e).as_matrix()))
   if p['t']=='p': E.append((p['n']+'_b',c*[-1,1,1],r,Rot.from_euler('XYZ',e*[1,-1,-1]).as_matrix()))
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'oreja_cerdito.py')).read())
+OREJA.update(json.loads(os.environ.get('OREJA_CERDO','{}'))); EARS=hacer(OREJA)
+E=[e for e in E if e[0] not in ('oreja','oreja_b')]+[(nm,e[0],e[1],e[2]) for nm,e in EARS.items()]
 NM=[e[0] for e in E]; IX={n:i for i,n in enumerate(NM)}
 import cv2
 _Lf=np.load('seg/C_frente.npy'); _Ls=np.load('seg/C_perfil_der.npy'); _sF=HW/_Lf.shape[0]; _sS=_sF*1.088
@@ -26,12 +29,13 @@ def hocico_sdf(P):   # el hocico es un cilindrito redondeado acostado (de frente
   q=P-[0,HOC['y'],HOC['zf']-HOC['hl']]; rr=HOC['rr']; rx,ry,hl=HOC['rx']-rr,HOC['ry']-rr,HOC['hl']-rr
   de=(np.sqrt((q[:,0]/rx)**2+(q[:,1]/ry)**2)-1)*min(rx,ry); dz=np.abs(q[:,2])-hl
   return np.minimum(np.maximum(de,dz),0)+np.sqrt(np.maximum(de,0)**2+np.maximum(dz,0)**2)-rr
-KS={'hocico':.025,'oreja':.02,'oreja_b':.02,'pezuna_del':.03,'pezuna_del_b':.03,'pezuna_tras':.03,'pezuna_tras_b':.03}
+KS={'hocico':.025,'oreja':.018,'oreja_b':.018,'pezuna_del':.03,'pezuna_del_b':.03,'pezuna_tras':.03,'pezuna_tras_b':.03}
 def local(P,i): _,c,r,Rm=E[i]; return ((P-c)@Rm)/r
 def ell(q,r): k0=np.linalg.norm(q/r,axis=-1); k1=np.linalg.norm(q/r**2,axis=-1); return k0*(k0-1)/np.maximum(k1,1e-9)
 def esdf(P,i):
   _,c,r,Rm=E[i]
   if E[i][0]=='hocico': return hocico_sdf(P)
+  if E[i][0] in EARS: return ell(bent(P,EARS[E[i][0]]),E[i][2])
   return ell((P-c)@Rm,r)
 def smin(a,b,k): h=np.maximum(k-np.abs(a-b),0)/k; return np.minimum(a,b)-h*h*k*.25
 def sdf(P):
@@ -59,13 +63,12 @@ S=pyfqmr.Simplify(); S.setMesh(V,F); S.simplify_mesh(target_count=MID,aggressive
 def isPart(P,ids):
   D=np.stack([esdf(P,i) for i in range(len(E))],1); m=np.zeros(len(E),bool); m[ids]=True
   return D[:,~m].min(1)-D[:,m].min(1)
-def fHocico(P): return isPart(P,[IX['hocico']])
+def fHocico(P): return np.minimum(isPart(P,[IX['hocico']])*20,(P[:,2]-(HOC['zf']-.012))*60)   # solo la carita de enfrente del hocico (su contorno va del rosa claro del cuerpo)
 def fOreja(P):
-  out=np.full(len(P),-9.); n_=nrm(P)
-  for n in ['oreja','oreja_b']:
-    i=IX[n]; ex_,ey_,erx,ery=EARIN; sx=np.sign(E[i][1][0])
-    inner=np.minimum(1-((P[:,0]-sx*ex_)/erx)**2-((P[:,1]-ey_)/ery)**2, n_[:,2]*3)   # el rosa de la oreja: donde está la mancha blanca del mapa (de frente), en la cara que mira al frente
-    out=np.maximum(out,np.minimum(isPart(P,[i])*20,inner))
+  out=np.full(len(P),-9.)
+  for nm,e in EARS.items():
+    q=bent(P,e); r=e[1]; inner=np.minimum(1-(q[:,0]/(.74*r[0]))**2-((q[:,1]-.12*r[1])/(.8*r[1]))**2, q[:,2]*40)   # el rosa fuerte: un óvalo en la cara de adentro, que sigue el doblez
+    out=np.maximum(out,np.minimum(isPart(P,[IX[nm]])*20,inner))
   return out
 def fPezuna(P): return isPart(P,[IX[n] for n in ['pezuna_del','pezuna_del_b','pezuna_tras','pezuna_tras_b']])
 # naricita y ojos: del mapa de frente

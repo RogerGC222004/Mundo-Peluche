@@ -46,7 +46,11 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Las partes de color chiquitas con forma (hocico, pezuñas) se quedaban sin triángulos al simplificar: ahora les tocan 2.5 veces más.
 - La **colita de resorte** no se ajusta con bolitas (en el mapa se ignora): es el resorte de una sola pieza del juego (`G.r`), del tamaño de la mancha gris del perfil
   y pegado atrás a su altura. Las 2 naricitas también van aparte (manchas rosas del mapa).
-- Archivos: `ajustar_huesos_cerdito.py`, `piel_cerdito.py`, `meter_cerdito_al_juego.py`, `cerdito_huesos.json`.
+- **Orejitas dobladas** (Roger, 16 dic): `oreja_cerdito.py` hace cada oreja como una flapita delgada con la base ancha pegada al lado de la cabeza, que sale hacia
+  afuera y un poco adelante y se dobla hacia abajo cerca de la punta (mismo truco de la oreja del conejito: la oreja «enderezada» sobre su columnita). Las medidas salen del mapa
+  (dónde está la base, la punta, el ancho, dónde y cuánto se dobla) y se prueban rápido con `OREJA_CERDO='{...}'`. El rosa es un óvalo en su cara de adentro.
+- **Hocico de dos tonos** (Roger): el contorno del cilindrito va del rosa claro del cuerpo y solo su carita de enfrente (con las naricitas) va de rosa fuerte.
+- Archivos: `ajustar_huesos_cerdito.py`, `piel_cerdito.py`, `meter_cerdito_al_juego.py`, `cerdito_huesos.json`, `oreja_cerdito.py`.
 
 ### Medir qué tanto coincide (con fotos)
 
