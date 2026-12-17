@@ -140,6 +140,27 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Los scripts están en `cuco/` y se corren en `/tmp/cuco`, con `ref.jpg`, `mapa.jpg`, `seg/` (de `mapa_partes.py`) y `tex/` (las 4 imágenes de IA).
   El orden es `armar.py`, luego `piel.py` y luego `meter_cuco_al_juego.py juego.html`. Los huesos se guardan en `cuco_huesos.json`.
 
+### Lo que se aprendió con el venado (#10)
+
+- **Colores nuevos del mapa:** cuernitos verde olivo (`#808000`, parte 15) y manchitas azul marino (`#000080`, parte 16).
+  Rojo + verde mezclados dan verde olivo y magenta + blanco dan rosita, así que `mapa_partes.py` quita esas rayitas delgadas de las orillas (cuerno y nariz).
+- **Ajuste:** `ajustar_huesos_venado.py`, con 14 huesos: cabeza, hocico, oreja, cuello, pecho, panza, cadera, muslo y pata de adelante, anca y pata de atrás, 2 pezuñas y colita.
+  Lo crema y las manchitas cuentan como cuerpo, y los cuernitos no se ajustan con bolitas. Las patas pueden ser largas y delgaditas (hasta 6 veces más largas que anchas).
+- **Piel:** `piel_venado.py`.
+  - Las patas son palitos que se afinan, y la de atrás dobla en el corvejón. Las pezuñas son cilindritos con orilla redonda que tocan el piso.
+  - Las orejas son la hojita del ajuste con el frente hundido (cucharita) y un óvalo rosita.
+  - Los **cuernitos** salen del **esqueleto** de la mancha verde olivo de frente: cada camino del esqueleto, de la base a cada punta, es un tubito con el grueso del dibujo. Lo de atrás o adelante sale de la vista de lado.
+  - Lo crema se pinta desde cada vista con la mancha naranja del mapa suavizada, como lo blanco del gatito.
+  - Las **manchitas** son circulitos sobre la piel, uno por manchita del mapa (de lado y de arriba, sin repetir la misma). Cada una lleva su tamaño.
+- **Ojitos a los lados:** el juego acomoda el ojito saltón buscando la tela (`gFit`). Para un animal de hocico largo el lugar sale de la vista de lado, pegado a la tela del lado, y la dirección es la de la tela ahí, un poco hacia el frente.
+  `FORA_EYE` ahora puede traer esa dirección (5.º dato).
+- **Cuidado: triangulitos sin área.** Al empacar las posiciones algunos triangulitos quedan sin área. `gFit` saca entonces un número inválido y el ojito cae en el último triángulo que revisa (en el venado, junto a la nariz).
+  `piel_venado.py` los quita ya empacados. Las pieles de antes también traen algunos, pero ahí el ojito se queda en su lugar de siempre (la búsqueda no pasa la última revisión).
+- En el juego: `VN_PIEL` y `forDeerParts()` arman la piel (un color por punto y su costura), y se junta con `desMerge` y la misma tela `DES_FVC` de los animalitos del bosque.
+  Sale con ~9,700 triángulos (antes ~10,400).
+- Coincide: frente 91 %, atrás 91 %, perfiles 88 %, arriba 90 %, abajo 87 % (antes 64/65/72/72/69/71).
+- Archivos: `ajustar_huesos_venado.py`, `piel_venado.py`, `meter_venado_al_juego.py juego.html out/piel.json 0.882` (el último número es lo alto de la cabeza en el ajuste) y `venado_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
