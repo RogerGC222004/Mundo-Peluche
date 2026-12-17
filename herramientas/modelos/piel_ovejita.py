@@ -22,12 +22,21 @@ for p in H:
   if p['t']=='p': E.append((p['n']+'_b',c*[-1,1,1],r,Rot.from_euler('XYZ',e*[1,-1,-1]).as_matrix()))
 NM=[e[0] for e in E]; IX={n:i for i,n in enumerate(NM)}
 # patitas: cilindritos de fieltro derechitos (de la pezuña hasta adentro de la lana) y la pezuña, un poquito más ancha, planita y tocando el piso
+# la patita entra bien adentro de la lana (hasta pasar dónde empieza la lana arriba de ella, también en su orilla) y se angosta hacia arriba para que la lana la tape
+def _ell(q,r): k0=np.linalg.norm(q/r,axis=-1); k1=np.linalg.norm(q/r**2,axis=-1); return k0*(k0-1)/np.maximum(k1,1e-9)
+def _lana_abajo(x,z):
+  for y in np.arange(0,.8,.002):
+    if min(_ell((np.array([[x,y,z]])-c)@Rm,r)[0] for n,c,r,Rm in E if n in LANA)<0: return y
+  return .4
 FORMA={}
 for n,c,r,_ in E:
-  if n.startswith('pata_'): FORMA[n]=(c,r[0]*.97,r[2]*.97,.04,c[1]+r[1]+.02,.03)
-  if n.startswith('pie_'): FORMA[n]=(c,r[0],r[2],0.,.065,.018)
-def palo(P,c,rx,rz,y0,y1,rr):
-  q=P-c; dxz=(np.sqrt((q[:,0]/rx)**2+(q[:,2]/rz)**2)-1)*min(rx,rz)+rr; dy=np.abs(P[:,1]-(y0+y1)/2)-(y1-y0)/2+rr
+  if n.startswith('pata_'):
+    rx,rz=r[0]*.97,r[2]*.97; ya=_lana_abajo(c[0],c[2])
+    FORMA[n]=(c,rx,rz,.04,ya+.10,.03,ya-.05)
+  if n.startswith('pie_'): FORMA[n]=(c,r[0],r[2],0.,.065,.018,9.)
+def palo(P,c,rx,rz,y0,y1,rr,ya):
+  t=np.clip((P[:,1]-ya)/max(y1-ya,1e-3),0,1); k=1-.55*t   # de ya para arriba se angosta
+  q=P-c; dxz=(np.sqrt((q[:,0]/(rx*k))**2+(q[:,2]/(rz*k))**2)-1)*min(rx,rz)*k+rr; dy=np.abs(P[:,1]-(y0+y1)/2)-(y1-y0)/2+rr
   return np.sqrt(np.maximum(dxz,0)**2+np.maximum(dy,0)**2)+np.minimum(np.maximum(dxz,dy),0)-rr
 KS={'oreja':.02,'oreja_b':.02,'hocico':.04,'pie_del':.025,'pie_del_b':.025,'pie_tras':.025,'pie_tras_b':.025,'cola':.03}
 def ell(q,r): k0=np.linalg.norm(q/r,axis=-1); k1=np.linalg.norm(q/r**2,axis=-1); return k0*(k0-1)/np.maximum(k1,1e-9)
@@ -112,8 +121,8 @@ yy,xx=blob(5,lambda c:abs(c[0]-cF)<60); NY=(hF-yy.mean())*sF; NRX=(xx.max()-xx.m
 yy,xx=blob(4,lambda c:c[0]>cF); ex=((xx-cF)*sF).mean(); ey=(hF-yy.mean())*sF; er=np.sqrt(len(xx)/np.pi)*sF
 er*=1.15; _zs=[rayz(ex+dx,ey+dy)[2] for dx,dy in [(0,0),(er*.9,0),(-er*.9,0),(0,er*.9),(0,-er*.9)]]; zc=(_zs[0]+max(_zs))/2-.004   # la carita es redondita: el ojito va al ras de su parte más alta (si no, se hunde y solo se ve una orillita)
 print('naricita',NC.round(3),round(NRX,3),round(NRY,3),'ojos',round(ex,3),round(ey,3),round(zc,3),round(er,3))
-def fColor(P):   # positivo: segundo color (no es lana)
-  Db=np.stack([esdf(P,i) for i in IB],1).min(1); return lana_sdf(P)-Db
+def fColor(P):   # positivo: segundo color (no es lana); donde la patita ya entró a la lana, gana la lana
+  Db=np.stack([esdf(P,i)+(np.maximum(P[:,1]-FORMA[NM[i]][6]-.03,0)*.8 if NM[i].startswith('pata_') else 0) for i in IB],1).min(1); return lana_sdf(P)-Db
 def fNariz(P): return np.minimum((1-(P[:,0]/NRX)**2-((P[:,1]-NY)/NRY)**2)*min(NRX,NRY)*.5,P[:,2]-(NC[2]-.03))
 def fOscuro(P): return np.minimum(np.maximum(isPart(P,IPIE),fNariz(P)),fColor(P)+.004)
 # 4) cortar por las orillas de color (mitad derecha, triangulitos finos solo junto a las orillas)

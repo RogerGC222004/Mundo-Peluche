@@ -77,8 +77,9 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - **Lana de bolitas** (como nube): sobre la lana de una piel lisa se reparten puntos parejito (separados igual, de un lado y en espejo), cada uno es una bolita un poquito
   metida en la piel que se funde suavecito con ella (es la misma piel). La lana se encoge un poquito antes para que las bolitas no la inflen. La **colita** es una bolita
   redonda sin bolitas encima (con bolitas salía como cuernito).
-- **Patitas:** cilindritos de fieltro derechitos que entran un poco en la lana (si entran mucho, el color oscuro sube por la pancita) y la **pezuña** un poquito más ancha,
-  planita y tocando el piso. Con bolitas se veían como pelotitas.
+- **Patitas:** cilindritos de fieltro derechitos y la **pezuña** un poquito más ancha, planita y tocando el piso (con bolitas se veían como pelotitas).
+  Cada patita entra bien adentro de la lana (hasta pasar dónde empieza la lana arriba de ella) y se angosta hacia arriba, y ahí el color lo gana la lana:
+  así no se ve la tapa plana como cortada (Roger, 17 dic; se notaba en las de atrás) y el color oscuro no sube por la pancita.
 - **Ojitos:** la carita es redondita y los ojitos (que siempre miran al frente) se hundían: ahora van al ras de la parte más alta de la carita donde caen.
 - **Orejitas:** el óvalo del ajuste tal cual, rellenito (aplastado se veía como navajita).
 - Colores: lana (1er color), carita/hocico/orejitas/patitas (2o color), pezuñas y naricita (2o color más oscuro; la naricita es el óvalo del mapa). Costura solo en la carita.
