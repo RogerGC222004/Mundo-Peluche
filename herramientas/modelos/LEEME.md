@@ -52,6 +52,17 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - **Hocico de dos tonos** (Roger): el contorno del cilindrito va del rosa claro del cuerpo y solo su carita de enfrente (con las naricitas) va de rosa fuerte.
 - Archivos: `ajustar_huesos_cerdito.py`, `piel_cerdito.py`, `meter_cerdito_al_juego.py`, `cerdito_huesos.json`, `oreja_cerdito.py`.
 
+### Lo que se aprendió con el gatito (#4)
+
+- **Colores leídos de la foto:** el blanco de la pancita no venía en el mapa; se lee directo de la foto de la IA (pixeles casi blancos, sin los ojos ni las orejas),
+  porque la foto y el mapa salen acomodados igual (1 pixel de diferencia). Se pinta «proyectando»: cada punto de la piel toma el color de la vista que mejor lo ve
+  y que no esté tapada por otra parte. Para arriba y abajo, la escala sale del cuerpo (sin cabeza ni colita).
+- **Rayitas:** proyectar las manchas tal cual salía manchado (las rayitas son delgaditas). Ahora cada mancha café del mapa se vuelve un **trazo limpio**
+  (centro, dirección, largo y ancho, afilado en las puntas): las del lomo y la colita (de perfil) dan la vuelta por arriba; las de los cachetes solo de lado; las de la frente solo de frente.
+- **Colita en S:** la línea del centro de la mancha gris del perfil (con su grosor) se vuelve un tubito que es parte de la misma piel (unido suavecito al cuerpo).
+- La nariz (conito rosa) y los bigotes (4 palitos blancos) van aparte, con la misma tela. Sin boca (la IA dibujó una: no se pone).
+- Archivos: `ajustar_huesos_gatito.py`, `piel_gatito.py`, `meter_gatito_al_juego.py`, `gatito_huesos.json`.
+
 ### Medir qué tanto coincide (con fotos)
 
 - `fotos_6_vistas.py salida.png especie` saca la hoja de 6 vistas rectas con fondo verde (la que se adjunta al prompt de la IA). Con `FIX=1.2` (el alto del animal)
