@@ -69,6 +69,22 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
   (desde abajo se veían despegados). Se revisa con una foto desde abajo (`9_abajo_frente`).
 - Archivos: `ajustar_huesos_gatito.py`, `piel_gatito.py`, `rayas_gatito.py`, `afinar.py`, `meter_gatito_al_juego.py`, `gatito_huesos.json`, `oreja_gatito.py`.
 
+### Lo que se aprendió con la ovejita (#5)
+
+- **Mapa:** el copetito de lana lleva un color nuevo (verde azulado `#008080`, parte 14). `mapa_partes.py` también quita las orillas mezcladas
+  (azul + verde da verde azulado y magenta + azul da morado: parecían copete o pata de atrás). En el ajuste, el copete y la lana de la cabeza cuentan como lana.
+- Arriba y abajo se acomodan con la silueta entera **sin orejas ni colita** (largo como de perfil, ancho como de frente), igual que en el gatito.
+- **Lana de bolitas** (como nube): sobre la lana de una piel lisa se reparten puntos parejito (separados igual, de un lado y en espejo), cada uno es una bolita un poquito
+  metida en la piel que se funde suavecito con ella (es la misma piel). La lana se encoge un poquito antes para que las bolitas no la inflen. La **colita** es una bolita
+  redonda sin bolitas encima (con bolitas salía como cuernito).
+- **Patitas:** cilindritos de fieltro derechitos que entran un poco en la lana (si entran mucho, el color oscuro sube por la pancita) y la **pezuña** un poquito más ancha,
+  planita y tocando el piso. Con bolitas se veían como pelotitas.
+- **Ojitos:** la carita es redondita y los ojitos (que siempre miran al frente) se hundían: ahora van al ras de la parte más alta de la carita donde caen.
+- **Orejitas:** el óvalo del ajuste tal cual, rellenito (aplastado se veía como navajita).
+- Colores: lana (1er color), carita/hocico/orejitas/patitas (2o color), pezuñas y naricita (2o color más oscuro; la naricita es el óvalo del mapa). Costura solo en la carita.
+- Coincide: frente 91 %, atrás 91 %, perfiles 92 %, arriba 85 %, abajo 83 % (antes 75/75/68/84/83). 1 dibujo por ovejita (antes 2) y 5,836 triángulos (antes 4,576).
+- Archivos: `ajustar_huesos_ovejita.py`, `piel_ovejita.py`, `cortes.py` (cortar por colores y quedarse con la mitad), `meter_ovejita_al_juego.py`, `ovejita_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).

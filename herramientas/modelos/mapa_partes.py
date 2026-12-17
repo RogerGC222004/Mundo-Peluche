@@ -5,7 +5,7 @@ from scipy import ndimage as ndi
 # colores del mapa (en el orden de los números de parte). 0 es el fondo verde.
 PALETA=[('fondo',(0,255,0)),('cabeza',(255,0,0)),('oreja',(255,0,255)),('oreja_in',(255,255,255)),('ojo',(0,0,0)),('nariz',(255,128,192)),('pecho',(255,128,0)),
         ('cuerpo',(0,0,255)),('pata_del',(255,255,0)),('anca',(128,0,255)),('pie_tras',(0,255,255)),('planta',(128,64,0)),('cola',(128,128,128)),
-        ('hocico',(128,192,255))]   # partes nuevas van al final (así los números de las de antes no cambian)
+        ('hocico',(128,192,255)),('copete',(0,128,128))]   # partes nuevas van al final (así los números de las de antes no cambian)
 VISTAS=['frente','atras','perfil_der','perfil_izq','arriba','abajo']   # cuadrícula de 3 x 2, en este orden
 src,out=sys.argv[1],sys.argv[2]; os.makedirs(out,exist_ok=True)
 im=cv2.imread(src)[:,:,::-1].astype(np.int32); H,W=im.shape[:2]
@@ -14,7 +14,7 @@ lab=np.argmin(((im[:,:,None,:]-pal[None,None])**2).sum(-1),-1).astype(np.int32) 
 fg=lab!=0; fg=ndi.binary_opening(fg,iterations=2); fg=ndi.binary_fill_holes(fg)
 bad=fg&(lab==0); lab[~fg]=0
 # las orillas entre dos colores se mezclan y salen grises o cafés (magenta+verde, amarillo+azul…): esas rayitas delgadas no son colita ni almohadita
-for nombre,rad in (('cola',3),('planta',2)):
+for nombre,rad in (('cola',3),('planta',2),('copete',3),('anca',2)):   # azul+verde da verde azulado (copete) y magenta+azul da morado (anca)
   lb=[n for n,_ in PALETA].index(nombre); m=lab==lb
   k=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*rad+1,2*rad+1)); bad|=m&(cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_OPEN,k)==0)
 idx=ndi.distance_transform_edt(bad,return_distances=False,return_indices=True); lab=lab[idx[0],idx[1]]   # huequitos de fondo dentro del peluche: la parte de al lado
