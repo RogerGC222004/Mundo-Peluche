@@ -1,6 +1,6 @@
 # Una sola piel suave sobre los huesos del gatito: los colores (blanco del hocico, pechito y pancita, rosa de las orejitas y rayitas) se pintan
 # «proyectando» la foto y el mapa desde cada vista sobre la piel; la colita es un tubito en S (sale del perfil) unido suavecito al cuerpo.
-# Uso (en la carpeta del ajuste, con ref.jpg y mapa.jpg): python3 piel_gatito.py huesos.json 2600 12000 → out/piel.json. Las orejitas salen de oreja_gatito.py
+# Uso (en la carpeta del ajuste, con ref.jpg y mapa.jpg): python3 piel_gatito.py huesos.json 2200 10000 → out/piel.json. Las orejitas salen de oreja_gatito.py
 import numpy as np,json,sys,base64,os,cv2
 from scipy.spatial.transform import Rotation as Rot
 from scipy import ndimage as ndi
@@ -17,7 +17,7 @@ for p in H:
   c=np.array(p['c'],float); r=np.array(p['r'],float); e=np.array(p['e'],float)
   if p['lab']==2: r=np.maximum(r,.03)
   if p['n']=='pata_tras': e=e*[.25,1,1]   # la patita de atrás casi derecha (inclinada se asomaba como piquito detrás del pie)
-  if p['n'] in ('pie_del','pie_tras'): e=np.array([0,e[1],0]); c=c.copy(); c[1]=max(c[1],r[1]*.92)   # los pies planitos sobre el piso
+  if p['n'] in ('pie_del','pie_tras'): e=np.array([0,e[1],0]); c=c.copy(); c[1]=r[1]*.97   # los pies planitos y tocando el piso (todos a la misma altura)
   E.append((p['n'],c,r,Rot.from_euler('XYZ',e).as_matrix()))
   if p['t']=='p': E.append((p['n']+'_b',c*[-1,1,1],r,Rot.from_euler('XYZ',e*[1,-1,-1]).as_matrix()))
 NM=[e[0] for e in E]; IX={n:i for i,n in enumerate(NM)}
@@ -39,7 +39,9 @@ while p is not None: path.append(p); p=prev[p]
 path=path[::-1]; dt=ndi.distance_transform_edt(T)
 C3=np.array([[0,(hS-v)*sS,(u-wS/2)*sS] for v,u in path[::6]]); RAD=np.array([dt[v,u]*sS for v,u in path[::6]])
 C3=ndi.uniform_filter1d(C3,3,axis=0,mode='nearest'); RAD=ndi.uniform_filter1d(RAD,3,mode='nearest')*1.05
-RAD=np.maximum(RAD*1.1,np.median(RAD)*.95)   # la puntita de la colita redondita (la línea del centro llega casi a la orilla)
+RAD=np.maximum(RAD*1.1,np.median(RAD)*.95)
+dl=C3[-1]-C3[-2]; dl/=np.linalg.norm(dl); rt=max(RAD[-5:].max(),np.median(RAD))*1.12
+C3=np.vstack([C3,C3[-1]+dl*rt*.9]); RAD=np.concatenate([RAD,[rt]]); RAD[-3:]=np.maximum(RAD[-3:],rt)   # la línea del centro termina antes de la punta: se alarga y acaba en bolita redonda
 d0=C3[0]-C3[1]; d0/=np.linalg.norm(d0); C3=np.vstack([C3[0]+d0*.06,C3]); RAD=np.concatenate([[RAD[0]],RAD])   # la colita entra un poquito al cuerpo
 print('colita',len(C3),'puntos, grosor',RAD.min().round(3),RAD.max().round(3))
 def cola_sdf(P):
@@ -221,6 +223,23 @@ def split(V,F,f,VAL):
     p=mid(a,b); q=mid(a,c); out+= [[a,p,q],[p,b,c],[p,c,q]]
   for kk in VAL: VAL[kk]=np.concatenate(NW[kk])
   return np.concatenate(NV),np.array(out)
+def mitad(V,F):   # corta por x=0 y se queda con la mitad derecha (los puntos del corte quedan justo en x=0)
+  s=V[:,0]>0; out=[]; cache={}; NV=[V]; n=len(V)
+  def mid(a,b):
+    nonlocal n
+    k=(min(a,b),max(a,b))
+    if k not in cache:
+      t=V[a,0]/(V[a,0]-V[b,0]); p=V[a]+(V[b]-V[a])*t; p[0]=0.; NV.append(p[None]); cache[k]=n; n+=1
+    return cache[k]
+  for tri in F:
+    ss=s[tri]
+    if ss.all(): out.append(tri); continue
+    if (~ss).all(): continue
+    lone=[i for i in range(3) if (ss.sum()==1)==ss[i]][0]; a,b,c=tri[lone],tri[(lone+1)%3],tri[(lone+2)%3]; p=mid(a,b); q=mid(a,c)
+    if ss[lone]: out.append([a,p,q])
+    else: out+=[[p,b,c],[p,c,q]]
+  V2=np.concatenate(NV); F2=np.array(out); u,inv=np.unique(F2,return_inverse=True); return V2[u],inv.reshape(-1,3)
+V,F=mitad(V,F); print('mitad',len(V),len(F))
 VAL={}
 for f in [fBlanco,fRaya,fOrejaIn]: V,F=split(V,F,f,VAL); print(f.__name__,len(F))
 role=np.zeros(len(F),int); TV=lambda n:VAL[n][F].mean(1)>0
@@ -231,12 +250,16 @@ for ro in range(4):
   Fr=F[role==ro]
   if not len(Fr): continue
   u,inv=np.unique(Fr,return_inverse=True); Vr=V[u]; Fr=inv.reshape(-1,3)
-  T_=max(40,int(TRI*area[role==ro].sum()/area.sum()*(1 if ro in (0,3) else 1.8)))
+  T_=max(30,int(TRI/2*area[role==ro].sum()/area.sum()*(1 if ro in (0,3) else 1.8)))
   S=pyfqmr.Simplify(); S.setMesh(Vr,Fr); S.simplify_mesh(target_count=T_,aggressiveness=7,preserve_border=True,verbose=0); Vr,Fr,_=S.getMesh()
   Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)); Rs.append(np.full(len(Vr),ro))
 import sys as _s; _s.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from orillas import alisar   # las orillas entre colores, derechitas
 _pp=alisar(list(zip(Ps,Fs)),proj); Ps=[v for v,_ in _pp]; _o=np.cumsum([0]+[len(v) for v in Ps[:-1]]); Fs=[f_+o_ for (_,f_),o_ in zip(_pp,_o)]
-P=proj(np.concatenate(Ps)); NF=np.concatenate(Fs); RB=np.concatenate(Rs).astype(np.uint8); N=nrm(P)
+P=proj(np.concatenate(Ps)); NF=np.concatenate(Fs); RB=np.concatenate(Rs).astype(np.uint8)
+# espejo: la mitad izquierda es la derecha volteada; los puntos del centro (x=0) se comparten
+P[np.abs(P[:,0])<1e-7,0]=0.; cen=P[:,0]==0.; idx=np.arange(len(P)); m2=np.where(~cen)[0]; nuevo=np.full(len(P),-1); nuevo[m2]=len(P)+np.arange(len(m2))
+mir=np.where(cen,idx,nuevo); P=np.vstack([P,P[m2]*[-1,1,1]]); RB=np.concatenate([RB,RB[m2]]); NF=np.vstack([NF,mir[NF][:,::-1]])
+N=nrm(P); print('espejo',len(P),'puntos',len(NF),'triángulos')
 print('final',len(P),'puntos',len(NF),'triángulos','por parte',np.bincount(RB[NF[:,0]],minlength=4))
 # 5) costura del centro, pegada a la piel que se dibuja; sin pasar por el hocico ni la colita
 ys2=np.arange(lo[1],hi[1],.004); zs2=np.arange(lo[2],hi[2],.004); YY,ZZ=np.meshgrid(ys2,zs2,indexing='ij'); P2=np.stack([np.zeros(YY.size),YY.ravel(),ZZ.ravel()],1)

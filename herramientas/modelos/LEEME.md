@@ -78,6 +78,9 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - **Rayitas sin cortes** (gatito, Roger, 17 dic): cada grupo de rayitas vale solo en su parte (cabeza, lomo, colita, patitas) y mirando hacia su vista, pero ya no
   se corta de golpe: se va afinando hasta desaparecer (al voltear o al pasar a otra parte). Las del lomo se alargan por arriba para que **crucen la espalda**
   (antes quedaban dos pedacitos sueltos, uno de cada lado). Los pies van planitos y la pata de atrás casi derecha (inclinados se asomaban como piquito).
+- **Piel igualita de los dos lados** (gatito; Roger vio una patita de atrás más corta): la piel se corta a la mitad (x=0), se pintan y simplifican solo los colores
+  de la mitad derecha (la orilla del centro no se mueve) y al final la mitad izquierda es la derecha en espejo. Los 4 pies tocan el piso a la misma altura.
+- **Punta de la colita:** la línea del centro de la mancha siempre acaba antes de la punta; se alarga un poquito y termina en **bolita redonda** (como la referencia).
 - `poner_pieles.py` cambia solo los datos de las pieles en el juego (CJ_PIEL, OS_PIEL, CE_PIEL, GA_PIEL) cuando se vuelven a sacar.
 
 ### Medir qué tanto coincide (con fotos)
