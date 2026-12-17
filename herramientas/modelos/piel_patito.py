@@ -37,12 +37,15 @@ for i,(ax_,az_) in enumerate([(0,.25),(.6,-.15),(-.6,-.15)]):   # una al centro 
   d=np.array([np.sin(ax_),1,az_]); d=d/np.linalg.norm(d); PZ.append((f'pluma{i}',0,lambda P,B=base+d*L*(1 if i==0 else .85):cono(P,base,B,.028,.017),.025))
 # piernitas y patas palmeadas con 3 deditos (planitas, tocando el piso)
 pi=HB['pierna']; pe=HB['pie']; pc=np.array(pe['c']); pr=np.array(pe['r'])
-lx=np.array(pi['c'])[0]; lz=np.array(pi['c'])[2]; LR=max(.032,min(np.array(pi['r'])[:2].max(),.04))
+lx=np.array(pi['c'])[0]; LZ=float(os.environ.get('LZ','-.035'))   # la piernita sale casi a la mitad del cuerpo, como en la referencia (Roger)
 for sg,suf in [(1,''),(-1,'_b')]:
-  PZ.append(('pierna'+suf,1,lambda P,x=lx*sg:palo(P,np.array([x,0,lz]),LR,LR,.02,.2,.012),.03))
-  fx=pc[0]*sg; fz=lz-.01; PZ.append(('pie'+suf,1,lambda P,x=fx:ell(P-np.array([x,.022,fz]),np.array([pr[0]*.85,.022,pr[2]*.7])),.02))
-  for j,a in enumerate([-.5,0,.5]):
-    d=np.array([np.sin(a)*sg,0,np.cos(a)]); A=np.array([fx,.022,fz]); PZ.append((f'dedo{j}'+suf,1,lambda P,A=A,B=A+d*pr[2]*1.35:cono((P-A)*[1,1.6,1]+A,A,B,.035,.03)/1.6,.015))   # deditos planitos que salen hacia adelante
+  x=lx*sg
+  PZ.append(('pierna'+suf,1,lambda P,x=x:cono(P,np.array([x,.035,LZ]),np.array([x,.2,LZ]),.028,.038),.03))   # piernita, más delgadita en el tobillo
+  # pata palmeada: planita, sale hacia adelante desde el tobillo, con 3 deditos en abanico unidos por la membrana y puntas redonditas
+  A=np.array([x,.018,LZ+.005]); PZ.append(('pie'+suf,1,lambda P,A=A:ell(P-A-[0,0,.02],np.array([.058,.018,.058])),.03))
+  for j,a in enumerate([-.62,0,.62]):
+    d=np.array([np.sin(a)*sg,0,np.cos(a)]); B=A+[0,0,.015]+d*.085
+    PZ.append((f'dedo{j}'+suf,1,lambda P,A=A+[0,0,.02],B=B:cono((P-A)*[1,1.8,1]+A,A,B,.028,.026)/1.8,.012))
 NM=[z[0] for z in PZ]; IX={n:i for i,n in enumerate(NM)}; COL=np.array([z[1] for z in PZ])
 def smin(a,b,k): h=np.maximum(k-np.abs(a-b),0)/k; return np.minimum(a,b)-h*h*k*.25
 def todas(P): return np.stack([z[2](P) for z in PZ],1)
