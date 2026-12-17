@@ -113,6 +113,29 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Coincide: frente 94 %, atrás 94 %, perfiles 91 %, arriba 86 %, abajo 86 % (antes 47/46/39/78/78).
 - Archivos: `ajustar_huesos_gaviota.py`, `piel_gaviota.py`, `ala_gaviota.py`, `meter_gaviota_al_juego.py`, `gaviota_huesos.json`, `gaviota_ala2d.npz`.
 
+### Lo que se aprendió con Cuco (#9)
+
+- Cuco no es de bolitas: es un **caparazón**, una **panza** y una **piel** (cuello, cabeza, patas, colita). Por eso no se ajustan huesitos con el pintor en C:
+  las formas se **miden directo del mapa** (`cuco/medidas.py`, `cuco/formas.py`). El caparazón mide 14 de largo y de ahí sale todo lo demás.
+  - **Caparazón:** la orilla vista de arriba, la altura a lo largo (de lado) y la forma de lado a lado (de frente). La orilla de enfrente sube sola sobre el cuello.
+  - **Panza:** un óvalo un poco cuadradito, plana abajo y que sube en las orillas. Adelante es más baja para que salga el cuello. Nunca más delgadita que medio (si no, la orilla sale deshilachada).
+  - **Cuello y cabeza:** de lado sale lo alto y de arriba lo ancho (cada corte es un óvalo; la cabeza un poco más cuadradita). Adentro del caparazón la base del cuello se abre y llena el hueco bajo la orilla.
+  - **Patas:** de frente sale lo ancho y de lado lo largo. Arriba se cierran redonditas bajo la orilla.
+- Las piezas se arman con **voxeles** (`cuco/armar_util.py`): se rellena la forma, se le sacan orillas redonditas, se hace la malla y se simplifica.
+  El simplificador (`fast_simplification`) usa errores fijos: con piezas grandes y lejos del 0 se detenía antes. Por eso se centra y se achica antes de simplificar.
+- **Texturas de IA conservadas (Roger):** cada pieza trae su UV.
+  - **Caparazón:** desde la punta, por largo de camino sobre la tela hasta la orilla, así las placas de la orilla no se aplastan. La orilla cae en la orillita amarilla de la imagen de IA (centro en 0.5, 0.528 y radio 0.44). La imagen de siempre se dibuja acomodada igual.
+  - **Panza:** la imagen cosida de la panza del disfraz de Tortu, vista desde abajo.
+  - **Piel:** una sola imagen de 512 x 1024. Alrededor va el ángulo (la costura queda abajo) y a lo largo el camino desde la punta de la nariz. Arriba queda la cabeza con la mancha roja (su lugar sale de la mancha del mapa vista de lado), en medio el cuello, las patas y la colita, y abajo los pies lisitos y una franjita para las garritas (beige) y el hilo (café).
+  - La punta de la nariz va **lisita**, porque ahí se juntan todas las rayitas.
+- **La piel se dobla con huesos** (`THREE.SkinnedMesh`): raíz, cuello, cabeza, 4 patas y colita. Cada punto sigue a 2 huesos con su peso.
+  Así el cuello se dobla suave al salir del caparazón y en la nuca, y las patas en la cadera. El juego sigue moviendo las mismas partes de antes (`neckP`, `headP`, `legs`, `tail`).
+- **Garritas** de la foto (las manchas claritas de las vistas de arriba/abajo y de frente/atrás), no del mapa: 3 por pata, conitos que salen hacia afuera.
+- **Sonrisa:** un hilito (tubo delgado) pegado a la cara, con las puntas hacia arriba, igual que en la foto. También lleva **2 naricitas**. Los ojitos que parpadean son los de antes.
+- Coincide (silueta): frente 97 %, atrás 97 %, perfiles 95 %, arriba 93 %, abajo 93 % (antes 89/89/89/89/93/93). 9 dibujos (antes 21) y ~9,900 triángulos (antes ~5,900).
+- Los scripts están en `cuco/` y se corren en `/tmp/cuco`, con `ref.jpg`, `mapa.jpg`, `seg/` (de `mapa_partes.py`) y `tex/` (las 4 imágenes de IA).
+  El orden es `armar.py`, luego `piel.py` y luego `meter_cuco_al_juego.py juego.html`. Los huesos se guardan en `cuco_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
