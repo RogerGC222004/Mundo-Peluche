@@ -14,9 +14,13 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
    coincida con su parte: primero con la imagen chica (rápido) y luego más grande. Tiene reglas para que ninguna bolita se escape (dentro de la caja, sin hundirse
    en el piso, cerca de donde empezó). En la vista de arriba y de abajo **no se cuentan las orejas** (la IA las dibujó acostadas y en las otras vistas están paradas).
    Con el conejito: frente 93 %, atrás 75 %, perfiles 91 %, arriba 86 %, abajo 76 % (por parte, no solo silueta). `ver_huesos.py best3.npy` hace `ver.png` para comparar.
-4. `piel.py huesos.json 2200` hace **una sola piel suave** que cubre todos los huesos (las bolitas se funden con orillas redonditas), la deja en ~2,200 triángulos,
+4. `piel.py huesos.json 2200 9000` hace **una sola piel suave** que cubre todos los huesos (las bolitas se funden con orillas redonditas), la deja en ~2,200 triángulos,
    la pega exacto a la forma, y pinta los colores **cortando los triángulos justo en la orilla** de cada color (interior de las orejitas y plantitas en rosa,
    pechito un poco más claro y colita casi blanca). Saca también los ojos (de las manchas negras del mapa), la naricita y la **costura del centro**. → `out/piel.json`, `out/costura.json`.
+   - Los colores se cortan en una piel **mediana** (9,000 triángulos) y luego **cada color se simplifica por separado sin mover su orilla**: así las orillas quedan finitas y sin dientes.
+   - **Orejas:** cada oreja es una sola bolita estirada sobre una «columnita» (`cadena()`); una oreja doblada es **la otra oreja en espejo** con un doblez suave
+     sobre su ancho (como tela): dónde se dobla, qué tan largo es el doblez, el ángulo y un giro hacia afuera (`FOLD_*`). El frente de la oreja está hundido como cucharita
+     y el rosa es un óvalo parejito en ese frente, que sigue el doblez. Con solo 2 bolitas sueltas la oreja doblada salía arrugada (Roger, 16 dic).
 5. `meter_al_juego.py` (ejemplo del conejito) mete todo al juego: `CJ_PIEL` guarda la piel empacada (puntos, normales, color de cada punto y triángulos).
    En el juego la piel, la naricita y la costura usan **una misma tela** (`cjMat`, fieltro con colores por punto) → **1 dibujo por conejito**.
    La tela usa `FELT_TRI`: la pelusa se pega desde 3 lados según hacia dónde mira la piel, así no hace falta «desenvolver» la piel y no se ven cortes.
