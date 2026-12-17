@@ -26,6 +26,24 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
    La tela usa `FELT_TRI`: la pelusa se pega desde 3 lados según hacia dónde mira la piel, así no hace falta «desenvolver» la piel y no se ven cortes.
 6. `conejo_huesos.json`: los huesos del conejito, guardados para animarlo después (patitas, orejas).
 
+### Lo que se aprendió con el osito (#2)
+
+- `mapa_partes.py` ya trae el color del **hocico** (azul clarito, `#80C0FF`) y quita las **rayitas grises y cafés** que salen en las orillas entre dos colores
+  (magenta + verde o amarillo + azul se mezclan y dan gris: parecían colita).
+- Correcciones del mapa del osito (en el ajuste): en la vista de arriba el cian es pierna (la IA lo pintó mal; lo vio Roger) y el **aro blanco de los ojos** cuenta como ojo.
+- La IA dibuja **arriba y abajo** a otro tamaño y menos parejas: su escala sale del tamaño de la cabeza (ancho como de frente, largo como de perfil) y cuentan poco en el ajuste.
+- La colita se pide redondita (si no, se estira para alcanzar la vista de arriba y sale como picos).
+- La **costura** se pega a la piel que de verdad se dibuja (la de menos triángulos); pegada a la forma ideal quedaba flotando bajo el hocico.
+- Las orejitas van un poquito más adelante que lo que da el ajuste, para que su frente clarito no quede tapado por la cabeza.
+- Archivos: `ajustar_huesos_osito.py`, `piel_osito.py`, `meter_osito_al_juego.py` (en el juego, el conejito y el osito usan las mismas funciones `pielBase`/`pielParts`), `osito_huesos.json`.
+
+### Medir qué tanto coincide (con fotos)
+
+- `fotos_6_vistas.py salida.png especie` saca la hoja de 6 vistas rectas con fondo verde (la que se adjunta al prompt de la IA). Con `FIX=1.2` (el alto del animal)
+  usa un marco fijo.
+- `encima6.py referencia.jpg modelo.png salida.jpg 1.2` pone la **orilla de la referencia en rojo** encima del modelo y dice el % de cada vista
+  (frente, atrás y perfiles se acomodan igual que en el ajuste; arriba y abajo, por su tamaño). Osito: frente 97 %, atrás 97 %, perfiles 93–94 %, arriba y abajo 90 %.
+
 ## Método anterior (solo silueta, bolitas visibles)
 
 Método que se usó primero con el conejito de la isla (idea de Roger, 16 dic 2026):
