@@ -98,6 +98,21 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Coincide: frente 92 %, atrás 92 %, perfiles 91 %, arriba 86 %, abajo 90 % (antes 68/70/53/87/85). 1 dibujo (antes 2), 4,126 triángulos (antes 2,112).
 - Archivos: `ajustar_huesos_patito.py`, `piel_patito.py`, `meter_patito_al_juego.py`, `patito_huesos.json`.
 
+### Lo que se aprendió con la gaviota (#8)
+
+- No es un animalito de `SPECIES`: son copias (`InstancedMesh`) en `gullInit`/`gullTick`. Por eso: **3 pieles** (camina, vuela, ala) en `GV_PIEL`, cada punto con su color
+  (blanco, gris, negro, pico, naranja, ojito, negrito) y los **ojitos saltones dentro de la misma pieza** (domitos con orillita gris; sin ella el blanco del ojito se pierde).
+- La que camina trae sus alas dobladas (no se dibujan alas aparte); la que vuela usa el ala abierta (izquierda = derecha en espejo, con los triángulos volteados) que gira
+  desde el hombro (`GV_PIEL.hombro`). El origen ahora está en las patitas: caminando va en `terrainH` y gira desde ahí.
+- **Hoja volando:** `ala_gaviota.py` saca la silueta del ala abierta (lo que sale del cuerpo en la vista de arriba), su escala sale del ancho de la cabeza de frente.
+  El ala es una placa con orillas redondas (más gordita en el hombro) y la puntita negra es un corte derecho un poco chueco.
+- **Ligera:** son 150 gaviotas. Se probó de 900 a 6000 triángulos: con menos de ~1,800 la cabeza sale picuda. La línea del centro (donde se pega el espejo) no se simplifica,
+  así que la malla de en medio va más gruesa (4,500) y las orillas se refinan una sola vez.
+- **Tela nueva = preparar en la carga:** `warmUp` llama `gullInit()` antes de `renderer.compile` (si no, al meterte al mar se preparaba su tela; la prueba v306 lo detecta).
+- Vistas: en `vieja.html`/`nueva.html` (armadas aparte con la misma geometría) el perfil derecho se ve desde -x, igual que `fotos6.py`.
+- Coincide: frente 94 %, atrás 94 %, perfiles 91 %, arriba 86 %, abajo 86 % (antes 47/46/39/78/78).
+- Archivos: `ajustar_huesos_gaviota.py`, `piel_gaviota.py`, `ala_gaviota.py`, `meter_gaviota_al_juego.py`, `gaviota_huesos.json`, `gaviota_ala2d.npz`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
