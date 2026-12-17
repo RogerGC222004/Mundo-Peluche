@@ -1,6 +1,6 @@
 # Una sola piel suave sobre los huesos del gatito: los colores (blanco del hocico, pechito y pancita, rosa de las orejitas y rayitas) se pintan
 # «proyectando» la foto y el mapa desde cada vista sobre la piel; la colita es un tubito en S (sale del perfil) unido suavecito al cuerpo.
-# Uso (en la carpeta del ajuste, con ref.jpg y mapa.jpg): python3 piel_gatito.py huesos.json 2400 9000 → out/piel.json
+# Uso (en la carpeta del ajuste, con ref.jpg y mapa.jpg): python3 piel_gatito.py huesos.json 2600 12000 → out/piel.json. Las orejitas salen de oreja_gatito.py
 import numpy as np,json,sys,base64,os,cv2
 from scipy.spatial.transform import Rotation as Rot
 from scipy import ndimage as ndi
@@ -19,7 +19,9 @@ for p in H:
   E.append((p['n'],c,r,Rot.from_euler('XYZ',e).as_matrix()))
   if p['t']=='p': E.append((p['n']+'_b',c*[-1,1,1],r,Rot.from_euler('XYZ',e*[1,-1,-1]).as_matrix()))
 NM=[e[0] for e in E]; IX={n:i for i,n in enumerate(NM)}
-KS={'hocico':.03,'oreja':.02,'oreja_b':.02}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'oreja_gatito.py')).read())
+OREJAS={nm:oreja_gatito(E[IX['oreja']][1],E[IX['oreja']][3],lado=1 if nm=='oreja' else -1) for nm in ('oreja','oreja_b')}
+KS={'hocico':.05,'oreja':.02,'oreja_b':.02}
 # colita: la línea del centro de la mancha gris del perfil, con su grosor
 Ls=np.load('seg/C_perfil_der.npy').astype(int); sS=SC['perfil_der']; hS,wS=Ls.shape
 T=(Ls==12); sk=skeletonize(T); ys,xs=np.where(sk); pts=set(zip(ys,xs))
@@ -35,7 +37,7 @@ while p is not None: path.append(p); p=prev[p]
 path=path[::-1]; dt=ndi.distance_transform_edt(T)
 C3=np.array([[0,(hS-v)*sS,(u-wS/2)*sS] for v,u in path[::6]]); RAD=np.array([dt[v,u]*sS for v,u in path[::6]])
 C3=ndi.uniform_filter1d(C3,3,axis=0,mode='nearest'); RAD=ndi.uniform_filter1d(RAD,3,mode='nearest')*1.05
-RAD=np.maximum(RAD,np.median(RAD)*.75)   # la puntita de la colita redondita (la línea del centro llega casi a la orilla)
+RAD=np.maximum(RAD*1.1,np.median(RAD)*.95)   # la puntita de la colita redondita (la línea del centro llega casi a la orilla)
 d0=C3[0]-C3[1]; d0/=np.linalg.norm(d0); C3=np.vstack([C3[0]+d0*.06,C3]); RAD=np.concatenate([[RAD[0]],RAD])   # la colita entra un poquito al cuerpo
 print('colita',len(C3),'puntos, grosor',RAD.min().round(3),RAD.max().round(3))
 def cola_sdf(P):
@@ -45,7 +47,9 @@ def cola_sdf(P):
   return d
 def local(P,i): _,c,r,Rm=E[i]; return ((P-c)@Rm)/r
 def ell(q,r): k0=np.linalg.norm(q/r,axis=-1); k1=np.linalg.norm(q/r**2,axis=-1); return k0*(k0-1)/np.maximum(k1,1e-9)
-def esdf(P,i): _,c,r,Rm=E[i]; return ell((P-c)@Rm,r)
+def esdf(P,i):
+  if NM[i] in OREJAS: return OREJAS[NM[i]][0](P)
+  _,c,r,Rm=E[i]; return ell((P-c)@Rm,r)
 def smin(a,b,k): h=np.maximum(k-np.abs(a-b),0)/k; return np.minimum(a,b)-h*h*k*.25
 def sdf(P):
   d=esdf(P,0)
@@ -82,6 +86,7 @@ for k,n in enumerate(VN):
   hsv=cv2.cvtColor(ph,cv2.COLOR_BGR2HSV); white=(hsv[:,:,1]<70)&(hsv[:,:,2]>140)&(C!=0)
   eyes=cv2.dilate((C==4).astype(np.uint8),np.ones((9,9),np.uint8))>0; white&=~eyes&(O!=3)&(O!=2)
   white=cv2.morphologyEx(white.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5),np.uint8))>0   # sin bigotes ni brillitos
+  white=cv2.GaussianBlur(white.astype(np.float32),(0,0),5)>.5   # orillas lisas (sin dientitos)
   white|=(O==13)   # el hocico es blanco
   masks={'blanco':white,'raya':(O==11),'orejain':(O==3)}
   if n=='frente': cu=cxf(C); mf=lambda P,cu=cu,s=SC['frente'],hh=hh:(P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,1.])
@@ -131,7 +136,7 @@ def seg_field(Q,R,sc):   # Q: puntos en el plano de la vista (pixeles); cada ray
   best=np.full(len(Q),-9.)
   for c0,d,L,W in R:
     D=Q-c0; t=D@d; pp=np.abs(D@np.array([-d[1],d[0]])); Wt=W*np.sqrt(np.clip(1-(t/L)**2,0,1))
-    best=np.maximum(best,np.where(np.abs(t)<=L,(Wt-pp)*sc,-9.))
+    best=np.maximum(best,np.where(np.abs(t)<=L,Wt-pp,-(np.abs(t)-L)-pp)*sc)
   return best
 def trazos(O,lab=11,keep=None):
   R=[]; k_,cc_,st_,_=cv2.connectedComponentsWithStats((O==lab).astype(np.uint8),8)
@@ -140,27 +145,34 @@ def trazos(O,lab=11,keep=None):
     yy,xx=np.where(cc_==j)
     if keep is not None and not keep(yy,xx): continue
     Q=np.stack([xx,yy],1).astype(float); c0=Q.mean(0); _,_,Vt=np.linalg.svd(Q-c0,full_matrices=False); d=Vt[0]; t=(Q-c0)@d
-    L=max((t.max()-t.min())/2,2); R.append((c0+d*(t.max()+t.min())/2,d,L,max(len(xx)/(2*L)/2*1.15,1.5)))
+    L=max((t.max()-t.min())/2,2)*1.05; R.append((c0+d*(t.max()+t.min())/2,d,L,max(len(xx)/(2*L)/2*1.3,2.2)))
   return R
 _Cs=np.load('seg/C_perfil_der.npy').astype(int); _Os=np.load('seg/O_perfil_der.npy').astype(int); _Cf=np.load('seg/C_frente.npy').astype(int); _Of=np.load('seg/O_frente.npy').astype(int)
 def _maj(C,yy,xx): v=np.bincount(C[yy,xx],minlength=14); return v.argmax()
 R_CUERPO=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx) in (7,12))   # lomo y colita (de perfil): dan la vuelta por arriba
 R_CARA_L=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx)==1)          # cachetes (de perfil)
 R_CARA_F=trazos(_Of,keep=lambda yy,xx:_maj(_Cf,yy,xx)==1)          # frente de la cabeza
-print('rayitas: cuerpo',len(R_CUERPO),'cachetes',len(R_CARA_L),'frente',len(R_CARA_F))
+R_PATA_L=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx) in (8,9,10))   # patitas (de perfil)
+R_PATA_F=trazos(_Of,keep=lambda yy,xx:_maj(_Cf,yy,xx) in (8,9,10))   # patitas (de frente)
+_Ob=np.load('seg/O_atras.npy').astype(int); _Cb=np.load('seg/C_atras.npy').astype(int)
+R_PATA_B=trazos(_Ob,keep=lambda yy,xx:_maj(_Cb,yy,xx) in (8,9,10))   # patitas (de atrás)
+print('rayitas: cuerpo',len(R_CUERPO),'cachetes',len(R_CARA_L),'frente',len(R_CARA_F),'patitas',len(R_PATA_L),len(R_PATA_F),len(R_PATA_B))
 def fRaya(P):
   N=nrm(P); mfS,_,_,_,_,scS=VIEW['perfil_der']; mfF,_,_,_,_,scF=VIEW['frente']
   u,v=mfS(P); QS=np.stack([u,v],1); u,v=mfF(P); QF=np.stack([u,v],1)
-  head=isPart(P,[IX['cabeza'],IX['cachete'],IX['cachete_b']])>0; body=~head
+  head=isPart(P,[IX['cabeza'],IX['cachete'],IX['cachete_b']])>0
+  leg=isPart(P,[IX[n] for n in ['pata_del','pata_del_b','anca','anca_b','pata_tras','pata_tras_b','pie_del','pie_del_b','pie_tras','pie_tras_b']])>0; body=~head&~leg
+  mfB,_,_,_,_,scB=VIEW['atras']; u,v=mfB(P); QB=np.stack([u,v],1)
+  d_=np.where(leg&(np.abs(N[:,0])>.35),seg_field(QS,R_PATA_L,scS),-9.)
+  e_=np.where(leg&(N[:,2]>.35),seg_field(QF,R_PATA_F,scF),-9.)
+  g_=np.where(leg&(N[:,2]<-.35),seg_field(QB,R_PATA_B,scB),-9.)
   a=np.where(body&(N[:,1]>-.35),seg_field(QS,R_CUERPO,scS),-9.)
   b=np.where(head&(np.abs(N[:,0])>.45),seg_field(QS,R_CARA_L,scS),-9.)
   c=np.where(head&(N[:,2]>.35),seg_field(QF,R_CARA_F,scF),-9.)
-  return np.minimum(np.maximum.reduce([a,b,c]),-isPart(P,[IX['oreja'],IX['oreja_b'],IX['hocico']])*20)
+  return np.minimum(np.maximum.reduce([a,b,c,d_,e_,g_]),-isPart(P,[IX['oreja'],IX['oreja_b'],IX['hocico']])*20)
 def fOrejaIn(P):
-  N=nrm(P); ex_,ey_,erx,ery=EARIN; out=np.full(len(P),-9.)
-  for nm in ['oreja','oreja_b']:
-    sx=np.sign(E[IX[nm]][1][0]); inner=np.minimum(1-((P[:,0]-sx*ex_)/erx)**2-((P[:,1]-ey_)/ery)**2, N[:,2]*3)
-    out=np.maximum(out,np.minimum(isPart(P,[IX[nm]])*30,inner))
+  out=np.full(len(P),-9.)
+  for nm in ('oreja','oreja_b'): out=np.maximum(out,np.minimum(isPart(P,[IX[nm]])*30,OREJAS[nm][1](P)))
   return out
 # ojos, naricita y bigotes (del mapa de frente)
 Lf=np.load('seg/O_frente.npy').astype(int); hF=Lf.shape[0]; sF=SC['frente']; cF=cxf(np.load('seg/C_frente.npy').astype(int))
@@ -176,7 +188,7 @@ def rayz(x,y):
 yy,xx=blob(3,lambda c:c[0]>cF); EARIN=(((xx-cF)*sF).mean(),(hF-yy.mean())*sF,(xx.max()-xx.min())/2*sF*.95,(yy.max()-yy.min())/2*sF*.95)
 yy,xx=blob(5,lambda c:abs(c[0]-cF)<40); nc=rayz(0,(hF-yy.mean())*sF); nrx=(xx.max()-xx.min())/2*sF; nry=(yy.max()-yy.min())/2*sF
 yy,xx=blob(4,lambda c:c[0]>cF); ex=((xx-cF)*sF).mean(); ey=(hF-yy.mean())*sF; er=np.sqrt(len(xx)/np.pi)*sF
-zc=max(rayz(ex+dx,ey+dy)[2] for dx,dy in [(0,0),(er*.9,0),(-er*.9,0),(0,er*.9),(0,-er*.9)])
+_zs=[rayz(ex+dx,ey+dy)[2] for dx,dy in [(0,0),(er*.9,0),(-er*.9,0),(0,er*.9),(0,-er*.9)]]; zc=(_zs[0]+min(_zs))/2-.006   # el ojito se mete un poquito: así no queda despegado por abajo
 yy,xx=blob(13,lambda c:abs(c[0]-cF)<60); hx=(xx.max()-xx.min())/2*sF; hy=(hF-yy.mean())*sF; hz=rayz(hx*.8,hy)[2]
 print('nariz',nc.round(3),round(nrx,3),round(nry,3),'ojos',round(ex,3),round(ey,3),round(zc,3),round(er,3),'hocico',round(hx,3),round(hy,3),round(hz,3))
 # 3) cortar por las orillas de color

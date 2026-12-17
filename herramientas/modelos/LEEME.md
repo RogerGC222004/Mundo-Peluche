@@ -61,7 +61,12 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
   (centro, dirección, largo y ancho, afilado en las puntas): las del lomo y la colita (de perfil) dan la vuelta por arriba; las de los cachetes solo de lado; las de la frente solo de frente.
 - **Colita en S:** la línea del centro de la mancha gris del perfil (con su grosor) se vuelve un tubito que es parte de la misma piel (unido suavecito al cuerpo).
 - La nariz (conito rosa) y los bigotes (4 palitos blancos) van aparte, con la misma tela. Sin boca (la IA dibujó una: no se pone).
-- Archivos: `ajustar_huesos_gatito.py`, `piel_gatito.py`, `meter_gatito_al_juego.py`, `gatito_huesos.json`.
+- **Segunda vuelta (Roger, 16 dic):** orejitas de **triangulito con la punta redondita** (`oreja_gatito.py`: el triángulo del mapa de frente sobre el plano de la oreja del ajuste,
+  engordado un poquito para que la punta quede redonda y llegue a donde dice el mapa) con el **frente hundido** (cucharita) y el rosa en el hueco; la base va metida en la cabeza
+  (si sobresale, se ve como una tabla plana a un lado de la cabeza). Rayitas con orillas lisas y puntas redondas (campo continuo), **rayitas en las patitas** (de frente, de lado y de atrás),
+  la piel más fina para que no se corten (12,000 triángulos al cortar), lo blanco con orillas lisas (la mancha de la foto se suaviza) y los **ojitos un poquito metidos** en la cabeza
+  (desde abajo se veían despegados). Se revisa con una foto desde abajo (`9_abajo_frente`).
+- Archivos: `ajustar_huesos_gatito.py`, `piel_gatito.py`, `meter_gatito_al_juego.py`, `gatito_huesos.json`, `oreja_gatito.py`.
 
 ### Medir qué tanto coincide (con fotos)
 
