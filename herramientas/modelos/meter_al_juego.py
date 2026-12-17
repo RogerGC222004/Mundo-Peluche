@@ -47,8 +47,7 @@ if cols is None:
   nxt=s[b:b+400]; cols=re.search(r"colors:\[\[.*?\]\]\}",nxt); extra_end=b+cols.end(); assert nxt[:cols.start()].strip()=="" , nxt[:200]
   b=s.index("\n",extra_end)+1 if s[extra_end:extra_end+2]!=',\n' else extra_end+2
 colstr=cols.group(0)
-s=s[:a]+("    // v313: conejito nuevo en 4 patitas, de una sola piel suave (mira CJ_PIEL arriba)\n"
-         f"    conejo:{{hop:1, speed:1.3, eyes:CJ_PIEL.eyes, build:(A,B)=>cjParts(A,B), {colstr},\n")+s[b:]
+s=s[:a]+(f"    conejo:{{hop:1, speed:1.3, eyes:CJ_PIEL.eyes, build:(A,B)=>cjParts(A,B), {colstr},\n")+s[b:]
 # 4) build(): una pieza puede traer su propio material
 rep("const m=new THREE.Mesh(typeof sh==='string'?G[sh]:sh, gummy?gummyM(col):feltM(col));","const m=new THREE.Mesh(typeof sh==='string'?G[sh]:sh, gummy?gummyM(col):(typeof col==='object'?col:feltM(col)));")
 open('/home/claude/mundo-peluche.html','w',encoding='utf-8').write(s)

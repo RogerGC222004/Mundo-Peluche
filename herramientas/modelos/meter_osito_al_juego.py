@@ -36,8 +36,7 @@ s=s[:a]+new+s[b:]
 # 2) la especie
 a=s.index("    osito:{speed:1.0,"); b=s.index("colors:[['#a0703f','#e8c99a']",a); b=s.index("\n",b)+1
 old=s[a:b]; cols=re.search(r"colors:\[\[.*?\]\]\}",old).group(0)
-s=s[:a]+("    // v313: osito nuevo, de una sola piel suave (mira OS_PIEL arriba)\n"
-         f"    osito:{{speed:1.0, eyes:OS_PIEL.eyes, build:(A,B)=>osParts(A,B), {cols},\n")+s[b:]
+s=s[:a]+(f"    osito:{{speed:1.0, eyes:OS_PIEL.eyes, build:(A,B)=>osParts(A,B), {cols},\n")+s[b:]
 # 3) novedad (español e inglés)
 rep("El conejito de la isla es nuevo: anda en 4 patitas, es suavecito de una sola pieza y tiene una oreja doblada y plantitas rosas.",
     "El conejito y el osito de la isla son nuevos: suavecitos y de una sola pieza. El conejito anda en 4 patitas y tiene una oreja doblada.",2)
