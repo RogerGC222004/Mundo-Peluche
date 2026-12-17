@@ -30,19 +30,20 @@ def capa_top(x,z):
   return ye+np.maximum(LABIO,(Ytop_s(z)-ye)*G(t))
 
 # ---------- panza (plastrón) ----------
-PW,PF,PB,PN=4.79,7.05,6.4,2.2   # medio ancho, largo adelante y atrás, redondez de la orilla
+PW,PF,PB,PN=4.79,6.6,6.4,2.2   # medio ancho, largo adelante y atrás, redondez de la orilla
 PBOT,PSIDE=1.33,2.7
 def panza_rho(x,z):
   L_=np.where(z>=0,PF,PB); return ((np.abs(x)/PW)**PN+(np.abs(z)/L_)**PN)**(1/PN)
 def panza_bot(x,z):
   L_=np.where(z>=0,PF,PB); q=np.clip((np.abs(x)/PW)**2+(np.abs(z)/L_)**3.5,0,1)   # plana abajo; de lado se curva como de frente, a lo largo más tarde
-  return np.minimum(PBOT+(PSIDE-PBOT)*(1-np.sqrt(1-q)),panza_top(z)-.5)   # nunca más delgadita que medio (si no, la orilla de enfrente y la de atrás salen deshilachadas)
-def panza_top(z):
-  # tapada por el caparazón en medio; adelante baja para que salga el cuello y atrás la colita
+  return np.minimum(PBOT+(PSIDE-PBOT)*(1-np.sqrt(1-q)),panza_top(x,z)-.5)   # nunca más delgadita que medio (si no, la orilla de enfrente y la de atrás salen deshilachadas)
+def panza_top(x,z):
+  # tapada por el caparazón en medio. Adelante baja solo donde sale el cuello (a los lados sube hasta la orilla: así no queda una repisa)
   ye=Ye_s(z); mid=ye+.6
   fr=np.clip((z-3.6)/1.4,0,1); fr=fr*fr*(3-2*fr)
+  ca=np.clip((np.abs(x)-1.5)/1.1,0,1); ca=ca*ca*(3-2*ca); low=2.62+(ye+.15-2.62)*ca
   bk=np.clip((-z-4.2)/1.2,0,1); bk=bk*bk*(3-2*bk)
-  return mid*(1-fr)+2.62*fr - (mid-np.maximum(3.0,ye+.2))*bk
+  return mid*(1-fr)+low*fr - (mid-np.maximum(3.0,ye+.2))*bk
 
 # ---------- cuello y cabeza (a lo largo de z) ----------
 ZTIP_T=11.76; ZTIP_S=float(zS(max(cols(S,[1,2,4,6]))))
@@ -86,3 +87,12 @@ TZ0,TZ1=float(ztl.min()),-6.1
 # ---------- garritas (de la foto: vista de arriba/abajo para x,z; de frente/atrás para y) ----------
 GARRAS_DEL=[(4.67,.47,6.40),(5.69,.59,6.36),(6.51,.70,5.75)]
 GARRAS_TRAS=[(4.85,.50,-3.36),(5.85,.58,-3.30),(6.62,.67,-3.91)]
+
+def garra_pos(PT,g):
+  """uña en la orilla del pie (en la dirección de la uña de la foto): centro de la uña, dirección y centro del dedito"""
+  (fx0,fx1,fz0,fz1),y0,y1=PT; gx,gy,gz=g; y=max(.34,gy-.1)
+  cx,cz=(fx0(y)+fx1(y))/2,(fz0(y)+fz1(y))/2; rx,rz=(fx1(y)-fx0(y))/2,(fz1(y)-fz0(y))/2
+  d=np.array([gx-cx,gz-cz]); d/=np.linalg.norm(d)
+  rb=1/((abs(d[0])/rx)**2.3+(abs(d[1])/rz)**2.3)**(1/2.3)
+  c=np.array([cx+d[0]*(rb+.16),y,cz+d[1]*(rb+.16)]); t=np.array([cx+d[0]*(rb-.2),y-.02,cz+d[1]*(rb-.2)])
+  return c,d,t

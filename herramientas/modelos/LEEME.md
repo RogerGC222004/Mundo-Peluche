@@ -130,9 +130,13 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
   - La punta de la nariz va **lisita**, porque ahí se juntan todas las rayitas.
 - **La piel se dobla con huesos** (`THREE.SkinnedMesh`): raíz, cuello, cabeza, 4 patas y colita. Cada punto sigue a 2 huesos con su peso.
   Así el cuello se dobla suave al salir del caparazón y en la nuca, y las patas en la cadera. El juego sigue moviendo las mismas partes de antes (`neckP`, `headP`, `legs`, `tail`).
-- **Garritas** de la foto (las manchas claritas de las vistas de arriba/abajo y de frente/atrás), no del mapa: 3 por pata, conitos que salen hacia afuera.
+- **Garritas** de la foto (las manchas claritas de las vistas de arriba/abajo y de frente/atrás), no del mapa: 3 por pata. De la foto solo sale **hacia dónde** apunta cada una: la uña va en la orilla del pie (`garra_pos`) y es una **media bolita** clarita. Detrás de cada uña hay un **dedito** acolchado (un óvalo unido al pie). Antes eran conitos largos y quedaban como picos sueltos (Roger).
+- **Orilla del caparazón con cordoncito (Roger):** lo que baja por el borde de la orilla también lleva placas. Solo el último tercio de abajo cae en lo amarillo de la imagen (antes toda la orilla quedaba amarilla y rayada).
+- **Panza sin estirarse:** se ve desde abajo, pero lo que sube por los lados se «desdobla» hacia afuera en la imagen, así las costuras suben derechitas. Adelante solo baja donde sale el cuello y a los lados sube hasta la orilla (si no, queda una repisa plana).
+- **Colita unida:** su base se hace gordita adentro de la panza y bajo la orilla (antes la colita salía suelta, plana y con la base cortada). Las patas llevan menos rayitas: la imagen da media vuelta alrededor de la pata.
 - **Sonrisa:** un hilito (tubo delgado) pegado a la cara, con las puntas hacia arriba, igual que en la foto. También lleva **2 naricitas**. Los ojitos que parpadean son los de antes.
-- Coincide (silueta): frente 97 %, atrás 97 %, perfiles 95 %, arriba 93 %, abajo 93 % (antes 89/89/89/89/93/93). 9 dibujos (antes 21) y ~9,900 triángulos (antes ~5,900).
+- Coincide (silueta): frente 98 %, atrás 98 %, perfiles 96–97 %, arriba 93 %, abajo 93 % (antes 89/89/89/89/93/93). 9 dibujos (antes 21) y ~11,700 triángulos (antes ~5,900).
+- `cerca_cuco.py` saca fotos de cerca (patas, uñas, orilla, colita) con `VISTAS='[[nombre, código, [az, alto, distancia, [x,y,z]]], …]'` e `IA=1` para «Peluche mejorado».
 - Los scripts están en `cuco/` y se corren en `/tmp/cuco`, con `ref.jpg`, `mapa.jpg`, `seg/` (de `mapa_partes.py`) y `tex/` (las 4 imágenes de IA).
   El orden es `armar.py`, luego `piel.py` y luego `meter_cuco_al_juego.py juego.html`. Los huesos se guardan en `cuco_huesos.json`.
 

@@ -61,26 +61,26 @@ def pata_piel(N,PT,bone,lado_z):
   w=ss(2.25,3.0,v[:,1])   # arriba (bajo la orilla) se queda pegada al cuerpo
   bi=np.stack([np.full(len(v),bone),np.zeros(len(v),int)],1)
   yp=min(2.75,y1); piv=np.array([(fx0(yp)+fx1(yp))/2,yp,(fz0(yp)+fz1(yp))/2])
-  return dict(v=v,f=f,n=n,uv=np.stack([u,vv],1),bi=bi,bw=w,seam=True),piv
+  return dict(v=v,f=f,n=n,uv=np.stack([u,vv],1),bi=bi,bw=w,seam=True,uesc=.5),piv   # (uesc: media vuelta de la imagen alrededor de la pata = menos rayitas, como la referencia)
 pd,pivD=pata_piel(P['pata_del'],PATA_DEL,4,1); pt,pivT=pata_piel(P['pata_tras'],PATA_TRAS,6,-1)
 def espejo(p,bone):
   q=dict(p); q['v']=p['v']*[-1,1,1]; q['n']=p['n']*[-1,1,1]; q['f']=p['f'][:,::-1].copy(); q['bi']=np.where(p['bi']==p['bi'][0,0],bone,p['bi']); return q
 piezas+=[espejo(pd,3),pd,espejo(pt,5),pt]
 # ---------- colita ----------
 N=P['cola']; v,f,n=N['v'],N['f'],N['n']; zz=np.clip(v[:,2],TZ0,-6.6); yct=(TLO(zz)+THI(zz))/2
-u=.5+np.arctan2(v[:,0],v[:,1]-yct)/(2*np.pi); vv=.15+(-5.9-v[:,2])/S_TEX
-w=ss(-6.75,-6.2,v[:,2]); bi=np.stack([np.full(len(v),7),np.zeros(len(v),int)],1)   # adentro del caparazón se queda pegada al cuerpo
-pivC=np.array([0,(TLO(-6.6)+THI(-6.6))/2,-6.5])
+u=.5+np.arctan2(v[:,0],v[:,1]-yct)/(2*np.pi); vv=.15+(-5.5-v[:,2])/S_TEX
+w=ss(-6.9,-6.3,v[:,2]); bi=np.stack([np.full(len(v),7),np.zeros(len(v),int)],1)   # adentro del caparazón se queda pegada al cuerpo
+pivC=np.array([0,(TLO(-6.9)+THI(-6.9))/2,-6.8])
 piezas.append(dict(v=v,f=f,n=n,uv=np.stack([u,vv],1),bi=bi,bw=w,seam=True))
 
 # ---------- garritas (conitos suaves, de la foto) ----------
-def cono(base,tip,R0,seg=7,anillos=4,uvp=(.25,.03)):
+def cono(base,tip,R0,seg=8,anillos=4,uvp=(.25,.03),domo=False):
   ax=tip-base; L=np.linalg.norm(ax); ax/=L; a=np.cross(ax,[0,1,0]);
   if np.linalg.norm(a)<1e-3: a=np.cross(ax,[1,0,0])
   a/=np.linalg.norm(a); b=np.cross(ax,a)
   V=[];Nn=[]
   for i in range(anillos):
-    t=i/anillos; r=R0*(1-t**1.7)**.55
+    t=i/anillos; r=R0*np.sqrt(1-t*t) if domo else R0*(1-t**1.7)**.55
     for k in range(seg):
       ang=2*np.pi*k/seg; d=np.cos(ang)*a+np.sin(ang)*b; V.append(base+ax*L*t+d*r); Nn.append(d*.85+ax*.5)
   V.append(tip); Nn.append(ax)
@@ -92,19 +92,16 @@ def cono(base,tip,R0,seg=7,anillos=4,uvp=(.25,.03)):
   for k in range(seg): F.append([(anillos-1)*seg+k,(anillos-1)*seg+(k+1)%seg,tp])
   V=np.array(V); Nn=np.array(Nn); Nn/=np.linalg.norm(Nn,axis=1)[:,None]
   return dict(v=V,f=np.array(F),n=Nn,uv=np.tile(uvp,(len(V),1)))
-def garras(lista,campo,centro,bone):
+def garras(lista,PT,bone):
   out=[]
-  for (x,y,z) in lista:
-    c=np.array([x,y,z]); d=c-np.array([centro[0],c[1],centro[1]]); d[1]=0; d/=np.linalg.norm(d); d=d+np.array([0,-.32,0]); d/=np.linalg.norm(d)
-    base=c-d*.32
-    for _ in range(12):
-      if campo.val(base[None])[0]<-.1: break
-      base=base-d*.05
-    tip=c+d*.22; g=cono(base,tip,.25); g['bi']=np.stack([np.full(len(g['v']),bone),np.zeros(len(g['v']),int)],1); g['bw']=np.zeros(len(g['v'])); g['seam']=False; out.append(g)
+  for gg in lista:
+    # uñita redondita (media bolita) en la punta de cada dedito, en la orilla del pie, bajita y hacia el frente
+    c,dh,_=garra_pos(PT,gg); d=np.array([dh[0],-.3,dh[1]]); d/=np.linalg.norm(d)
+    base=c-d*.2; tip=c+d*.24; g=cono(base,tip,.27,seg=10,anillos=4,domo=True); g['bi']=np.stack([np.full(len(g['v']),bone),np.zeros(len(g['v']),int)],1); g['bw']=np.zeros(len(g['v'])); g['seam']=False; out.append(g)
   return out
 fdc=(float((PATA_DEL[0][0](.5)+PATA_DEL[0][1](.5))/2),float((PATA_DEL[0][2](.5)+PATA_DEL[0][3](.5))/2))
 ftc=(float((PATA_TRAS[0][0](.5)+PATA_TRAS[0][1](.5))/2),float((PATA_TRAS[0][2](.5)+PATA_TRAS[0][3](.5))/2))
-gd=garras(GARRAS_DEL,C['Cpd'],fdc,4); gt=garras(GARRAS_TRAS,C['Cpt'],ftc,6)
+gd=garras(GARRAS_DEL,PATA_DEL,4); gt=garras(GARRAS_TRAS,PATA_TRAS,6)
 for g in gd: piezas+=[espejo(g,3),g]
 for g in gt: piezas+=[espejo(g,5),g]
 
@@ -182,6 +179,7 @@ for p in piezas:
           if k not in dup: dup[k]=len(v); v.append(v[k]); n.append(n[k]); uv.append(uv[k]+[1,0]); bi.append(bi[k]); bw.append(bw[k])
           f[t,j]=dup[k]
     v,n,uv,bi,bw=map(np.array,(v,n,uv,bi,bw))
+  if p.get('uesc'): uv=uv*[p['uesc'],1]
   V.append(v);Nn.append(n);UV.append(uv);BI.append(bi);BW.append(bw);F.append(f+o);o+=len(v)
 V,Nn,UV,BI,BW,F=[np.concatenate(q) for q in (V,Nn,UV,BI,BW,F)]
 print('piel:',len(V),'puntos',len(F),'triángulos')

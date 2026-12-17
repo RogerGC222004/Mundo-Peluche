@@ -163,5 +163,11 @@ rep("function cucoMouth(){ return CU.parts.headP.localToWorld(_cuMouth.set(0,-.2
 rep("  P.headP.position.z=3.2+(Fd.t>.95&&Fd.t<1.35?.7*Math.sin((Fd.t-.95)/.4*Math.PI):0);","  P.headP.position.z=P.headZ0+(Fd.t>.95&&Fd.t<1.35?.7*Math.sin((Fd.t-.95)/.4*Math.PI):0);")
 rep("  if(Fd.t>2.3){ CU.feed=null; P.headP.position.z=3.2; } }","  if(Fd.t>2.3){ CU.feed=null; P.headP.position.z=P.headZ0; } }")
 assert 'cuShellY' not in s, 'cuShellY aún se usa'
+# la novedad de la 313 también nombra a Cuco
+oe="los patitos del lago y las gaviotas de la playa son nuevos: suavecitos y de una sola pieza. El conejito anda en 4 patitas y tiene una oreja doblada, y la ovejita tiene lana de bolitas como nube."
+ne="los patitos del lago, las gaviotas de la playa y Cuco son nuevos: suavecitos y de una sola pieza. El conejito anda en 4 patitas y tiene una oreja doblada, la ovejita tiene lana de bolitas como nube y Cuco dobla el cuello y las patitas."
+oi="the lake ducklings and the beach seagulls are brand new: soft and made in one smooth piece. The bunny walks on 4 paws and has one folded ear, and the lamb has fluffy cloud-like wool."
+ni="the lake ducklings, the beach seagulls and Cuco are brand new: soft and made in one smooth piece. The bunny walks on 4 paws and has one folded ear, the lamb has fluffy cloud-like wool and Cuco bends his neck and legs."
+if s.count(oe)==2 and s.count(oi)==1: s=s.replace(oe,ne).replace(oi,ni)
 open(HTML,'w').write(s)
 print('listo', len(js_data)//1024,'KB de datos')
