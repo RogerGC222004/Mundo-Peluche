@@ -1,5 +1,6 @@
 # Una sola piel suave sobre los huesos del osito, con los colores pintados (hocico, pancita, adentro de las orejitas, almohaditas y plantas)
-import numpy as np,json,sys,base64,os,os
+# Uso (en la carpeta del ajuste): python3 piel_osito.py huesos.json 2400 9000 → out/piel.json (partes: 0 cuerpo, 1 claritos, 2 cabeza)
+import numpy as np,json,sys,base64,os
 from scipy.spatial.transform import Rotation as Rot
 from skimage.measure import marching_cubes,find_contours
 import pyfqmr

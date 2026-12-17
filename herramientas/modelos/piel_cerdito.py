@@ -1,6 +1,6 @@
 # Una sola piel suave sobre los huesos del cerdito, con los colores pintados (frente del hocico, adentro de las orejitas y pezuñas), narices oscuritas y colita de resorte.
 # Uso (en la carpeta del ajuste): python3 piel_cerdito.py huesos.json 2200 9000 → out/piel.json. Las orejitas dobladas salen de oreja_cerdito.py (OREJA_CERDO='{...}' para probar medidas)
-import numpy as np,json,sys,base64,os,os
+import numpy as np,json,sys,base64,os
 from scipy.spatial.transform import Rotation as Rot
 from skimage.measure import marching_cubes,find_contours
 import pyfqmr
