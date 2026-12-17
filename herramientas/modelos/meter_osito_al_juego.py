@@ -31,7 +31,7 @@ new=("  const mixHex=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).
 "  // El hocico, la pancita, adentro de las orejitas, las almohaditas de las manos y las plantas van del color clarito. La naricita es oscura\n"
 f"  const OS_PIEL={{n:{D['n']},f:{D['f']},q:{D['q']},eyes:{json.dumps(D['eyes'])},nariz:{json.dumps(D['nariz'])},costura:{od},b:'{D['b']}'}};\n"
 "  const osBase=pielBase(OS_PIEL), osParts=(A,B)=>{ const [nx,ny,nz,rx,ry]=OS_PIEL.nariz;\n"
-"    return pielParts('osito',osBase,[A,B],shadeHex(A,.7),[[sphereG,dark,[nx,ny,nz-.012,rx*1.05,ry*1.15,.032,0,0,0]]]); };\n")
+"    return pielParts('osito',osBase,[A,B,A],shadeHex(A,.7),[[sphereG,dark,[nx,ny,nz-.012,rx*1.05,ry*1.15,.032,0,0,0]]]); };\n")
 s=s[:a]+new+s[b:]
 # 2) la especie
 a=s.index("    osito:{speed:1.0,"); b=s.index("colors:[['#a0703f','#e8c99a']",a); b=s.index("\n",b)+1

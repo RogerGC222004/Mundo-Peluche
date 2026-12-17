@@ -1,5 +1,5 @@
 # Una sola piel suave sobre los huesos del osito, con los colores pintados (hocico, pancita, adentro de las orejitas, almohaditas y plantas).
-# Uso (en la carpeta del ajuste): python3 piel_osito.py huesos.json 2400 9000 → out/piel.json
+# Uso (en la carpeta del ajuste): python3 piel_osito.py huesos.json 2400 9000 → out/piel.json (partes: 0 cuerpo, 1 claritos, 2 cabeza)
 import numpy as np,json,sys,base64,os
 from scipy.spatial.transform import Rotation as Rot
 from skimage.measure import marching_cubes,find_contours
@@ -66,6 +66,7 @@ def fPlanta(P):
     i=IX[n]; q=local(P,i); out=np.maximum(out,np.minimum(isPart(P,[i])*20,-q[:,1]-.6))
   return out
 def fCola(P): return isPart(P,[IX['cola']])
+def fCabeza(P): return isPart(P,[IX[n] for n in ['cabeza','cachete','cachete_b','hocico','oreja','oreja_b']])   # la cabeza entera (el osito de gomita la pinta de su segundo color)
 # naricita y ojos: del mapa de frente
 Lf=np.load('seg/C_frente.npy'); hF=Lf.shape[0]; sF=HW/hF
 def cxm(M): rows=M[int(M.shape[0]*.45):]; q=np.where((rows!=0).any(0))[0]; return (q.min()+q.max())/2
@@ -105,12 +106,13 @@ def split(V,F,f,VAL):
   for kk in VAL: VAL[kk]=np.concatenate(NW[kk])
   return np.concatenate(NV),np.array(out)
 VAL={}
-for f in [fHocico,fPancita,fOreja,fMano,fPlanta]: V,F=split(V,F,f,VAL); print(f.__name__,len(F))
+for f in [fCabeza,fHocico,fPancita,fOreja,fMano,fPlanta]: V,F=split(V,F,f,VAL); print(f.__name__,len(F))
 role=np.zeros(len(F),int); TV=lambda n:VAL[n][F].mean(1)>0
+role[TV('fCabeza')]=2
 for n in ['fHocico','fPancita','fOreja','fMano','fPlanta']: role[TV(n)]=1
 # 4) cada color se simplifica por separado sin mover su orilla
 area=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)/2; Ps=[];Fs=[];Rs=[];off=0
-for ro in range(2):
+for ro in range(3):
   Fr=F[role==ro]
   if not len(Fr): continue
   u,inv=np.unique(Fr,return_inverse=True); Vr=V[u]; Fr=inv.reshape(-1,3)
@@ -118,7 +120,7 @@ for ro in range(2):
   S=pyfqmr.Simplify(); S.setMesh(Vr,Fr); S.simplify_mesh(target_count=T,aggressiveness=7,preserve_border=True,verbose=0); Vr,Fr,_=S.getMesh()
   Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)+off); Rs.append(np.full(len(Vr),ro)); off+=len(Vr)
 P=proj(np.concatenate(Ps)); NF=np.concatenate(Fs); RB=np.concatenate(Rs).astype(np.uint8); N=nrm(P)
-print('final',len(P),'puntos',len(NF),'triángulos','por parte',np.bincount(RB[NF[:,0]],minlength=2))
+print('final',len(P),'puntos',len(NF),'triángulos','por parte',np.bincount(RB[NF[:,0]],minlength=3))
 # 5) costura del centro (x=0): cabeza, hocico, pancita y espalda; sin pasar por la naricita, la colita ni entre las piernas
 ys2=np.arange(lo[1],hi[1],.004); zs2=np.arange(lo[2],hi[2],.004); YY,ZZ=np.meshgrid(ys2,zs2,indexing='ij'); P2=np.stack([np.zeros(YY.size),YY.ravel(),ZZ.ravel()],1)
 sl=sdf(P2).reshape(YY.shape); cs=max(find_contours(sl,0),key=len); pts=np.stack([np.zeros(len(cs)),lo[1]+cs[:,0]*.004,lo[2]+cs[:,1]*.004],1)
