@@ -16,6 +16,8 @@ E=[]
 for p in H:
   c=np.array(p['c'],float); r=np.array(p['r'],float); e=np.array(p['e'],float)
   if p['lab']==2: r=np.maximum(r,.03)
+  if p['n']=='pata_tras': e=e*[.25,1,1]   # la patita de atrás casi derecha (inclinada se asomaba como piquito detrás del pie)
+  if p['n'] in ('pie_del','pie_tras'): e=np.array([0,e[1],0]); c=c.copy(); c[1]=max(c[1],r[1]*.92)   # los pies planitos sobre el piso
   E.append((p['n'],c,r,Rot.from_euler('XYZ',e).as_matrix()))
   if p['t']=='p': E.append((p['n']+'_b',c*[-1,1,1],r,Rot.from_euler('XYZ',e*[1,-1,-1]).as_matrix()))
 NM=[e[0] for e in E]; IX={n:i for i,n in enumerate(NM)}
@@ -149,7 +151,14 @@ def trazos(O,lab=11,keep=None):
   return R
 _Cs=np.load('seg/C_perfil_der.npy').astype(int); _Os=np.load('seg/O_perfil_der.npy').astype(int); _Cf=np.load('seg/C_frente.npy').astype(int); _Of=np.load('seg/O_frente.npy').astype(int)
 def _maj(C,yy,xx): v=np.bincount(C[yy,xx],minlength=14); return v.argmax()
-R_CUERPO=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx) in (7,12))   # lomo y colita (de perfil): dan la vuelta por arriba
+R_CUERPO=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx)==7)   # lomo (de perfil)
+R_COLA=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx)==12)     # colita (de perfil)
+def _subir(R,px):   # alarga cada rayita del lomo por su punta de arriba, para que cruce la espalda
+  out=[]
+  for c0,d,L,W in R:
+    up=d if d[1]<0 else -d; out.append((c0+up*px/2,d,L+px/2,W))
+  return out
+R_CUERPO=_subir(R_CUERPO,45)
 R_CARA_L=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx)==1)          # cachetes (de perfil)
 R_CARA_F=trazos(_Of,keep=lambda yy,xx:_maj(_Cf,yy,xx)==1)          # frente de la cabeza
 R_PATA_L=trazos(_Os,keep=lambda yy,xx:_maj(_Cs,yy,xx) in (8,9,10))   # patitas (de perfil)
@@ -158,18 +167,21 @@ _Ob=np.load('seg/O_atras.npy').astype(int); _Cb=np.load('seg/C_atras.npy').astyp
 R_PATA_B=trazos(_Ob,keep=lambda yy,xx:_maj(_Cb,yy,xx) in (8,9,10))   # patitas (de atrás)
 print('rayitas: cuerpo',len(R_CUERPO),'cachetes',len(R_CARA_L),'frente',len(R_CARA_F),'patitas',len(R_PATA_L),len(R_PATA_F),len(R_PATA_B))
 def fRaya(P):
-  N=nrm(P); mfS,_,_,_,_,scS=VIEW['perfil_der']; mfF,_,_,_,_,scF=VIEW['frente']
-  u,v=mfS(P); QS=np.stack([u,v],1); u,v=mfF(P); QF=np.stack([u,v],1)
-  head=isPart(P,[IX['cabeza'],IX['cachete'],IX['cachete_b']])>0
-  leg=isPart(P,[IX[n] for n in ['pata_del','pata_del_b','anca','anca_b','pata_tras','pata_tras_b','pie_del','pie_del_b','pie_tras','pie_tras_b']])>0; body=~head&~leg
-  mfB,_,_,_,_,scB=VIEW['atras']; u,v=mfB(P); QB=np.stack([u,v],1)
-  d_=np.where(leg&(np.abs(N[:,0])>.35),seg_field(QS,R_PATA_L,scS),-9.)
-  e_=np.where(leg&(N[:,2]>.35),seg_field(QF,R_PATA_F,scF),-9.)
-  g_=np.where(leg&(N[:,2]<-.35),seg_field(QB,R_PATA_B,scB),-9.)
-  a=np.where(body&(N[:,1]>-.35),seg_field(QS,R_CUERPO,scS),-9.)
-  b=np.where(head&(np.abs(N[:,0])>.45),seg_field(QS,R_CARA_L,scS),-9.)
-  c=np.where(head&(N[:,2]>.35),seg_field(QF,R_CARA_F,scF),-9.)
-  return np.minimum(np.maximum.reduce([a,b,c,d_,e_,g_]),-isPart(P,[IX['oreja'],IX['oreja_b'],IX['hocico']])*20)
+  # cada grupo de rayitas solo vale en su parte y mirando hacia su vista, pero sin cortes de golpe: se van afinando hasta desaparecer
+  N=nrm(P); mfS,_,_,_,_,scS=VIEW['perfil_der']; mfF,_,_,_,_,scF=VIEW['frente']; mfB,_,_,_,_,scB=VIEW['atras']
+  u,v=mfS(P); QS=np.stack([u,v],1); u,v=mfF(P); QF=np.stack([u,v],1); u,v=mfB(P); QB=np.stack([u,v],1)
+  hp=isPart(P,[IX['cabeza'],IX['cachete'],IX['cachete_b']])*6
+  lp=isPart(P,[IX[n] for n in ['pata_del','pata_del_b','anca','anca_b','pata_tras','pata_tras_b','pie_del','pie_del_b','pie_tras','pie_tras_b']])*6
+  cp_=-cola_sdf(P)*6; bp=np.minimum.reduce([-hp,-lp,-cp_+.02])
+  suave=lambda x,u0:(x-u0)*.12   # qué tanto se afina al voltear
+  a=np.minimum.reduce([seg_field(QS,R_CUERPO,scS),bp,suave(N[:,1],-.45)])
+  t_=np.minimum(seg_field(QS,R_COLA,scS),cp_+.02)
+  b=np.minimum.reduce([seg_field(QS,R_CARA_L,scS),hp,suave(np.abs(N[:,0]),.35)])
+  c=np.minimum.reduce([seg_field(QF,R_CARA_F,scF),hp,suave(N[:,2],.25)])
+  d_=np.minimum.reduce([seg_field(QS,R_PATA_L,scS),lp,suave(np.abs(N[:,0]),.3)])
+  e_=np.minimum.reduce([seg_field(QF,R_PATA_F,scF),lp,suave(N[:,2],.3)])
+  g_=np.minimum.reduce([seg_field(QB,R_PATA_B,scB),lp,suave(-N[:,2],.3)])
+  return np.minimum(np.maximum.reduce([a,t_,b,c,d_,e_,g_]),-isPart(P,[IX['oreja'],IX['oreja_b'],IX['hocico']])*20)
 def fOrejaIn(P):
   out=np.full(len(P),-9.)
   for nm in ('oreja','oreja_b'): out=np.maximum(out,np.minimum(isPart(P,[IX[nm]])*30,OREJAS[nm][1](P)))

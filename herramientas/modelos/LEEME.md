@@ -75,6 +75,9 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
   (un paso que suaviza y otro que devuelve el tamaño, para que las rayitas no se encojan) y se vuelven a pegar a la piel. Los dos lados del corte comparten
   los mismos puntos, así que no se abre ningún hueco, y **no agrega triángulos**. Donde se juntan 3 colores el punto se queda quieto.
 - Lo blanco que sale de la foto (pancita del gatito) se suaviza mucho antes de cortar: queda una forma suave y no la mancha de la foto.
+- **Rayitas sin cortes** (gatito, Roger, 17 dic): cada grupo de rayitas vale solo en su parte (cabeza, lomo, colita, patitas) y mirando hacia su vista, pero ya no
+  se corta de golpe: se va afinando hasta desaparecer (al voltear o al pasar a otra parte). Las del lomo se alargan por arriba para que **crucen la espalda**
+  (antes quedaban dos pedacitos sueltos, uno de cada lado). Los pies van planitos y la pata de atrás casi derecha (inclinados se asomaban como piquito).
 - `poner_pieles.py` cambia solo los datos de las pieles en el juego (CJ_PIEL, OS_PIEL, CE_PIEL, GA_PIEL) cuando se vuelven a sacar.
 
 ### Medir qué tanto coincide (con fotos)

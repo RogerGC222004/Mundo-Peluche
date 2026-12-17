@@ -25,8 +25,8 @@ def oreja_gatito(c,R,O=OREJA_G,lado=1):
   def coords(P):
     Q=(P*[lado,1,1])-c; return np.stack([Q@e1,Q@e2],1),Q@n
   def sdf(P):
-    P2,w=coords(P); d2=_tri2(P2,*T_out)-O['redondo']; dw=np.abs(w)-th
-    d=np.sqrt(np.maximum(d2,0)**2+np.maximum(dw,0)**2)+np.minimum(np.maximum(d2,dw),0)
+    P2,w=coords(P); re=.012; d2=_tri2(P2,*T_out)-O['redondo']+re; dw=np.abs(w)-th+re
+    d=np.sqrt(np.maximum(d2,0)**2+np.maximum(dw,0)**2)+np.minimum(np.maximum(d2,dw),0)-re   # orillas de la oreja redonditas (de atrás no se ve como tablita)
     cut2=_tri2(P2,*T_in); cw=np.abs(w-th*1.2)-th*O['hondo']
     cut=np.sqrt(np.maximum(cut2,0)**2+np.maximum(cw,0)**2)+np.minimum(np.maximum(cut2,cw),0)
     k=.012; h=np.maximum(k-np.abs(d+cut),0)/k; return np.maximum(d,-cut)+h*h*k*.25   # la cucharita: el frente hundido
