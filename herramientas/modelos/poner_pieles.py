@@ -1,4 +1,4 @@
-# cambia los datos de las pieles (CJ_PIEL, OS_PIEL, CE_PIEL, GA_PIEL, OV_PIEL) en el juego por los nuevos, sin tocar lo demás
+# cambia los datos de las pieles (CJ_PIEL, OS_PIEL, CE_PIEL, GA_PIEL, OV_PIEL, PA_PIEL) en el juego por los nuevos, sin tocar lo demás
 import json,re
 p='/home/claude/mundo-peluche.html'; s=open(p,encoding='utf-8').read()
 def linea(nombre,D,orden):
@@ -8,7 +8,8 @@ for nombre,path,orden,extra in [('CJ_PIEL','/tmp/cj4/out/piel.json',['eyes','nar
                                 ('OS_PIEL','/tmp/os/out/piel.json',['eyes','nariz','costura'],None),
                                 ('CE_PIEL','/tmp/cer/out/piel.json',['eyes','nariz','cola','costura'],None),
                                 ('GA_PIEL','/tmp/gat/out/piel.json',['eyes','nariz','hocico','costura'],None),
-                                ('OV_PIEL','/tmp/ove/out/piel.json',['eyes','costura'],None)]:
+                                ('OV_PIEL','/tmp/ove/out/piel.json',['eyes','costura'],None),
+                                ('PA_PIEL','/tmp/pat/out/piel.json',['eyes','costura'],None)]:
   D=json.load(open(path))
   if extra: D['costura']=json.load(open(extra))
   a=s.index(f"  const {nombre}={{"); b=s.index("\n",a)+1

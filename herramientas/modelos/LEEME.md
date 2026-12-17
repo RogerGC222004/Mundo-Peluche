@@ -86,6 +86,17 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Coincide: frente 91 %, atrás 91 %, perfiles 92 %, arriba 85 %, abajo 83 % (antes 75/75/68/84/83). 1 dibujo por ovejita (antes 2) y 5,836 triángulos (antes 4,576).
 - Archivos: `ajustar_huesos_ovejita.py`, `piel_ovejita.py`, `cortes.py` (cortar por colores y quedarse con la mitad), `meter_ovejita_al_juego.py`, `ovejita_huesos.json`.
 
+### Lo que se aprendió con el patito (#6)
+
+- Las piezas de la piel pueden ser de cualquier forma (no solo huesitos ovalados): `piel_patito.py` arma una lista de piezas con su color y qué tan suave se unen.
+  **Colita en piquito** y **plumitas del copete** son palitos que se afinan (`cono`); las **patas palmeadas** son un óvalo planito con 3 deditos planitos en abanico;
+  las **piernitas** son cilindritos que entran al cuerpo.
+- Mapa: alitas amarillas (`#FFFF00`), pico azul clarito, copete verde azulado, colita gris, patas cian. Lo rosita que sale en la orilla del pico es mezcla de colores (va con el pico).
+- Ojitos: 1.25 veces el tamaño de la mancha negra del mapa (en la foto el ojito saltón incluye su orilla blanca).
+- En el lago: el patito nuevo tiene patitas, así que `critterGround` lo hunde 0.07 (por su tamaño) para que la pancita quede en el agua como antes.
+- Coincide: frente 93 %, atrás 94 %, perfiles 91 %, arriba 84 %, abajo 89 % (antes 68/70/53/87/85). 1 dibujo (antes 2), 4,258 triángulos (antes 2,112).
+- Archivos: `ajustar_huesos_patito.py`, `piel_patito.py`, `meter_patito_al_juego.py`, `patito_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
