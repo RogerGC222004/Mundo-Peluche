@@ -275,6 +275,14 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Coincide: frente 89 %, atrás 92 %, perfiles 88–89 %, arriba 81 %, abajo 78 % (antes 60/61/49/49/60/60).
 - Archivos: `ajustar_huesos_fenec.py`, `piel_fenec.py huesos.json 5000 24000`, `meter_fenec_al_juego.py juego.html out/piel.json 0.803` y `fenec_huesos.json`.
 
+### Lo que se aprendió con la liebre (#17)
+
+- **Ajuste:** `ajustar_huesos_liebre.py` (del fénec). Las puntitas de las orejas (azul marino) no se ajustan, y cada vista se mide con los percentiles 1 y 99 (en este mapa salían puntitos sueltos que movían el arranque).
+- **Piel:** `piel_liebre.py` (de `piel_conejo_bosque.py`): puntita oscura de la oreja por largo, medida en el mapa de frente solo en lo de arriba y con tope de 0.22 (el mapa la pintaba más larga que la foto). Los ojitos ya no miran hacia arriba aunque la tela ahí dé vuelta hacia la coronilla.
+- En el juego: `LB_PIEL` y `desHareParts()` en `desAnimalGeo` (misma tela `DES_FVC`). 7,028 triángulos (antes 4,820).
+- Coincide: frente 92 %, atrás 93 %, perfiles 83 %, arriba 80 %, abajo 79 %.
+- Archivos: `ajustar_huesos_liebre.py`, `piel_liebre.py huesos.json 5000 24000`, `meter_liebre_al_juego.py juego.html out/piel.json 0.666` y `liebre_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
