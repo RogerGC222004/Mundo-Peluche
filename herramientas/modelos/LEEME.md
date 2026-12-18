@@ -244,6 +244,26 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Coincide: frente 91 %, atrás 91 %, perfiles 92 %, arriba 97 %, abajo 94 % (antes 81/80/83/82/91/95).
 - Archivos: `ajustar_huesos_hongo.py`, `piel_hongo.py huesos.json 600 8000`, `meter_hongo_al_juego.py juego.html out/piel.json` y `hongo_huesos.json`.
 
+### Lo que se aprendió con el camello (#15)
+
+- **Ajuste:** `ajustar_huesos_camello.py`, solo con 7 huesos: cabeza, hocico, oreja, cadera, panza, pecho y joroba.
+  El cuello, las patas, la cola, la silla y las mantitas «no importan» en el ajuste: salen directo del dibujo del mapa en `piel_camello.py`.
+- **Piel:** `piel_camello.py` (las piezas, como el hongo).
+  - **Cuello y colita:** el caminito por en medio del dibujo visto de lado (de punta a punta), con su grueso. El cuello es tan ancho como de frente justo abajo de la cabeza.
+    La borla de la colita es lo que sigue después de donde empieza lo azul marino, a lo largo de la cola.
+  - **Silla:** la rosca es una caja redondita delgada (con el tamaño de lo naranja de frente y de lado) con una pancita amarilla inflada arriba.
+    Como lo de la silla no contaba en el ajuste, la joroba quedaba bajita: se agrega un relleno de joroba que llega hasta la silla.
+  - **Mantitas:** lo café de lado da la forma, y de frente qué tan afuera cuelga en cada altura: así caen lisitas por el lado
+    (pegadas a la tela de la joroba se veían dobladas).
+  - **Patas:** renglón por renglón, el centro y el ancho de la pata de frente (o de atrás) y de lado hacen un óvalo; todos juntos son la pata.
+    Arriba, donde se junta con el cuerpo, el dibujo se adelgaza: la pata sigue derechita hacia adentro desde donde todavía tiene su ancho.
+    La planta (lo que mira al piso) va más oscurita. El juego pone cada pata en su cadera y las de la izquierda son las de la derecha en espejo.
+  - **Pechito clarito:** lo verde azulado de frente, solo en lo que mira al frente y no hacia arriba (de lado el cuello va del color del cuerpo, como la foto).
+- La silla queda a la misma altura de antes (`DES_SEAT`, 2.55): el tamaño del camello se calcula con lo de arriba de la silla.
+- En el juego: `CM_PIEL`, `CM_EYE` y `desCamelMesh()`. 15,300 triángulos (antes 4,000), los mismos 5 dibujos.
+- Coincide: frente 95 %, atrás 96 %, perfiles 92 %, arriba y abajo 93 % (antes 91/91/89/89/97/97).
+- Archivos: `ajustar_huesos_camello.py`, `piel_camello.py huesos.json 7000 24000`, `meter_camello_al_juego.py juego.html out/piel.json` y `camello_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
