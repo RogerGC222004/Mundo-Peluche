@@ -264,6 +264,17 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Coincide: frente 95 %, atrás 96 %, perfiles 92 %, arriba y abajo 93 % (antes 91/91/89/89/97/97).
 - Archivos: `ajustar_huesos_camello.py`, `piel_camello.py huesos.json 7000 24000`, `meter_camello_al_juego.py juego.html out/piel.json` y `camello_huesos.json`.
 
+### Lo que se aprendió con el fénec (#16)
+
+- **Ajuste:** `ajustar_huesos_fenec.py` (del conejo del bosque), con 11 huesos: cabeza, cachete, hocico, oreja, pecho, panza, cadera,
+  pata de adelante, anca, pie de adelante y pie de atrás. La cola no se ajusta (de frente la IA la puso de un lado): el centro de cada vista se saca sin ella.
+- **Piel:** `piel_fenec.py` (de `piel_ardilla.py`): orejotas como hoja en diagonal con el frente hundido, cola esponjada del esqueleto de lado
+  (empieza en lo más adelante, junto al cuerpo) con la puntita crema por largo, cachetes crema con el hocico, plantitas en lo que mira al piso.
+- **Animalitos del desierto:** `DESA_EYE` ahora puede traer hacia dónde miran los ojitos (6.º dato), como `FORA_EYE` en el bosque.
+- En el juego: `FN_PIEL` y `desFennecParts()` en `desAnimalGeo` (misma tela `DES_FVC`). 6,656 triángulos (antes 1,580).
+- Coincide: frente 89 %, atrás 92 %, perfiles 88–89 %, arriba 81 %, abajo 78 % (antes 60/61/49/49/60/60).
+- Archivos: `ajustar_huesos_fenec.py`, `piel_fenec.py huesos.json 5000 24000`, `meter_fenec_al_juego.py juego.html out/piel.json 0.803` y `fenec_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
