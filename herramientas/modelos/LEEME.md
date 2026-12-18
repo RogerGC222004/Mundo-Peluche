@@ -183,6 +183,29 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Archivos: `ajustar_huesos_conejo_bosque.py`, `piel_conejo_bosque.py huesos.json 4500 20000`,
   `meter_conejo_bosque_al_juego.py juego.html out/piel.json 0.759` (lo alto de la cabeza en el ajuste) y `conejo_bosque_huesos.json`.
 
+### Lo que se aprendió con la ardilla (#12)
+
+- **Ajuste:** `ajustar_huesos_ardilla.py`, con 10 huesos: cabeza, cachete, hocico, oreja, cadera, panza y pecho (parados, de abajo hacia arriba: va sentadita), brazo, anca y pie de atrás.
+  La cola (gris y su puntita azul marino) y la bellota (verde olivo) no se ajustan con bolitas: cuentan como «no importa».
+  De frente los pies tampoco cuentan (la IA los dibujó con la planta hacia adelante y Roger los escogió planos).
+- **Centro de cada vista:** de frente la IA puso la cola de un lado. El centro se saca sin la cola, la bellota ni los pies, igual en el ajuste y en la piel
+  (si no, todo se recorre y los ojitos y la pancita quedan chuecos).
+- **Piel:** `piel_ardilla.py` (hecho a partir de `piel_conejo_bosque.py`).
+  - **Cola en S:** el esqueleto del dibujo de la cola visto de lado (de lo más bajo a lo más lejos), suavizado, con su grueso (×1.15, esponjadita)
+    y de atrás qué tan ancha es. Son muchos palitos que se afinan, juntos en una sola pieza.
+  - **Puntita de la cola:** se mide qué tan lejos de la base está cada punto, siguiendo la cola. Desde donde empieza lo azul marino es crema:
+    queda un corte parejito como anillo (pintado desde la vista de lado salían manchitas).
+  - **Orejitas en pico:** la hoja diagonal del conejo que se afina hacia arriba, con un mechoncito de 3 piquitos en la punta.
+  - **Bellota:** de frente sale su ancho y alto, de lado qué tan adelante va. Es una bolita alargada clara, un gorrito café oscuro y un palito.
+  - **Pancita:** de frente y de abajo. Lo que está detrás de la bellota también cuenta como pancita (si no, quedaba una rayita como sonrisa).
+    Lo de abajo solo en la pancita, de la mitad hacia adelante (debajo de la nuca salía una rayita crema).
+  - **Plantas crema:** lo que mira hacia el piso en los pies (el mapa de abajo traía los pies abiertos hacia los lados).
+- En el juego: `AR_PIEL` y `forSquirrelParts()`, igual que el venado y el conejo. Un poco más grande que la de antes (la de antes se veía grande por su cola larga).
+  Con 3500 triángulos de meta se ve igual que con 4500: sale con 5,682 contando la costura (antes 3,534).
+- Coincide: frente 70 %, atrás 88 %, perfiles 84 %, arriba 82 %, abajo 73 % (antes 40/47/47/47/57/57).
+- Archivos: `ajustar_huesos_ardilla.py`, `piel_ardilla.py huesos.json 3500 20000`,
+  `meter_ardilla_al_juego.py juego.html out/piel.json 0.874` (lo alto de la cabeza en el ajuste) y `ardilla_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
