@@ -355,6 +355,15 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - **Manitas:** todo lo que está debajo de lo verde olivo es manita (si no, quedaba una puntita café abajo).
 - En el juego: `MN_PIEL` y `jiMonoGeo()` (los monitos de los árboles y los de la selva). Archivos: `piel_mono.py 5600 18000`, `meter_mono_al_juego.py juego.html out/piel.json` y `mono_huesos.json`.
 
+### Lo que se aprendió con la ranita (#25)
+
+- **Mapa con fondo magenta** (la ranita es verde): antes de `mapa_partes.py` el magenta se cambia por verde (`mapa_verde.png`). Lo azul clarito que no tiene su ojito cerca son orillas mezcladas de los pies: toma el color de junto.
+- `piel_rana.py` (nuevo): el cuerpo **por rebanadas de atrás hacia adelante** (alto de lado y ancho de arriba, como el tucán). Abajo, el muslo y la patita tapan la pancita: donde la tapa la patita se rellena entre lo que sí se ve. Si la pancita se baja al piso en todo el largo, el frente queda como pared.
+- Desde arriba **las bolitas de los ojos cuentan en lo ancho** de la cabeza (si no, entre ellas quedaba una zanja). Cada bolita es un óvalo con otro óvalo debajo que baja suavecito a la cabeza (si no, quedaba una rendija como boquita).
+- **Muslo:** óvalo con lo ancho de arriba (de frente casi no se ve), más la **espinilla acostada** en el piso que lo une con la pata palmeada. **Manitas y patas palmeadas:** bolitas aplanadas por el centro de su forma desde abajo (así salen los 4 deditos), suavizadas.
+- **Pancita:** la de frente, la de lado y la de abajo **juntas** (cambiando de una vista a otra quedaban rayitas verdes). **Manchitas:** cada mancha de arriba, de atrás y de lado se vuelve un punto en la piel, y las que caen juntas son la misma (si no, salían manchitas dobles como cacahuate).
+- En el juego: `RN_PIEL` y `jiRanaGeo()`. Archivos: `piel_rana.py 6000 20000`, `meter_rana_al_juego.py juego.html out/piel.json` y `rana_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
