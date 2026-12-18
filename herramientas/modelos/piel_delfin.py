@@ -64,6 +64,7 @@ for r in range(Lt.shape[0]):
   if (Lt[max(0,r-3):r+4]==4).any(): wt[r]=np.nan   # donde están los ojitos se rellena con lo de arriba y abajo (si no, la cabeza se adelgazaba ahí como cinturita: Roger, 18 dic)
 _okt=np.isfinite(wt); zt_=zT(np.arange(Lt.shape[0]))
 WT=np.interp(zs_,zt_[_okt][::-1],suave(wt[_okt],3)[::-1],left=0,right=0)
+_g=ndi.gaussian_filter1d(WT,10); WT=np.where(WT>0,np.maximum(WT,_g),WT)   # sin cinturitas: donde el ancho baja de golpe (junto a los ojitos) se rellena parejito (Roger, 18 dic)
 YT=np.interp(zs_,czs[_ok],yt[_ok],left=np.nan,right=np.nan); YB=np.interp(zs_,czs[_ok],yb[_ok],left=np.nan,right=np.nan)
 fu=~np.isfinite(YT); YT[fu]=0; YB[fu]=0
 YC=(YT+YB)/2; RY=np.maximum((YT-YB)/2,1e-4); RX=np.maximum(WT,1e-4); vale=~fu&(WT>.005)&(RY>.005)
@@ -151,7 +152,7 @@ def rayo(P0,d,f=None):
 # ---------- ojitos saltones: de lado dónde están, mirando hacia afuera y un poquito al frente ----------
 _e=mayor(Ls==4); _a,_b,_c,_d=ext(_e); EZ=zS((_c+_d)/2); EY=yS((_a+_b)/2); er=(_d-_c)/2*ss*1.15
 Pe=proj(rayo([1.,EY,EZ],[-1,0,0])[None],6)[0]; ne=nrm(Pe[None])[0]; ne=ne*[1,.6,.6]+[0,0,.25]; ne/=np.linalg.norm(ne)
-Pe=Pe+ne*er*.32   # el ojito montado encima de la piel (en el mar se ponen con su tabla y quedaban hundidos a la mitad: Roger, 18 dic)
+ne=nrm(Pe[None])[0]; Pe=Pe+ne*er*.14   # el ojito pegadito encima de la piel y mirando derecho hacia afuera de ella, como en los demás animalitos (Roger, 18 dic: quedaban hundidos y luego despegados)
 print('ojos',Pe.round(3),'radio',round(er,3),'mira',ne.round(2))
 # ---------- colores: la pancita (de lado y desde abajo juntas), desde abajo de los ojos hacia atrás ----------
 def distancia(M,esc,sig):
