@@ -296,6 +296,15 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Coincide: frente 77 %, atrás 68 % (de atrás la IA la dibujó un poco desde arriba), perfiles 88 %, arriba 91 %, abajo 90 %.
 - Archivos: `piel_lagartija.py 5500 30000` (en la carpeta con `seg/`), `meter_lagartija_al_juego.py juego.html out/piel.json` y `lagartija_huesos.json`.
 
+### Lo que se aprendió con la serpiente (#19)
+
+- **Sin espejo:** la S no es igual de los dos lados, así que `piel_serpiente.py` arma la piel entera (sin `mitad`). Desde arriba sale el centro y el ancho de cada renglón (el ancho de verdad se corrige con lo inclinado de la S) y de lado el alto. La piel son bolitas aplanadas a lo largo de la S (en la nariz y la colita se aplanan para no pasarse).
+- **Rombos:** cada mancha azul marino de arriba (sin los pedacitos de la orilla, que son el lado de un rombo que da vuelta), con su largo a lo largo de la S y su ancho de lado a lado, proyectados desde arriba solo en el lomo. Orillita crema de 0.007.
+- La cabeza se corre a x=0 al final (con lo que miden los dos lados a la altura de los ojitos) para que los ojitos queden iguales. La costura va en 3D (x, y, z).
+- **Lengüita:** `lengua` en la piel dice dónde va (abajo de la puntita del hocico). En el juego `desTongueGeo()` y el ritmo en el bucle de los animalitos del desierto (`A.tg`, `A.tt`).
+- En el juego: `SN_PIEL` y `desSnakeParts()`. 9,793 triángulos (antes 2,004). Coincide: frente 76 %, atrás 74 % (la IA la dibujó enroscada), perfiles 85–93 %, arriba 94 %, abajo 95 %.
+- Archivos: `piel_serpiente.py 4000 24000`, `meter_serpiente_al_juego.py juego.html out/piel.json` y `serpiente_huesos.json` (la columna, para ondularla después).
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
