@@ -455,3 +455,11 @@ Las rutas de los scripts del método anterior están fijas a `/tmp/cj*` (las del
 Los del método actual trabajan en la carpeta donde se corren (salvo `meter_al_juego.py`, que es el ejemplo del conejito).
 Necesitan `opencv-python`, `scipy`, `scikit-image`, `pyfqmr` (para dejar menos triángulos), `gcc` (para `pintor_partes.c`) y, para las fotos, Playwright con three.js **r159**.
 En las fotos no hay que llamar `startGame()`: los animalitos ya están armados al cargar y así la prueba usa la mitad de memoria.
+
+### Lo que se aprendió con el pez volador (#30)
+
+- `piel_volador.py` (nuevo, del delfín): cuerpo por rebanadas a lo largo; aletas de arriba y cola con `de_lado()` (planitas de lado); **alas** con `planas()` desde la vista de arriba, a la altura de la vista de frente **subida un poquito** (`YAL+RY*.3`, si no quedaban bajitas) y gruesas `GL=.06`; aletitas de abajo desde la vista de abajo.
+- El final del cuerpo se cierra con un **elipsoide** pegado a la cola (si no, quedaba cortado plano con una orillita clara).
+- **Pancita** desde `EZ-.3` (atrás de los ojos): con `EZ-.12` de frente se veía una medialuna blanca como sonrisa.
+- Los ojitos van **horneados** en la misma pieza (bolita blanca aplastada + pupila), porque los peces voladores no llevan ojos aparte.
+- En el juego: `PV_PIEL` y `uwVoladorGeo()` → `G.flyfish` (lo usa el grupito `ff` de la superficie). Archivos: `piel_volador.py 2400 12000`, `meter_volador_al_juego.py juego.html out/piel.json` y `volador_huesos.json`.
