@@ -380,6 +380,13 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - **Los del mar son distintos:** su figura va en `UWA.G` con colores **en lineal** (como `hexLin`), su atributo `aw` y sin uv (`uvBox` les pone las suyas). Los ojitos van en la tabla `EY` (no se pegan solos a la piel): para las fotos, `googlyEyes(..., {fit:false})`, si no, uno se iba a la punta del hocico.
 - En el juego: `DL_PIEL` y `uwDelfinGeo()`. Archivos: `piel_delfin.py 4000 16000`, `meter_delfin_al_juego.py juego.html out/piel.json` y `delfin_huesos.json`.
 
+### Lo que se aprendió con la ballena (#28)
+
+- `piel_ballena.py` sale de `piel_delfin.py` (mismo método). Las **aletas largas** llegan lejos: la rejilla se hace del ancho que mide desde arriba (si no, quedaban cortadas en cuadrito).
+- **Aletas que aletean:** van con sus propios colores (2 arriba y 3 abajo, clarito). En el juego, `uwBallenaGeo()` lee esos colores y les pone peso 1 en `aw` (el juego las mueve con ese peso).
+- La inclinación de las aletas es un punto medio: de frente bajan poquito y de lado cuelgan mucho (las hojas no coinciden).
+- En el juego: `BL_PIEL` y `uwBallenaGeo()`. Archivos: `piel_ballena.py 4000 16000`, `meter_ballena_al_juego.py juego.html out/piel.json` y `ballena_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
