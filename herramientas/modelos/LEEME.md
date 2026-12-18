@@ -344,6 +344,17 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - En el juego: `TC_PIEL`, `jiTucanGeo()` y `jiTucanAla()` en la isla (los 25 tucanes). Las alas van en su raíz `pv` dentro de su grupo (`wl`), que es lo que aletea.
 - Archivos: `piel_tucan.py 2400 12000`, `meter_tucan_al_juego.py juego.html out/piel.json` y `tucan_huesos.json`.
 
+### Lo que se aprendió con el monito (#24)
+
+- `piel_mono.py` (nuevo, sin huesos): cada parte sale **rebanada por rebanada de abajo hacia arriba**, con el ancho de frente y el fondo de lado (cabeza, hocico, orejitas, cuerpo, bracitos con su manita y piernitas). Las puntas de cada parte se cierran como **media bolita** (si no, quedaban cortadas planas).
+- Las partes del **centro** (cabeza, hocico, cuerpo) se miden de frente solo del centro a la orilla y van centradas en x=0. Si se hacen como las de los lados y luego en espejo, salen **dos bolitas** con una rayita en medio.
+- **Lo azul marino del mapa** son orillitas entre dos colores: toman el color de junto. Si se vuelven fondo, cortan el cuerpo en la orilla de la pancita (salía angostito).
+- De frente los bracitos tapan las orillas del cuerpo: **lo ancho del cuerpo sale de la vista de arriba** (1.1 veces la cabeza).
+- **Pies:** un frijolito ovalado con la planta plana (por rebanadas salían con piquitos). La piernita termina dentro del pie.
+- **Colita:** bolitas por su centro, de lado. Se sube lo justo para que no se asome entre los pies de frente; la raíz se queda pegada.
+- **Manitas:** todo lo que está debajo de lo verde olivo es manita (si no, quedaba una puntita café abajo).
+- En el juego: `MN_PIEL` y `jiMonoGeo()` (los monitos de los árboles y los de la selva). Archivos: `piel_mono.py 5600 18000`, `meter_mono_al_juego.py juego.html out/piel.json` y `mono_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
