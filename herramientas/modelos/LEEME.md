@@ -471,3 +471,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - `inclinadas()`: aletitas con la forma de arriba o abajo, en una tablita que baja con la caída de frente. La caída sale de la **raíz a la puntita de frente** (el ajuste de línea con todos los puntitos salía muy plano).
 - Los puntitos son **botoncitos** de 6 triangulitos pegados a la piel (de lado dónde están y de qué tamaño).
 - En el juego: `SD_PIEL` y `uwSardinaGeo()` → `UWA.G.sardine`, con su `EY.sardine`, `MAT.sardine` (la misma colita que se menea) y `school(...,'sardine')` para los bancos del mar abierto. Archivos: `piel_sardina.py 300 500 30`, `meter_sardina_al_juego.py juego.html out/piel.json` y `sardina_huesos.json`.
+
+### Lo que se aprendió con la mantarraya (#32)
+
+- `piel_manta.py` (nuevo): para un animal **planito** la piel sale de un **mapa de alturas**: la forma desde arriba (dónde hay piel), el alto de lado a lo largo y el de frente a lo ancho (en el cuerpo lo más bajo de los dos, en las alas lo de frente), y cerca de la orilla se adelgaza redondito (`FIL`).
+- Aletitas de la cabeza y colita: `bolitas()` por el centro de la forma de arriba, a la altura y con el grosor de lado.
+- El color se parte con **otro mapa de alturas** (`B`): azul arriba y blanco abajo, justo por la orilla; en la frente de la cabeza se baja para que de frente no se vea una franja blanca como sonrisa.
+- Los ojitos de lado (no desde arriba): un rayo desde afuera a la altura de los ojos de lado; si no, salían encima de la cabeza.
+- En el juego: `MT_PIEL` y `uwMantaGeo()` → `UWA.G.manta`, con su `EY.manta` (el aleteo es el mismo). Archivos: `piel_manta.py 3000 16000`, `meter_manta_al_juego.py juego.html out/piel.json` y `manta_huesos.json`.
