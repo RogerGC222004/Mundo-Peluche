@@ -463,3 +463,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - **Pancita** desde `EZ-.3` (atrás de los ojos): con `EZ-.12` de frente se veía una medialuna blanca como sonrisa.
 - Los ojitos van **horneados** en la misma pieza (bolita blanca aplastada + pupila), porque los peces voladores no llevan ojos aparte.
 - En el juego: `PV_PIEL` y `uwVoladorGeo()` → `G.flyfish` (lo usa el grupito `ff` de la superficie). Archivos: `piel_volador.py 2400 12000`, `meter_volador_al_juego.py juego.html out/piel.json` y `volador_huesos.json`.
+
+### Lo que se aprendió con la sardina (#31)
+
+- `piel_sardina.py` (nuevo, del pez volador): para un animal **muy ligerito** (cientos a la vez) la malla base va muy gruesa (`MID` 500) y sin afinar las orillas de color (`afinar(...,0)`); si no, las orillas entre colores dejan muchos puntitos y no baja de ~1,600 triángulos.
+- Con tan poquitos triángulos las **aletitas delgadas se pierden**: las de los lados, las de la panza y la de atrás se hacen **aparte** (su propia malla de `FIN` triángulos, metida en el cuerpo, sin unión suave) y su luz sale de su propia forma.
+- `inclinadas()`: aletitas con la forma de arriba o abajo, en una tablita que baja con la caída de frente. La caída sale de la **raíz a la puntita de frente** (el ajuste de línea con todos los puntitos salía muy plano).
+- Los puntitos son **botoncitos** de 6 triangulitos pegados a la piel (de lado dónde están y de qué tamaño).
+- En el juego: `SD_PIEL` y `uwSardinaGeo()` → `UWA.G.sardine`, con su `EY.sardine`, `MAT.sardine` (la misma colita que se menea) y `school(...,'sardine')` para los bancos del mar abierto. Archivos: `piel_sardina.py 300 500 30`, `meter_sardina_al_juego.py juego.html out/piel.json` y `sardina_huesos.json`.
