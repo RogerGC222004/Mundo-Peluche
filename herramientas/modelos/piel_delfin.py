@@ -102,7 +102,7 @@ _yr=YC[_j]-RY[_j]*.45; _yp=_yr-np.ptp(_xb)*.75   # (bajando hacia afuera, como d
 _t=(_yb.max()-_yb)/max(np.ptp(_yb),1e-3); _yb=_yr+(_yp-_yr)*_t
 print('aletita: raíz a %.3f, punta a %.3f'%(_yr,_yp))
 _mt=mayor((Lt==9)&(np.arange(Lt.shape[1])>cxt)[None,:])
-_xr=RX[_j]*np.sqrt(max(0.,1-((_yr-YC[_j])/RY[_j])**2)); _dx=xT(ext(_mt)[2])-_xr*.85   # la raíz se mete un poquito al costado del cuerpo (si no, quedaba suelta)
+_xr=RX[_j]*np.sqrt(max(0.,1-((_yr-YC[_j])/RY[_j])**2)); _dx=xT(ext(_mt)[2])-_xr*.7   # la raíz se mete un poquito al costado del cuerpo (si no, quedaba suelta)
 Dlad=planas(_mt,lambda c:xT(c)-_dx,zT,GL,lambda u,v:float(np.interp(u+_dx,_xb,_yb)))
 Dlad=np.maximum(Dlad,-Dcue-.02)   # (por dentro del cuerpo no: ahí dejaba una laminita que salía por la pancita como rayita)
 Dlad=np.minimum(Dlad,Dlad[::-1])
@@ -110,8 +110,15 @@ Dlad=np.minimum(Dlad,Dlad[::-1])
 GC=.065; _mc_=mayor(Lt==10); _zc=zT(ext(_mc_)[0]); YCOLA=float(eje_y(_zc+.02))
 Dcol=planas(_mc_,xT,zT,GC,lambda u,v:YCOLA)
 Dcol=np.minimum(Dcol,Dcol[::-1])
+# el tronquito de la cola: une el final del cuerpo con las 2 aletas y tapa el huequito del centro (Roger, 18 dic: se veía un triangulito y un escalón)
+_cc=int(round(cxt)); _rn=np.where(Lt[:,_cc-2:_cc+3]==10)[0]; ZMUESCA=zT(_rn.max()) if len(_rn) else _zc-.1
+def _ell(P,C,R): q=(P-C)/R; k0=np.linalg.norm(q,axis=-1); k1=np.linalg.norm(q/R,axis=-1); return (k0*(k0-1)/np.maximum(k1,1e-9)).astype(np.float32)
+_zb=float(zs_[vale].min()); _jz=np.argmin(np.abs(zs_-(_zb+.15)))
+CTR=np.array([0,YCOLA,(_zb+.15+ZMUESCA)/2]); RTR=np.array([max(RX[_jz]*.9,.06),max(GC*.75,RY[_jz]*.8),((_zb+.15)-ZMUESCA)/2+.04])
+Dcol=smin(Dcol,_ell(np.stack([X,Y,Z],-1),CTR,RTR),.06)
+print('tronquito de la cola: z %.3f a %.3f'%(ZMUESCA,_zb+.15))
 print('aletas: arriba grosor %.3f, lados grosor %.3f, cola a la altura %.3f'%(GA,GL,YCOLA),flush=True)
-D=smin(Dcue,Dale,.05); D=smin(D,Dlad,.04); D=smin(D,Dcol,.05)
+D=smin(Dcue,Dale,.05); D=smin(D,Dlad,.07); D=smin(D,Dcol,.08)   # (uniones suavecitas, sin escalón: Roger, 18 dic)
 D=ndi.gaussian_filter(D,1.1); D[0]=D[-1]=h; D[:,0]=D[:,-1]=h; D[:,:,0]=D[:,:,-1]=h
 PARTES=[Dcue,Dale,Dlad,Dcol]   # 0 cuerpo, 1 aleta de arriba, 2 aletitas, 3 cola
 def _mc(G,P,lo_=lo,h_=h):
@@ -143,6 +150,7 @@ def rayo(P0,d,f=None):
 # ---------- ojitos saltones: de lado dónde están, mirando hacia afuera y un poquito al frente ----------
 _e=mayor(Ls==4); _a,_b,_c,_d=ext(_e); EZ=zS((_c+_d)/2); EY=yS((_a+_b)/2); er=(_d-_c)/2*ss*1.15
 Pe=proj(rayo([1.,EY,EZ],[-1,0,0])[None],6)[0]; ne=nrm(Pe[None])[0]; ne=ne*[1,.6,.6]+[0,0,.25]; ne/=np.linalg.norm(ne)
+Pe=Pe+ne*er*.32   # el ojito montado encima de la piel (en el mar se ponen con su tabla y quedaban hundidos a la mitad: Roger, 18 dic)
 print('ojos',Pe.round(3),'radio',round(er,3),'mira',ne.round(2))
 # ---------- colores: la pancita (de lado y desde abajo juntas), desde abajo de los ojos hacia atrás ----------
 def distancia(M,esc,sig):
