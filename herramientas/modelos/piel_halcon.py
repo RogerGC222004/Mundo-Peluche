@@ -65,7 +65,8 @@ YC=(A+B)/2; RY=np.maximum((A-B)/2,1e-4); RX=np.maximum(WW,1e-4)
 tronco=(((np.abs(X)/RX[None,None,:])**2.2+(np.abs(Y-YC[None,None,:])/RY[None,None,:])**2.2)<=1)&((A-B)>.01)[None,None,:]&(WW>.004)[None,None,:]
 # (Roger, 18 dic: en el cuello había un escalón con rendija y la cabeza salía cuadradita) la cabeza es su propia bolita redonda,
 # con su tamaño de lado (lo rojo y los ojitos), de arriba y de frente, y se une suavecito al cuerpo. El cuerpo por rebanadas llega solo hasta la nuca
-_hs=np.isin(Ls,[1,4]); _c=np.where(_hs.any(0))[0]; _r=np.where(_hs.any(1))[0]
+def mayor(M): l,n=ndi.label(M); return l==(1+int(np.argmax(ndi.sum(M,l,range(1,n+1))))) if n else M   # solo la mancha más grande (el mapa trae puntitos sueltos)
+_hs=ndi.binary_closing(mayor(np.isin(Ls,[1,4])),iterations=2); _c=np.where(_hs.any(0))[0]; _r=np.where(_hs.any(1))[0]
 HZ0,HZ1=cz[_c.min()],cz[_c.max()]; HY0,HY1=(Hs-1-_r.max())*ss,(Hs-1-_r.min())*ss
 _hf=np.isin(Lf,[1]); _cf=np.where(_hf.any(0))[0]; HRX=(_cf.max()-_cf.min())/2*fx
 HC=np.array([0,(HY0+HY1)/2,(HZ0+HZ1)/2]); HR=np.array([HRX,(HY1-HY0)/2,(HZ1-HZ0)/2])

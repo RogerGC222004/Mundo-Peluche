@@ -335,6 +335,15 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - En el juego: `HK_PIEL` (con `ala`), `desHawkParts()`, `desAnimalWing()` y `desPielVC()` (arma una piel con su color por punto). 8,462 triángulos el cuerpo y 2,888 cada ala (antes 984 el cuerpo).
 - Archivos: `piel_halcon.py 6000 24000`, `meter_halcon_al_juego.py juego.html out/piel.json` y `halcon_huesos.json` (la raíz del ala).
 
+### Lo que se aprendió con el tucán (#23)
+
+- `piel_tucan.py` sale de `piel_halcon.py` (cuerpo + ala aparte). **Ligerito** (son 25): afinar una sola vez y menos triangulitos (3,954 el cuerpo, 960 cada ala).
+- **Pico:** bolitas a lo largo de su centro de lado, aplanadas de lado a lado según lo ancho que se ve desde arriba. Cabeza y pico con la **mancha más grande** del mapa (traía puntitos sueltos que los hacían enormes).
+- **Cuerpo:** aquí no se corta en la cabeza (el pecho va debajo de ella, si se corta queda una cara plana). Las patitas recogidas van **pegaditas a la pancita** (no a la altura del mapa, salían flotando).
+- **Babero:** solo con la vista de lado, sin huequitos, un poquito por fuera de la silueta y hasta el pico por abajo. Mezclar vistas o usar las normales dejaba **rayitas negras** dentro del amarillo (y una abajo del pico parecía boquita). La rayita roja sale de lo rosa del mapa. Islitas de menos de 120 triangulitos fuera.
+- En el juego: `TC_PIEL`, `jiTucanGeo()` y `jiTucanAla()` en la isla (los 25 tucanes). Las alas van en su raíz `pv` dentro de su grupo (`wl`), que es lo que aletea.
+- Archivos: `piel_tucan.py 2400 12000`, `meter_tucan_al_juego.py juego.html out/piel.json` y `tucan_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
