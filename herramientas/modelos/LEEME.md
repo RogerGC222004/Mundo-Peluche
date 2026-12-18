@@ -314,6 +314,16 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - En el juego: `ES_PIEL` y `desScorpionParts()`. 11,344 triángulos (antes 8,140). Coincide: frente 80 %, atrás 82 %, perfiles 85 %, arriba 91 %, abajo 79 %.
 - Archivos: `piel_escorpion.py 6000 30000`, `meter_escorpion_al_juego.py juego.html out/piel.json` y `escorpion_huesos.json` (el centro de la cola).
 
+### Lo que se aprendió con la tortuguita (#21)
+
+- `piel_tortuga.py`: el **caparazón** por rebanadas a lo largo, y la **forma de domo** de cada rebanada sale de la vista de atrás (qué tan ancho es a cada altura, sin cabeza ni patas). Cabeza y cuello por rebanadas aparte (el cuello entra poquito bajo el caparazón, si no se asomaba en el lomo). Patas: columnitas (de lado dónde van a lo largo, de frente y de atrás qué tan afuera). Colita con bolitas a lo largo de su centro.
+- **Placas:** lo azul marino visto desde arriba, con la orilla lisita, un poquito más chico para que la costura clarita quede ancha, y solo arriba de la orillita.
+- **Orilla entre caparazón y piel:** sale de qué tan cerca está cada parte (no de cuál es la más cercana): así no quedan islitas.
+- **Triangulitos:** las patas son tubos lisos y con pocos triangulitos quedaban caras planas grandotas (se veían grises). La piel lleva más (×2.4).
+- Es grande (de la nariz a la colita 2.45), así que el volumen va con cubitos de 0.012.
+- En el juego: `TT_PIEL` y `desTortoiseParts()`. 15,340 triángulos (antes 9,664). Coincide: frente 95 %, atrás 96 %, perfiles 97 %, arriba 93 %, abajo 92 %.
+- Archivos: `piel_tortuga.py 5000 30000`, `meter_tortuga_al_juego.py juego.html out/piel.json` y `tortuga_huesos.json` (las patas).
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
