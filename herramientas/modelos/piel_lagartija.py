@@ -66,47 +66,72 @@ YC=(YT+YB)/2; RY=np.maximum((YT-YB)/2,1e-4); RX=np.maximum(WW,1e-4); vivo=(YT-YB
 PE=2.3
 u=(np.abs(X)/RX[None,None,:])**PE+(np.abs(Y-YC[None,None,:])/RY[None,None,:])**PE
 tronco=(u<=1)&vivo[None,None,:]
-# patitas: salen de lo que se ve desde arriba (patita y piecito con sus 4 deditos), infladitas como tela rellena: cada punto es tan gordito
-# como lejos está de la orilla (redondito como tubito). La patita baja del hombro (a media rebanada) hasta el piecito, que va apoyado en el piso.
-# (de frente la IA la dibujó un poquito desde arriba y de lado las patitas se enciman, así que la altura no sale de esas vistas)
+# patitas (Roger, 17 dic: se veían como tablitas dobladas): cada una es un tubito suave y gordito, hombro → codo → muñeca (cadera → rodilla → tobillo
+# atrás), con el doblez redondito, y una manita plana apoyada en el piso con 4 deditos redonditos separados. Todo sale del mapa visto desde arriba:
+# dónde va el hombro (lo de la patita más pegado al cuerpo), la muñeca (donde la patita toca el piecito), el codo (lo más lejos de la línea entre los dos),
+# la palma (lo más ancho del piecito) y la puntita de cada dedito (las puntas de la orilla del piecito). La altura: hombro a media rebanada, codo un poco
+# más abajo de la mitad y la manita en el piso (de frente la IA la dibujó un poquito desde arriba, así que la altura no se saca de ahí)
+from scipy.signal import find_peaks
 def muestra(L,ri,ci):
   ri=np.round(ri).astype(int); ci=np.round(ci).astype(int); ok=(ri>=0)&(ri<L.shape[0])&(ci>=0)&(ci<L.shape[1]); out=np.zeros(ri.shape,int); out[ok]=L[ri[ok],ci[ok]]; return out
 xx2,zz2=np.meshgrid(xs_,zs_,indexing='ij'); T_=muestra(Lt,(ZN-zz2)/st,cxt+np.abs(xx2)/st)
-etq=np.where(np.isin(T_,PATAS),T_,0)   # de qué es cada pedacito visto desde arriba (8 patita de adelante, 9 de atrás, 10 piecito)
-dentro_t=(np.abs(xx2)/np.maximum(WW[None,:],1e-4))<.98
-huella=np.isin(T_,PATAS)&~dentro_t   # lo que sale del cuerpo
-huella=ndi.binary_opening(huella,iterations=1)
-d2=ndi.distance_transform_edt(huella)*h; Rl=ndi.maximum_filter(d2,size=int(.05/h)); grosor=np.sqrt(np.maximum(d2*(2*Rl-d2),0))
-cc2,k2=ndi.label(huella)
-YCm=np.zeros_like(d2); GR=grosor.copy()
-for i in range(1,k2+1):
-  m=cc2==i
-  if m.sum()<30: huella[m]=False; continue
-  pie=m&(etq==10)
-  if not pie.any(): continue
-  zc_=zz2[m].mean(); xb=float(deZ(zc_,wt,zr)); xf=np.percentile(np.abs(xx2[pie]),10)
-  ysh=float(deZ(zc_,(yt+yb)/2,cz))-.01
-  t=np.clip((np.abs(xx2)-xb)/max(xf-xb,.02),0,1); t=np.clip((t-.3)/.7,0,1); sm=t*t*(3-2*t)   # como la foto: el bracito sale casi derechito hacia afuera y del codo baja al piecito
-  pg=np.where(pie,grosor*.6,grosor*np.maximum(.036/np.maximum(Rl,1e-4),1)); GR[m]=pg[m]   # las patitas gorditas de arriba a abajo (desde arriba se ven delgaditas, de frente gorditas)
-  yf=pg   # el piecito apoyado en el piso
-  YCm[m]=np.where(pie,yf,ysh*(1-sm)+.03*sm)[m]
-  print('patita',i,'z %.2f'%zc_,'del cuerpo %.3f al pie %.3f'%(xb,xf),'hombro y %.3f'%ysh,'gordito máx %.3f'%grosor[m].max())
-# las orillas entre la patita y el piecito: alto suavecito
-w_=ndi.gaussian_filter(huella.astype(float),2); YCm=np.where(huella,ndi.gaussian_filter(YCm*huella,2)/np.maximum(w_,1e-6),0); GR=np.where(huella,GR,0)
-pies=(huella&(etq==10))[:,None,:]&(np.abs(Y-YCm[:,None,:])<=GR[:,None,:])
+_c0=int(np.ceil(cxt)); Rt=Lt.copy(); Rt[:,:_c0]=0   # solo el lado derecho de la foto (luego va en espejo)
+def a3(px,py,y): return np.array([(px-cxt)*st,y,ZN-py*st])
+PIES=[]
+_n,_cc,_st,_ce=cv2.connectedComponentsWithStats((Rt==10).astype(np.uint8))
+for i in range(1,_n):
+  if _st[i,4]<200: continue
+  m=(_cc==i).astype(np.uint8); dT=cv2.distanceTransform(m,cv2.DIST_L2,5); py,px=np.unravel_index(dT.argmax(),dT.shape); Rp=float(dT.max())
+  cs,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); C=max(cs,key=len)[:,0,:]
+  dist=np.hypot(C[:,0]-px,C[:,1]-py); dd=np.concatenate([dist,dist,dist])
+  pk,_=find_peaks(dd,prominence=Rp*.35,distance=6); pk=pk[(pk>=len(C))&(pk<2*len(C))]-len(C)
+  dedos=[]
+  for k in pk:
+    tx,ty=C[k]; u=np.array([tx-px,ty-py],float); L_=np.linalg.norm(u); u/=L_
+    rt=max(dT[int(round(py+u[1]*L_*.72)),int(round(px+u[0]*L_*.72))],3.)   # qué tan gordito es el dedito (a 3/4 de su largo)
+    dedos.append(((tx-u[0]*rt,ty-u[1]*rt),rt))
+  PIES.append({'palma':(px,py),'R':Rp,'dedos':dedos,'m':m>0})
+  print('piecito',len(PIES),'palma x %.3f z %.3f R %.3f'%((px-cxt)*st,ZN-py*st,Rp*st),'deditos',len(dedos))
+PATITAS=[]
+for lb in (8,9):
+  _n,_cc,_st,_ce=cv2.connectedComponentsWithStats((Rt==lb).astype(np.uint8))
+  i=1+int(np.argmax(_st[1:,4])); m=_cc==i; ys,xs=np.where(m)
+  near=xs<=xs.min()+6; S2=(xs[near].mean(),ys[near].mean())
+  toca=m&ndi.binary_dilation(Rt==10,iterations=3); wy,wx=np.where(toca); W2=(wx.mean(),wy.mean())
+  pie=min(PIES,key=lambda P_:np.hypot(P_['palma'][0]-W2[0],P_['palma'][1]-W2[1]))
+  a=np.array(S2); b=np.array(W2); ab=b-a; t=np.clip(((np.stack([xs,ys],1)-a)@ab)/(ab@ab),0,1); pr=a+t[:,None]*ab; dl=np.hypot(xs-pr[:,0],ys-pr[:,1])*np.sign((xs-pr[:,0])*1.0+1e-9)
+  j=int(np.argmax(np.abs(dl)*(t>.2)*(t<.8)))
+  _k=max(0.,(abs(dl[j])-.028/st)/max(abs(dl[j]),1e-6)); E2=(pr[j]+(np.array([xs[j],ys[j]])-pr[j])*_k).tolist()   # lo más lejos de la línea, ya por dentro de la orilla (el codo va al centro del bracito)
+  if abs(dl[j])*st<.03: E2=((a+b)/2+[.02/st,0]).tolist()
+  zS=ZN-S2[1]*st; ysh=float(deZ(zS,(yt+yb)/2,cz))-.01
+  S3=a3(*S2,ysh); S3[0]-=.03   # el hombro empieza un poquito adentro del cuerpo (así se junta suavecito)
+  E3=a3(*E2,ysh*.72); W3=a3(*W2,.026); P3=a3(*pie['palma'],.02)
+  PATITAS.append({'n':'adelante' if lb==8 else 'atras','S':S3,'E':E3,'W':W3,'P':P3,'pie':pie})
+  print('patita',PATITAS[-1]['n'],'hombro',S3.round(3),'codo',E3.round(3),'muñeca',W3.round(3),'palma',P3.round(3))
+def cap(P,A,B,ra,rb,sy=1.):   # tubito de A (radio ra) a B (radio rb) con puntas redondas. sy<1: aplanadito de arriba a abajo
+  Q=P.copy(); A_=np.array(A,float).copy(); B_=np.array(B,float).copy(); Q[:,1]/=sy; A_[1]/=sy; B_[1]/=sy
+  ab=B_-A_; t=np.clip(((Q-A_)@ab)/max(ab@ab,1e-12),0,1); return (np.linalg.norm(Q-(A_+t[:,None]*ab),axis=1)-(ra+(rb-ra)*t))*sy
+def patas_sdf(P):
+  Q=P.copy(); Q[:,0]=np.abs(Q[:,0]); d=np.full(len(Q),9.)
+  for pt in PATITAS:
+    f=pt['pie']; Rp=f['R']*st
+    brazo=np.minimum(cap(Q,pt['S'],pt['E'],.046,.039),cap(Q,pt['E'],pt['W'],.039,.031))   # el codo es redondito: los dos tubitos acaban en bolita en el mismo punto
+    mano=cap(Q,pt['W'],pt['P'],.03,Rp*.6,.65)
+    palma=cap(Q,pt['P'],pt['P'],Rp*.78,Rp*.78,.5)   # palma más chiquita que lo ancho del piecito: así los deditos salen largos y separados, como la foto
+    dd=smin(smin(brazo,mano,.025),palma,.02)
+    for (tx,ty),rt in f['dedos']:
+      r=max(rt*st,.013); T3=a3(tx,ty,r*.85); B3=pt['P']+(T3-pt['P'])*.35; B3[1]=r*.85   # deditos gorditos y redonditos (no tan planos)
+      dd=smin(dd,cap(Q,B3,T3,r*1.1,r,.85),.008)
+    d=np.minimum(d,dd)
+  return d
+GP=np.stack([X.ravel(),Y.ravel(),Z.ravel()],1)
+Dp=np.concatenate([patas_sdf(GP[i:i+400000]) for i in range(0,len(GP),400000)]).reshape(X.shape); del GP
 def con_signo(M): return (ndi.distance_transform_edt(~M)-ndi.distance_transform_edt(M))*h
-# los bracitos y las piernitas (lo amarillo y lo morado): lo que coincide de arriba, de lado y de frente (así salen gorditos como en la foto),
-# con las orillas bien redondeadas (se adelgaza y se vuelve a engordar con una bolita), y se juntan suavecito con su piecito
-zz3,yy3=np.meshgrid(zs_,ys_,indexing='ij'); S_=muestra(Ls,(Hs-1)-yy3/ss,(Ws-1)-(ZN-zz3)/ss)
-xx4,yy4=np.meshgrid(xs_,ys_,indexing='ij'); F_=muestra(Lf,(Hf-1)-yy4/fy,cxf+np.abs(xx4)/fx)
-brazos=(np.isin(T_,[8,9])&~dentro_t)[:,None,:]&np.isin(S_,PATAS).T[None,:,:]&np.isin(F_,PATAS)[:,:,None]
-brazos|=(np.isin(T_,[8,9])&~dentro_t)[:,None,:]&(np.abs(Y-YCm[:,None,:])<=GR[:,None,:])   # (y lo inflado, para que no queden huequitos)
-RB_=.016; Db=con_signo(con_signo(brazos)< -RB_)-RB_
-Dp=smin(Db,con_signo(pies),.02)
+etq=np.where(np.isin(T_,PATAS),T_,0)
 Dt=con_signo(tronco)
 D=smin(Dt,Dp,.03); D=ndi.gaussian_filter(D,1.2); D=np.maximum(D,-Y)   # piso plano
 D[0]=D[-1]=h; D[:,0]=D[:,-1]=h; D[:,:,0]=D[:,:,-1]=h
-print('volumen',D.shape,'tronco',int(tronco.sum()),'patitas',int(brazos.sum()),'pies',int(pies.sum()),flush=True)
+print('volumen',D.shape,'tronco',int(tronco.sum()),'patitas',int((Dp<0).sum()),flush=True)
 def _mc(G,P):
   q=(P-lo)/h; return ndi.map_coordinates(G,[q[:,0],q[:,1],q[:,2]],order=1,mode='nearest')
 def sdf(P): return _mc(D,P)
@@ -172,23 +197,25 @@ k_,cc_,st_,cen_=cv2.connectedComponentsWithStats((Lf==5).astype(np.uint8),8); js
 nx=(cen_[j][0]-cxf)*fx; ny=(Hf-1-cen_[j][1])*fy; NR_=max(np.sqrt(st_[j,4]/np.pi)*fx,.008); NC=rayo([nx,ny,ZN+.2],[0,0,-1])
 print('naricita',NC.round(3),round(NR_,3))
 def fNariz(P): Q=P.copy(); Q[:,0]=np.abs(Q[:,0]); return NR_-np.linalg.norm(Q-NC,axis=1)
+# las patitas van aparte (del mismo verde) para que tengan más triangulitos: así los deditos salen redonditos y no en picos
+def fPatita(P): return np.minimum(esPata(P),np.minimum(-fPanza(P),-fMancha(P)))
 exec(open(os.path.join(AQUI,'cortes.py')).read())
 V,F=mitad(V,F); print('mitad',len(V),len(F),flush=True)
 sys.path.insert(0,AQUI); from afinar import afinar,juntar_orillas
-CAMPOS=[fPanza,fMancha,fNariz]
+CAMPOS=[fPanza,fMancha,fNariz,fPatita]
 V,F=afinar(V,F,CAMPOS,proj,2); print('afinada',len(V),len(F),flush=True)
 VAL={}
 for f in CAMPOS: V,F=split(V,F,f,VAL); print(f.__name__,len(F),flush=True)
 role=np.zeros(len(F),int); TV=lambda n:VAL[n][F].mean(1)>0
-role[TV('fPanza')]=1; role[TV('fMancha')]=2; role[TV('fNariz')]=3
-NR=4
+role[TV('fPatita')]=4; role[TV('fPanza')]=1; role[TV('fMancha')]=2; role[TV('fNariz')]=3
+NR=5
 V,F,role=juntar_orillas(V,F,role,tol=.0025,lmax=.035)
 area=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)/2; Ps=[];Fs=[];Rs=[]
 for ro in range(NR):
   Fr=F[role==ro]
   if not len(Fr): continue
   u_,inv=np.unique(Fr,return_inverse=True); Vr=V[u_]; Fr=inv.reshape(-1,3)
-  T_=max(24,int(TRI/2*area[role==ro].sum()/area.sum()*(1 if ro in (0,1) else 2.5)))   # las manchitas y naricitas con más detalle (redonditas)
+  T_=max(24,int(TRI/2*area[role==ro].sum()/area.sum()*(1 if ro in (0,1) else 2.8 if ro==4 else 2.5)))   # las manchitas, las naricitas y las patitas con más detalle (redonditas)
   S=pyfqmr.Simplify(); S.setMesh(Vr,Fr); S.simplify_mesh(target_count=T_,aggressiveness=7,preserve_border=True,verbose=0); Vr,Fr,_=S.getMesh()
   Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)); Rs.append(np.full(len(Vr),ro))
 from orillas import alisar
@@ -220,12 +247,6 @@ json.dump({'n':len(P),'f':len(NF),'q':round(QS,5),'eyes':[round(float(v),3) for 
 np.savez('out/malla.npz',P=P,F=NF,R=RB); print('bytes',len(buf))
 # huesitos para animarla más adelante: la columna (centro de cada rebanada, de la nariz a la cola) y dónde quedan hombro, codo y piecito de cada patita
 _zz=np.linspace(ZN-.02,ZN-LT+.02,40); col=[[0,round(float(deZ(z,(yt+yb)/2,cz)),3),round(float(z),3)] for z in _zz]
-pat={}
-for nom,lb in (('adelante',8),('atras',9)):
-  m=(etq==lb)&(xx2>0); xs,zs=xx2[m],zz2[m]; o=np.argsort(xs); a=o[:max(1,len(o)//5)]; b=o[-max(1,len(o)//5):]
-  pie=(etq==10)&(xx2>0)&(np.abs(zz2-zs.mean())<.12)
-  pat[nom]={'hombro':[round(float(xs[a].mean()),3),round(float(deZ(zs[a].mean(),(yt+yb)/2,cz)),3),round(float(zs[a].mean()),3)],
-            'codo':[round(float(xs[b].mean()),3),.05,round(float(zs[b].mean()),3)],
-            'pie':[round(float(xx2[pie].mean()),3),.012,round(float(zz2[pie].mean()),3)]}
+pat={pt['n']:{k:[round(float(v),3) for v in pt[k]] for k in ('S','E','W','P')} for pt in PATITAS}   # S hombro (o cadera), E codo (o rodilla), W muñeca, P palma
 json.dump({'columna':col,'patas':pat,'nota':'lagartija #18: espejo en x para el lado izquierdo'},open('out/huesos.json','w'),indent=1)
 print('huesos',pat)

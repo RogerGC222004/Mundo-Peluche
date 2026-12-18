@@ -288,13 +288,13 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 ### Lo que se aprendió con la lagartija (#18)
 
 - **Fondo magenta para los animalitos verdes:** la hoja de referencia se pide con fondo magenta (#FF00FF) y el mapa con el verde de siempre. `encima6.py` lee ese fondo con `FONDO=magenta` (y las fotos del modelo se sacan con fondo magenta).
-- **Sin ajuste de huesos:** es larga y bajita, así que `piel_lagartija.py` arma la piel directo del mapa. El cuerpo, la cabeza y la cola van **por rebanadas** (de lado sale el alto de cada rebanada y desde arriba el ancho, con forma redondita). Los **bracitos y piernitas** son lo que coincide en las vistas de arriba, de lado y de frente, con las orillas redondeadas (se adelgaza y se vuelve a engordar con una bolita). Los **piecitos con sus deditos** salen de la vista de arriba, inflados como tela rellena (cada punto es tan gordito como lejos está de la orilla) y apoyados en el piso.
+- **Sin ajuste de huesos:** es larga y bajita, así que `piel_lagartija.py` arma la piel directo del mapa. El cuerpo, la cabeza y la cola van **por rebanadas** (de lado sale el alto de cada rebanada y desde arriba el ancho, con forma redondita). Las **patitas** (Roger: lo que coincidía en las 3 vistas salía como tablitas con dobleces) son **tubitos** hombro → codo → muñeca: en el mapa visto desde arriba, el hombro es lo de la patita más pegado al cuerpo, la muñeca donde toca el piecito y el codo lo más lejos de la línea entre los dos. Alto: hombro a media rebanada, codo al 72 % y la muñeca en el piso. La **manita** es una palma aplanada (en lo más ancho del piecito, un poco más chica) y **cada dedito** un tubito aplanado hasta su puntita (las puntas de la orilla del piecito: `find_peaks` de la distancia a la palma, salen 4). Las patitas van en su propio color (el mismo verde) para darles más triangulitos.
 - **Pancita:** lo de abajo de la orilla clarita que se ve de lado (derechita a lo largo) y todo lo que mira al piso. Así de frente no hace curva de sonrisa.
 - **Manchitas:** círculos donde el mapa trae lo azul marino, desde arriba y de lado. Si una de lado queda a menos de 1.7 radios de una de arriba, es la misma (si no, se juntan en una mancha grande).
-- Guarda `out/huesos.json` (columna y hombro, codo y piecito de cada patita) para animarla después: `lagartija_huesos.json`.
-- En el juego: `LZ_PIEL` y `desLizardParts()` en `desAnimalGeo` (misma tela `DES_FVC`). 7,278 triángulos (antes 4,548).
-- Coincide: frente 83 %, atrás 71 % (de atrás la IA la dibujó un poco desde arriba), perfiles 89 %, arriba 91 %, abajo 90 %.
-- Archivos: `piel_lagartija.py 5000 24000` (en la carpeta con `seg/`), `meter_lagartija_al_juego.py juego.html out/piel.json` y `lagartija_huesos.json`.
+- Guarda `out/huesos.json` (columna y hombro, codo, muñeca y palma de cada patita) para animarla después: `lagartija_huesos.json`.
+- En el juego: `LZ_PIEL` y `desLizardParts()` en `desAnimalGeo` (misma tela `DES_FVC`). 10,418 triángulos (antes 4,548).
+- Coincide: frente 77 %, atrás 68 % (de atrás la IA la dibujó un poco desde arriba), perfiles 88 %, arriba 91 %, abajo 90 %.
+- Archivos: `piel_lagartija.py 5500 30000` (en la carpeta con `seg/`), `meter_lagartija_al_juego.py juego.html out/piel.json` y `lagartija_huesos.json`.
 
 ### Orillas de color limpias (todos; Roger, 17 dic)
 

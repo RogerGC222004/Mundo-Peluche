@@ -13,7 +13,7 @@ NEW='''// v313: la lagartija nueva (#18 de los animalitos): una sola piel suave 
 const LZ_PIEL=%s;
 function desLizardParts(){ const D=LZ_PIEL, s=atob(D.b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
   const n=D.n, q=D.q/32767*D.k, P=new Int16Array(u.buffer,0,n*3), N=new Int8Array(u.buffer,n*6,n*3), R=new Uint8Array(u.buffer,n*9,n), I=Uint16Array.from(new Uint16Array(u.buffer,n*10+(n*10)%%2,D.f*3));
-  const COL=['#8cc46a','#d6e49c','#2f8a4e','#4a3a2a'].map(h=>new THREE.Color(h));
+  const COL=['#8cc46a','#d6e49c','#2f8a4e','#4a3a2a','#8cc46a'].map(h=>new THREE.Color(h));
   const pos=new Float32Array(n*3), nor=new Float32Array(n*3), col=new Float32Array(n*3);
   for(let i=0;i<n*3;i++){ pos[i]=P[i]*q; nor[i]=N[i]/127; } for(let i=0;i<n;i++){ const c=COL[R[i]]; col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.setIndex(new THREE.BufferAttribute(I,1));
