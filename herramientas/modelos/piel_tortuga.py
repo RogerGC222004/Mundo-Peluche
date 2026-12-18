@@ -100,12 +100,27 @@ PZ=sorted(PZ); print('patas de lado (z, medio ancho, alto):',[tuple(round(v,3) f
 PATAS=[]
 for (z,rz,top),(x,rx) in ((PZ[-1],PX[0]),(PZ[0],PXB[0])):
   r=(rz+rx)/2*.95; PATAS.append((x,z,r,top))
+def smin(a,b,k): hh=np.maximum(k-np.abs(a-b),0)/k; return np.minimum(a,b)-hh*hh*k*.25
 def cap_(P,A_,B_,ra,rb):
   ab=B_-A_; t=np.clip(((P-A_)@ab)/max(ab@ab,1e-12),0,1); return np.linalg.norm(P-(A_+t[:,None]*ab),axis=1)-(ra+(rb-ra)*t)
 GP=np.stack([np.abs(X).ravel(),Y.ravel(),Z.ravel()],1)
 Dp=np.full(len(GP),9.)
-for x,z,r,top in PATAS:
-  Dp=np.minimum(Dp,cap_(GP,np.array([x,r*.85,z]),np.array([x*.92,top+.05,z]),r*.92,r*1.05))   # columnita: el pie redondito abajo, más gordita arriba (se mete bajo el caparazón)
+# (Roger, 18 dic: antes eran tubos derechitos que subían hasta arriba de la orillita y se salían por fuera del caparazón)
+# ahora cada pata sale de abajo de la orillita, metida hacia adentro, se dobla un poquito hacia afuera como codito y baja al piso,
+# con el pie más anchito y aplanado
+_rb=np.full(Ws,np.nan)
+for c in range(Ws):
+  t=np.where(Ls[:,c]==14)[0]
+  if len(t): _rb[c]=(Hs-1-t.max())*ss
+_rb=suave(rellenar(_rb,~np.isfinite(_rb)),6)
+def ell_(P,C,R): q=(P-C)/R; k0=np.linalg.norm(q,axis=1); k1=np.linalg.norm(q/R,axis=1); return k0*(k0-1)/np.maximum(k1,1e-9)
+for i,(x,z,r,top) in enumerate(PATAS):
+  yr=float(deZ(z,_rb,cz,top)); adelante=i==0
+  Hc=np.array([x*.72,yr-.02,z]); Ec=np.array([x*1.04,yr*.55,z+(.03 if adelante else -.01)]); Fc=np.array([x*1.0,r*.5,z+(.06 if adelante else 0)])
+  d=np.minimum(cap_(GP,Hc,Ec,r*.98,r*.95),cap_(GP,Ec,Fc,r*.95,r*.92))
+  d=smin(d,ell_(GP,Fc+[0,-.02*0,.02 if adelante else 0],np.array([r*1.12,r*.55,r*1.2])),.06)   # el pie anchito y aplanado
+  Dp=np.minimum(Dp,d)
+  print('pata',i,'cadera y %.2f'%Hc[1],'codo',Ec.round(2),'pie',Fc.round(2))
 Dp=Dp.reshape(X.shape)
 # colita
 cola=Ls==12; sk,dist=medial_axis(cola,return_distance=True); ys,xs=np.where(sk); rr=dist[ys,xs]; k_=rr>1.5
@@ -113,7 +128,6 @@ Ccola=np.stack([np.zeros(k_.sum()),(Hs-1-ys[k_])*ss,ZN-(Ws-1-xs[k_])*ss],1); Rco
 Dt=np.full(len(GP),9.)
 for c,r in zip(Ccola,Rcola): Dt=np.minimum(Dt,np.linalg.norm(GP-c,axis=1)-r)
 Dt=Dt.reshape(X.shape); del GP
-def smin(a,b,k): hh=np.maximum(k-np.abs(a-b),0)/k; return np.minimum(a,b)-hh*hh*k*.25
 D=smin(smin(smin(Dc,Dh,.06),Dp,.05),Dt,.04); D=ndi.gaussian_filter(D,.8); D=np.maximum(D,-Y)
 D[0]=D[-1]=h; D[:,0]=D[:,-1]=h; D[:,:,0]=D[:,:,-1]=h
 print('volumen',D.shape,flush=True)

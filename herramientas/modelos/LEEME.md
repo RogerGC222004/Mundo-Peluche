@@ -316,12 +316,12 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 
 ### Lo que se aprendió con la tortuguita (#21)
 
-- `piel_tortuga.py`: el **caparazón** por rebanadas a lo largo, y la **forma de domo** de cada rebanada sale de la vista de atrás (qué tan ancho es a cada altura, sin cabeza ni patas). Cabeza y cuello por rebanadas aparte (el cuello entra poquito bajo el caparazón, si no se asomaba en el lomo). Patas: columnitas (de lado dónde van a lo largo, de frente y de atrás qué tan afuera). Colita con bolitas a lo largo de su centro.
+- `piel_tortuga.py`: el **caparazón** por rebanadas a lo largo, y la **forma de domo** de cada rebanada sale de la vista de atrás (qué tan ancho es a cada altura, sin cabeza ni patas). Cabeza y cuello por rebanadas aparte (el cuello entra poquito bajo el caparazón, si no se asomaba en el lomo). Patas (Roger: se veían rectas y se salían por encima del caparazón): salen de abajo de la orillita (lo de abajo de lo verde azulado de lado), metidas hacia adentro, con un codito hacia afuera y el pie anchito y aplanado. Colita con bolitas a lo largo de su centro.
 - **Placas:** lo azul marino visto desde arriba, con la orilla lisita, un poquito más chico para que la costura clarita quede ancha, y solo arriba de la orillita.
 - **Orilla entre caparazón y piel:** sale de qué tan cerca está cada parte (no de cuál es la más cercana): así no quedan islitas.
 - **Triangulitos:** las patas son tubos lisos y con pocos triangulitos quedaban caras planas grandotas (se veían grises). La piel lleva más (×2.4).
 - Es grande (de la nariz a la colita 2.45), así que el volumen va con cubitos de 0.012.
-- En el juego: `TT_PIEL` y `desTortoiseParts()`. 15,340 triángulos (antes 9,664). Coincide: frente 95 %, atrás 96 %, perfiles 97 %, arriba 93 %, abajo 92 %.
+- En el juego: `TT_PIEL` y `desTortoiseParts()`. 14,608 triángulos (antes 9,664). Coincide: frente 93 %, atrás 93 %, perfiles 95 %, arriba 95 %, abajo 94 %.
 - Archivos: `piel_tortuga.py 5000 30000`, `meter_tortuga_al_juego.py juego.html out/piel.json` y `tortuga_huesos.json` (las patas).
 
 ### Orillas de color limpias (todos; Roger, 17 dic)
