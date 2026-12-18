@@ -364,6 +364,13 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - **Pancita:** la de frente, la de lado y la de abajo **juntas** (cambiando de una vista a otra quedaban rayitas verdes). **Manchitas:** cada mancha de arriba, de atrás y de lado se vuelve un punto en la piel, y las que caen juntas son la misma (si no, salían manchitas dobles como cacahuate).
 - En el juego: `RN_PIEL` y `jiRanaGeo()`. Archivos: `piel_rana.py 6000 20000`, `meter_rana_al_juego.py juego.html out/piel.json` y `rana_huesos.json`.
 
+### Lo que se aprendió con el pingüino (#26)
+
+- `piel_pinguino.py` (nuevo): el cuerpo por rebanadas como el monito (de frente solo el tramo pegado al centro: las aletas van aparte). El **pico es un óvalo** (por rebanadas le quedaba una colita abajo, como boquita). Las **patitas** salen de la vista de abajo (con sus 3 deditos) y se recorren hacia adelante hasta donde llegan de lado.
+- **Aleta:** paleta plana con la forma de la vista de lado (bolitas por su centro, aplanadas), alargada lo que la acorta estar abierta, y girada lo que se abre de frente (26°). Su rejilla necesita **orilla de sobra** (si la aleta la tocaba, quedaba abierta y de atrás se veía hueca), y con muy poquitos triangulitos se le abre la orillita: el script avisa si quedó cerrada.
+- Lo que se pega con `desMerge` lleva sus uv: las **plumitas de «Peluche mejorado» las necesitan** (por eso la aleta también pasa por `desMerge`).
+- En el juego: `PG_PIEL`, `PG_ALA`, `wiPingGeo()` y `wiPingAla()`. Las aletas aletean **hacia afuera** (`rotation.z` del lado de cada una). Archivos: `piel_pinguino.py 3000 14000`, `meter_pinguino_al_juego.py juego.html out/piel.json` y `pinguino_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
