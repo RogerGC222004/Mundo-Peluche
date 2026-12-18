@@ -23,7 +23,7 @@ def rellenar(v,malo):
   i=np.arange(len(v)); ok=~malo&np.isfinite(v); return np.interp(i,i[ok],v[ok]) if ok.any() else v
 def deZ(z,arr,zarr,fuera=np.nan): o=np.argsort(zarr); return np.interp(z,zarr[o],arr[o],left=fuera,right=fuera)
 def smin(a,b,k): hh=np.maximum(k-np.abs(a-b),0)/k; return np.minimum(a,b)-hh*hh*k*.25
-TRL=[1,4,6,7,9,16]   # de lado: el ala doblada va pegada al cuerpo, cuenta como cuerpo
+TRL=[6,7,9,16]   # (la cabeza va aparte, como bolita redonda)   # de lado: el ala doblada va pegada al cuerpo, cuenta como cuerpo
 TRA=[1,4,6,7]
 _cx=[]
 for r in range(Ht):
@@ -34,7 +34,7 @@ cxt=float(np.median(_cx))
 yt=np.full(Ws,np.nan); yb=np.full(Ws,np.nan); mb=np.zeros(Ws,bool)
 for c in range(Ws):
   col=Ls[:,c]; t=np.where(np.isin(col,TRL))[0]
-  if not len(t) or not np.isin(col,[1,6,7]).any(): continue   # (las puntitas oscuras de la cola no son cuerpo)
+  if not len(t) or not np.isin(col,[6,7]).any(): continue   # (las puntitas oscuras de la cola no son cuerpo)
   yt[c]=(Hs-1-t.min())*ss; yb[c]=(Hs-1-t.max())*ss
   if np.isin(col[t.max()+1:t.max()+6],[8]).any() or np.isin(col[max(0,t.min()-3):t.max()+1],[8]).any(): mb[c]=True   # las patitas tapan la pancita
 tiene=np.isfinite(yt); ZT0,ZT1=cz[tiene].min(),cz[tiene].max()
@@ -42,7 +42,7 @@ yt=suave(rellenar(yt,~tiene),3); yb=suave(rellenar(yb,mb|~tiene),4)
 # ---------- desde arriba: ancho ----------
 wt=np.full(Ht,np.nan); mt=np.zeros(Ht,bool)
 for r in range(Ht):
-  m_=np.isin(Lt[r],[1,6,7]).astype(int); c0_=int(round(cxt))
+  m_=np.isin(Lt[r],[6,7]).astype(int); c0_=int(round(cxt))
   if not m_[c0_]: mt[r]=True; continue
   a=c0_; b=c0_   # solo el tramo pegado al centro (en las puntas de las alas el mapa trae orillitas negras sueltas)
   while a>0 and m_[a-1]: a-=1
@@ -52,7 +52,7 @@ for r in range(Ht):
 wt=suave(rellenar(wt,mt),3)
 # ---------- de frente: dónde va cada cosa de alto (alineado con la coronilla de lado) ----------
 _qf=np.where(np.isin(Lf,[1]).any(0))[0]; cxf=(_qf.min()+_qf.max())/2
-_rf=np.where(np.isin(Lf,[1]).any(1))[0].min(); _yct=np.nanmax(yt)
+_rf=np.where(np.isin(Lf,[1]).any(1))[0].min(); _yct=(Hs-1-np.where((Ls==1).any(1))[0].min())*ss   # la coronilla de lado
 def yF(row): return _yct-(row-_rf)*fx
 print('escalas lado %.5f arriba %.5f frente %.5f'%(ss,st,fx))
 # ---------- volumen del cuerpo ----------
@@ -63,7 +63,17 @@ def con_signo(M): return (ndi.distance_transform_edt(~M)-ndi.distance_transform_
 A=deZ(zs_,yt,cz,0); B=deZ(zs_,yb,cz,0); WW=deZ(zs_,wt,zr,0); fu=(zs_<ZT0)|(zs_>ZT1); A[fu]=0; B[fu]=0
 YC=(A+B)/2; RY=np.maximum((A-B)/2,1e-4); RX=np.maximum(WW,1e-4)
 tronco=(((np.abs(X)/RX[None,None,:])**2.2+(np.abs(Y-YC[None,None,:])/RY[None,None,:])**2.2)<=1)&((A-B)>.01)[None,None,:]&(WW>.004)[None,None,:]
-Dt=con_signo(tronco)
+# (Roger, 18 dic: en el cuello había un escalón con rendija y la cabeza salía cuadradita) la cabeza es su propia bolita redonda,
+# con su tamaño de lado (lo rojo y los ojitos), de arriba y de frente, y se une suavecito al cuerpo. El cuerpo por rebanadas llega solo hasta la nuca
+_hs=np.isin(Ls,[1,4]); _c=np.where(_hs.any(0))[0]; _r=np.where(_hs.any(1))[0]
+HZ0,HZ1=cz[_c.min()],cz[_c.max()]; HY0,HY1=(Hs-1-_r.max())*ss,(Hs-1-_r.min())*ss
+_hf=np.isin(Lf,[1]); _cf=np.where(_hf.any(0))[0]; HRX=(_cf.max()-_cf.min())/2*fx
+HC=np.array([0,(HY0+HY1)/2,(HZ0+HZ1)/2]); HR=np.array([HRX,(HY1-HY0)/2,(HZ1-HZ0)/2])
+print('cabeza centro',HC.round(3),'radios',HR.round(3))
+def ell(P,C,R): q=(P-C)/R; k0=np.linalg.norm(q,axis=-1); k1=np.linalg.norm(q/R,axis=-1); return k0*(k0-1)/np.maximum(k1,1e-9)
+Dh=ell(np.stack([X,Y,Z],-1),HC,HR).astype(np.float32)
+tronco&=(Z<HC[2])   # el cuerpo llega hasta la nuca (lo de adelante lo pone la cabeza)
+Dtb=con_signo(tronco); Dt=smin(Dtb,Dh,.07)
 def esferas(C,R,sy=1.,cap=.06):
   D=np.full(X.shape,cap,np.float32)
   for c,r in zip(C,R):
@@ -126,29 +136,48 @@ ex,ey,zc=Pe[0],Pe[1],Pe[2]-.004; print('ojos',Pe.round(3),'radio',round(er,3),'m
 # ---------- colores del cuerpo ----------
 def etiqueta(L,u,v):
   u=np.clip(np.round(u).astype(int),0,L.shape[1]-1); v=np.clip(np.round(v).astype(int),0,L.shape[0]-1); return L[v,u]
-_crema=cv2.GaussianBlur(np.isin(Ls,[1,4,6,13]).astype(np.float32),(0,0),1.5)   # (con lo de los ojitos y el pico: si no, quedaban manchitas cafés en la cara)   # cabeza y babero de lado (con sus piquitos)
-_cremaF=cv2.GaussianBlur(np.isin(Lf,[1,4,6,13]).astype(np.float32),(0,0),1.5)
-_ZB=cz[np.isin(Ls,[1,6]).any(0)].min()-.02   # de frente solo cuenta adelante de donde acaba el babero (si no, salían puntitos blancos en los lados)
-_cremaT=cv2.GaussianBlur(np.isin(Lt,[1,4,13]).astype(np.float32),(0,0),1.5)   # desde arriba: lo blanco es solo la cabeza (con su orilla de piquitos en la nuca)
+# colores con una sola orilla suave (Roger: la orilla blanca salía dispareja, con tirita doble y manchitas):
+#  - la cabeza blanca: lo rojo (con ojitos y pico) de lado, con la orilla lisita (distancia a la orilla, suavizada)
+#  - el babero: lo naranja de frente, con sus piquitos (del mapa, lisitos), solo en el pecho (adelante del cuerpo y mirando al frente)
+def distancia(M,esc,sig):
+  M=cv2.GaussianBlur(M.astype(np.float32),(0,0),sig)>.5; return ((ndi.distance_transform_edt(M)-ndi.distance_transform_edt(~M))*esc).astype(np.float32)
+_dCab=distancia(np.isin(Ls,[1,4,6,13]),ss,4)   # (con el babero de lado: si no, entre la cabeza y el babero quedaba una cuñita café)
+_dBab=distancia(np.isin(Lf,[1,4,6,13]),fx,2)
+_ZB=cz[np.isin(Ls,[6]).any(0)].min()
 def fCrema(P):
-  a=ndi.map_coordinates(_crema,[(Hs-1)-P[:,1]/ss,(Ws-1)-(ZN-P[:,2])/ss],order=1,mode='nearest')
-  b=ndi.map_coordinates(_cremaF,[_rf+(_yct-P[:,1])/fx,cxf+np.abs(P[:,0])/fx],order=1,mode='nearest')
-  c=ndi.map_coordinates(_cremaT,[(ZN-P[:,2])/st,cxt+np.abs(P[:,0])/st],order=1,mode='nearest')
-  n=nrm(P); f=np.where(n[:,1]>.35,c,np.where((n[:,2]>.2)&(P[:,2]>_ZB),np.maximum(a,b),a))-.5   # (en el lomo manda la vista de arriba: de lado salían rayitas blancas)
+  a=ndi.map_coordinates(_dCab,[(Hs-1)-P[:,1]/ss,(Ws-1)-(ZN-P[:,2])/ss],order=1,mode='nearest')
+  b=ndi.map_coordinates(_dBab,[_rf+(_yct-P[:,1])/fx,cxf+np.abs(P[:,0])/fx],order=1,mode='nearest')
+  pecho=np.clip((P[:,2]-_ZB)/.03,0,1)*np.clip(nrm(P)[:,2]/.3,0,1)   # el babero solo en el pecho
+  c=(_mc(Dtb,P)-_mc(Dh,P))*.5   # toda la bolita de la cabeza es blanca (la orilla queda en la nuca, donde se une al cuerpo)
+  f=np.maximum(np.maximum(a,c),np.where(pecho>.5,b,-1.))
   return np.where(queParte(P)==0,f,-1.)
-def fPanza(P):   # lo que mira al piso del cuerpo (café clarito, como la foto)
-  return np.minimum(np.where(queParte(P)==0,(-nrm(P)[:,1]-.45),-1.),-fCrema(P))
+def fPanza(P):   # la pancita clarita: abajo de una línea derechita a lo largo del cuerpo (no sale de las normales, que la hacían chueca)
+  y0=deZ(P[:,2],yt,cz,0)*.0+deZ(P[:,2],(yt+yb)/2,cz,0)-.42*deZ(P[:,2],(yt-yb)/2,cz,0)
+  return np.minimum(np.where(queParte(P)==0,(y0-P[:,1])*4,-1.),-fCrema(P)-.003)
 def fAmarillo(P): q=queParte(P); return np.where((q==1)|(q==3),.05,-1.)*1+np.where((q==1)|(q==3),0,0)
 def fPuntaCola(P): return np.where(queParte(P)==2,(ZCOLA+.07)-P[:,2],-1.)   # las puntitas de la cola más oscuras
 exec(open(os.path.join(AQUI,'cortes.py')).read())
 V,F=mitad(V,F); print('mitad',len(V),len(F),flush=True)
 sys.path.insert(0,AQUI); from afinar import afinar,juntar_orillas
 from orillas import alisar
+def sin_islitas(F,role,mini=60):   # manchitas de color sueltas (de menos de 60 triangulitos) toman el color de alrededor
+  import scipy.sparse as sp_
+  E=np.sort(np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]),1); fid=np.tile(np.arange(len(F)),3)
+  o=np.lexsort((E[:,1],E[:,0])); E=E[o]; fid=fid[o]; same=(E[1:]==E[:-1]).all(1); a_=fid[:-1][same]; b_=fid[1:][same]
+  for _ in range(12):
+    m=role[a_]==role[b_]; G=sp_.coo_matrix((np.ones(m.sum()),(a_[m],b_[m])),shape=(len(F),len(F))); k,lab=sp_.csgraph.connected_components(G,directed=False)
+    tam=np.bincount(lab); chico=tam[lab]<mini
+    if not chico.any(): break
+    vec=np.concatenate([np.stack([a_,b_],1),np.stack([b_,a_],1)]); vec=vec[chico[vec[:,0]]&~chico[vec[:,1]]]
+    if not len(vec): break
+    role=role.copy(); role[vec[:,0]]=role[vec[:,1]]
+  return role
 def colorear(V,F,CAMPOS,orden,NR,tri,mult,prj):
   V,F=afinar(V,F,CAMPOS,prj,2); VAL={}
   for f in CAMPOS: V,F=split(V,F,f,VAL)
   role=np.zeros(len(F),int); TV=lambda n:VAL[n][F].mean(1)>0
   for nom,ro in orden: role[TV(nom)]=ro
+  role=sin_islitas(F,role)
   V,F,role=juntar_orillas(V,F,role,tol=.0025,lmax=.035)
   area=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)/2; Ps=[];Fs=[];Rs=[]
   for ro in range(NR):
@@ -194,7 +223,7 @@ _xa=np.abs(np.arange(Wf)-cxf)*fx; ok=np.isfinite(_ya)&(np.arange(Wf)>cxf)&(_xa>S
 SY=float(np.interp(SX,XA_,YA_))
 print('ala: raíz x %.3f y %.3f z %.3f, largo %.3f'%(SX,SY,SZ,xA.max()-SX))
 sk,dist=medial_axis(ala,return_distance=True); ys,xs=np.where(sk); rr=dist[ys,xs]*st; xw=(xs-cxt)*st; zw=ZN-ys*st; yw=np.interp(xw,XA_,YA_)
-ha=.004; ax_=np.arange(SX-.08,xA.max()+.06,ha); ay_=np.arange(min(yw.min(),SY)-.08,max(yw.max(),SY)+.08,ha); az_=np.arange(zA.min()-.06,zA.max()+.06,ha); alo=np.array([ax_[0],ay_[0],az_[0]])
+ha=.004; ax_=np.arange(SX-.16,xA.max()+.06,ha); ay_=np.arange(min(yw.min(),SY)-.08,max(yw.max(),SY)+.08,ha); az_=np.arange(zA.min()-.06,zA.max()+.06,ha); alo=np.array([ax_[0],ay_[0],az_[0]])
 AX,AY,AZ=np.meshgrid(ax_,ay_,az_,indexing='ij'); DA=np.full(AX.shape,.05,np.float32); SYA=.28
 for x0,y0,z0,r in zip(xw,yw,zw,rr):
   m=r+.03; i0,i1=np.searchsorted(ax_,[x0-m,x0+m]); j0,j1=np.searchsorted(ay_,[y0-m,y0+m]); k0,k1=np.searchsorted(az_,[z0-m,z0+m])
@@ -202,10 +231,18 @@ for x0,y0,z0,r in zip(xw,yw,zw,rr):
   d=np.sqrt((AX[i0:i1,j0:j1,k0:k1]-x0)**2+((AY[i0:i1,j0:j1,k0:k1]-y0)/sy)**2+(AZ[i0:i1,j0:j1,k0:k1]-z0)**2)-r
   DA[i0:i1,j0:j1,k0:k1]=np.minimum(DA[i0:i1,j0:j1,k0:k1],d*sy)
 # (adentro del cuerpo no hace falta: el ala empieza un poquito metida)
-DA=np.maximum(DA,(SX-.05)-AX); DA=ndi.gaussian_filter(DA,.7); DA[0]=DA[-1]=ha; DA[:,0]=DA[:,-1]=ha; DA[:,:,0]=DA[:,:,-1]=ha
+# (Roger: en la raíz del ala se veía una abertura) el ala entra bien al cuerpo: las bolitas de la raíz se repiten hacia adentro y la punta de adentro
+# queda redondita (no plana)
+_raizM=xw<xw.min()+.04
+for x0,y0,z0,r in zip(xw[_raizM],yw[_raizM],zw[_raizM],rr[_raizM]):
+  for dx in (.03,.06,.09):
+    x1=x0-dx; m=r+.03; i0,i1=np.searchsorted(ax_,[x1-m,x1+m]); j0,j1=np.searchsorted(ay_,[y0-m,y0+m]); k0,k1=np.searchsorted(az_,[z0-m,z0+m])
+    sy=min(SYA,.02/max(r,1e-3)); d=np.sqrt((AX[i0:i1,j0:j1,k0:k1]-x1)**2+((AY[i0:i1,j0:j1,k0:k1]-y0)/sy)**2+(AZ[i0:i1,j0:j1,k0:k1]-z0)**2)-r
+    DA[i0:i1,j0:j1,k0:k1]=np.minimum(DA[i0:i1,j0:j1,k0:k1],d*sy)
+DA=-smin(-DA,-((SX-.12)-AX),.03); DA=ndi.gaussian_filter(DA,.7); DA[0]=DA[-1]=ha; DA[:,0]=DA[:,-1]=ha; DA[:,:,0]=DA[:,:,-1]=ha
 def sdfA(P): return _mc(DA,P,alo,ha)
 VA,FA=malla(DA,alo,ha,MID//2,sdfA); print('ala mediana',len(VA),len(FA))
-_osc=cv2.GaussianBlur((RT==16).astype(np.float32),(0,0),1.5)
+_osc=cv2.GaussianBlur((RT==16).astype(np.float32),(0,0),2.5)   # orilla de las puntitas oscuras lisita
 def fOscuro(P): return ndi.map_coordinates(_osc,[(ZN-P[:,2])/st,cxt+P[:,0]/st],order=1,mode='nearest')-.5
 def projA(V,n=3): return proj(V,n,f=sdfA)
 PA,FA2,RA=colorear(VA,FA,[fOscuro],[('fOscuro',1)],2,TRI*.45,{0:1,1:1.3},projA)

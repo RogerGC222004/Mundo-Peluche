@@ -331,8 +331,9 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - **Cabeza blanca:** en el lomo manda la vista de arriba, de lado y de frente lo demás (con ojitos y pico contados como cabeza, si no quedaban manchitas cafés). De frente solo cuenta adelante del babero.
 - **Alto del ala de frente:** sin lo pegadito al cuerpo (ahí se encima la cola).
 - El cuerpo se baja para que su centro quede en y=0 (el juego pone la altura de vuelo).
-- En el juego: `HK_PIEL` (con `ala`), `desHawkParts()`, `desAnimalWing()` y `desPielVC()` (arma una piel con su color por punto). 9,308 triángulos el cuerpo y 1,932 cada ala (antes 984 el cuerpo).
-- Archivos: `piel_halcon.py 4000 24000`, `meter_halcon_al_juego.py juego.html out/piel.json` y `halcon_huesos.json` (la raíz del ala).
+- **Arreglo (Roger: abertura en el cuello y en la raíz del ala, orilla de color dispareja):** la **cabeza es una bolita aparte** (con su tamaño de lado, de arriba y de frente) unida suavecito al cuerpo, y el cuerpo por rebanadas ya no cuenta la cabeza (salía cuadradita con escalón). El **ala** repite las bolitas de su raíz hacia adentro y termina redondita (entra bien al cuerpo aunque aletee). **Colores con una sola orilla lisita:** toda la bolita de la cabeza es blanca (la orilla queda en la nuca), de lado la cabeza y el babero con la orilla suavizada, de frente los piquitos del babero solo en el pecho, la pancita abajo de una línea derechita (no de las normales) y las **islitas de color de menos de 60 triangulitos** toman el color de alrededor (`sin_islitas`). La altura de frente se alinea con la coronilla de lado.
+- En el juego: `HK_PIEL` (con `ala`), `desHawkParts()`, `desAnimalWing()` y `desPielVC()` (arma una piel con su color por punto). 8,462 triángulos el cuerpo y 2,888 cada ala (antes 984 el cuerpo).
+- Archivos: `piel_halcon.py 6000 24000`, `meter_halcon_al_juego.py juego.html out/piel.json` y `halcon_huesos.json` (la raíz del ala).
 
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
