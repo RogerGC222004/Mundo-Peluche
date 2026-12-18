@@ -388,6 +388,14 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - **Uniones (Roger):** la cola lleva un **tronquito** (un óvalo del final del cuerpo hasta la muesca del centro de la cola): si no, entre las 2 aletas quedaba un huequito en triángulo y un escalón. Las aletas de los lados van más metidas (raíz al 70 % del costado) y unidas suavecito, y su color clarito de abajo sigue un poquito por el cuerpo junto a la raíz (si no, quedaba una rayita azul). Desde arriba los ojitos tapan la orilla del cuerpo: en esos renglones **el ancho se rellena** con los de arriba y abajo (si no, la cabeza se adelgazaba como cinturita). Además el ancho no puede bajar de golpe (se rellena con su promedio suavecito). Los **ojitos de los del mar** van como los de tierra (`gFit`): en la piel, un poquito afuera (0.14 de su tamaño) y **mirando derecho por donde mira la piel** (con su tabla quedaban hundidos a la mitad, y si miran distinto que la piel, una orilla se despega). Lo mismo en el delfín.
 - En el juego: `BL_PIEL` y `uwBallenaGeo()`. Archivos: `piel_ballena.py 4000 16000`, `meter_ballena_al_juego.py juego.html out/piel.json` y `ballena_huesos.json`.
 
+### Lo que se aprendió con la tortuga marina (#29)
+
+- `piel_tortuga_marina.py` (nuevo): el caparazón con la pancita por rebanadas a lo largo, con **dos altos**: de la orilla para arriba es domo y para abajo es pancita (la orilla sale de dónde termina lo azul de lado). La cabeza igual, más angostita, y su **cuellito sigue 30 cm hacia adentro** del caparazón (si no, quedaba una rendija).
+- Aletas y colita: bolitas aplanadas por el centro de su forma desde arriba. Las de atrás van **a la altura de la orilla** y con la raíz metida (más abajo flotaban); la colita empieza un poquito adentro.
+- **Placas solo desde arriba**: de lado quedaban pedacitos en la orilla que parecían boquitas.
+- Colores: 0 piel, 1 caparazón, 2 placas, 3 pancita, 4 aletas de adelante y 5 de atrás (las dos con el color de la piel). En el juego `uwTortugaGeo()` les pone peso 1 y 0.6 en `aw` para el aleteo.
+- En el juego: `TM_PIEL` y `uwTortugaGeo()`. Archivos: `piel_tortuga_marina.py 4000 16000`, `meter_tortuga_marina_al_juego.py juego.html out/piel.json` y `tortuga_marina_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
