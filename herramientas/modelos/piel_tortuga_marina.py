@@ -90,12 +90,15 @@ _zad=zT(ext(mayor((Lt==8)&DER))[0]); _ja=np.argmin(np.abs(zs_-_zad)); YAD=float(
 Dade=planas(mayor((Lt==8)&DER),.07,lambda u,v:YAD-max(0,abs(u)-WT.max())*.12)   # (bajan poquito hacia la punta)
 _yp=float(yS(np.mean(np.where((Ls==9).any(1))[0]))); _jp=np.argmin(np.abs(zs_-zT(ext(mayor((Lt==9)&DER))[0]))); _yp=float(YO[_jp]-.03)   # a la altura de la orilla (más abajo quedaban sueltas, flotando debajo del caparazón)
 _ma=mayor((Lt==9)&DER); _dxa=max(0.,xT(ext(_ma)[2])-WT[_jp]*.75)   # y su raíz se mete un poquito debajo de la orilla
-Datr=planas(_ma,.06,lambda u,v:_yp,a_x=lambda c:xT(c)-_dxa)
+Datr=ndi.gaussian_filter(planas(_ma,.09,lambda u,v:_yp,a_x=lambda c:xT(c)-_dxa),1.2)   # más gorditas y suaves (eran una laminita con picos: Roger, 18 dic)
+_ys,_xs=np.where(_ma); _ci=_xs.min(); _zr=float(zT(np.mean(_ys[_xs<=_ci+3]))); _xr=float(xT(_ci)-_dxa)
+def _ell(P,C,R): q=(P-C)/R; k0=np.linalg.norm(q,axis=-1); k1=np.linalg.norm(q/R,axis=-1); return (k0*(k0-1)/np.maximum(k1,1e-9)).astype(np.float32)
+_P3=np.stack([np.abs(X),Y,Z],-1); Datr=smin(Datr,_ell(_P3,np.array([_xr*.8,_yp,_zr]),np.array([_xr*.45,.055,.11])),.06)   # su raíz: entra por debajo de la orilla
 _yc=float(yS(np.mean(np.where((Ls==12).any(1))[0]))); _jc=np.where(vale)[0].min(); _yc=float(np.clip(_yc,YB[_jc+3]+.03,YO[_jc+3]))
 _mcl=mayor(Lt==12); _mcl[max(0,ext(_mcl)[0]-int(.12/st)):ext(_mcl)[0]+1,int(cxt)-3:int(cxt)+4]=True   # la colita empieza un poquito adentro del caparazón (si no, quedaba suelta)
-Dcol=planas(_mcl,.06,lambda u,v:_yc)
+Dcol=ndi.gaussian_filter(planas(_mcl,.07,lambda u,v:_yc),1.)
 print('aletas: adelante a %.3f, atrás a %.3f, colita a %.3f'%(YAD,_yp,_yc),flush=True)
-D=smin(Dcap,Dcab,.06); D=smin(D,Dade,.07); D=smin(D,Datr,.06); D=smin(D,Dcol,.05)
+D=smin(Dcap,Dcab,.06); D=smin(D,Dade,.07); D=smin(D,Datr,.1); D=smin(D,Dcol,.08)   # (uniones suavecitas)
 D=ndi.gaussian_filter(D,1.); D[0]=D[-1]=h; D[:,0]=D[:,-1]=h; D[:,:,0]=D[:,:,-1]=h
 PARTES=[Dcap,Dcab,Dade,Datr,Dcol]   # 0 caparazón, 1 cabeza, 2 aletas de adelante, 3 de atrás, 4 colita
 def _mc(G,P,lo_=lo,h_=h):
@@ -178,7 +181,7 @@ def colorear(V,F,CAMPOS,orden,NR,tri,mult,prj):
   _pp=alisar(list(zip(Ps,Fs)),prj); Ps=[v for v,_ in _pp]; _o=np.cumsum([0]+[len(v) for v in Ps[:-1]]); Fs=[f_+o_ for (_,f_),o_ in zip(_pp,_o)]
   return prj(np.concatenate(Ps)),np.concatenate(Fs),np.concatenate(Rs).astype(np.uint8)
 # 0 piel, 1 caparazón, 2 placas, 3 pancita, 4 aletas de adelante, 5 aletas de atrás (las dos últimas con el color de la piel: el juego las hace aletear)
-P,NF,RB=colorear(V,F,[fCapa,fPlaca,fPanza,fAde,fAtr],[('fCapa',1),('fPlaca',2),('fPanza',3),('fAde',4),('fAtr',5)],6,TRI/2,{0:1.3,1:1,2:1.2,3:1,4:1.3,5:1.3},proj)
+P,NF,RB=colorear(V,F,[fCapa,fPlaca,fPanza,fAde,fAtr],[('fCapa',1),('fPlaca',2),('fPanza',3),('fAde',4),('fAtr',5)],6,TRI/2,{0:1.8,1:1,2:1.2,3:1,4:1.3,5:3},proj)
 P[np.abs(P[:,0])<1e-7,0]=0.; cen=P[:,0]==0.; idx=np.arange(len(P)); m2=np.where(~cen)[0]; nuevo=np.full(len(P),-1); nuevo[m2]=len(P)+np.arange(len(m2))
 mir=np.where(cen,idx,nuevo); P=np.vstack([P,P[m2]*[-1,1,1]]); RB=np.concatenate([RB,RB[m2]]); NF=np.vstack([NF,mir[NF][:,::-1]])
 def limpiar(P,NF):

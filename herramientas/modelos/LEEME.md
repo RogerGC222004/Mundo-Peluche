@@ -391,7 +391,7 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 ### Lo que se aprendió con la tortuga marina (#29)
 
 - `piel_tortuga_marina.py` (nuevo): el caparazón con la pancita por rebanadas a lo largo, con **dos altos**: de la orilla para arriba es domo y para abajo es pancita (la orilla sale de dónde termina lo azul de lado). La cabeza igual, más angostita, y su **cuellito sigue 30 cm hacia adentro** del caparazón (si no, quedaba una rendija).
-- Aletas y colita: bolitas aplanadas por el centro de su forma desde arriba. Las de atrás van **a la altura de la orilla** y con la raíz metida (más abajo flotaban); la colita empieza un poquito adentro.
+- Aletas y colita: bolitas aplanadas por el centro de su forma desde arriba. Las de atrás van **a la altura de la orilla**, más gorditas (0.09) y suavizadas, con una **raíz** (óvalo) que entra por debajo de la orilla y más triangulitos (con pocos salían como laminita con picos: Roger); la colita empieza un poquito adentro y se une suavecito.
 - **Placas solo desde arriba**: de lado quedaban pedacitos en la orilla que parecían boquitas.
 - Colores: 0 piel, 1 caparazón, 2 placas, 3 pancita, 4 aletas de adelante y 5 de atrás (las dos con el color de la piel). En el juego `uwTortugaGeo()` les pone peso 1 y 0.6 en `aw` para el aleteo.
 - En el juego: `TM_PIEL` y `uwTortugaGeo()`. Archivos: `piel_tortuga_marina.py 4000 16000`, `meter_tortuga_marina_al_juego.py juego.html out/piel.json` y `tortuga_marina_huesos.json`.
