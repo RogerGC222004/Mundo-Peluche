@@ -279,8 +279,10 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 
 - **Ajuste:** `ajustar_huesos_liebre.py` (del fénec). Las puntitas de las orejas (azul marino) no se ajustan, y cada vista se mide con los percentiles 1 y 99 (en este mapa salían puntitos sueltos que movían el arranque).
 - **Piel:** `piel_liebre.py` (de `piel_conejo_bosque.py`): puntita oscura de la oreja por largo, medida en el mapa de frente solo en lo de arriba y con tope de 0.22 (el mapa la pintaba más larga que la foto). Los ojitos ya no miran hacia arriba aunque la tela ahí dé vuelta hacia la coronilla.
-- En el juego: `LB_PIEL` y `desHareParts()` en `desAnimalGeo` (misma tela `DES_FVC`). 7,028 triángulos (antes 4,820).
-- Coincide: frente 92 %, atrás 93 %, perfiles 83 %, arriba 80 %, abajo 79 %.
+- **Ojitos:** de lado se usa solo la mancha negra más grande (en el mapa había puntitos negros sueltos en las orejas que subían el ojito y lo echaban para atrás). Van más grandes (2.2 veces lo negro) y miran más al frente.
+- **Patitas (Roger: se veían fundidas):** el ajuste ponía `pie_del` como un pie largo en diagonal que unía la manita con el pie de atrás. Ahora los pies salen de medir la foto (pie de atrás de z -0.20 a 0.10 por fuera, manita de 0.15 a 0.25 por dentro) y las patitas de adelante van **al final de la lista con poquita unión** (0.028 y 0.018), así no se funden con las ancas ni con los pies de atrás. Ojo: la unión suave va en orden, una pieza con unión grande se pega con todo lo que ya está.
+- En el juego: `LB_PIEL` y `desHareParts()` en `desAnimalGeo` (misma tela `DES_FVC`). 6,898 triángulos (antes 4,820).
+- Coincide: frente 93 %, atrás 94 %, perfiles 82 %, arriba 84 %, abajo 84 %.
 - Archivos: `ajustar_huesos_liebre.py`, `piel_liebre.py huesos.json 5000 24000`, `meter_liebre_al_juego.py juego.html out/piel.json 0.666` y `liebre_huesos.json`.
 
 ### Orillas de color limpias (todos; Roger, 17 dic)

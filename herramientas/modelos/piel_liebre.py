@@ -47,14 +47,20 @@ def oreja_sdf(P):
   cup=ell((P-(c_o+fr_o*r_o[th_o]*1.35))@R_o,rc)
   return np.maximum(d,-cup)
 add('oreja',oreja_sdf,.03)
-# patitas de adelante: una columna derechita que baja del pecho y una manita al piso que asoma hacia adelante (como la foto: de lado no van inclinadas)
-c_p,r_p,_=hb('pata_del'); _rr=min(r_p[0],r_p[2])
-_A=c_p+[0,r_p[1]*.7,-r_p[2]*.2]; _B=np.array([c_p[0],.05,c_p[2]+r_p[2]*.1]); _M=np.array([c_p[0],.042,c_p[2]+r_p[2]*.45]); _rm=np.array([r_p[0]*.95,.042,r_p[2]*.55])
-add('pata_del',lambda P:smin(cono(P,_A,_B,_rr*.9,_rr*.85),ell(P-_M,_rm),.04),.04)
-# ancas gorditas con pies largos y planitos
-elip('anca',.06); elip('pie_tras',.04,(1,1.15,1)); elip('pie_del',.04)
+# ancas gorditas y pies de atrás largos y planitos (Roger, 17 dic: antes el ajuste ponía un pie largo en diagonal que llegaba hasta la manita
+# y las patitas se veían fundidas). Ahora salen de la foto: de lado el pie de atrás va de z -0.20 a 0.10 y la manita de 0.15 a 0.25,
+# de frente el pie de atrás va por fuera (hasta x 0.21) y la manita por dentro, debajo de su patita
+elip('anca',.06)
+_Rt=Rot.from_euler('Y',.1).as_matrix(); _Ct=np.array([.15,.034,-.05]); _rt=np.array([.05,.036,.155])
+add('pie_tras',lambda P:ell((P-_Ct)@_Rt,_rt),.035)
 # colita de pompón
 elip('cola',.03,(1.0,1.0,1.0))   # colita de pompón redondita como la foto
+# patitas de adelante al final y con poquita unión, para que no se fundan con las ancas ni con los pies de atrás: una columna derechita
+# que baja del pecho y una manita redonda al piso que asoma hacia adelante (como la foto: de lado no van inclinadas)
+c_p,r_p,_=hb('pata_del'); _rr=.033
+_A=c_p+[0,r_p[1]*.7,-r_p[2]*.2]; _B=np.array([c_p[0],.06,.185]); _Cm=np.array([c_p[0],.034,.2]); _rm=np.array([.04,.034,.055])
+add('pata_del',lambda P:cono(P,_A,_B,_rr,_rr*.92),.028)
+add('pie_del',lambda P:ell(P-_Cm,_rm),.018)
 NM=[z[0] for z in PZ]; IX={n:i for i,n in enumerate(NM)}
 def todas(P): return np.stack([z[1](P) for z in PZ],1)
 def sdf_der(P):
@@ -96,7 +102,7 @@ ex=((xx-cF)*sF).mean(); ey=(Lf.shape[0]-yy.mean())*sF; er=np.sqrt(len(xx)/np.pi)
 _zs=[rayz(ex+dx,ey+dy)[2] for dx,dy in [(0,0),(er*.9,0),(-er*.9,0),(0,er*.9),(0,-er*.9)]]; zc=(_zs[0]+max(_zs))/2-.004
 # la liebre tiene los ojitos a los lados de la cabeza: el lugar sale de la mancha negra vista de lado (a media cabeza, no en el hocico),
 # pegado a la tela del lado, y el ojito mira hacia donde mira la tela ahí (igual que el venado)
-ys,xs=np.where(Ls==4); ez=((xs-Ls.shape[1]/2)*sS).mean(); ey=((Ls.shape[0]-ys)*sS).mean()
+_k,_cc,_st,_=cv2.connectedComponentsWithStats((Ls==4).astype(np.uint8),8); ys,xs=np.where(_cc==1+int(np.argmax(_st[1:,4]))); ez=((xs-Ls.shape[1]/2)*sS).mean()+.02; ey=((Ls.shape[0]-ys)*sS).mean()+.008   # solo la mancha grande (arriba, en las orejas, hay puntitos negros sueltos que lo subían), el ojito un poquito más al frente
 def _rayx(y,z):
   P=np.array([[.6,y,z]])
   for _ in range(500):
@@ -105,8 +111,8 @@ def _rayx(y,z):
     P[0,0]-=max(d,1e-4)
   return P[0]
 Pe=_rayx(ey,ez); Pf=rayz(ex,ey)   # de lado lo pone más atrás y de frente más adelante: el ojito va a la mitad, pegado a la tela
-Pe=proj(((Pe+Pf)/2)[None],6)[0]; ne=nrm(Pe[None])[0]; ne[1]=min(ne[1],.12); ne/=np.linalg.norm(ne); ne=ne+[0,0,.45]; ne/=np.linalg.norm(ne);   # (sin mirar hacia arriba: la tela ahí ya da vuelta hacia la coronilla)
-ex,ey,zc=Pe[0],Pe[1],Pe[2]-.004; er*=1.7/1.15   # en el mapa solo viene lo negro: el ojito saltón con su blanco es más grande, como en la foto
+Pe=proj(((Pe+Pf)/2)[None],6)[0]; ne=nrm(Pe[None])[0]; ne[1]=min(ne[1],.12); ne/=np.linalg.norm(ne); ne=ne+[0,0,.45]; ne/=np.linalg.norm(ne); ne[0]*=.75; ne/=np.linalg.norm(ne);   # (sin mirar hacia arriba: la tela ahí ya da vuelta hacia la coronilla)
+ex,ey,zc=Pe[0],Pe[1],Pe[2]-.004; er*=2.2/1.15   # en el mapa solo viene lo negro: el ojito saltón con su blanco es más grande, como en la foto
 print('ojos',round(ex,3),round(ey,3),round(zc,3),round(er,3),'mira',ne.round(2))
 # ---------- colores ----------
 # lo crema (pechito y pancita): se pinta desde cada vista con la mancha naranja del mapa, suavizada (orillas lisas)
