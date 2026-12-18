@@ -479,3 +479,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - El color se parte con **otro mapa de alturas** (`B`): azul arriba y blanco abajo, justo por la orilla; en la frente de la cabeza se baja para que de frente no se vea una franja blanca como sonrisa.
 - Los ojitos de lado (no desde arriba): un rayo desde afuera a la altura de los ojos de lado; si no, salían encima de la cabeza.
 - En el juego: `MT_PIEL` y `uwMantaGeo()` → `UWA.G.manta`, con su `EY.manta` (el aleteo es el mismo). Archivos: `piel_manta.py 3000 16000`, `meter_manta_al_juego.py juego.html out/piel.json` y `manta_huesos.json`.
+
+### Lo que se aprendió con la medusa (#33)
+
+- `piel_medusa.py` (nuevo): un animal **redondito** (igual por todos lados) se arma con medidas de la hoja, sin bolitas: anillos dando vueltas (la campana con la forma de frente, la orilla con olitas `cos(12θ)`, la panza) y tubitos (tentáculos de 4 lados, bracitos aplanados de 5).
+- Anillos de distinto número de puntos (18 arriba, 36 en la orilla): `puente()` los une (18→36 y 36→18; al revés salían triangulotes hasta los tentáculos).
+- Cada triangulito se voltea para que mire hacia afuera de su pieza (`REF`: un punto de adentro), si no la campana salía hueca por arriba.
+- Los colores van por pieza aparte (puntos repetidos en las orillas), así la orilla de color es limpia; la luz se saca juntando los puntos repetidos.
+- En el juego: `MD_PIEL` y `uwMedusaGeo()` → `UWA.G.jelly`, `aw=1` debajo de la campana (se mece), `EY.jelly`. Archivos: `piel_medusa.py`, `meter_medusa_al_juego.py juego.html out/piel.json` y `medusa_huesos.json`.
