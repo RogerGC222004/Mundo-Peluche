@@ -487,3 +487,10 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Cada triangulito se voltea para que mire hacia afuera de su pieza (`REF`: un punto de adentro), si no la campana salía hueca por arriba.
 - Los colores van por pieza aparte (puntos repetidos en las orillas), así la orilla de color es limpia; la luz se saca juntando los puntos repetidos.
 - En el juego: `MD_PIEL` y `uwMedusaGeo()` → `UWA.G.jelly`, `aw=1` debajo de la campana (se mece), `EY.jelly`. Archivos: `piel_medusa.py`, `meter_medusa_al_juego.py juego.html out/piel.json` y `medusa_huesos.json`.
+
+### Lo que se aprendió con el calamar (#34)
+
+- **`reacomodar.py` (nuevo):** si la IA no pone las 6 vistas en su cuadrícula (una se pasa al cuadrito de junto), las encuentra en el mapa y las acomoda, igual en la foto y en el mapa, en una cuadrícula pareja. Luego `mapa_partes.py` y `encima6.py` con las `_ok.png`.
+- `piel_calamar.py` (nuevo): capucha y cabeza por rebanadas a lo largo (como los peces), aletitas de diamante con `planas()` rellenando la forma **hasta el centro** (en la punta la capucha es delgadita y la aletita quedaba suelta), bracitos y tentáculos con `tubito()` (bolitas en fila de la cabeza a la puntita, abiertos de lado como de lado y de arriba como de arriba) y una bolita en medio para que no quede hueco.
+- El color clarito sale de cuál pieza está más cerca (`fBrazo`). La sombrita de abajo y el `aw` (se mecen los bracitos) se ponen en el juego.
+- En el juego: `CL_PIEL` y `uwCalamarGeo()` → `UWA.G.squid`, con su `EY.squid`. Archivos: `piel_calamar.py 2000 10000`, `meter_calamar_al_juego.py juego.html out/piel.json` y `calamar_huesos.json`.
