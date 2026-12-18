@@ -371,6 +371,15 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Lo que se pega con `desMerge` lleva sus uv: las **plumitas de «Peluche mejorado» las necesitan** (por eso la aleta también pasa por `desMerge`).
 - En el juego: `PG_PIEL`, `PG_ALA`, `wiPingGeo()` y `wiPingAla()`. Las aletas aletean **hacia afuera** (`rotation.z` del lado de cada una). Archivos: `piel_pinguino.py 3000 14000`, `meter_pinguino_al_juego.py juego.html out/piel.json` y `pinguino_huesos.json`.
 
+### Lo que se aprendió con el delfín (#27)
+
+- `piel_delfin.py` (nuevo): el cuerpo con el hocico **por rebanadas a lo largo** (de lado arriba y abajo, de arriba el ancho, sin los ojitos: desde arriba salen del cuerpo y le hacían un bulto). Donde la aletita tapa la pancita de lado, la pancita se rellena. Las aletas son **bolitas aplanadas** por el centro de su forma: la de arriba de lado; las aletitas y la cola de arriba.
+- **Las hojas no siempre coinciden en lo alto:** de frente la aletita quedaba más abajo que la pancita. De frente solo se usa su inclinación; la raíz se mete un poquito al costado del cuerpo (si no, la aletita quedaba suelta).
+- **De frente lo ancho se mide con la escala de arriba** (el cuerpo mide lo mismo de ancho en las dos).
+- **Pancita sin sonrisa:** empieza atrás y abajo de los ojos (de frente hacía una medialuna debajo del hocico) y termina en puntita antes de la cola (de atrás se veía una rayita curva).
+- **Los del mar son distintos:** su figura va en `UWA.G` con colores **en lineal** (como `hexLin`), su atributo `aw` y sin uv (`uvBox` les pone las suyas). Los ojitos van en la tabla `EY` (no se pegan solos a la piel): para las fotos, `googlyEyes(..., {fit:false})`, si no, uno se iba a la punta del hocico.
+- En el juego: `DL_PIEL` y `uwDelfinGeo()`. Archivos: `piel_delfin.py 4000 16000`, `meter_delfin_al_juego.py juego.html out/piel.json` y `delfin_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
