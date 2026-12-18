@@ -305,6 +305,15 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - En el juego: `SN_PIEL` y `desSnakeParts()`. 9,793 triángulos (antes 2,004). Coincide: frente 76 %, atrás 74 % (la IA la dibujó enroscada), perfiles 85–93 %, arriba 94 %, abajo 95 %.
 - Archivos: `piel_serpiente.py 4000 24000`, `meter_serpiente_al_juego.py juego.html out/piel.json` y `serpiente_huesos.json` (la columna, para ondularla después).
 
+### Lo que se aprendió con el escorpión (#20)
+
+- **Cada parte de la vista donde mejor se ve** (`piel_escorpion.py`): cuerpo y cabeza por rebanadas (de lado y desde arriba), la **cola y el aguijón de lado** y las **patitas, bracitos y pinzas desde arriba**.
+- **Bolitas a lo largo del centro** (`medial_axis`): cada punto del centro de una mancha lleva una bolita tan grande como lo gordita que es la mancha ahí. Así una silueta plana sale redondita (la cola, el aguijón, las patitas, las pinzas aplanaditas). En la cola, donde el mapa marca una costura la bolita es un poquito más chica: bolitas infladas en fila.
+- **Limpiar el mapa:** las costuras azul marino de patitas y cola y los puntitos negros sueltos se van con lo de al lado. Solo quedan las rayitas del lomo (azul marino junto al cuerpo) y los dos ojitos.
+- Altura: patitas del hombro (un poco abajo de media rebanada) a la rodilla (un poquito más arriba) y de ahí al piso. Bracitos y pinzas con la altura de lado. Rayitas: las que cruzan el cuerpo de lado.
+- En el juego: `ES_PIEL` y `desScorpionParts()`. 11,344 triángulos (antes 8,140). Coincide: frente 80 %, atrás 82 %, perfiles 85 %, arriba 91 %, abajo 79 %.
+- Archivos: `piel_escorpion.py 6000 30000`, `meter_escorpion_al_juego.py juego.html out/piel.json` y `escorpion_huesos.json` (el centro de la cola).
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
