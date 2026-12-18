@@ -61,6 +61,7 @@ for r in range(Lt.shape[0]):
   a=c
   while a>0 and m[a-1]: a-=1
   wt[r]=(cxt-a)*st
+  if (Lt[max(0,r-3):r+4]==4).any(): wt[r]=np.nan   # donde están los ojitos se rellena con lo de arriba y abajo (si no, la cabeza se adelgazaba ahí como cinturita: Roger, 18 dic)
 _okt=np.isfinite(wt); zt_=zT(np.arange(Lt.shape[0]))
 WT=np.interp(zs_,zt_[_okt][::-1],suave(wt[_okt],3)[::-1],left=0,right=0)
 YT=np.interp(zs_,czs[_ok],yt[_ok],left=np.nan,right=np.nan); YB=np.interp(zs_,czs[_ok],yb[_ok],left=np.nan,right=np.nan)
