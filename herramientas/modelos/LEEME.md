@@ -285,6 +285,17 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Coincide: frente 93 %, atrás 94 %, perfiles 82 %, arriba 84 %, abajo 84 %.
 - Archivos: `ajustar_huesos_liebre.py`, `piel_liebre.py huesos.json 5000 24000`, `meter_liebre_al_juego.py juego.html out/piel.json 0.666` y `liebre_huesos.json`.
 
+### Lo que se aprendió con la lagartija (#18)
+
+- **Fondo magenta para los animalitos verdes:** la hoja de referencia se pide con fondo magenta (#FF00FF) y el mapa con el verde de siempre. `encima6.py` lee ese fondo con `FONDO=magenta` (y las fotos del modelo se sacan con fondo magenta).
+- **Sin ajuste de huesos:** es larga y bajita, así que `piel_lagartija.py` arma la piel directo del mapa. El cuerpo, la cabeza y la cola van **por rebanadas** (de lado sale el alto de cada rebanada y desde arriba el ancho, con forma redondita). Los **bracitos y piernitas** son lo que coincide en las vistas de arriba, de lado y de frente, con las orillas redondeadas (se adelgaza y se vuelve a engordar con una bolita). Los **piecitos con sus deditos** salen de la vista de arriba, inflados como tela rellena (cada punto es tan gordito como lejos está de la orilla) y apoyados en el piso.
+- **Pancita:** lo de abajo de la orilla clarita que se ve de lado (derechita a lo largo) y todo lo que mira al piso. Así de frente no hace curva de sonrisa.
+- **Manchitas:** círculos donde el mapa trae lo azul marino, desde arriba y de lado. Si una de lado queda a menos de 1.7 radios de una de arriba, es la misma (si no, se juntan en una mancha grande).
+- Guarda `out/huesos.json` (columna y hombro, codo y piecito de cada patita) para animarla después: `lagartija_huesos.json`.
+- En el juego: `LZ_PIEL` y `desLizardParts()` en `desAnimalGeo` (misma tela `DES_FVC`). 7,278 triángulos (antes 4,548).
+- Coincide: frente 83 %, atrás 71 % (de atrás la IA la dibujó un poco desde arriba), perfiles 89 %, arriba 91 %, abajo 90 %.
+- Archivos: `piel_lagartija.py 5000 24000` (en la carpeta con `seg/`), `meter_lagartija_al_juego.py juego.html out/piel.json` y `lagartija_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).

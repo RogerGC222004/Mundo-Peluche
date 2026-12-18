@@ -1,11 +1,16 @@
 # Pone la orilla de la referencia (rojo) encima de las 6 vistas del modelo y dice qué tanto coinciden. Uso: python3 encima6.py referencia.jpg modelo_6_vistas.png salida.jpg
 import sys,cv2,numpy as np
 ref=cv2.imread(sys.argv[1]); mod=cv2.imread(sys.argv[2]); OUT=sys.argv[3]; HW,R2=(list(map(float,sys.argv[4].split(':')))+[0])[:2] if len(sys.argv)>4 else (0,0); R2=R2 or HW*.62; MAPA=cv2.imread(sys.argv[5]) if len(sys.argv)>5 else None   # con HW: el modelo se fotografió con el marco fijo (FIX=HW) y la referencia se pone igual que en el ajuste
+import os
+MAG=os.environ.get('FONDO')=='magenta'   # FONDO=magenta: la referencia y las fotos del modelo con fondo magenta
 NOM=['Frente','Atrás','Perfil der.','Perfil izq.','Arriba','Abajo']
 def cells(im):
   h,w=im.shape[:2]; return [im[r*h//2:(r+1)*h//2, c*w//3:(c+1)*w//3] for r in (0,1) for c in (0,1,2)]
 def mask(im):
-  g=im.astype(int); m=~((g[:,:,1]>150)&(g[:,:,1]>g[:,:,0]+60)&(g[:,:,1]>g[:,:,2]+60)); m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
+  g=im.astype(int)
+  if MAG: m=~((g[:,:,2]>150)&(g[:,:,0]>150)&(g[:,:,1]<g[:,:,2]-60)&(g[:,:,1]<g[:,:,0]-60))   # fondo magenta (para los animalitos verdes, como la lagartija)
+  else: m=~((g[:,:,1]>150)&(g[:,:,1]>g[:,:,0]+60)&(g[:,:,1]>g[:,:,2]+60))
+  m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
   k,cc,st,_=cv2.connectedComponentsWithStats(m,8); keep=np.zeros_like(m)
   for j in range(1,k):
     if st[j,4]>st[1:,4].max()*.02: keep[cc==j]=1
