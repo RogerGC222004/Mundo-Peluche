@@ -324,6 +324,16 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - En el juego: `TT_PIEL` y `desTortoiseParts()`. 14,608 triángulos (antes 9,664). Coincide: frente 93 %, atrás 93 %, perfiles 95 %, arriba 95 %, abajo 94 %.
 - Archivos: `piel_tortuga.py 5000 30000`, `meter_tortuga_al_juego.py juego.html out/piel.json` y `tortuga_huesos.json` (las patas).
 
+### Lo que se aprendió con el halcón (#22)
+
+- **Hoja volando** (alas abiertas). `piel_halcon.py` hace 2 pieles: el **cuerpo** (por rebanadas, con pico, cola de abanico y patitas como bolitas a lo largo de su centro) y el **ala** (la silueta del ala derecha vista desde arriba, inflada y aplanadita, a la altura que tiene de frente). El juego pone el ala dos veces (una en espejo) en su raíz `pv` y la hace girar ahí al aletear.
+- **Ancho del cuerpo desde arriba:** solo el tramo pegado al centro (en las puntas de las alas el mapa trae orillitas negras sueltas que lo ensanchaban de punta a punta).
+- **Cabeza blanca:** en el lomo manda la vista de arriba, de lado y de frente lo demás (con ojitos y pico contados como cabeza, si no quedaban manchitas cafés). De frente solo cuenta adelante del babero.
+- **Alto del ala de frente:** sin lo pegadito al cuerpo (ahí se encima la cola).
+- El cuerpo se baja para que su centro quede en y=0 (el juego pone la altura de vuelo).
+- En el juego: `HK_PIEL` (con `ala`), `desHawkParts()`, `desAnimalWing()` y `desPielVC()` (arma una piel con su color por punto). 9,308 triángulos el cuerpo y 1,932 cada ala (antes 984 el cuerpo).
+- Archivos: `piel_halcon.py 4000 24000`, `meter_halcon_al_juego.py juego.html out/piel.json` y `halcon_huesos.json` (la raíz del ala).
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
