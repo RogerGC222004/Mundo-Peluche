@@ -206,6 +206,25 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Archivos: `ajustar_huesos_ardilla.py`, `piel_ardilla.py huesos.json 3500 20000`,
   `meter_ardilla_al_juego.py juego.html out/piel.json 0.874` (lo alto de la cabeza en el ajuste) y `ardilla_huesos.json`.
 
+### Lo que se aprendió con el búho (#13)
+
+- **Ajuste:** `ajustar_huesos_buho.py`, con 9 huesos: cabeza, pico, oreja, cadera, panza y pecho (parados: va paradito), ala, pie y cola.
+  El círculo de la carita (verde azulado) cuenta como cabeza y las plumitas (azul marino) como cuerpo.
+- **Piel:** `piel_buho.py` (hecho a partir de `piel_ardilla.py`).
+  - La cabeza se junta con el cuerpo con poca suavidad (0.05): queda un pliegue como las dos piezas de fieltro de la foto. Abajo el cuerpo es más anchito (huevo).
+  - Piquito: un conito que sale de la carita y baja hacia adelante. Orejitas: hojita que se afina hacia arriba, sin hueco.
+  - Alas planitas (el ajuste las deja gruesas), patitas con 3 deditos y cola de abanico cortita con 3 plumitas.
+  - **Carita:** lo verde azulado de frente (con los ojitos adentro), solo en la cabeza y sin el piquito.
+  - **Plumitas en V:** cada V azul marino del mapa de frente se pinta encima de la pancita. En las orillas entre colores el mapa trae
+    puntitos azul marino sueltos: solo cuentan las manchas grandes, cerca del centro y arriba del piso.
+  - La pancita de frente puede mirar bastante hacia arriba (si no, no llegaba hasta la carita y se comía las 3 V de arriba).
+    Lo de la vista de abajo solo adelante (de lado salía un pedacito crema junto a la cola).
+- **Ojitos:** van de frente en la carita (rayo desde el frente) y lo negro del mapa ya es todo el ojito saltón.
+- En el juego: `BU_PIEL` y `forOwlParts()`, igual que los otros del bosque. Con 3500 triángulos de meta: 6,068 contando la costura (antes 7,875).
+- Coincide: frente 87 %, atrás 86 %, perfiles 92 %, arriba 86 %, abajo 84 % (antes 74/75/65/66/73/73).
+- Archivos: `ajustar_huesos_buho.py`, `piel_buho.py huesos.json 3500 20000`,
+  `meter_buho_al_juego.py juego.html out/piel.json 0.967` (lo alto de la cabeza en el ajuste) y `buho_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
