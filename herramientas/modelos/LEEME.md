@@ -225,6 +225,25 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Archivos: `ajustar_huesos_buho.py`, `piel_buho.py huesos.json 3500 20000`,
   `meter_buho_al_juego.py juego.html out/piel.json 0.967` (lo alto de la cabeza en el ajuste) y `buho_huesos.json`.
 
+### Lo que se aprendió con el peluchito hongo (#14)
+
+- **Ajuste:** `ajustar_huesos_hongo.py`, con 7 huesos: sombrero, laminitas, cadera, panza y pecho (parados), brazo y pie.
+- **Piel en 3 piezas:** `piel_hongo.py` tiene una función `pieza()` que hace todo el camino (cubitos, mitad, colores, orillas, espejo, empacado)
+  para cada pieza por separado. Así se pueden armar animalitos que el juego mueve en partes.
+  - **Cuerpo:** huevo con patitas, cortado justo debajo del sombrero (no se asoma por arriba). Cachetitos dibujados a propósito (uno por cachete del mapa).
+  - **Bracito:** cuelga desde el hombro. El ajuste da el largo y hacia dónde apunta, y el juego usa ese hombro y ese ángulo
+    (un poco más caído que el ajuste: de frente la punta salía de la silueta). Al saludar sube hasta un poquito arriba del hombro (si sube más se mete al sombrero).
+  - **Sombrero:** sale de **girar la silueta** del mapa de frente y de lado (medio ancho en cada altura), más las laminitas del ajuste por abajo.
+    No usa espejo, así los **puntitos** quedan donde la IA los puso: cada puntito del mapa (sobre todo de la vista de arriba) se vuelve un circulito
+    sobre la tela, con un rayo desde esa vista; los repetidos se quitan. Lo de arriba va **blanco** porque el juego lo pinta del color de cada hongo,
+    y los puntitos y las laminitas van en otra pieza que no cambia de color.
+  - **Costuras en 3D:** cada costura es el corte de la tela con un plano (x=0, o z=0 para la cruz del sombrero), **pegada a la tela ya ligera**
+    (si no, flota donde la tela tiene caritas planas).
+- **Ligerito:** en la meseta hay hasta 87 y se ven unos 12 a la vez. Con la meta de 600 triángulos sale ~3,200 por hongo contando todo (antes ~1,100).
+- En el juego: `HG_PIEL`, `mfPiel()` y `MFK` (ojitos, hombro y ángulo del bracito, cuánto baja el sombrero al esconderse y cuánto sube el bracito al saludar).
+- Coincide: frente 91 %, atrás 91 %, perfiles 92 %, arriba 97 %, abajo 94 % (antes 81/80/83/82/91/95).
+- Archivos: `ajustar_huesos_hongo.py`, `piel_hongo.py huesos.json 600 8000`, `meter_hongo_al_juego.py juego.html out/piel.json` y `hongo_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
