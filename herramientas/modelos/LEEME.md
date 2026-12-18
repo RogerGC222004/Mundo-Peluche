@@ -494,3 +494,10 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - `piel_calamar.py` (nuevo): capucha y cabeza por rebanadas a lo largo (como los peces), aletitas de diamante con `planas()` rellenando la forma **hasta el centro** (en la punta la capucha es delgadita y la aletita quedaba suelta), bracitos y tentáculos con `tubito()` (bolitas en fila de la cabeza a la puntita, abiertos de lado como de lado y de arriba como de arriba) y una bolita en medio para que no quede hueco.
 - El color clarito sale de cuál pieza está más cerca (`fBrazo`). La sombrita de abajo y el `aw` (se mecen los bracitos) se ponen en el juego.
 - En el juego: `CL_PIEL` y `uwCalamarGeo()` → `UWA.G.squid`, con su `EY.squid`. Archivos: `piel_calamar.py 2000 10000`, `meter_calamar_al_juego.py juego.html out/piel.json` y `calamar_huesos.json`.
+
+### Lo que se aprendió con el pulpo (#35)
+
+- `piel_pulpo.py` (nuevo): la cabeza **da vueltas** con el ancho de frente en cada altura (arriba se cierra con un cuartito de bolita: si no, la fila de hasta arriba ya tiene ancho y quedaba un hoyito o un piquito), y una faldita aplastada abajo.
+- Los 8 tentáculos son el **mismo camino** girado cada 45° (de la faldita al piso y una espiral hacia arriba en la puntita), con `tubito()`. Así quedan iguales aunque la IA dibuje alguno chueco.
+- Las ventositas: botoncitos en la parte de abajo del tentáculo; en la espiral, «abajo» es hacia afuera del centro de la curva.
+- En el juego: `PU_PIEL` y `uwPulpoGeo()` → `UWA.G.octo`, `aw` de 0 en la cabeza a 1 en la puntita, `EY.octo`. Archivos: `piel_pulpo.py 3600`, `meter_pulpo_al_juego.py juego.html out/piel.json` y `pulpo_huesos.json`.
