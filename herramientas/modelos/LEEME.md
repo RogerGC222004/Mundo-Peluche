@@ -161,6 +161,28 @@ las bolitas se quedan solo como «huesos» por dentro y la tela se estira encima
 - Coincide: frente 91 %, atrás 91 %, perfiles 88 %, arriba 90 %, abajo 87 % (antes 64/65/72/72/69/71).
 - Archivos: `ajustar_huesos_venado.py`, `piel_venado.py`, `meter_venado_al_juego.py juego.html out/piel.json 0.882` (el último número es lo alto de la cabeza en el ajuste) y `venado_huesos.json`.
 
+### Lo que se aprendió con el conejo del bosque (#11)
+
+- **Ajuste:** `ajustar_huesos_conejo_bosque.py`, con 11 huesos: cabeza, cachete, hocico, oreja, pecho, panza, cadera, pata de adelante, anca, pie de atrás y colita.
+  Las almohaditas (café) cuentan como pie de atrás. Las orejas pueden ser muy largas (hasta 12 veces más largas que anchas).
+- **Piel:** `piel_conejo_bosque.py` (hecho a partir de `piel_venado.py`, sin cuernitos, manchitas ni pezuñas).
+  - **Orejas en diagonal:** el ajuste las dejaba gorditas porque se ven anchas de frente y de lado. Se vuelven una hoja delgada girada:
+    de frente mide lo que medía de ancho y de lado lo que medía de fondo. Así lo rosita se ve desde las dos vistas, como la foto.
+  - Las patitas de adelante son una columna derechita con una manita al piso (de lado ya no van inclinadas).
+  - La naricita se pone un poquito delante del hocico para que asome (si no, queda adentro y no sale).
+  - **Lo crema** (pechito) se pinta proyectado derechito desde la vista de frente, y la pancita desde la de abajo.
+    Se va angostando donde la tela da vuelta, no toca lo que mira hacia arriba ni pasa de cierto ancho (en los hombritos salían piquitos).
+    Las patitas de adelante no llevan crema. Las islitas crema sueltas se quitan.
+  - Las almohaditas rosas salen del mapa visto desde abajo.
+  - Costura solo de la coronilla hacia atrás (en la carita no se ve en la foto).
+- **Ojitos:** de lado quedaban muy atrás y de frente muy adelante, así que van a la mitad, pegados a la tela.
+  En el mapa solo viene lo negro, así que el ojito saltón (con su blanco) se hace 1.7 veces más grande.
+- En el juego: `CB_PIEL` y `forBunnyParts()`, igual que el venado (`desMerge` y la tela `DES_FVC`).
+  Con 4500 triángulos de meta se ve igual que con 6000: sale con 6,242 contando la costura (antes 4,032).
+- Coincide: frente 95 %, atrás 95 %, perfiles 93 %, arriba 85 %, abajo 85 % (antes 63/62/65/65/88/83).
+- Archivos: `ajustar_huesos_conejo_bosque.py`, `piel_conejo_bosque.py huesos.json 4500 20000`,
+  `meter_conejo_bosque_al_juego.py juego.html out/piel.json 0.759` (lo alto de la cabeza en el ajuste) y `conejo_bosque_huesos.json`.
+
 ### Orillas de color limpias (todos; Roger, 17 dic)
 
 - Los colores son pedazos de la piel y la orilla entre dos colores pasaba por las esquinas de los triangulitos: se veía en zigzag («manchada»).
