@@ -510,3 +510,10 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Abajo de lo que se ve de frente, el cuerpo **sigue adelgazándose como de lado** (si no, quedaba cortado plano).
 - Rayitas parejitas: 5 alturas entre arriba y abajo de la pancita (`fLinea`). Con pocas piezas, las orillas de las rayitas se llevan los triangulitos y el cuerpo queda en rombo: se le dan más al cuerpo (`mult` 0:2.2).
 - Nombre de la piel en el juego: `HP_PIEL` (`CB_PIEL` ya existía). `uwCaballitoGeo()` lee el número de color de cada punto para que solo la aletita se mueva (`aw`). Archivos: `piel_caballito.py 2000 14000`, `meter_caballito_al_juego.py juego.html out/piel.json` y `caballito_huesos.json`.
+
+### Lo que se aprendió con el cangrejo (#37)
+
+- `piel_cangrejo.py` (nuevo): caparazón con dos medias bolitas estiradas (`ell`) con el **mismo ancho y hondo** (si la de abajo es más chica queda una arruga; la orillita marcada se veía de frente como rayita de sonrisa).
+- Patitas: `tubito()` con 3 puntos (raíz bajo la orillita, doblez a la altura de frente, puntita en el piso donde llegan desde arriba). Pinzas: bolitas por el centro de la forma de lado (con su abertura), puestas donde van desde arriba y con el grueso de arriba.
+- Los **palitos de los ojos** deben ser gorditos (radio ~.04): delgaditos se pierden al hacerlo ligerito. La bolita va a la altura del ojito negro de frente.
+- En el juego: `CG_PIEL` y `uwCangrejoGeo()` → `UWA.G.crab`; el color 2 (patitas y pinzas) es el que se mueve (`aw`). Archivos: `piel_cangrejo.py 2200 14000`, `meter_cangrejo_al_juego.py juego.html out/piel.json` y `cangrejo_huesos.json`.
