@@ -534,3 +534,10 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Las orillas de las rayas con curva de **grado 2**: con grado 4, donde la aleta tapa unas filas, la raya se cerraba abajo.
 - Las rayas también se pintan en la raíz de las aletas de arriba y de abajo (cerca del cuerpo, `<.04`), para que no se corten.
 - En el juego: `PC_PIEL` y `uwPececitoGeo()` → `UWA.G.fish` (blanco y gris en lineal; el color del banco se le pone encima), `EY.fish`. Archivos: `piel_pececito.py 650 3000 1 60`, `meter_pececito_al_juego.py juego.html out/piel.json` y `pececito_huesos.json`.
+
+### Lo que se aprendió con el pez linterna (#40)
+
+- `piel_linterna.py` (nuevo, del pececito): un solo color (gris clarito) y los puntitos como botoncitos planitos de 8 triangulitos (como la sardina), donde están de lado; si la aleta tapa uno, se agrega siguiendo la fila.
+- **Colita cortada de golpe:** donde el cuerpo se junta con la cola era alto y quedaba plano. Se cierra con una tapita redondita (`LC`) metida en la cola.
+- Las aletas de los lados con la forma de arriba **inclinadas de adelante hacia atrás** (`cabeceadas`, 45°) y a la altura en que se ven de frente: así se ven anchas de frente, de arriba y de lado.
+- En el juego: `LN_PIEL` y `uwLinternaGeo()` → `UWA.G.lantern` (sigue con su material que brilla, pintado del color del banco), `EY.lantern`. Archivos: `piel_linterna.py 1100 3000 60`, `meter_linterna_al_juego.py juego.html out/piel.json` y `linterna_huesos.json`.
