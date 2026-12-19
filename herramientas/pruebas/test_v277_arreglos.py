@@ -1,18 +1,19 @@
-# v277: arreglos de lo que encontró Roger: agua del lago del castillo, estanque de la montaña redondo, caminos sin pasto encima, piernas tras el camello, camello se queda donde te bajas, sin tirón al mojarte, Cubito con arco, ojitos en la curva de la cabeza, idioma
+# v277: arreglos de lo que encontró Roger (v313: recoge la basura de memoria después de cada paso, para que no se caiga el navegador de pruebas): agua del lago del castillo, estanque de la montaña redondo, caminos sin pasto encima, piernas tras el camello, camello se queda donde te bajas, sin tirón al mojarte, Cubito con arco, ojitos en la curva de la cabeza, idioma
 import asyncio, sys, os, json
 from playwright.async_api import async_playwright
 REAL=open('threerepo/build/three.min.js').read()
 html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+open(os.environ.get('JUEGO','/home/claude/mundo-peluche.html')).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":780,"height":360}); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--js-flags=--expose-gc"]); pg=await b.new_page(viewport={"width":780,"height":360}); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.add_init_script("localStorage.clear(); localStorage.getItem('mundoPelucheBarra')||localStorage.setItem('mundoPelucheBarra', JSON.stringify({v:1,bar:['map','bow','flag','book','lamp']}));  localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
     async def route(r):
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
       elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
       else: await r.abort()
     await pg.route("https://**/*", route); await pg.goto("https://test.local/"); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(800)
-    ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
+    async def ev(s):   # (v313: después de cada paso se recoge la basura de memoria: sin la tarjeta de video de verdad, tantos brincos por la isla llenaban la memoria de la compu de pruebas y el navegador se caía)
+      r=await pg.evaluate("s=>__T.ev(s)", s); await pg.evaluate("()=>{ if(window.gc) gc(); }"); return r
     ok=lambda c,t: print(('BIEN ' if c else 'MAL  ')+t)
     await ev("window.__run=(sec)=>{ let t=clock.elapsedTime; const n=Math.round(sec/.05); for(let i=0;i<n;i++){ clock.elapsedTime=(t+=.05); update(.05,t); } }; startGame(); 1"); await pg.wait_for_timeout(1200); await ev("__run(1); 1")
     # 10. Meseta Champiñón y Bosque Frondoso más llenos: árboles enormes y más tupidos, más gigantes; más hongos y colosales
@@ -75,8 +76,11 @@ async def m():
     ok(r[1]>3 and r[2]<.5 and r[3], 'el camello se queda donde te bajaste (se movió %s m, quedó a %s m de ti)'%(r[1],r[2]))
     ok(r[4]<.01, 'si te vas lejos, el camello regresa a su lugar (%s m)'%r[4])
     # 6. mojarte por primera vez no hace un tirón (no compila un dibujo nuevo)
-    r=await ev("""(()=>{ const info=renderer.info; stClear(myStn); for(let i=0;i<10;i++){ update(.05,clock.elapsedTime+=.05); renderer.render(scene,camera); } const L=LAKE, sx=L.x, sz=L.z+L.R+6; arWarp(sx,groundAt(sx,sz,999)+.1,sz,0); for(let i=0;i<20;i++){ update(.05,clock.elapsedTime+=.05); renderer.render(scene,camera); }
-      const p0=info.programs.length; yaw=0; player.facing=Math.PI; keys['KeyW']=true; let on=false; for(let i=0;i<70;i++){ update(.05,clock.elapsedTime+=.05); renderer.render(scene,camera); if(myStn.on) on=true; } keys['KeyW']=false; return [on, info.programs.length-p0]; })()""")
+    # (v313: el mismo paso, pero con el ciclo del juego en pausa y respirando tantito después de cada dibujo: 100 dibujos seguidos sin soltar llenaban la memoria de la compu de pruebas y se caía)
+    r=await ev("""(async()=>{ const raf=window.requestAnimationFrame, Y=()=>new Promise(r=>setTimeout(r,0)); window.requestAnimationFrame=()=>0; await new Promise(r=>setTimeout(r,200));
+      try{ const info=renderer.info, R=async()=>{ renderer.render(scene,camera); await Y(); }; stClear(myStn); for(let i=0;i<10;i++){ update(.05,clock.elapsedTime+=.05); await R(); } const L=LAKE, sx=L.x, sz=L.z+L.R+6; arWarp(sx,groundAt(sx,sz,999)+.1,sz,0); for(let i=0;i<20;i++){ update(.05,clock.elapsedTime+=.05); await R(); }
+      const p0=info.programs.length; yaw=0; player.facing=Math.PI; keys['KeyW']=true; let on=false; for(let i=0;i<70;i++){ update(.05,clock.elapsedTime+=.05); await R(); if(myStn.on) on=true; } keys['KeyW']=false; return [on, info.programs.length-p0]; }
+      finally{ window.requestAnimationFrame=raf; raf.call(window,frame); } })()""")
     ok(r[0] and r[1]==0, 'al meterte al agua te mojas sin compilar nada nuevo (sin tirón) %s'%r)
     # 7. Cubito con arco: el brazo estirado al frente a la altura del hombro con el arco en la mano (antes el arco quedaba abajo, a la cintura, y el brazo doblado)
     r=await ev("""(()=>{ wardrobe.eq.body='av_cubo'; applyOutfit(plush,{...wardrobe.eq}); arWarp(0,groundAt(0,40,999)+.1,40,0); if(!bowHeld()) useSlot(1); hook.mode=0; yaw=Math.PI; pitch=0; __run(.6); plush.updateMatrixWorld(true);
