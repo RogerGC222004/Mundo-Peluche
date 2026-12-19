@@ -501,3 +501,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Los 8 tentáculos son el **mismo camino** girado cada 45° (de la faldita al piso y una espiral hacia arriba en la puntita), con `tubito()`. Así quedan iguales aunque la IA dibuje alguno chueco.
 - Las ventositas: botoncitos en la parte de abajo del tentáculo; en la espiral, «abajo» es hacia afuera del centro de la curva.
 - En el juego: `PU_PIEL` y `uwPulpoGeo()` → `UWA.G.octo`, `aw` de 0 en la cabeza a 1 en la puntita, `EY.octo`. Archivos: `piel_pulpo.py 3600`, `meter_pulpo_al_juego.py juego.html out/piel.json` y `pulpo_huesos.json`.
+
+### Lo que se aprendió con el caballito de mar (#36)
+
+- `piel_caballito.py` (nuevo): animal **paradito** por rebanadas de arriba a abajo (de lado de dónde a dónde, de frente qué tan ancho). Las partes que salen (hocico, coronita, aletita, colita) con `de_lado()` y el grueso de frente; `metida()` las crece hacia adentro del cuerpo para que queden unidas.
+- Donde están los ojitos, el ancho **se mide con ellos y se les quita lo que sobresalen**: rellenar derechito dejaba la cabeza en rombo.
+- El cuerpo llega solo **hasta la colita** (más abajo quedaba una puntita aplastada).
+- Rayitas parejitas: 5 alturas entre arriba y abajo de la pancita (`fLinea`). Con pocas piezas, las orillas de las rayitas se llevan los triangulitos y el cuerpo queda en rombo: se le dan más al cuerpo (`mult` 0:2.2).
+- Nombre de la piel en el juego: `HP_PIEL` (`CB_PIEL` ya existía). `uwCaballitoGeo()` lee el número de color de cada punto para que solo la aletita se mueva (`aw`). Archivos: `piel_caballito.py 2000 14000`, `meter_caballito_al_juego.py juego.html out/piel.json` y `caballito_huesos.json`.
