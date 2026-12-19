@@ -3,9 +3,12 @@
 # Tucanes, monitos, ranitas, pingüinos y los animalitos de la isla: a más de 26 m su cuerpo (y sus alitas) cambian a la figura ligera.
 import sys,json
 HTML,PJ=sys.argv[1],sys.argv[2]; D=json.load(open(PJ))
+FN="function aniLejosGeo(g,k){ const D=ANI_LJ[k]; if(!g||!D) return null; const nv=g.attributes.position.count; if(nv!==D.nn && !(D.nb && nv>=D.nb)) return null;\n  const s=atob(D.b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);\n  const n=D.n, q=D.q/32767, P=new Int16Array(u.buffer,0,n*3), S=Uint16Array.from(new Uint16Array(u.buffer,n*6,n)), I=new Uint16Array(u.buffer,n*8,D.f*3);\n  const o=new THREE.BufferGeometry(), pos=new Float32Array(n*3); for(let i=0;i<n*3;i++) pos[i]=P[i]*q; o.setAttribute('position',new THREE.BufferAttribute(pos,3));\n  if(nv!==D.nn){ const G=g.attributes.position; for(let i=0;i<n;i++){ if(S[i]<D.nb) continue; let best=0, bd=1e9; for(let j=D.nb;j<nv;j++){ const dx=G.getX(j)-pos[i*3], dy=G.getY(j)-pos[i*3+1], dz=G.getZ(j)-pos[i*3+2], d=dx*dx+dy*dy+dz*dz; if(d<bd){ bd=d; best=j; } } S[i]=best; } }   // (los adornos chiquitos cambian de puntos con la calidad: se copia del más cercano)\n  for(const a in g.attributes){ if(a==='position') continue; const A=g.attributes[a], w=A.itemSize, out=new A.array.constructor(n*w); for(let i=0;i<n;i++) for(let j=0;j<w;j++) out[i*w+j]=A.array[S[i]*w+j]; o.setAttribute(a,new THREE.BufferAttribute(out,w,A.normalized)); }\n  o.setIndex(new THREE.BufferAttribute(Uint16Array.from(I),1)); o.computeBoundingSphere(); return o; }\n"
 s=open(HTML).read()
 if "const ANI_LJ=" in s:   # (ya estaba: solo se cambian las figuras de lejos)
-  a=s.index("const ANI_LJ=")+len("const ANI_LJ="); b=s.index(", ANI_LJ_M=",a); s=s[:a]+json.dumps(D,separators=(',',':'))+s[b:]; open(HTML,'w').write(s); print('listo: figuras de lejos cambiadas'); sys.exit()
+  a=s.index("const ANI_LJ=")+len("const ANI_LJ="); b=s.index(", ANI_LJ_M=",a); s=s[:a]+json.dumps(D,separators=(',',':'))+s[b:]
+  a=s.index("function aniLejosGeo(g,k)"); b=s.index("return o; }\n",a)+len("return o; }\n"); s=s[:a]+FN+s[b:]
+  open(HTML,'w').write(s); print('listo: figuras de lejos cambiadas'); sys.exit()
 def rp(o,n):
   global s; assert s.count(o)==1,(o[:80],s.count(o)); s=s.replace(o,n)
 k=s.index("const UWA={sp:[], on:false};")
@@ -13,10 +16,11 @@ s=s[:k]+'''// v313: la versión de lejos de los animalitos que son muchos (herra
 // triangulitos. Cada punto copia del punto de cerca que le toca (src) su color, su luz, lo que se mueve (aw) y lo demás. Si la figura de cerca
 // cambió y ya no es la misma (otro número de puntos), no hay versión de lejos y se usa la de cerca
 const ANI_LJ=%s, ANI_LJ_M=26;
-function aniLejosGeo(g,k){ const D=ANI_LJ[k]; if(!g||!D||g.attributes.position.count!==D.nn) return null;
+function aniLejosGeo(g,k){ const D=ANI_LJ[k]; if(!g||!D) return null; const nv=g.attributes.position.count; if(nv!==D.nn && !(D.nb && nv>=D.nb)) return null;
   const s=atob(D.b), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
-  const n=D.n, q=D.q/32767, P=new Int16Array(u.buffer,0,n*3), S=new Uint16Array(u.buffer,n*6,n), I=new Uint16Array(u.buffer,n*8,D.f*3);
+  const n=D.n, q=D.q/32767, P=new Int16Array(u.buffer,0,n*3), S=Uint16Array.from(new Uint16Array(u.buffer,n*6,n)), I=new Uint16Array(u.buffer,n*8,D.f*3);
   const o=new THREE.BufferGeometry(), pos=new Float32Array(n*3); for(let i=0;i<n*3;i++) pos[i]=P[i]*q; o.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  if(nv!==D.nn){ const G=g.attributes.position; for(let i=0;i<n;i++){ if(S[i]<D.nb) continue; let best=0, bd=1e9; for(let j=D.nb;j<nv;j++){ const dx=G.getX(j)-pos[i*3], dy=G.getY(j)-pos[i*3+1], dz=G.getZ(j)-pos[i*3+2], d=dx*dx+dy*dy+dz*dz; if(d<bd){ bd=d; best=j; } } S[i]=best; } }   // (los adornos chiquitos cambian de puntos con la calidad: se copia del más cercano)
   for(const a in g.attributes){ if(a==='position') continue; const A=g.attributes[a], w=A.itemSize, out=new A.array.constructor(n*w); for(let i=0;i<n;i++) for(let j=0;j<w;j++) out[i*w+j]=A.array[S[i]*w+j]; o.setAttribute(a,new THREE.BufferAttribute(out,w,A.normalized)); }
   o.setIndex(new THREE.BufferAttribute(Uint16Array.from(I),1)); o.computeBoundingSphere(); return o; }
 '''%json.dumps(D,separators=(',',':'))+s[k:]

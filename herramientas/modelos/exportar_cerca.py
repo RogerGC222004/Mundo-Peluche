@@ -18,9 +18,9 @@ async def m():
     ev=lambda s: asyncio.wait_for(pg.evaluate("s=>__T.ev(s)", s), 600)
     r=await ev("""(()=>{ const out={}; const put=(k,g)=>{ const P=g.attributes.position, C=g.attributes.color; out[k]={n:P.count, p:Array.from(P.array).map(v=>+v.toFixed(5)), c:C?Array.from(C.array).map(v=>+v.toFixed(3)):null, i:g.index?Array.from(g.index.array):null, attrs:Object.keys(g.attributes)}; };
       for(const S of UWA.sp) put(S.k,S.m.geometry); put('tucan',jiTucanGeo()); put('mono',jiMonoGeo()); put('rana',jiRanaGeo()); put('ping',wiPingGeo()); put('tucanAla',jiTucanAla()); put('pingAla',wiPingAla());
-      for(const k of ['conejo','osito','cerdito','gatito','ovejita','pato','osoGoma']){ const L=critters.filter(c=>c.kind===k && c.body), nn=new Set(L.map(c=>{ const m=c.body.children.find(o=>o.isMesh); return m&&m.geometry.attributes.position.count; })); const c=L.find(c=>c.s===1)||L[0]; if(c){ put('cr_'+k,c.body.children.find(o=>o.isMesh).geometry); out['cr_'+k].variantes=[...nn]; } }
+      for(const k of ['conejo','osito','cerdito','gatito','ovejita','pato','osoGoma']){ const L=critters.filter(c=>c.kind===k && c.body), nn=new Set(L.map(c=>{ const m=c.body.children.find(o=>o.isMesh); return m&&m.geometry.attributes.position.count; })); const c=L.find(c=>c.s===1)||L[0]; if(c){ put('cr_'+k,c.body.children.find(o=>o.isMesh).geometry); out['cr_'+k].variantes=[...nn]; { const [A,B]=c.def.colors[0], P=c.def.build(A,B); out['cr_'+k].nb=P.filter((q,i)=>i===0||(q[0]&&q[0].type==='TubeGeometry')).reduce((n,q)=>n+q[0].attributes.position.count,0); } } }
       return JSON.stringify(out); })()""")
     open(OUT,'w').write(r); d=json.loads(r)
-    for k,v in d.items(): print(k, v['n'], (len(v['i'])//3 if v['i'] else v['n']//3), v['attrs'], v.get('variantes',''))
+    for k,v in d.items(): print(k, v['n'], (len(v['i'])//3 if v['i'] else v['n']//3), v['attrs'], v.get('variantes',''), v.get('nb',''))
     print(errs[:2]); await b.close()
 asyncio.run(m())

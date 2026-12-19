@@ -560,3 +560,12 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
   - Selva y nieve: `jiLejos()` y `wiLejos()` cambian el cuerpo y las alitas/aletas de cada uno.
   - Isla: `critLejos()` cambia el cuerpo de cada animalito por la de lejos de **sus mismos colores** (una por cada figura de cerca, en `CRIT_LJ`).
 - **Medir:** `medir_zonas.py juego.html low salida.json` (dibujos y triangulitos por zona, y cuánto es de los animalitos del mar) y `medir_animales.py juego.html low salida.json` (los de la selva, la nieve y la isla que se dibujan alrededor).
+
+### Animaciones con huesitos (v313), ronda 1: los animalitos de la isla
+
+- `pesos_isla.py cerca.json huesos_isla.json`: con las bolitas de cada animal (`<animal>_huesos.json`) arma sus huesos (cuerpo, cabeza, orejitas, patitas o bracitos/piernas o alitas, colita) y la **unión** de cada uno: en la orilla de su parte principal que mira hacia su papá (la patita desde el hombro o la cadera, la cabeza desde el cuello). La colita del gatito y del cerdito no tiene bolita: va por dónde está.
+- `meter_huesos_isla.py juego.html huesos_isla.json` mete `CRIT_HUESOS`, `critPesos()` (al cargar, cada punto de la piel es del hueso de la bolita más cercana; cerca de las uniones se reparte entre los dos y nunca con menos de 12 %: las patitas van firmes), `critHuesos()` (cambia el cuerpo por una piel con huesitos, `SkinnedMesh`) y `critAnim()` (cómo se mueve cada uno). Los pesos se calculan en el juego porque las naricitas cambian de puntos con la calidad.
+- Los ojitos siguen a la cabeza: `c.sk.hm` es cómo se movió la cabeza y se multiplica al lugar de los ojitos.
+- Giros: en x, + lleva la punta hacia atrás (patitas) o hacia abajo (la cabeza); en z, + lleva hacia afuera el bracito o la alita derecha. Giros chiquitos (hasta 0.55) para que la piel no se doble.
+- La versión de lejos copia los huesitos de la de cerca (`aniLejosGeo` copia todo, también `skinIndex` y `skinWeight`). Con `nb` (la piel y sus costuras) sirve aunque las naricitas cambien de puntos con la calidad.
+- Fotos de revisión: cada animalito en sus 2 posturas más estiradas y de cerca en las uniones.

@@ -31,5 +31,6 @@ for k,v in D.items():
   QS=float(np.abs(V).max())*1.002
   buf=np.round(V/QS*32767).astype('<i2').tobytes()+S_.astype('<u2').tobytes()+F.astype('<u2').tobytes()
   res[k]={'nn':v['n'],'n':len(V),'f':len(F),'q':round(QS,5),'b':base64.b64encode(buf).decode()}
+  if v.get('nb'): res[k]['nb']=v['nb']   # (los animalitos de la isla: sus adornos cambian de puntos con la calidad; lo de antes de nb no)
   print('%-9s cerca %5d tri  lejos %5d tri  (%d colores)'%(k,len(I),len(F),NG))
 json.dump(res,open(OUT,'w'),separators=(',',':'))
