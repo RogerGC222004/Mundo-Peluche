@@ -628,3 +628,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - El tiempito de cada animal sale de dónde está (`x*.31+z*.17`), igual en la tarjeta de video y en la compu: así el brinquito del pulpo, la subida de la medusa y el cabeceo del delfín van juntos con su forma, y los ojitos (que se ponen con la compu) siguen la cabeza con `UW_EYEHEAD` (tortuga y medusa).
 - Pulpo: el ángulo de cada tentáculo se redondea al más cercano y se apaga en la telita de en medio (si no, se raja); la puntita enrollada se mueve en una sola pieza.
 - `exportar5.py` saca las figuras; `fotos_mar_juego.py` toma fotos con los animales del juego de verdad. Ojo: en esa foto, las copias del juego no se ven si se pasan a otra escena; el script hace copias nuevas con la misma figura, material y lugares.
+
+### Ronda 6 de animaciones (mar chiquitos)
+
+- Los peces usan `uwPezCode`: 3 vértebras de lado (la última es la aleta de la cola) y, si tienen, las aletitas del pecho, que en el pececito, el pez linterna y el de la lucecita son piezas aparte metidas en el cuerpo (giran desde adentro y no se despegan). `UW_SWIM` dice qué tan rápido menea cada uno; la compu mece la cabeza al revés con el mismo tiempito.
+- Pez de la lucecita: su antena es su propia pieza (`uwPiezaDe` busca la pieza del punto más alto y le pone aw=3). La compu calcula dónde queda el foquito con `uwLure` (los mismos 2 giros que la tarjeta de video).
+- Pez volador: la tarjeta de video sabe qué tan alto va sobre el agua (la altura de su copia menos `SEA_Y`): pegado al agua pliega las alas y menea fuerte la cola; arriba las abre.
+- Cangrejo: cada patita se escoge por dónde está (de adelante, de en medio o de atrás) con curvitas suaves, para que la orillita del cuerpo entre patitas no se raje.
+- El foquito del pez de la lucecita brillaba negro: su material usa el color de cada punto y la bolita no traía colores. Ojo con eso en cualquier figura nueva con `vertexColors`.
