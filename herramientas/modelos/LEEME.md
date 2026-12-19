@@ -518,3 +518,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Los **palitos de los ojos y su copita** van como piezas aparte (`trimesh`: cilindro, media bolita atrás y aro `torus` alrededor del ojito), con sus triangulitos fijos: dentro de la piel se perdían al hacerlo ligerito (Roger vio que uno no llegaba hasta arriba). La copita va un poquito adelante del centro del ojito y el aro gordito, para que no se asome lo blanco del ojito entre los dos. La bolita va a la altura del ojito negro de frente.
 - **Ojo con los comentarios a media línea:** dos veces un `# comentario` se tragó código que seguía en la misma línea (`partes.append`, `PATAS.append`): el comentario siempre al final.
 - En el juego: `CG_PIEL` y `uwCangrejoGeo()` → `UWA.G.crab`; el color 2 (patitas y pinzas) es el que se mueve (`aw`). Archivos: `piel_cangrejo.py 2200 14000`, `meter_cangrejo_al_juego.py juego.html out/piel.json` y `cangrejo_huesos.json`.
+
+### Lo que se aprendió con el pez payaso (#38)
+
+- `piel_payaso.py` (nuevo, de la sardina): las **rayas se dibujan a propósito**: de lado, en cada fila, dónde empieza y termina lo blanco de cada raya (sin las filas que tapa la aleta o el ojito) y se ajusta una curva suave (`polyfit` de grado 4); de arriba y de abajo, cuánto se adelanta la orilla a lo ancho (`bandas_top`). La orillita negra es una franja parejita (`LIN`) por fuera de lo blanco.
+- La orillita negra de las aletas: cerca de la orilla de su forma (de lado, o desde abajo las de la panza) y lejos del cuerpo.
+- **Rayitas delgaditas en pocos triangulitos:** con `sin_islitas(mini=60)` se borraban, y con la malla gruesa salían en pedacitos. Quedó: `mini=8`, `LIN=.022` y afinar las orillas (`AF=1`) con la malla base de 5,000.
+- Las aletas de los lados con `de_lado()` **abiertas** un ángulo (el que se ve desde arriba) desde su raíz en el costado.
+- En el juego: `PY_PIEL` y `uwPayasoGeo()` → `UWA.G.clown` (colores propios, en lineal), `EY.clown`. Archivos: `piel_payaso.py 1600 5000 1`, `meter_payaso_al_juego.py juego.html out/piel.json` y `payaso_huesos.json`.
