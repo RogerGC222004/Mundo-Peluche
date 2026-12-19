@@ -526,3 +526,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - **Rayitas delgaditas en pocos triangulitos:** con `sin_islitas(mini=60)` se borraban, y con la malla gruesa salían en pedacitos. Quedó: `mini=8`, `LIN=.022` y afinar las orillas (`AF=1`) con la malla base de 5,000.
 - Las aletas de los lados con `de_lado()` **abiertas** un ángulo (el que se ve desde arriba) desde su raíz en el costado.
 - En el juego: `PY_PIEL` y `uwPayasoGeo()` → `UWA.G.clown` (colores propios, en lineal), `EY.clown`. Archivos: `piel_payaso.py 1600 5000 1`, `meter_payaso_al_juego.py juego.html out/piel.json` y `payaso_huesos.json`.
+
+### Lo que se aprendió con el pececito (#39)
+
+- `piel_pececito.py` (nuevo, del pez payaso): blanco con 2 rayas gris clarito (el juego lo pinta del color de cada banco). Sin orillitas negras: así queda ligerito.
+- **Aletas muy abiertas se despegaban** del cuerpo y al hacerlo ligerito desaparecían (a veces sí y a veces no: el simplificador no siempre da lo mismo). Quedaron **aparte** (como en la sardina), con la **forma de arriba**, un poquito inclinadas hacia abajo y **metidas en el costado** (la forma se agranda hacia el cuerpo).
+- Las orillas de las rayas con curva de **grado 2**: con grado 4, donde la aleta tapa unas filas, la raya se cerraba abajo.
+- Las rayas también se pintan en la raíz de las aletas de arriba y de abajo (cerca del cuerpo, `<.04`), para que no se corten.
+- En el juego: `PC_PIEL` y `uwPececitoGeo()` → `UWA.G.fish` (blanco y gris en lineal; el color del banco se le pone encima), `EY.fish`. Archivos: `piel_pececito.py 650 3000 1 60`, `meter_pececito_al_juego.py juego.html out/piel.json` y `pececito_huesos.json`.
