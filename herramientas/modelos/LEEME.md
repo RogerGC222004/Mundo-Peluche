@@ -569,3 +569,10 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Giros: en x, + lleva la punta hacia atrás (patitas) o hacia abajo (la cabeza); en z, + lleva hacia afuera el bracito o la alita derecha. Giros chiquitos (hasta 0.55) para que la piel no se doble.
 - La versión de lejos copia los huesitos de la de cerca (`aniLejosGeo` copia todo, también `skinIndex` y `skinWeight`). Con `nb` (la piel y sus costuras) sirve aunque las naricitas cambien de puntos con la calidad.
 - Fotos de revisión: cada animalito en sus 2 posturas más estiradas y de cerca en las uniones.
+
+### Animaciones, ronda 2: bosque y meseta
+
+- `pesos_ronda2.py cerca2.json huesos_ronda2.json` (las figuras sacadas con `exportar_cerca.py` más las del bosque, el hongo y la gaviota): igual que `pesos_isla.py`, con las bolitas por el tamaño `k` de cada piel. La colita de la ardilla va por dónde está (atrás de la cadera).
+- `meter_ronda2.py juego.html huesos_ronda2.json`: `ANI_HUESOS`, `aniSkin()` (piel con huesitos para cualquier figura), `forAnim()` y `forOwl()` (cómo se mueven los del bosque). Los ojitos (`googlyEyes`) se cuelgan del hueso de la cabeza con `ey.position = -unión de la cabeza`: así quedan donde estaban y siguen a la cabeza.
+- Los que se dibujan en grupo no pueden llevar huesitos: `aniInstMat(material, clave, uniones, giros)` mueve sus puntos en la tarjeta de video. Cada punto trae `hb` (su hueso y cuánto) y cada copia `iw` (su paso, cuánto camina, picotea…). El hongo: piecitos y bracito izquierdo en la piel, el bracito derecho (otra pieza) y el sombrero que se mece con su matriz. La gaviota que camina: `aniHb()` saca `hb` de sus bolitas; las alas abiertas doblan la puntita con `ifl` (cuánto gira el ala).
+- **Ojo:** al meter código, nunca poner `// comentario` donde la línea sigue con más código (se lo come). Pasó con los ojitos del bosque y los puntitos del sombrero; se revisa con una búsqueda de comentarios seguidos de código.
