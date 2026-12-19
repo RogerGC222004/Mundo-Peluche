@@ -612,3 +612,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - El camello se arma al cargar, antes de que existan los pesos: su piel con huesitos se pone la primera vez que se mueve (`desCamelSkin`).
 - El ala del halcón: piel con 2 huesitos (raíz y punta) dentro de un grupo con `scale.x=-1` para el lado izquierdo.
 - Revisar `ver_pesos.py`/`chk_z.py`: de qué hueso es cada punto por tramos de z (en una foto de lado los puntos se enciman y engañan).
+
+### Ronda 4 de animaciones (selva y nieve)
+
+- `exportar4.py` saca tucán (y su ala), monito, ranita y pingüino (y su aleta) a `cerca4.json`; `pesos_ronda4.py` marca cada parte por dónde está y la cubre con bolitas (grupitos de sus puntos con k-medias); `meter_ronda4.py` lo mete (`Object.assign(DES_HUESOS, …)`, `jiSkin`, `aniWingSkin`).
+- Las islas se arman poco a poco (`jiBuildGen`/`wiBuildGen`); para probar, correr el generador completo. Sus errores se tragan con `console.warn('isla selva')`: revisar la consola.
+- Los monitos del piso eran copias (`clone`): una piel con huesitos no se puede copiar así; ahora cada uno se arma con `jiSkin`.
+- La versión de lejos copia los pesos de la de cerca (`aniLejosGeo` copia todo): la piel de cerca debe tener sus huesitos **antes** de la primera vez que se arma la de lejos.
+- Monito: los bracitos van pegados al costado; si giran mucho, la piel entre el brazo y el cuerpo se estira como ala. Giros chiquitos.
