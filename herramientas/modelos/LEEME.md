@@ -603,3 +603,12 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - El ala es blanca (y la manchita gris): el juego le pone a cada mariposa su color con `setColorAt` y la manchita sale un tono más oscuro.
 - En el juego: `MP_PIEL`, `MP` (cuerpo con las antenas que se mecen por `aniInstMat`, alas con `ifl`); `pjGeo` ahora recibe su tabla de colores. 2,180 + 2 × 608 triángulos, 3 dibujos para las 8.
 - Coincide (con `ANCHO=1`: todas las vistas por lo ancho, porque las antenas cambiaron a propósito): arriba y abajo 74 %, perfiles 70 %, frente 31 % y atrás 30 % (allá las alas son cojines).
+
+### Ronda 3 de animaciones (desierto)
+
+- `exportar3.py` (en /tmp, igual que exportar2) saca `desAnimalGeo(k)`, el cuerpo del camello y el ala del halcón a `cerca3.json`; `pesos_ronda3.py cerca3.json huesos_ronda3.json` arma huesos y bolitas; `meter_ronda3.py juego.html huesos_ronda3.json` los mete (`DES_HUESOS`, antes del camello).
+- Sin bolitas de ajuste: lagartija (bolitas a lo largo de su columna y de cada patita S→E→W→P), serpiente (bolitas por la columna, 8 tramos en cadena), escorpión (cola en cadena; pinzas y patitas: lo que sale del cuerpo a más de 0.2 de lado, cada pedazo suelto es una), tortuguita (sus patas; cabeza y colita por dónde están) y halcón (cabeza y cola).
+- **La raíz va primero** en la lista de huesos (aniSkin solo cuelga el primero de la piel). Si no hay hueso `cabeza` (escorpión), los ojitos van en la raíz.
+- El camello se arma al cargar, antes de que existan los pesos: su piel con huesitos se pone la primera vez que se mueve (`desCamelSkin`).
+- El ala del halcón: piel con 2 huesitos (raíz y punta) dentro de un grupo con `scale.x=-1` para el lado izquierdo.
+- Revisar `ver_pesos.py`/`chk_z.py`: de qué hueso es cada punto por tramos de z (en una foto de lado los puntos se enciman y engañan).
