@@ -550,3 +550,13 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Aletas de los lados con `de_costado()`: cada bolita sale de la piel del costado (en una pelotita, desde una sola raíz quedaban enterradas).
 - Ojo con los nombres: `LZ_PIEL` ya era de la lagartija; este es `LU_PIEL`.
 - En el juego: `LU_PIEL` y `uwLucecitaGeo()` → `UWA.G.angler` (labio y colmillitos con `aw=2`: se mueven despacito), `G.lure` del tamaño nuevo y en la punta nueva (`_uaL`), `EY.angler`. Archivos: `piel_lucecita.py 2400 6000 120`, `meter_lucecita_al_juego.py juego.html out/piel.json` y `lucecita_huesos.json`.
+
+### La versión de lejos de los animalitos que son muchos (v313)
+
+- **Para qué:** los animalitos nuevos tienen muchos triangulitos y algunos son muchísimos (unos 700 pececitos, 420 sardinas, 200 animalitos de la isla…). A más de `ANI_LJ_M` (26 m; los chiquitos un poco antes: `26*max(.7,tamaño)`) se dibuja la misma figura con unas 5 veces menos.
+- **Cómo se hace** (3 pasos): `exportar_cerca.py juego.html cerca.json` saca del juego las figuras de cerca tal como quedan (puntos, colores y caritas); `lejos.py cerca.json lejos.json 0.2` junta los puntos de las orillas de color, simplifica toda la figura de una vez y cada carita de lejos toma el color de la de cerca más cercana; cada punto guarda de qué punto de cerca copia su color, su luz y lo que se mueve (`src`); `meter_lejos_al_juego.py juego.html lejos.json` lo mete (si ya estaba, solo cambia las figuras).
+- **En el juego:** `ANI_LJ` (las figuras de lejos) y `aniLejosGeo(g,k)` arma la de lejos copiando todo lo de la de cerca `g`. Si la figura de cerca cambió (otro número de puntos), regresa `null` y se usa la de cerca: **si cambias un animalito, rehaz su versión de lejos**.
+  - Mar: cada especie tiene un segundo grupo de copias `S.mf`; los ojitos de lejos van en `UWA.eyeWf`/`UWA.eyePf` (bolitas más sencillas, sin el vidrio) y más allá de la neblina no se ponen.
+  - Selva y nieve: `jiLejos()` y `wiLejos()` cambian el cuerpo y las alitas/aletas de cada uno.
+  - Isla: `critLejos()` cambia el cuerpo de cada animalito por la de lejos de **sus mismos colores** (una por cada figura de cerca, en `CRIT_LJ`).
+- **Medir:** `medir_zonas.py juego.html low salida.json` (dibujos y triangulitos por zona, y cuánto es de los animalitos del mar) y `medir_animales.py juego.html low salida.json` (los de la selva, la nieve y la isla que se dibujan alrededor).
