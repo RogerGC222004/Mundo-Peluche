@@ -506,6 +506,7 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 
 - `piel_caballito.py` (nuevo): animal **paradito** por rebanadas de arriba a abajo (de lado de dónde a dónde, de frente qué tan ancho). Las partes que salen (hocico, coronita, aletita, colita) con `de_lado()` y el grueso de frente; `metida()` las crece hacia adentro del cuerpo para que queden unidas.
 - Donde están los ojitos, el ancho **se mide con ellos y se les quita lo que sobresalen**: rellenar derechito dejaba la cabeza en rombo.
-- El cuerpo llega solo **hasta la colita** (más abajo quedaba una puntita aplastada).
+- **La colita** es un tubito (`tubito()`) por el **centro de la espiral de lado**: el esqueleto de la forma (`medial_axis`) se recorre de la punta del cuerpo hasta el otro extremo, con el grueso de lado y adelgazándose. Antes era la forma de lado aplanada y se veía cortada y chueca (Roger).
+- Abajo de lo que se ve de frente, el cuerpo **sigue adelgazándose como de lado** (si no, quedaba cortado plano).
 - Rayitas parejitas: 5 alturas entre arriba y abajo de la pancita (`fLinea`). Con pocas piezas, las orillas de las rayitas se llevan los triangulitos y el cuerpo queda en rombo: se le dan más al cuerpo (`mult` 0:2.2).
 - Nombre de la piel en el juego: `HP_PIEL` (`CB_PIEL` ya existía). `uwCaballitoGeo()` lee el número de color de cada punto para que solo la aletita se mueva (`aw`). Archivos: `piel_caballito.py 2000 14000`, `meter_caballito_al_juego.py juego.html out/piel.json` y `caballito_huesos.json`.

@@ -34,10 +34,10 @@ xs_=np.arange(-XM,XM+h/2,h); ys_=np.arange(yS(rs1)-.05,yS(rs0)+.05,h); zs_=np.ar
 X,Y,Z=np.meshgrid(xs_,ys_,zs_,indexing='ij')
 def con_signo(M): return ((ndi.distance_transform_edt(~M)-ndi.distance_transform_edt(M))*h).astype(np.float32)
 # ---------- cuerpo: rebanadas de arriba a abajo ----------
-zf=np.full(Ls.shape[0],np.nan); zb=np.full(Ls.shape[0],np.nan); _rcola=np.where((Ls==10).any(1))[0].min()+90   # (el cuerpo llega hasta la colita; más abajo salía una puntita aplastada)
+zf=np.full(Ls.shape[0],np.nan); zb=np.full(Ls.shape[0],np.nan)
 for r in range(Ls.shape[0]):
   c=np.where(np.isin(Ls[r],CUE+[4]))[0]
-  if len(c) and r<_rcola: zf[r]=zS(c.max()); zb[r]=zS(c.min())
+  if len(c): zf[r]=zS(c.max()); zb[r]=zS(c.min())   # (el cuerpo baja hasta su puntita, donde empieza la colita)
 wf=np.full(Lf.shape[0],np.nan)
 for r in range(Lf.shape[0]):
   c=np.where(np.isin(Lf[r],CUE))[0]
@@ -46,6 +46,9 @@ for r in range(Lf.shape[0]):
 ys_s=yS(np.arange(Ls.shape[0])); ys_f=yF(np.arange(Lf.shape[0])); oks=np.isfinite(zf); okf=np.isfinite(wf)
 ZF=np.interp(ys_,ys_s[oks][::-1],suave(zf[oks],2)[::-1],left=np.nan,right=np.nan); ZB=np.interp(ys_,ys_s[oks][::-1],suave(zb[oks],2)[::-1],left=np.nan,right=np.nan)
 WX=np.interp(ys_,ys_f[okf][::-1],suave(wf[okf],2)[::-1],left=0,right=0); _g=ndi.gaussian_filter1d(WX,6); WX=np.where(WX>0,np.maximum(WX,_g),WX)
+_WXn=np.interp(ys_,ys_f[okf][::-1],suave(wf[okf],2)[::-1],left=np.nan,right=np.nan); _RZ=(ZF-ZB)/2
+_k=np.where(np.isfinite(_WXn)&np.isfinite(_RZ))[0]; _j0=_k.min()   # abajo de lo que se ve de frente, el cuerpo sigue adelgazándose igual que de lado (antes quedaba cortado plano)
+_m=np.isfinite(_RZ)&~np.isfinite(_WXn)&(np.arange(len(ys_))<_j0); WX[_m]=_RZ[_m]*(WX[_j0]/max(_RZ[_j0],1e-4))
 fu=~np.isfinite(ZF)|(WX<.005); ZF[fu]=0; ZB[fu]=0
 ZC=(ZF+ZB)/2; RZ=np.maximum((ZF-ZB)/2,1e-4); RX=np.maximum(WX,1e-4); vale=~fu
 Dcue=con_signo(((np.abs(X)/RX[None,:,None])**2+((Z-ZC[None,:,None])/RZ[None,:,None])**2<=1)&vale[None,:,None])
@@ -65,7 +68,34 @@ def metida(M,partes,px):   # la forma, crecida unos pixeles solo hacia adentro d
 Dhoc=de_lado(metida(Ls==13,CUE,12),ancho_frente(13))   # hocico de tubito
 Dcor=de_lado(metida(Ls==2,CUE,10),min(.08,ancho_frente(2)))   # coronita
 Dale=de_lado(metida(Ls==8,CUE,10),.035)   # aletita de la espalda
-Dcol=de_lado(metida(Ls==10,CUE,10),ancho_frente(10)*.9)   # colita en espiral hacia atrás
+# la colita en espiral hacia atrás: un tubito redondito que sigue el centro de la colita de lado, desde la puntita de abajo del cuerpo
+# hasta el centro de la espiral, adelgazándose (antes era la forma de lado aplanada y se veía cortada y chueca; Roger, 18 dic)
+_mc_=mayor(Ls==10); _sk,_dt=medial_axis(_mc_,return_distance=True); _py,_px=np.where(_sk); _ix={(a,b):i for i,(a,b) in enumerate(zip(_py,_px))}
+_cb=np.array(np.where(np.isin(Ls,CUE))).T; _bot=_cb[_cb[:,0].argmax()]   # la puntita de abajo del cuerpo
+_vec=lambda i:[_ix[(_py[i]+a,_px[i]+b)] for a in (-1,0,1) for b in (-1,0,1) if (a or b) and (_py[i]+a,_px[i]+b) in _ix]
+_i0=int(np.argmin(np.hypot(_py-_bot[0],_px-_bot[1])))
+from collections import deque
+_d=np.full(len(_py),-1); _pr=np.full(len(_py),-1); _d[_i0]=0; _q=deque([_i0])
+while _q:
+  i=_q.popleft()
+  for j in _vec(i):
+    if _d[j]<0: _d[j]=_d[i]+1; _pr[j]=i; _q.append(j)
+_i=int(np.argmax(_d)); _cam=[]
+while _i>=0: _cam.append(_i); _i=_pr[_i]
+_cam=_cam[::-1][::4]
+_tz=zS(_px[_cam]); _ty=yS(_py[_cam]); _tr=np.minimum(_dt[_py[_cam],_px[_cam]]*ss,ancho_frente(10)/2)*np.linspace(1,.55,len(_cam))
+_jb=np.argmin(np.abs(ys_-yS(_bot[0]-45))); _p0=[0,float(ys_[_jb]),float(ZC[_jb])]   # (empieza adentro del cuerpo, un poquito arriba de su puntita)
+_pts=np.vstack([_p0,np.stack([np.zeros(len(_cam)),_ty,_tz],1)]); _rs=np.r_[_tr[0]*1.1,_tr]
+def tubito(pts,rads,n=120):
+  D=np.full(X.shape,.1,np.float32); seg=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]; seg/=seg[-1]; t=np.linspace(0,1,n)
+  C=np.stack([np.interp(t,seg,pts[:,k]) for k in range(3)],1); Rr=np.interp(t,seg,rads)
+  for c,r in zip(C,Rr):
+    m=r+.02; i0,i1=np.searchsorted(xs_,[c[0]-m,c[0]+m]); j0,j1=np.searchsorted(ys_,[c[1]-m,c[1]+m]); k0,k1=np.searchsorted(zs_,[c[2]-m,c[2]+m])
+    d=np.sqrt((X[i0:i1,j0:j1,k0:k1]-c[0])**2+(Y[i0:i1,j0:j1,k0:k1]-c[1])**2+(Z[i0:i1,j0:j1,k0:k1]-c[2])**2)-r
+    D[i0:i1,j0:j1,k0:k1]=np.minimum(D[i0:i1,j0:j1,k0:k1],d)
+  return D
+Dcol=tubito(_pts,_rs)
+print('colita: %d puntos, gruesa %.3f a %.3f'%(len(_cam),_rs.max(),_rs[-1]),flush=True)
 D=smin(Dcue,Dhoc,.05); D=smin(D,Dcor,.02); D=smin(D,Dale,.03); D=smin(D,Dcol,.06)
 D=ndi.gaussian_filter(D,1.); D[0]=D[-1]=h; D[:,0]=D[:,-1]=h; D[:,:,0]=D[:,:,-1]=h
 PARTES=[np.minimum(np.minimum(Dcue,Dhoc),np.minimum(Dcor,Dcol)),Dale]   # 0 todo, 1 la aletita (se mueve)
