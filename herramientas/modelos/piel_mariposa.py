@@ -82,6 +82,12 @@ def ant_x(y): return -(np.interp(-y,-yfr(rows),axc)-XF)*kf
 def ant_z(y): return zsd(np.interp(-y,-ysd(srows),szc))
 PA=np.array([[ant_x(y),y,ant_z(y)] for y in YA]); PA=ndi.gaussian_filter1d(PA,1.5,axis=0,mode='nearest')
 TIP=np.array([ant_x(ytop_f-RB),ytop_f-RB,ant_z(ytop_f-RB)])
+# la antena nace dentro de la cabeza (Roger, 18 dic: no estaban unidas): un tramito hacia abajo, hasta adentro de la bola de la cabeza
+def _dentro(p): return (((p-CAB)/RCAB)**2).sum()<.8
+_b=PA[0].copy(); _ext=[]
+while not _dentro(_b) and len(_ext)<40: _b=_b+np.array([0,-.004,0])-(_b-CAB)*[.02,0,.02]; _ext.append(_b.copy())
+_ANTB=PA[0].copy()   # donde sale de la cabeza (ahí se mece)
+PA=np.vstack([np.array(_ext[::-1]),PA]) if _ext else PA
 print('antena: base',PA[0].round(3),'punta',TIP.round(3),'tubito',round(RT,4),'bolita',round(RB,4))
 def segsdf(P,A,B,r):
   ab=B-A; t=np.clip(((P-A)@ab)/(ab@ab),0,1); return np.linalg.norm(P-(A+t[:,None]*ab),axis=1)-r
@@ -91,7 +97,7 @@ def antena(P,sg):
   return np.minimum(d,np.linalg.norm(P-TIP*S,axis=1)-RB)
 def sdf(P):
   d=smin(_m(P),ellsdf(P,CAB,RCAB),.02)
-  return smin(d,np.minimum(antena(P,1),antena(P,-1)),.006)
+  return smin(d,np.minimum(antena(P,1),antena(P,-1)),.014)   # (se juntan suavecito con la cabeza)
 def grad(P,e=8e-4):
   g=np.zeros_like(P)
   for a in range(3): dp=np.zeros(3); dp[a]=e; g[:,a]=(sdf(P+dp)-sdf(P-dp))/(2*e)
@@ -179,5 +185,5 @@ print('ala',len(Vw),'puntos',len(Fw),'triángulos, manchita',int((Rw[Fw[:,0]]==7
 def empaca(P,N,R,F):
   QS=float(np.abs(P).max())*1.002; buf=np.round(P/QS*32767).astype('<i2').tobytes()+np.round(np.clip(N,-1,1)*127).astype('i1').tobytes()+R.astype(np.uint8).tobytes()
   buf+=b'\0'*(len(buf)%2); buf+=F.astype('<u2').tobytes(); return {'n':len(P),'f':len(F),'q':round(QS,5),'b':base64.b64encode(buf).decode()}
-out={'cuerpo':empaca(P,N,R,NF),'ala':empaca(Vw,Nw,Rw,Fw),'bisagra':HOMBRO.round(4).tolist(),'largo':round(float(Vw[:,0].max()),3),'antena':[round(float(PA[0][1]),3),round(float(PA[0][2]),3)]}
+out={'cuerpo':empaca(P,N,R,NF),'ala':empaca(Vw,Nw,Rw,Fw),'bisagra':HOMBRO.round(4).tolist(),'largo':round(float(Vw[:,0].max()),3),'antena':[round(float(_ANTB[1]),3),round(float(_ANTB[2]),3)]}
 json.dump(out,open('out/mariposa.json','w')); print('bytes',len(out['cuerpo']['b'])+len(out['ala']['b']))

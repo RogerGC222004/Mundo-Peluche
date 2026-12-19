@@ -598,6 +598,7 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 ### Lo que se aprendió con la mariposa (#44)
 
 - **Fallos de la hoja** (Roger, 18 dic): alas como cojines (aquí delgaditas), manchita debajo del ala de lado (no va), la carita mirando hacia arriba desde arriba (aquí mira al frente: ojitos y antenas salen de frente y de lado), y de frente el ala de abajo más abajo: **las dos alas van a la misma altura en el cuerpo** (Roger).
+- **Antenas unidas** (Roger, 18 dic): cada antena nace dentro de la bola de la cabeza (un tramito hacia abajo) y se junta suavecito; se mece desde donde sale (`antena`).
 - `piel_mariposa.py`: cabeza en bola (de lado y de frente); cuerpo por rebanadas, con el lomo redondito donde las alas lo tapan de lado y **ranuritas entre segmentos** donde el cuerpo se angosta desde arriba; antenas: de frente x con la altura y de lado z con la altura, tubito con su bolita. Ala: la de arriba y la de abajo de la vista de arriba en una sola placa, con la manchita (círculo azul marino) cortada solo arriba.
 - El ala es blanca (y la manchita gris): el juego le pone a cada mariposa su color con `setColorAt` y la manchita sale un tono más oscuro.
 - En el juego: `MP_PIEL`, `MP` (cuerpo con las antenas que se mecen por `aniInstMat`, alas con `ifl`); `pjGeo` ahora recibe su tabla de colores. 2,180 + 2 × 608 triángulos, 3 dibujos para las 8.
