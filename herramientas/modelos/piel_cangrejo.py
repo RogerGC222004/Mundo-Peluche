@@ -52,7 +52,7 @@ for i in range(1,_n+1):
   r_,c_=np.where(m); zk=zT(r_.mean()); xt=xT(c_.max()); zt=zT(r_[c_.argmax()])
   x0=A*np.sqrt(max(0,1-(zk/C)**2))*.8; p0=[x0,YR+.01,zk]; p1=[x0+(xt-x0)*.5,YK,zk+(zt-zk)*.5]; p2=[xt-.03,.035,zt]
   pm=[(p0[k]+p1[k])/2 for k in range(3)]; pn=[(p1[k]+p2[k])/2 for k in range(3)]
-  Dpat=np.minimum(Dpat,tubito([p0,pm,p1,pn,p2],[.058,.054,.046,.05,.042]))   # (con su cinturita en el doblez); PATAS.append((p0,p1,p2))
+  Dpat=np.minimum(Dpat,tubito([p0,pm,p1,pn,p2],[.058,.054,.046,.05,.042])); PATAS.append((p0,p1,p2))   # (con su cinturita en el doblez)
 print('patitas',len(PATAS),'de cada lado')
 # ---------- bracitos y pinzas: de arriba dónde va la pinza; de lado su forma con su abertura ----------
 
@@ -78,10 +78,10 @@ print('pinza en x %.3f y %.3f z %.3f, gruesa %.3f'%(XP,YP,ZPb,GP))
 _l,_n=ndi.label(Lf==13); _cs=[ndi.center_of_mass(Lf==13,_l,i) for i in range(1,_n+1)]; _ey,_ex=max(_cs,key=lambda q:q[1])
 EX=abs((_ex-CXF)*Ef); _e=np.where((Lf==13).any(1))[0]; EYb=yF(_e.min())-.04; _l2,_=ndi.label(Ls==13); _zc=np.where((Ls==13).any(0))[0]; EZ=zS((_zc.min()+_zc.max())/2)
 _bc=np.where((_l==1).any(0))[0]; ER=(_bc.max()-_bc.min())/2*Ef*.95; EYb=yF(ndi.center_of_mass(Lf==4)[0])   # la bolita del ojito: su ancho de frente, a la altura del ojito negro
-Dojo=tubito([[EX,YTOP-.12,EZ-.03],[EX,EYb,EZ]],[.045,.038]); Dojo=np.minimum(Dojo,ell([EX,EYb,EZ],[ER*.7,ER*.7,ER*.7]))   # (gorditos: delgaditos se perdían al hacerlo ligerito); Dojo=np.minimum(Dojo,Dojo[::-1])
-D=smin(Dcap,Dojo,.03); D=smin(D,Dpat,.04); D=smin(D,Dbra,.05)
+# (los palitos y los ojitos van aparte, con su copita de piel: ver abajo)
+D=smin(Dcap,Dpat,.04); D=smin(D,Dbra,.05)
 D=ndi.gaussian_filter(D,1.); D[0]=D[-1]=h; D[:,0]=D[:,-1]=h; D[:,:,0]=D[:,:,-1]=h
-PARTES=[np.minimum(Dcap,Dojo),np.minimum(Dpat,Dbra)]   # 0 caparazón y palitos, 1 patitas y pinzas (se mueven)
+PARTES=[Dcap,np.minimum(Dpat,Dbra)]   # 0 caparazón, 1 patitas y pinzas (se mueven)
 def _mc(G,P,lo_=lo,h_=h):
   q=(P-lo_)/h_; return ndi.map_coordinates(G,[q[:,0],q[:,1],q[:,2]],order=1,mode='nearest')
 def sdf(P): return _mc(D,P)
@@ -148,6 +148,20 @@ def limpiar(P,NF):
   ar=np.linalg.norm(np.cross(Pq[NF[:,1]]-Pq[NF[:,0]],Pq[NF[:,2]]-Pq[NF[:,0]]),axis=1)/2
   return NF[(ar>2e-8)&(NF[:,0]!=NF[:,1])&(NF[:,1]!=NF[:,2])&(NF[:,0]!=NF[:,2])]
 NF=limpiar(P,NF); N=nrm(P)
+# ---------- palitos de los ojitos y su copita de piel: piezas aparte, con sus triangulitos fijos (dentro de la piel se perdían y uno no llegaba hasta arriba; Roger, 18 dic)
+# cada ojito saltón va dentro de una copita: media bolita atrás (para que tenga volumen y no se vea lo de atrás del ojito) y un aro de piel alrededor
+def pieza_lisa(m): return np.asarray(m.vertices,float),np.asarray(m.faces,int),np.asarray(m.vertex_normals,float)
+def girar_a(m,eje):   # el eje z de la pieza apunta hacia «eje»
+  z=np.array([0,0,1.]); e=eje/np.linalg.norm(eje); v=np.cross(z,e); c=float(np.dot(z,e))
+  if np.linalg.norm(v)<1e-8: return m
+  vx=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); Rm=np.eye(3)+vx+vx@vx/(1+c); T=np.eye(4); T[:3,:3]=Rm; m.apply_transform(T); return m
+for sx in (1,-1):
+  bc=np.array([sx*EX,EYb,EZ]); pe=np.array([sx*Pe[0],Pe[1],Pe[2]]); n_=ne*[sx,1,1]
+  partes=[trimesh.creation.cylinder(radius=.042,segment=[[sx*EX,YTOP-.12,EZ-.03],bc-[0,ER*.5,0]],sections=8)]
+  b=trimesh.creation.uv_sphere(radius=ER*1.12,count=[12,12]); b=trimesh.Trimesh(b.vertices,b.faces[b.vertices[b.faces].mean(1)[:,2]<0]); b.remove_unreferenced_vertices(); b=girar_a(b,n_); b.apply_translation(pe+n_*ER*.02); partes.append(b)   # la copita de atrás: media bolita que tapa lo de atrás del ojito (y le da volumen)
+  t=girar_a(trimesh.creation.torus(major_radius=ER*.98,minor_radius=ER*.24,major_sections=14,minor_sections=5),n_); t.apply_translation(pe-n_*ER*.02); partes.append(t)   # el aro de piel alrededor
+  for m in partes:
+    v,f,nn=pieza_lisa(m); NF=np.vstack([NF,f+len(P)]); P=np.vstack([P,v]); N=np.vstack([N,nn]); RB=np.concatenate([RB,np.zeros(len(v),np.uint8)])
 C0=np.array([0,0,0.])
 print('cuerpo',len(P),'puntos',len(NF),'triángulos','por color',np.bincount(RB[NF[:,0]],minlength=3))
 def empacar(P,N,RB,NF):
