@@ -541,3 +541,12 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - **Colita cortada de golpe:** donde el cuerpo se junta con la cola era alto y quedaba plano. Se cierra con una tapita redondita (`LC`) metida en la cola.
 - Las aletas de los lados con la forma de arriba **inclinadas de adelante hacia atrás** (`cabeceadas`, 45°) y a la altura en que se ven de frente: así se ven anchas de frente, de arriba y de lado.
 - En el juego: `LN_PIEL` y `uwLinternaGeo()` → `UWA.G.lantern` (sigue con su material que brilla, pintado del color del banco), `EY.lantern`. Archivos: `piel_linterna.py 1100 3000 60`, `meter_linterna_al_juego.py juego.html out/piel.json` y `linterna_huesos.json`.
+
+### Lo que se aprendió con el pez de la lucecita (#41)
+
+- `piel_lucecita.py` (nuevo): cuerpo de pelotita por rebanadas; pancita con su orilla de lado (en cada z) más lo que baja hacia los lados de frente.
+- **Piezas aparte** con `tubo()` (bolitas seguiditas): el **labio** (derechito, pegado a la carita con `rayo`, puntas un poquito más delgaditas) y la **antena** (la línea del centro de su forma de lado, con `skeletonize`, desde la cabeza hasta el foquito). Se cortan a la mitad y salen en espejo.
+- **Colmillitos**: conitos de punta redondita (como los de antes) del tamaño del mapa, **delante de la carita en todo su alto** (si la cara los tapa arriba, se ven huecos) y con sus caritas hacia afuera.
+- Aletas de los lados con `de_costado()`: cada bolita sale de la piel del costado (en una pelotita, desde una sola raíz quedaban enterradas).
+- Ojo con los nombres: `LZ_PIEL` ya era de la lagartija; este es `LU_PIEL`.
+- En el juego: `LU_PIEL` y `uwLucecitaGeo()` → `UWA.G.angler` (labio y colmillitos con `aw=2`: se mueven despacito), `G.lure` del tamaño nuevo y en la punta nueva (`_uaL`), `EY.angler`. Archivos: `piel_lucecita.py 2400 6000 120`, `meter_lucecita_al_juego.py juego.html out/piel.json` y `lucecita_huesos.json`.
