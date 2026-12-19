@@ -32,9 +32,11 @@ async def m():
     ok(r[0] and r[1]>=2 and r[4]=='menu', 'los talleres de vehículos ya están armados antes de entrar a jugar (%s talleres)'%r[1])
     ok(r[2]<12 and r[3]<12, 'los carteles de los minijuegos se pintan rapidito (%s ms y %s ms; antes 20–60 ms cada uno)'%(r[2],r[3]))
     # 3. al entrar a jugar casi no hay imágenes nuevas que subir (ya se subieron en la carga)
-    r=await ev("""(async()=>{ window.requestAnimationFrame=()=>0; const R=renderer, t0=R.info.memory.textures; startGame(); let mx=0; for(let i=0;i<12;i++){ capLast=-1e9; const a=performance.now(); frame(); mx=Math.max(mx,performance.now()-a); await new Promise(r=>setTimeout(r,16)); }
-      return [R.info.memory.textures-t0, Math.round(mx), VE.TS.length]; })()""")
-    ok(r[0]<=4, 'al aparecer casi no hay imágenes nuevas que subir (%s; antes 38)'%r[0])
+    # (v313: los animalitos con huesitos traen cada uno una tablita de 8x8 con sus huesos, que se sube al verlos por primera vez: esas no son imágenes y no se cuentan)
+    r=await ev("""(async()=>{ window.requestAnimationFrame=()=>0; const R=renderer, t0=R.info.memory.textures, sk0=new Set(); scene.traverse(o=>{ if(o.isSkinnedMesh && o.skeleton.boneTexture) sk0.add(o.skeleton); }); startGame(); let mx=0; for(let i=0;i<12;i++){ capLast=-1e9; const a=performance.now(); frame(); mx=Math.max(mx,performance.now()-a); await new Promise(r=>setTimeout(r,16)); }
+      const sk=new Set(); scene.traverse(o=>{ if(o.isSkinnedMesh && o.skeleton.boneTexture && !sk0.has(o.skeleton)) sk.add(o.skeleton); });
+      return [R.info.memory.textures-t0-sk.size, Math.round(mx), VE.TS.length, sk.size]; })()""")
+    ok(r[0]<=4, 'al aparecer casi no hay imágenes nuevas que subir (%s; antes 38; sin contar %s tablitas de huesos de los animalitos)'%(r[0],r[3]))
     # 4. la carrera sigue funcionando: al acercarte, las plataformas se mueven
     r=await ev("""(()=>{ const A=rcA(); player.pos.set(A.center[0],groundAt(A.center[0],A.center[1],99)+.05,A.center[1]); let t=clock.elapsedTime; const m=RC.M[0], p0=m.o.position.clone(); for(let i=0;i<30;i++){ clock.elapsedTime=(t+=.05); update(.05,t); } return [RC.near, +m.o.position.distanceTo(p0).toFixed(2)]; })()""")
     ok(r[0] and r[1]>.05, 'carrera: al acercarte las plataformas se siguen moviendo %s'%r)
