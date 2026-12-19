@@ -594,3 +594,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - En el juego: `PJ_PIEL`, `pjGeo()`, `PJ` (cuerpo, alas y sus telas). El cuerpo usa `aniInstMat` para la colita (`hb`, `iw.x`); el ala, `ifl` para la puntita atrasada (como la gaviota). Aletea desde el hombro con 0.1 hacia arriba y a ratos planea. 1,560 + 2 × 420 triángulos por pájaro, 3 dibujos para los 14 (como antes).
 - Coincide: arriba 93 %, abajo 93 %, perfiles 81 %, frente 70 % y atrás 68 % (paradito en la hoja).
 - Fotos de día en las pruebas: fijar el reloj (`Date.now`) a una hora de día; los pájaros solo salen de día.
+
+### Lo que se aprendió con la mariposa (#44)
+
+- **Fallos de la hoja** (Roger, 18 dic): alas como cojines (aquí delgaditas), manchita debajo del ala de lado (no va), la carita mirando hacia arriba desde arriba (aquí mira al frente: ojitos y antenas salen de frente y de lado), y de frente el ala de abajo más abajo: **las dos alas van a la misma altura en el cuerpo** (Roger).
+- `piel_mariposa.py`: cabeza en bola (de lado y de frente); cuerpo por rebanadas, con el lomo redondito donde las alas lo tapan de lado y **ranuritas entre segmentos** donde el cuerpo se angosta desde arriba; antenas: de frente x con la altura y de lado z con la altura, tubito con su bolita. Ala: la de arriba y la de abajo de la vista de arriba en una sola placa, con la manchita (círculo azul marino) cortada solo arriba.
+- El ala es blanca (y la manchita gris): el juego le pone a cada mariposa su color con `setColorAt` y la manchita sale un tono más oscuro.
+- En el juego: `MP_PIEL`, `MP` (cuerpo con las antenas que se mecen por `aniInstMat`, alas con `ifl`); `pjGeo` ahora recibe su tabla de colores. 2,180 + 2 × 608 triángulos, 3 dibujos para las 8.
+- Coincide (con `ANCHO=1`: todas las vistas por lo ancho, porque las antenas cambiaron a propósito): arriba y abajo 74 %, perfiles 70 %, frente 31 % y atrás 30 % (allá las alas son cojines).

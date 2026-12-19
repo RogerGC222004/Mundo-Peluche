@@ -2,7 +2,7 @@
 import sys,cv2,numpy as np
 ref=cv2.imread(sys.argv[1]); mod=cv2.imread(sys.argv[2]); OUT=sys.argv[3]; HW,R2=(list(map(float,sys.argv[4].split(':')))+[0])[:2] if len(sys.argv)>4 else (0,0); R2=R2 or HW*.62; MAPA=cv2.imread(sys.argv[5]) if len(sys.argv)>5 else None   # con HW: el modelo se fotografió con el marco fijo (FIX=HW) y la referencia se pone igual que en el ajuste
 import os
-MAG=os.environ.get('FONDO')=='magenta'; LARGO=bool(os.environ.get('LARGO'))   # FONDO=magenta: la referencia y las fotos del modelo con fondo magenta
+MAG=os.environ.get('FONDO')=='magenta'; LARGO=bool(os.environ.get('LARGO')); ANCHO=bool(os.environ.get('ANCHO'))   # FONDO=magenta: la referencia y las fotos del modelo con fondo magenta
 NOM=['Frente','Atrás','Perfil der.','Perfil izq.','Arriba','Abajo']
 def cells(im):
   h,w=im.shape[:2]; return [im[r*h//2:(r+1)*h//2, c*w//3:(c+1)*w//3] for r in (0,1) for c in (0,1,2)]
@@ -21,7 +21,8 @@ tiles=[];res=[]
 for n,(rc,mc) in enumerate(zip(cells(ref),cells(mod))):
   mr=mask(rc); mm=mask(mc); ys,xs=np.where(mr); y0,y1,x0,x1=ys.min(),ys.max(),xs.min(),xs.max(); Y,X=np.where(mm); Y0,Y1,X0,X1=Y.min(),Y.max(),X.min(),X.max()
   k=(Y1-Y0)/(y1-y0) if n<4 else ((Y1-Y0)/(y1-y0)+(X1-X0)/(x1-x0))/2   # mismo alto (en arriba y abajo: el promedio de alto y ancho)
-  if LARGO and n in (2,3): k=(X1-X0)/(x1-x0)   # LARGO=1: los perfiles se igualan por lo largo (animales largos y bajitos, como la serpiente de gomita)
+  if LARGO and n in (2,3): k=(X1-X0)/(x1-x0)
+  if ANCHO: k=(X1-X0)/(x1-x0)   # ANCHO=1: todas las vistas se igualan por lo ancho (cuando lo alto cambia a propósito, como las antenas de la mariposa)   # LARGO=1: los perfiles se igualan por lo largo (animales largos y bajitos, como la serpiente de gomita)
   M=np.float32([[k,0,(X0+X1)/2-k*(x0+x1)/2],[0,k,(Y0+Y1)/2-k*(y0+y1)/2]])
   if HW and n<4:
     S=mc.shape[0]; ppu=(S/2)/R2; k=HW*ppu/(y1-y0)
