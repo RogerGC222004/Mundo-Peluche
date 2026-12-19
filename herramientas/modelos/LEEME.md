@@ -585,3 +585,12 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - `encima6.py` con `LARGO=1` iguala los perfiles por lo largo (animales largos y bajitos). Para medir, una serpiente sin verde (el verde de la gomita se confunde con el fondo).
 - En el juego: `SG_PIEL`, `sgGeo()`, `sgMake()`, `sgPose()`; ojitos en `SG_EYES`. 4,032 triángulos por serpiente (antes ~6,500 de bolitas), 1 dibujo cada una. Coincide: arriba y abajo 92 %, perfiles 83–84 %, frente 48 % y atrás 45 % (la IA las dibujó enroscadas).
 - Ojo con las pruebas que dibujan el juego a mano: los ojitos de los animalitos no siempre salen (también con la serpiente de antes); para verlos, jugar de verdad (`startGame()`) y sacar la foto de la página.
+
+### Lo que se aprendió con el pájaro de las bandadas (#43)
+
+- **Por partes y rebanadas** (`piel_pajaro.py`): la cabeza es una bola (de lado su tamaño y dónde va, de arriba qué tan ancha); el pico y el cuerpo con la colita van por rebanadas (ancho de arriba, alto de lado) y se juntan suavecito. De arriba la cabeza tapa el pecho: ahí el cuerpo toma el ancho de la orilla que sí se ve; de lado el ala tapa el lomo: ahí se toma la curva de alrededor. De frente y de atrás la IA lo dibujó paradito (no se usan).
+- Pancita: lo naranja de lado (con las patitas, que la tapan) y no más de 78 % del ancho (la orillita azul de abajo). Islitas de color de menos de 14 triángulos se quedan del color de alrededor (`sin_islitas`).
+- **Ala:** la silueta de la izquierda de la vista de arriba (con sus plumitas), en placa gordita en el hombro y delgadita en la punta, con la raíz metida en el cuerpo; un poquito de curva. Su origen es el hombro (`hombro`).
+- En el juego: `PJ_PIEL`, `pjGeo()`, `PJ` (cuerpo, alas y sus telas). El cuerpo usa `aniInstMat` para la colita (`hb`, `iw.x`); el ala, `ifl` para la puntita atrasada (como la gaviota). Aletea desde el hombro con 0.1 hacia arriba y a ratos planea. 1,560 + 2 × 420 triángulos por pájaro, 3 dibujos para los 14 (como antes).
+- Coincide: arriba 93 %, abajo 93 %, perfiles 81 %, frente 70 % y atrás 68 % (paradito en la hoja).
+- Fotos de día en las pruebas: fijar el reloj (`Date.now`) a una hora de día; los pájaros solo salen de día.
