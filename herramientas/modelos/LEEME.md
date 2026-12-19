@@ -620,3 +620,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Los monitos del piso eran copias (`clone`): una piel con huesitos no se puede copiar así; ahora cada uno se arma con `jiSkin`.
 - La versión de lejos copia los pesos de la de cerca (`aniLejosGeo` copia todo): la piel de cerca debe tener sus huesitos **antes** de la primera vez que se arma la de lejos.
 - Monito: los bracitos van pegados al costado; si giran mucho, la piel entre el brazo y el cuerpo se estira como ala. Giros chiquitos.
+
+### Ronda 5 de animaciones (mar grandes)
+
+- Son copias dibujadas de un jalón (InstancedMesh): no llevan huesitos de verdad. Las articulaciones van en la tarjeta de video: `uwAnimMat(material, 'delfín…')` con el código de `UW_BEND`; cada parte gira desde su base (de la puntita hacia la raíz, como huesitos) con `UWROT(centro, eje, ángulo)`, que también gira la normal (la luz sigue bien).
+- Los pesos salen de dónde está cada punto (curvitas suaves `uwSm`), no del color: en la orilla de un color los puntos están repetidos y, si cada copia se mueve distinto, la piel se abre. Ballena y tortuga sí usan sus partes (`aw`), pero con `uwWeldMax` (los puntos repetidos toman el mismo peso).
+- El tiempito de cada animal sale de dónde está (`x*.31+z*.17`), igual en la tarjeta de video y en la compu: así el brinquito del pulpo, la subida de la medusa y el cabeceo del delfín van juntos con su forma, y los ojitos (que se ponen con la compu) siguen la cabeza con `UW_EYEHEAD` (tortuga y medusa).
+- Pulpo: el ángulo de cada tentáculo se redondea al más cercano y se apaga en la telita de en medio (si no, se raja); la puntita enrollada se mueve en una sola pieza.
+- `exportar5.py` saca las figuras; `fotos_mar_juego.py` toma fotos con los animales del juego de verdad. Ojo: en esa foto, las copias del juego no se ven si se pasan a otra escena; el script hace copias nuevas con la misma figura, material y lugares.
