@@ -39,7 +39,7 @@ async def m():
       for(const k of Object.keys(DESA_EYE)){ const A=desAnimalSpawn(k,0,0); A.g.position.set(-2600,160,-2600); chk('d_'+k,A.g); }
       for(const k of Object.keys(FORA_EYE)){ const A=forAnimalSpawn(k,0,0,0); A.g.position.set(-2600,160,-2600); chk('b_'+k,A.g); }
       for(const sp of PETS.slice(0,6)){ const P=buildPet(sp); chk('m_'+sp.id,P.root); }
-      if(!GRN.built) grnBuild(); const pata=GRN.ducks.map(D=>{ const E=GOOGLY.list.filter(e=>e.g.parent===D.o); return E.length===2?+E[0].g.position.distanceTo(E[1].g.position).toFixed(3):0; });
+      if(!GRN.built) grnBuild(); const pata=GRN.ducks.map(D=>{ const E=GOOGLY.list.filter(e=>{ let q=e.g.parent; while(q){ if(q===D.o) return true; q=q.parent; } return false; }); return E.length===2?+E[0].g.position.distanceTo(E[1].g.position).toFixed(3):0; });
       return JSON.stringify({res, pata, cache:GFIT.size}); })()""")
     import json as _j; d=_j.loads(r); R=d['res']
     ok(all(v[0]>=2 for v in R.values()), 'todos los animalitos revisados tienen sus dos ojitos (%d tipos)'%len(R))
