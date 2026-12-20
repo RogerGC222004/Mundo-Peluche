@@ -650,3 +650,15 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - `meter_mascotas_a.py`: las 8 mascotas con animalito nuevo usan su figura: las de la granja con `CRIT_MK` + `critHuesos` (como los patitos del picnic) y se mueven con `critAnim`; pingüino, ranita y búho con `jiSkin` y se mueven con `wiPingAnim`, `jiRanaAnim` y su propio meneo.
 - `fotos_mascotas.py juego.html salida.jpg [ids]`: foto de tres cuartos de cada mascota en su propia escena (MV=1: a medio paso). `pasear_mascotas.py juego.html`: pone cada una, camina con ella y revisa que sus huesitos se muevan.
 - `petsUpdate` corre en `frame()`, no en `update()`: en las pruebas que avanzan a mano, llamarlo también.
+
+### Lo que se aprendió con el perrito (mascota, grupo B)
+
+- **Mapa:** el collar lleva un color nuevo (verde oscuro `#008000`, parte 17) y el parche del ojo usa el verde olivo (parte 15). En el ajuste el parche cuenta como cabeza y el collar como cuerpo.
+- `hoja_mascota.py juego.html salida.png pt_perro`: la hoja de 6 vistas de la mascota de hoy (fondo verde), para adjuntarla al prompt.
+- **Ajuste:** `ajustar_huesos_perrito.py` (del conejo del bosque). Si se corta, `exportar_best.py` (con `B=best.npy O=huesos.json`) saca los huesos de lo que lleva. Con la vuelta de 8 y la de 6 ya sale bien (la de 4 casi no cambia).
+- `librl.so` no se guarda en el repo: se compila con `gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC -o librl.so pintor_partes.c`.
+- **Piel:** `piel_perrito.py huesos.json 5000 22000`. Orejas: una hoja de fieltro que cuelga (sin cucharita). **Collar:** la línea de la tirita verde oscuro del perfil da un plano; dentro de esa banda, junto al cuello, la piel se levanta 1.2 cm. **Parche:** un óvalo parejito alrededor del ojito visto de frente (la mancha del mapa salía chueca y de lado la IA la puso en otro lugar). Es de un solo lado: la piel se hace por mitades en espejo, así que en el espejo el parche vuelve a ser cabeza.
+- **Ojitos:** el perrito mira al frente: van donde los pone la vista de frente (no a la mitad entre frente y lado, como el conejo).
+- `ver_malla.py out/malla.npz out/piel.json modelo.png 1.0 "colores"`: las 6 vistas de la piel recién hecha sin meterla al juego (para `encima6.py`).
+- `pesos_perrito.py huesos.json out/malla.npz perrito_huesos_anim.json` y `meter_perrito_al_juego.py juego.html out/piel.json perrito_huesos_anim.json` (si ya estaba, solo cambia la piel y los huesitos).
+- Coincide: frente 95 %, atrás 93 %, perfiles 94 %, arriba 76 %, abajo 70 %. 8,000 triángulos.
