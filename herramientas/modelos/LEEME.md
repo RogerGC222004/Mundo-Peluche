@@ -636,3 +636,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Pez volador: la tarjeta de video sabe qué tan alto va sobre el agua (la altura de su copia menos `SEA_Y`): pegado al agua pliega las alas y menea fuerte la cola; arriba las abre.
 - Cangrejo: cada patita se escoge por dónde está (de adelante, de en medio o de atrás) con curvitas suaves, para que la orillita del cuerpo entre patitas no se raje.
 - El foquito del pez de la lucecita brillaba negro: su material usa el color de cada punto y la bolita no traía colores. Ojo con eso en cualquier figura nueva con `vertexColors`.
+
+### Ojitos (v314)
+
+- `meter_ojitos.py` y luego `meter_ojitos2.py` (en este orden) hacen los cambios de la v314 sobre el juego de la v313.
+- Los ojitos saltones (`googlyEyes`) siguen teniendo sus piezas de siempre, pero en la escena del juego se apagan y se dibujan todos juntos en `googlyDraw` (en `scene.onBeforeRender`, cuando ya están puestas las posiciones). En otra escena (fotos, retratos) se ven sus piezas de siempre.
+- Llevan `userData.googly`: el ahorro de piezas chiquitas (`areaSmallCull`, v305) no los toca. Ojo con cualquier pieza chiquita que deba verse de lejos: ese ahorro la esconde a radio < distancia × K.
+- La lista de copias en cero (`IZERO`, v220) apaga la capa de un InstancedMesh que vio vacío; como `googlyDraw` pone la cuenta al dibujar, la vuelve a prender.
+- `fotos_ojitos_lejos.py`: fotos por el camino real del juego (te paras a varias distancias, corre `update()` y se dibuja varias veces, como al jugar) con acercamiento. Así se vio el fallo: las pruebas que dibujan una sola vez o con su propia cámara no lo muestran.
