@@ -662,3 +662,12 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - `ver_malla.py out/malla.npz out/piel.json modelo.png 1.0 "colores"`: las 6 vistas de la piel recién hecha sin meterla al juego (para `encima6.py`).
 - `pesos_perrito.py huesos.json out/malla.npz perrito_huesos_anim.json` y `meter_perrito_al_juego.py juego.html out/piel.json perrito_huesos_anim.json` (si ya estaba, solo cambia la piel y los huesitos).
 - Coincide: frente 95 %, atrás 93 %, perfiles 94 %, arriba 76 %, abajo 70 %. 8,000 triángulos.
+
+### Lo que se aprendió con el zorrito (mascota, grupo B)
+
+- Hecho del fénec (casi el mismo animal): `ajustar_huesos_zorrito.py` (los calcetines de adelante, verde oscuro, cuentan como pie) y `piel_zorrito.py huesos.json 5000 24000`.
+- **Patitas como columnitas** derechas hasta el piso con su pie un poquito más ancho (con bolitas, el calcetín salía como pelotita). **Calcetines:** de la altura del mapa hacia abajo (adelante, la del frente; atrás, la de la vista de atrás), con la orilla derecha.
+- **Puntita de la cola en piquitos:** el corte a lo largo de la cola se mueve con un zigzag alrededor de ella (5 piquitos de cada lado).
+- Orejas más en pico (se afinan más hacia arriba que las del fénec), cachetes más esponjados y ojitos 1.75 veces lo negro del mapa (aquí el mapa pintó solo lo negro). La cola un poquito más ancha de atrás (`KX` de 1.1 a 1.4).
+- `pesos_zorrito.py`: la colita no tiene bolita, es lo de atrás de la cadera (como la ardilla). `meter_zorrito_al_juego.py`: igual que el del perrito (camina igual; la colota se mece despacito).
+- Coincide: frente 92 %, atrás 92 %, perfiles 91 %, arriba 84 %, abajo 81 %. 7,148 triángulos.
