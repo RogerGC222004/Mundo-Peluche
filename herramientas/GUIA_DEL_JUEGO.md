@@ -404,6 +404,8 @@ Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTR
   - Los **animales del mundo** (los que andan sueltos por la isla, el mar, el bosque, el desierto y las islas; también las mascotas) llevan **ojitos saltones** (como ositos de gomita), visibles solo de cerca. Así debe ser todo animal nuevo.
   - Los **personajes que atienden** (Tortu, Topo, Fresita, Gavin, el Tucán, el Cubito de gomita, el Michi galáctico) **no** son «criaturas»: llevan **ojitos ovalados como los del frijolito** (o los suyos propios, como el Michi), no ojitos saltones.
 
+- **Mascotas con su animalito nuevo (v314, en borrador; 20 dic, idea de Roger: «reutilizar lo que ya tenemos»):** las 8 mascotas que ya tenían su animalito nuevo en el mundo usan esa misma figura (una sola piel suave con huesitos y ojitos saltones de manualidades), con los colores de la mascota: **conejito, gatito, cerdito, ovejita, patito, pingüino, ranita y búho**. Caminan moviendo sus patitas como los del mundo (el conejito y la ranita a saltitos, el patito y el pingüino de ladito, el búho voltea a los lados y aletea al saltar; en el agua el patito patalea y el pingüino rema con sus aletas). Las otras 16 (pollito, perrito, abejita, tortuguita, osito panda, unicornio, dragoncito, zorrito, ratoncito, koala, lorito, mariquita, caracol, hámster, Estrellita y perrito galáctico) se harán una por una con su hoja de 6 vistas, como los animalitos.
+
 Código: `PETS`, `PET_BY` (aquí se ajustan los precios ×0.6 de la lista original), `pets`, `petFollow`, `makePetInst`, `parsePet`, `googlyEyes`.
 
 ---

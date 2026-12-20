@@ -8221,7 +8221,7 @@ I18N.start();
 <script>
 window.__mpMain=() => {
 if(THREE.ColorManagement && 'enabled' in THREE.ColorManagement) THREE.ColorManagement.enabled=false;   // v294: three.js r152+ convierte solo los colores a lineal; el juego ya los maneja a su manera (como en r128)
-const GAME_VERSION='314';
+const GAME_VERSION='315';
 // ======================================================================================
 // ---------------- v242: ÍCONOS DIBUJADOS EN LUGAR DE EMOJIS ----------------
 // Cada emoji de la lista se cambia, donde aparezca en la pantalla, por un dibujo hecho a mano con el mismo estilo de la barra
@@ -25038,10 +25038,38 @@ function petEyes(head,y,z,sep,r,yaw=.3){ googlyEyes(head,sep,y,z+r*.85,r*1.6,{di
 function grp(par,x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); par.add(g); return g; }
 function petLeg(par,M,x,y,z,len,r){ const pv=grp(par,x,y,z); pp(pv,sphereG,M,0,-len/2,0,r,len/2+r*.4,r); pp(pv,sphereG,M,0,-len+.01,r*.35,r*1.15,r*.75,r*1.35); return pv; }
 let petStarM=null; const petStarMat=()=>petStarM||(petStarM=new THREE.MeshStandardMaterial({color:'#ffd84d', emissive:'#ffb000', emissiveIntensity:.35, roughness:.6}));
+// v314: las mascotas que ya tienen su animalito nuevo en el mundo usan esa misma figura (una sola piel suave con huesitos y ojitos saltones),
+// con los colores de la mascota. Las de la granja salen de CRIT_MK (como los patitos del picnic); el pingüino, la ranita y el búho, de su piel con huesitos (jiSkin)
+const PET_NUEVO={pt_conejo:'conejo', pt_gato:'gatito', pt_cerdito:'cerdito', pt_oveja:'ovejita', pt_pato:'pato', pt_pinguino:'ping', pt_rana:'rana', pt_buho:'buho'};
+function petNuevo(P){ const spec=P.spec, kind=PET_NUEVO[spec.id], fig=new THREE.Group(); let N=null;
+  try{
+    if(kind==='ping'||kind==='rana'||kind==='buho'){
+      const J=kind==='ping'?jiSkin(fig,'ping',wiPingGeo(),DES_FVC,[0.188,1.07,0.375,0.105,[0.2,-0.05,0.98]])
+        : kind==='rana'?jiSkin(fig,'rana',jiRanaGeo(),DES_FVC,[0.111,0.372,0.146,0.039,[0.38,0.29,0.88]])
+        : jiSkin(fig,'buho',forAnimalGeo('buho'),DES_FVC,FORA_EYE.buho);
+      if(!J.sk) return false; N={kind, sk:J.sk, fl:[]};
+      if(kind==='ping') N.fl=[-1,1].map(e=>{ const f=new THREE.Group(); f.position.set(e*0.399,0.86,0.007); fig.add(f); const w=new THREE.Mesh(wiPingAla(),DES_FVC); w.scale.x=e; f.add(w); return f; }); }
+    else { if(!CRIT_MK) return false; const B={conejo:spec.c2, gatito:'#f3c6d0', cerdito:'#f08aa0', ovejita:spec.dark||'#4a4550', pato:spec.beak||'#f39237'}[kind];
+      const {g,body:b,eyes:E}=CRIT_MK(kind,spec.c,B), sk=critHuesos(kind,b); if(!sk){ g.parent&&g.parent.remove(g); return false; }
+      if(g.parent) g.parent.remove(g); g.visible=true; fig.add(g); const ey=new THREE.Group(); sk.b.cabeza.add(ey); ey.position.setFromMatrixPosition(sk.hInv);
+      googlyEyes(ey,E[0],E[1],E[2],E[3],{dir:kind==='pato'?[.35,.1,1]:[0,0,1], key:'pet:'+kind}); N={kind, sk, crit:true, fl:[]}; }
+  }catch(e){ console.warn('mascota nueva',e); return false; }
+  fig.traverse(o=>{ if(o.isMesh){ o.userData.petShared=true; o.userData.noBatch=true; o.userData.noCol=true; } });   // (sus piezas son las mismas de los animalitos del mundo: no se tiran al cerrar la tienda)
+  P.body.add(fig); P.nw=N; return true; }
+// cómo se mueve cada una (mv: qué tanto camina, de 0 a 1; hop: qué tan alto va su saltito)
+function petNuevoAnim(pet,P,t,dt,mv,hop,inW){ const N=P.nw, S=N.sk, B=S.b, k=inW?0:mv, walk=k>.15;
+  if(N.crit){ const c=N.c||(N.c={kind:N.kind, sk:S, ph:[pet.side+1,pet.side*2+2,3.1,4.7]}); c.phase=N.kind==='conejo'?pet.ph*.8/1.15:pet.ph; critAnim(c,t,k);
+    if(N.kind==='pato' && !inW){ const s=Math.sin(pet.ph)*k; B.pierna_d.rotation.x=.5*s; B.pierna_i.rotation.x=-.5*s; } return; }   // (en tierra camina; en el agua patalea)
+  if(N.kind==='rana'){ jiRanaAnim(N.a||(N.a={sk:S, ph:pet.side*2}),t,Math.min(1,hop/.2)); return; }
+  if(N.kind==='ping'){ const q=N.a||(N.a={sk:S, hx:pet.side, hz:1.3}); q.ph=pet.ph; wiPingAnim(q,t,walk,99);
+    N.fl.forEach((f,i)=>{ const sd=i?1:-1; f.rotation.set(walk?.25*Math.sin(pet.ph)*sd:0,0,sd*((walk?.12*Math.abs(Math.sin(pet.ph)):0)+(inW?.4+.3*Math.sin(t*6+i):0))); }); return; }   // en el agua rema con las aletas
+  if(N.kind==='buho'){ const br=Math.sin((t+pet.side)*2.2), fl=(hop>.05||inW)?Math.sin(t*14)*.35:0; B.cuerpo.scale.set(1,1+.02*br,1+.012*br);
+    B.cabeza.rotation.set(0,walk?0:Math.sin(t*.7+pet.side)*.6,0); if(B.ala_d) B.ala_d.rotation.set(0,0,.06+Math.abs(fl)); if(B.ala_i) B.ala_i.rotation.set(0,0,-.06-Math.abs(fl)); if(B.cola) B.cola.rotation.set(.08*Math.sin(t*.7),0,0); } }   // voltea a los lados y aletea al saltar
 function buildPet(spec){
   const root=new THREE.Group(), body=grp(root,0,0,0), P={root, body, head:null, legs:[], wings:[], tail:null, ears:[], spec};
   const M=pm(spec.c), M2=pm(spec.c2||spec.c);
-  if(spec.k==='quad'){
+  if(PET_NUEVO[spec.id] && petNuevo(P)){ }   // v314: su animalito nuevo (ver petNuevo)
+  else if(spec.k==='quad'){
     const L=spec.legH||.2, by=L+.2, bl=spec.k==='quad'&&spec.legH>=.3?.36:.3;
     pp(body,sphereG,M,0,by,0,.25,.22,bl); pp(body,sphereG,M2,0,by-.06,.05,.18,.15,bl*.72);
     if(spec.wool) [[0,.17,0],[.15,.08,.12],[-.15,.08,.12],[.15,.08,-.12],[-.15,.08,-.12],[0,.14,.2],[0,.14,-.2],[.2,-.02,0],[-.2,-.02,0]].forEach(([x,y,z])=>pp(body,sphereG,M,x,by+y,z,.13,.12,.13));   // lana
@@ -25148,8 +25176,8 @@ function buildPet(spec){
   }
   // todo lo que no se mueve por separado se junta: menos piezas para dibujar
   const groups=[body,P.head,P.tail,...P.legs,...P.wings,...P.ears].filter(Boolean);
-  for(const g of groups) mergeStatic(g);
-  root.traverse(o=>{ if(o.isMesh){ o.castShadow=o.parent===body||o.parent===P.head; o.receiveShadow=false; } });   // solo cuerpo y cabeza hacen sombra (lo chiquito no se nota)
+  if(!P.nw) for(const g of groups) mergeStatic(g);   // (la figura nueva ya es una sola piel)
+  root.traverse(o=>{ if(o.isMesh){ o.castShadow=P.nw?!!o.isSkinnedMesh:(o.parent===body||o.parent===P.head); o.receiveShadow=false; } });   // solo cuerpo y cabeza hacen sombra (lo chiquito no se nota)
   { const bb=new THREE.Box3().setFromObject(root), hgt=Math.max(.1,bb.max.y-Math.min(0,bb.min.y)); root.scale.setScalar(spec.h/hgt); }   // todas a su tamaño, midiendo el modelo
   root.rotation.order='YXZ'; root.userData.noBatch=true;
   return P;
@@ -25164,7 +25192,7 @@ function makePetInst(id, name){
   const pet={id, spec, P, label, name:'', x:0, y:-999, z:0, f:0, v:0, ph:0, hidden:true, side:Math.random()<.5?-1:1, idle:0, look:0};
   petSetName(pet, name); return pet; }
 function petSetName(pet,name){ if(pet.name===name) return; pet.name=name; const m=pet.label.material; if(m.map) m.map.dispose(); m.map=labelTexture(name); m.needsUpdate=true; }
-function petDispose(pet){ if(!pet) return; scene.remove(pet.P.root, pet.label); GOOGLY.list=GOOGLY.list.filter(e=>{ let q=e.g; while(q && q!==pet.P.root) q=q.parent; return q!==pet.P.root; }); if(pet.label.material.map) pet.label.material.map.dispose(); pet.label.material.dispose(); pet.P.root.traverse(o=>{ if(o.isMesh && o.geometry) o.geometry.dispose(); }); }
+function petDispose(pet){ if(!pet) return; scene.remove(pet.P.root, pet.label); GOOGLY.list=GOOGLY.list.filter(e=>{ let q=e.g; while(q && q!==pet.P.root) q=q.parent; return q!==pet.P.root; }); if(pet.label.material.map) pet.label.material.map.dispose(); pet.label.material.dispose(); pet.P.root.traverse(o=>{ if(o.isMesh && o.geometry && !o.userData.petShared) o.geometry.dispose(); }); }   // (v314: las piezas compartidas con los animalitos del mundo no se tiran)
 const _petV=new THREE.Vector3();
 function petFollow(pet, ox, oy, oz, of, vis, dt, t, tgt){
   const R=pet.P.root, sp=pet.spec;
@@ -25199,6 +25227,7 @@ function petFollow(pet, ox, oy, oz, of, vis, dt, t, tgt){
   P.ears.forEach((e,i)=>e.rotation.x=Math.sin(t*3+i)*.08 + (hop>.05?-.3:0));
   if(P.head){ const lk=pet.v<.6 ? Math.sin(t*.7+pet.side)*.25 : 0; P.head.rotation.y=lk; P.head.rotation.x=Math.sin(t*1.7)*.04; }
   P.body.position.y=hop + (pet.v<.3?Math.sin(t*2.4)*.012:0);
+  if(P.nw) petNuevoAnim(pet,P,t,dt,mv,hop,inW);   // v314: la figura nueva se mueve con sus huesitos
   if(sp.k==='star'){ P.body.rotation.z=Math.sin(t*2.3+pet.side)*.2; P.body.rotation.y=Math.sin(t*1.1)*.35; }
   if(sp.trail){ pet.trT=(pet.trT||0)-dt; if(pet.trT<=0){ pet.trT=pet.v>1?.05:.18; try{ espSparkAdd(pet.x-Math.sin(pet.f)*.3, pet.y+sp.fly*.15+sp.h*.5, pet.z-Math.cos(pet.f)*.3); }catch(e){} } }   // v289: su estela de estrellitas
   R.position.set(pet.x, pet.y + (inW&&!sp.fly ? Math.sin(t*2+pet.side)*.03 : 0), pet.z);
@@ -25235,7 +25264,7 @@ const STP={inst:null, id:''};
 let petTry=null;
 function petStudio(dt,t){
   const want=shopOpen() ? (petTry ? petTry.id : pets.eq) : '';
-  if(want!==STP.id){ if(STP.inst){ studio.remove(STP.inst.root); STP.inst.root.traverse(o=>{ if(o.isMesh) o.geometry.dispose(); }); STP.inst=null; }
+  if(want!==STP.id){ if(STP.inst){ const R0=STP.inst.root; studio.remove(R0); R0.traverse(o=>{ if(o.isMesh && !o.userData.petShared) o.geometry.dispose(); }); GOOGLY.list=GOOGLY.list.filter(e=>{ let q=e.g; while(q && q!==R0) q=q.parent; return q!==R0; }); STP.inst=null; }   // (v314: sin tirar las piezas compartidas ni dejar sus ojitos en la lista)
     STP.id=want; if(want){ STP.inst=buildPet(PET_BY[want]); studio.add(STP.inst.root); } }
   const P=STP.inst; if(!P) return;
   const sp=P.spec, k=sp.k;
@@ -25247,6 +25276,7 @@ function petStudio(dt,t){
   if(P.head) P.head.rotation.y=Math.sin(t*.8)*.3;
   P.body.position.y=(sp.walk==='hop' ? Math.max(0,Math.sin(t*2.2))*.12 : Math.sin(t*2.4)*.012);
   P.ears.forEach((e,i)=>e.rotation.x=Math.sin(t*3+i)*.1);
+  if(P.nw) petNuevoAnim(P.nw.st||(P.nw.st={ph:0, side:1}),P,t,1/60,0,P.body.position.y,false);   // v314: quieta, mirando a los lados
 }
 
 // ---- Pestaña de Mascotas en la tienda ----

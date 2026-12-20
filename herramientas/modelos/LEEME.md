@@ -644,3 +644,9 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Llevan `userData.googly`: el ahorro de piezas chiquitas (`areaSmallCull`, v305) no los toca. Ojo con cualquier pieza chiquita que deba verse de lejos: ese ahorro la esconde a radio < distancia × K.
 - La lista de copias en cero (`IZERO`, v220) apaga la capa de un InstancedMesh que vio vacío; como `googlyDraw` pone la cuenta al dibujar, la vuelve a prender.
 - `fotos_ojitos_lejos.py`: fotos por el camino real del juego (te paras a varias distancias, corre `update()` y se dibuja varias veces, como al jugar) con acercamiento. Así se vio el fallo: las pruebas que dibujan una sola vez o con su propia cámara no lo muestran.
+
+### Mascotas del grupo A (v315)
+
+- `meter_mascotas_a.py`: las 8 mascotas con animalito nuevo usan su figura: las de la granja con `CRIT_MK` + `critHuesos` (como los patitos del picnic) y se mueven con `critAnim`; pingüino, ranita y búho con `jiSkin` y se mueven con `wiPingAnim`, `jiRanaAnim` y su propio meneo.
+- `fotos_mascotas.py juego.html salida.jpg [ids]`: foto de tres cuartos de cada mascota en su propia escena (MV=1: a medio paso). `pasear_mascotas.py juego.html`: pone cada una, camina con ella y revisa que sus huesitos se muevan.
+- `petsUpdate` corre en `frame()`, no en `update()`: en las pruebas que avanzan a mano, llamarlo también.
