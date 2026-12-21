@@ -145,7 +145,7 @@ VIEW={}
 for k,n in enumerate(VN):
   C=np.load(f'seg/C_{n}.npy').astype(int); hh,ww=C.shape
   crema=cv2.GaussianBlur((C==7).astype(np.float32),(0,0),6)>.5 if n=='frente' else np.zeros(C.shape,bool)   # crema: aquí es la pancita blanca que se ve de frente, debajo de la banda (azul en el mapa)
-  almo=np.zeros(C.shape,bool)   # (el panda: lo negro del cuerpo ya no se pinta desde el mapa, ver fAlmo)
+  almo=cv2.GaussianBlur((C==16).astype(np.float32),(0,0),4)>.5 if n=='abajo' else np.zeros(C.shape,bool)   # (el panda: la banda vista desde abajo, para la pancita; ver fAlmo)
   if n=='frente': cu=cxf(C); mf=lambda P,cu=cu,s=SC['frente'],hh=hh:(P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,1.]); sc=SC['frente']
   elif n=='atras': cu=cxf(C,False); mf=lambda P,cu=cu,s=SC['atras'],hh=hh:(-P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,-1.]); sc=SC['atras']
   elif n=='perfil_der': mf=lambda P,s=SC['perfil_der'],hh=hh,ww=ww:(P[:,2]/s+ww/2, hh-P[:,1]/s); cam=np.array([-1.,0,0]); sc=SC['perfil_der']
@@ -226,7 +226,7 @@ _rows=[(v,np.percentile(np.where(_cc[v]==_j)[0],5)) for v in range(_Lp.shape[0])
 _yb=np.array([(_Lp.shape[0]-v)*sS for v,_ in _rows]); _zb=np.array([(u-_Lp.shape[1]/2)*sS for _,u in _rows]); BB,BA=np.polyfit(_yb,_zb,1)
 print('banda: orilla de atrás z =',round(BA,3),'+',round(BB,3),'· y')
 def fAlmo(P):   # lo negro del cuerpo: las 4 patitas enteras y, delante de la orilla de la banda, el cuerpo (la cabeza no)
-  pd=np.maximum(isPart(P,['pata_del','pie_del']),isPart(P,['anca','pie_tras'])); bd=np.minimum(np.minimum(P[:,2]-(BA+BB*P[:,1]),isPart(P,['pecho','panza','cadera'])*20),-pintar1(P,'crema','frente',.3))   # (menos la pancita blanca de frente)
+  pd=np.maximum(isPart(P,['pata_del','pie_del']),isPart(P,['anca','pie_tras'])); bd=np.minimum(P[:,2]-(BA+BB*P[:,1]),isPart(P,['pecho','panza','cadera'])*20)   # (el pecho entero negro: en la foto lo blanco entre las patitas es la pancita, que sigue más atrás; Roger lo notó)
   return np.maximum(pd,bd)
 exec(open(os.path.join(AQUI,'cortes.py')).read())
 V,F=mitad(V,F); print('mitad',len(V),len(F),flush=True)

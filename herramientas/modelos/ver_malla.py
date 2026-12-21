@@ -1,6 +1,6 @@
 # Las 6 vistas rectas (fondo verde, marco fijo) de una piel recién hecha, sin meterla al juego: python3 ver_malla.py out/malla.npz out/piel.json salida.png ALTO "#c1,#c2,..."
 # (los colores van en el orden de los colores de la piel; ALTO es el alto del animal en las medidas del ajuste, como FIX en fotos_6_vistas.py)
-import asyncio, sys, json, base64, numpy as np, cv2
+import asyncio, sys, os, json, base64, numpy as np, cv2
 from playwright.async_api import async_playwright
 M=np.load(sys.argv[1]); D=json.load(open(sys.argv[2])); OUT=sys.argv[3]; FIX=float(sys.argv[4]); COL=sys.argv[5].split(',')
 data=json.dumps({'bigotes':D.get('bigotes',[]),'P':M['P'].round(5).ravel().tolist(),'F':M['F'].ravel().tolist(),'R':M['R'].tolist(),'col':COL,'eyes':D['eyes'],'fix':FIX})
@@ -24,9 +24,10 @@ async def m():
     async def route(r): await r.fulfill(body=HTML.encode(), content_type="text/html; charset=utf-8")
     await pg.route("https://test.local/", route); await pg.goto("https://test.local/"); await pg.wait_for_function("window.shot", timeout=60000)
     ims=[]
-    for az,el in [(0,0),(3.14159,0),(-1.5708,0),(1.5708,0),(0,1.5708),(0,-1.5708)]:
+    VV=[tuple(map(float,v.split(','))) for v in os.environ['VISTAS'].split(';')] if os.environ.get('VISTAS') else [(0,0),(3.14159,0),(-1.5708,0),(1.5708,0),(0,1.5708),(0,-1.5708)]   # VISTAS="az,el;az,el" para otras (de 3 en 3)
+    for az,el in VV:
       u=await pg.evaluate("([a,e])=>shot(a,e)",[az,el]); ims.append(cv2.imdecode(np.frombuffer(base64.b64decode(u.split(',')[1]),np.uint8),1))
     if errs: print('errs',errs[:3])
     await b.close()
-  cv2.imwrite(OUT,np.concatenate([np.concatenate(ims[:3],1),np.concatenate(ims[3:],1)],0))
+  ims+=[np.zeros_like(ims[0])]*((-len(ims))%3); cv2.imwrite(OUT,np.concatenate([np.concatenate(ims[i:i+3],1) for i in range(0,len(ims),3)],0))
 asyncio.run(m())
