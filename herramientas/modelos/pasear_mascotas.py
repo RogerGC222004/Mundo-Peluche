@@ -17,7 +17,7 @@ async def m():
     ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
     await ev("""(()=>{ window.__run=(sec)=>{ let t=clock.elapsedTime; const n=Math.round(sec/.05); for(let i=0;i<n;i++){ clock.elapsedTime=(t+=.05); update(.05,t); petsUpdate(.05,t); } }; startGame(); return 1; })()""")
     await pg.wait_for_timeout(2500); await ev("window.requestAnimationFrame=()=>0; 1")
-    for id in ['pt_hamster','pt_raton','pt_zorro','pt_perro','pt_conejo','pt_gato','pt_cerdito','pt_oveja','pt_pato','pt_pinguino','pt_rana','pt_buho']:
+    for id in ['pt_panda','pt_hamster','pt_raton','pt_zorro','pt_perro','pt_conejo','pt_gato','pt_cerdito','pt_oveja','pt_pato','pt_pinguino','pt_rana','pt_buho']:
       r=await ev("""(()=>{ pets.eq='%s'; if(!pets.own.includes('%s')) pets.own.push('%s'); __run(.3); const I=myPet.inst; if(!I||!I.P.nw) return 'sin figura nueva';
         const B=Object.values(I.P.nw.sk.b), rot=()=>B.map(b=>b.rotation.x+b.rotation.y+b.rotation.z).reduce((a,c)=>a+Math.abs(c),0);
         const x0=player.pos.x; let mx=0; for(let i=0;i<30;i++){ player.pos.x+=.15; __run(.05); mx=Math.max(mx,rot()); } renderer.render(scene,camera);

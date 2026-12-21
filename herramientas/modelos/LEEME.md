@@ -686,3 +686,10 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - `piel_hamster.py huesos.json 5000 24000`: para que salga **bolita**, las uniones del cuerpo y la cabeza son muy suavecitas (0.12 y 0.1); cachetotes más redondos (más altos y gorditos que largos); orejitas más gorditas y con la cucharita menos honda (delgadas, de lado parecían piquito); la **colita de pompón** es una esfera donde la pone el mapa de lado (con el dibujo como cola larga salía un piquito).
 - `meter_hamster_al_juego.py`: pasitos más cortos y seguidos (60 %, 1.4 veces más rápido) con un rebotito del cuerpo, y la colita se menea.
 - Coincide: frente 93 %, atrás 94 %, perfiles 94 %, arriba 93 %, abajo 92 %. 6,038 triángulos.
+
+### Lo que se aprendió con el osito panda (mascota, grupo B)
+
+- `ajustar_huesos_panda.py` (del hámster): los parches (verde olivo) cuentan como cabeza y la banda de los hombros (azul marino) como cuerpo; los cachetes son cabeza. **Las patitas de adelante llegan al piso** (no hay pie aparte en el mapa): el pie de adelante se ajusta a lo de abajo de la pata (amarillo).
+- `piel_panda.py huesos.json 5000 24000`: **parches** como el óvalo inclinado del mapa de frente (con su ángulo, 10 % más grandes) alrededor del ojito del lado derecho; el espejo hace el otro. **Lo negro del cuerpo:** las 4 patitas enteras (la unión suave con el cuerpo hace la orilla) más la banda del mapa pintada desde la vista que mejor la ve. Orejitas enteras negras. Los ojitos van donde los pone la vista de frente.
+- En el juego son `PA2_PIEL`, `PA2_EYE`, `PA2_GEO` porque `PA_` ya es del patito.
+- Coincide: frente 92 %, atrás 93 %, perfiles 91 %, arriba 88 %, abajo 88 %. 9,790 triángulos (la orilla de la banda y las patitas lleva más).
