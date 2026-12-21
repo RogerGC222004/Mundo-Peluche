@@ -120,12 +120,13 @@ def proj(V,n=3):
 # 3 azul, 4 lila), b: su huesito
 MECH=[]
 def mech(P,r0,r1,f,a,c,b): MECH.append({'p':np.round(np.array(P),4).tolist(),'r0':round(r0,4),'r1':round(r1,4),'f':np.round(np.asarray(f,float)/np.linalg.norm(f),3).tolist(),'a':a,'c':c,'b':b})
-# la línea de arriba (en el medio) de la cabeza y el cuello, de atrás de las orejas hasta donde baja la melena: el contorno de la tela vista de lado
+# la línea de arriba (en el medio) de la cabeza y el cuello, de justo atrás del cuerno hasta donde baja la melena: el contorno de la tela vista de lado
+# (Roger: la melena tiene que cubrir hasta el cuerno; antes empezaba atrás de las orejas y la coronilla quedaba pelona)
 _yy=np.arange(0,1.25,.005); _zz=np.arange(-.8,.7,.005); _YG,_ZG=np.meshgrid(_yy,_zz,indexing='ij'); _S=sdf(np.stack([np.zeros(_YG.size),_YG.ravel(),_ZG.ravel()],1)).reshape(_YG.shape)
 _ct=max(find_contours(_S,0),key=len); _ct=np.stack([np.zeros(len(_ct)),_ct[:,0]*.005,-.8+_ct[:,1]*.005],1); _nn=nrm(_ct)
-_zA=c_o[2]-.03; _ok=(_ct[:,2]<_zA)&(_ct[:,1]>YMEL)&(_ct[:,2]>ZMEL+.03)&(_nn[:,1]-_nn[:,2]>.2)
+_zA=HB0[2]-.05; _ok=(_ct[:,2]<_zA)&(_ct[:,1]>YMEL)&(_ct[:,2]>ZMEL+.03)&(_nn[:,1]-_nn[:,2]>.2)&(isPart(_ct,['cuerno'])<0)
 _runs=np.split(np.arange(len(_ct)),np.where(np.diff(_ok.astype(int))!=0)[0]+1); _run=max([r for r in _runs if _ok[r[0]]],key=len); CR=_ct[_run]
-if CR[0,1]<CR[-1,1]: CR=CR[::-1]   # de arriba (atrás de las orejas) hacia abajo (la cruz)
+if CR[0,1]<CR[-1,1]: CR=CR[::-1]   # de arriba (atrás del cuerno) hacia abajo (la cruz)
 _Lc=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(CR,axis=0),axis=1))]); print('cresta de la melena',CR[0].round(3),'->',CR[-1].round(3),'largo',round(_Lc[-1],3))
 def caminar(R,d0,L,want,ns=12):   # camina por la tela desde R hacia d0 (siempre pegadito a la superficie) y regresa 4 puntos, un poquito afuera (want)
   P=R.copy(); pts=[P.copy()]
@@ -133,15 +134,20 @@ def caminar(R,d0,L,want,ns=12):   # camina por la tela desde R hacia d0 (siempre
     n=nrm(P[None])[0]; d=d0-n*(n@d0); d/=np.linalg.norm(d)+1e-9; P=proj((P+d*L/ns)[None],4)[0]; pts.append(P.copy())
   Q=np.array([pts[0],pts[ns//3],pts[2*ns//3],pts[ns]]); N_=nrm(Q); Q=Q+N_*np.asarray(want)[:,None]; return Q,N_
 dn=np.array([0,-1.,0])
-NMEL=6; _colm=[0,1,2,3,4,2]
+NMEL=9; _colm=[0,1,2,3,4,1,2,3,4]
 for k in range(NMEL):   # cada mechón sale de la cresta y cae por su lado (uno a la derecha y el siguiente a la izquierda) hacia atrás, acostado sobre la tela
-  t=(k+.4)/NMEL; j=int(np.searchsorted(_Lc,t*_Lc[-1])); j=min(max(j,2),len(CR)-3); R=CR[j]; bk=CR[min(j+4,len(CR)-1)]-CR[max(j-4,0)]; bk/=np.linalg.norm(bk)
-  sd=1 if k%2==0 else -1; e=1-.2*k/NMEL; P,N_=caminar(R,np.array([sd*.7,0,0])+dn*.5+bk*.55,.26*e,[-.02,.03,.025,.02]); P[-1]+=N_[-1]*.022   # (la puntita se levanta, enroscada)
+  t=(k+.6)/NMEL; j=int(np.searchsorted(_Lc,t*_Lc[-1])); j=min(max(j,2),len(CR)-3); R=CR[j]; bk=CR[min(j+4,len(CR)-1)]-CR[max(j-4,0)]; bk/=np.linalg.norm(bk)
+  sd=1 if k%2==0 else -1; e=1-.2*k/NMEL; X=np.array([sd,0,0.])
+  d0=X*.45+bk*.8+dn*.2 if R[2]>c_o[2]-.06 else X*.7+dn*.5+bk*.55   # (los de la coronilla se van más hacia atrás: así no se suben a las orejas)
+  P,N_=caminar(R,d0,.26*e,[-.02,.03,.025,.02]); P[-1]+=N_[-1]*.022   # (la puntita se levanta, enroscada)
   mech(P,.048*e,.005,N_[2],.45,_colm[k],'cabeza' if R[2]>HB['cabeza']['c'][2]-.12 else 'cuerpo')
-# el copetito: un mechón a cada lado del cuerno que cae sobre la frente hacia afuera (en la hoja, rosa a un lado y menta al otro)
+# el copetito: un mechón a cada lado del cuerno, abrazando su base, que cae sobre la frente hacia afuera (en la hoja, rosa a un lado y menta al otro),
+# y uno chiquito lila justo detrás del cuerno
 for sd,cc in [(-1,0),(1,2)]:
-  R=_ray([.05,HB0[1]+.005,1.],[0,0,-1]); R[0]*=sd; P,N_=caminar(R,np.array([sd*.8,-.45,.35]),.16,[-.015,.026,.022,.016]); P[-1]+=N_[-1]*.016
-  mech(P,.042,.005,N_[2],.45,cc,'cabeza')
+  R=_ray([.045,HB0[1]+.01,1.],[0,0,-1]); R[0]*=sd; P,N_=caminar(R,np.array([sd*.95,-.25,.25]),.16,[-.015,.028,.024,.018]); P[-1]+=N_[-1]*.018   # (hacia el lado más que hacia abajo: que no tape los ojitos)
+  mech(P,.05,.005,N_[2],.45,cc,'cabeza')
+R=CR[2].copy(); P,N_=caminar(R,np.array([0,.15,-1.]),.13,[-.015,.03,.026,.02]); P[-1]+=N_[-1]*.02
+mech(P,.042,.005,N_[2],.45,4,'cabeza')
 # cola: 4 mechones que salen de arriba del anca, se arquean hacia atrás y caen (bajan y se alejan como la cola del dibujo), en capas y de distinto largo
 _r0=float(np.clip(np.median(TCOL)*.7,.035,.045)); _raiz=_ray([0,CCOL[0][1],-1.],[0,0,1])+np.array([0,0,.03]); DZ=abs(CCOL[-1][2]-CCOL[0][2]); DY=CCOL[-1][1]-CCOL[0][1]
 print('raíz de la cola',_raiz.round(3),'baja',round(DY,3),'se aleja',round(DZ,3))
