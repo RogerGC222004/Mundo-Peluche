@@ -1,6 +1,6 @@
 # Mete al ratoncito de queso nuevo (Luna de queso) al juego: python3 meter_rqueso_al_juego.py juego.html out/piel.json rqueso_huesos_anim.json
 # Cambia lo del ratoncito en lcMake() (las bolitas de antes, o el nuevo si ya estaba) por la piel suave de queso con huesitos. Conserva lo que usa la luna:
-# B.eyes (los ojos saltones que se bambolean, con lcEyes) y B.parts.tail (ahora es el huesito de la colita: se menea igual). También pinta de queso su
+# B.eyes (los ojos saltones de siempre, que se bambolean con lcEyeTick) y B.parts.tail (ahora es el huesito de la colita: se menea igual). También pinta de queso su
 # dibujito del libro de criaturas (lcThumb) y sus colores de la lista (main y acc).
 import sys,json
 import numpy as np
@@ -22,9 +22,17 @@ function rquesoGeo(){ if(RQ_GEO) return RQ_GEO; const D=RQ_PIEL, s=atob(D.b), u=
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.setIndex(new THREE.BufferAttribute(I,1));
   const seams=D.costura.map(S=>[new THREE.TubeGeometry(new THREE.CatmullRomCurve3(S.map(([z,y])=>new THREE.Vector3(0,y,z))),S.length,.0042,3,false),0,0,0,1,1,1,0,0,0,'#d29a33']);
   return RQ_GEO=desMerge([[g,0,0,0,1,1,1,0,0,0,'vc'], ...seams]); }
+// los ojos saltones de siempre (como googlyEyes: base blanca plana, bolita negra plana y domo de vidrio), mirando hacia donde mira la tela, pero con el
+// bamboleo de las criaturas de las lunas (lcEyeTick mueve las bolitas negras): en la luna no se usa el de la isla
+function lcGoogly(st,pg,E,A){ const r=E[3]*A, pu=new THREE.Group(), z=new THREE.Vector3(0,0,1);
+  for(const s of [1,-1]){ const d=new THREE.Vector3(s*E[4],E[5],E[6]).normalize(), q=new THREE.Quaternion().setFromUnitVectors(z,d), c=new THREE.Vector3(s*E[0]*A,E[1]*A,E[2]*A), g=new THREE.Group(); g.position.copy(c); g.quaternion.copy(q); st.add(g);
+    const w=new THREE.Mesh(sphereG,GOOGLY.W); w.scale.set(r,r,r*.3); g.add(w);
+    if(!ULTRA){ const dm=new THREE.Mesh(sphereG,GOOGLY.D); dm.scale.set(r*.97,r*.97,r*.5); dm.position.z=r*.05; dm.renderOrder=3; g.add(dm); }
+    const p=new THREE.Mesh(sphereLo,GOOGLY.P); p.scale.set(r*.6,r*.6,r*.08); p.position.set(0,-r*.32,r*.34).applyQuaternion(q).add(c); p.quaternion.copy(q); pu.add(p); }
+  pg.add(pu); return {g:pu, off:new THREE.Vector2(), v:new THREE.Vector2(), er:r*.85}; }
 '''% (json.dumps(D,separators=(',',':')),json.dumps(HU,separators=(',',':')),ALTO)
 BR='''  if(k==='raton'){ const sk=aniSkin('rqueso',rquesoGeo(),DES_FVC), E=RQ_PIEL.eyes, A=RQ_ALTO; sk.m.scale.setScalar(A); st.add(sk.m);   // v315: el ratoncito de queso nuevo (ver rquesoGeo)
-    B.eyes=lcEyes(st,o,[[-E[0]*A,E[1]*A,E[2]*A],[E[0]*A,E[1]*A,E[2]*A]],E[3]*A); P.tail=sk.b.cola; }
+    B.eyes=lcGoogly(st,o,E,A); P.tail=sk.b.cola; }   // (los ojos saltones de siempre: Roger)
 '''
 a=s.index("// v315: el ratoncito de queso nuevo (Luna de queso)") if "// v315: el ratoncito de queso nuevo (Luna de queso)" in s else s.index("function lcMake(k){")
 if "// v315: el ratoncito de queso nuevo (Luna de queso)" in s:
