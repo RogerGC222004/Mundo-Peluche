@@ -671,3 +671,11 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Orejas más en pico (se afinan más hacia arriba que las del fénec), cachetes más esponjados y ojitos 1.75 veces lo negro del mapa (aquí el mapa pintó solo lo negro). La cola un poquito más ancha de atrás (`KX` de 1.1 a 1.4).
 - `pesos_zorrito.py`: la colita no tiene bolita, es lo de atrás de la cadera (como la ardilla). `meter_zorrito_al_juego.py`: igual que el del perrito (camina igual; la colota se mece despacito).
 - Coincide: frente 92 %, atrás 92 %, perfiles 91 %, arriba 84 %, abajo 81 %. 7,148 triángulos.
+
+### Lo que se aprendió con el ratoncito (mascota, grupo B)
+
+- **Bigotitos en el mapa:** la IA los pintó blancos, como lo de adentro de las orejas. `bigotes_mapa.py seg` (después de `mapa_partes.py`) separa lo blanco que no toca lo magenta de la oreja: lo guarda en `seg/B_<vista>.npy` y su lugar toma la parte de junto.
+- `ajustar_huesos_raton.py` (del zorrito; los cachetes son cabeza y el azul marino que sale en las orillas cuenta como cuerpo) y `piel_raton.py huesos.json 5000 24000`: orejotas redondas (sin pico), cola entera rosita, patitas rositas con la orilla a la altura del mapa.
+- **Bigotitos 3D:** en la vista de frente y la de arriba se buscan las columnas donde se ven las 3 rayitas separadas (la más de adentro y la más de afuera) y se une cada una con su pareja: de frente sale su altura, de arriba qué tan atrás van. Se guardan en `piel.json` (`bigotes`, del lado derecho) y en el juego son un tubito de cordoncito (radio 6.5 mm a la medida del ajuste) pegado al huesito de la cabeza, en espejo. Se esconden a más de 8 m de la cámara (en la tienda siempre se ven).
+- `ver_malla.py` ya dibuja los bigotitos. `pesos_raton.py` y `meter_raton_al_juego.py` como los del zorrito. `pasear_mascotas.py` revisa también que los bigotitos se vean de cerca y se escondan de lejos.
+- Coincide: frente 96 %, atrás 95 %, perfiles 94 %, arriba 89 %, abajo 88 %. 6,876 triángulos.

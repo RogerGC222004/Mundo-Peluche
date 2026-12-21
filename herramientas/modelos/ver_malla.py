@@ -3,7 +3,7 @@
 import asyncio, sys, json, base64, numpy as np, cv2
 from playwright.async_api import async_playwright
 M=np.load(sys.argv[1]); D=json.load(open(sys.argv[2])); OUT=sys.argv[3]; FIX=float(sys.argv[4]); COL=sys.argv[5].split(',')
-data=json.dumps({'P':M['P'].round(5).ravel().tolist(),'F':M['F'].ravel().tolist(),'R':M['R'].tolist(),'col':COL,'eyes':D['eyes'],'fix':FIX})
+data=json.dumps({'bigotes':D.get('bigotes',[]),'P':M['P'].round(5).ravel().tolist(),'F':M['F'].ravel().tolist(),'R':M['R'].tolist(),'col':COL,'eyes':D['eyes'],'fix':FIX})
 REAL=open('/home/claude/trabajo/threerepo/build/three.min.js').read()
 HTML="<!doctype html><canvas id=c width=480 height=480></canvas><script>"+REAL+"</script><script>window.D="+data+""";
 const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true}); r.outputColorSpace=THREE.SRGBColorSpace;
@@ -14,6 +14,7 @@ S.add(new THREE.HemisphereLight(0xffffff,0xb8a890,.95)); const dl=new THREE.Dire
 const [ex,ey,ez,er,dx,dy,dz]=D.eyes; for(const s of [1,-1]){ const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(dx*s,dy,dz).normalize());
   const w=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.3})); w.position.set(ex*s,ey,ez); w.quaternion.copy(q); w.scale.set(er,er,er*.3); S.add(w);
   const k=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:'#151515'})); k.position.set(ex*s,ey,ez).add(new THREE.Vector3(0,-er*.25,er*.34).applyQuaternion(q)); k.quaternion.copy(q); k.scale.set(er*.6,er*.6,er*.08); S.add(k); }
+for(const b of (D.bigotes||[])) for(const s of [1,-1]){ const c=new THREE.CatmullRomCurve3([new THREE.Vector3(b[0]*s,b[1],b[2]),new THREE.Vector3(b[3]*s,b[4],b[5])]); S.add(new THREE.Mesh(new THREE.TubeGeometry(c,2,.006,5,false),new THREE.MeshStandardMaterial({color:'#f4f0e8',roughness:.8}))); }   // (bigotitos del ratoncito)
 window.shot=(az,el)=>{ const R2=D.fix*.62, cam=new THREE.OrthographicCamera(-R2,R2,R2,-R2,.01,50), Ce=new THREE.Vector3(0,D.fix/2,0), dir=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
   cam.position.copy(Ce).addScaledVector(dir,10); if(Math.abs(el)>1) cam.up.set(0,0,1); cam.lookAt(Ce); const L2=new THREE.DirectionalLight(0xffffff,.45); L2.position.copy(cam.position); S.add(L2); r.render(S,cam); S.remove(L2); return r.domElement.toDataURL('image/png'); };
 </script>"""
