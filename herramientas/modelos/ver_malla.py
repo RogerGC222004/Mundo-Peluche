@@ -9,7 +9,7 @@ HTML="<!doctype html><canvas id=c width=480 height=480></canvas><script>"+REAL+"
 const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true}); r.outputColorSpace=THREE.SRGBColorSpace;
 const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(D.P,3)); g.setIndex(D.F); g.computeVertexNormals();
 const C=D.col.map(h=>new THREE.Color(h)), cc=new Float32Array(D.R.length*3); D.R.forEach((k,i)=>{ cc[i*3]=C[k].r; cc[i*3+1]=C[k].g; cc[i*3+2]=C[k].b; }); g.setAttribute('color',new THREE.BufferAttribute(cc,3));
-const S=new THREE.Scene(); S.background=new THREE.Color('#00ff00'); S.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})));
+const S=new THREE.Scene(); S.background=new THREE.Color('"""+('#ff00ff' if os.environ.get('FONDO')=='magenta' else '#00ff00')+"""'); S.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})));
 S.add(new THREE.HemisphereLight(0xffffff,0xb8a890,.95)); const dl=new THREE.DirectionalLight(0xffffff,.85); dl.position.set(3,6,5); S.add(dl);
 const [ex,ey,ez,er,dx,dy,dz]=D.eyes; for(const s of [1,-1]){ const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(dx*s,dy,dz).normalize());
   const w=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.3})); w.position.set(ex*s,ey,ez); w.quaternion.copy(q); w.scale.set(er,er,er*.3); S.add(w);
