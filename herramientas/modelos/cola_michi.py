@@ -52,7 +52,7 @@ M=RAW['atras']; c=camino(np.isin(M,[12,13])); ca=cx(L['atras'])
 if abs(c[0,1]-ca)>abs(c[-1,1]-ca): c=c[::-1]
 s=muestras(c,K); h,w=M.shape; Xs=-(s[:,1]-ca)*SC['atras']; Ya=(h-s[:,0])*SC['atras']
 P0=np.stack([Xs,Ya,Zs],1)   # (la altura, como de atrás)
-RAIZ=np.array([float(v) for v in os.environ.get('RAIZ','-.045,.165,-.1').split(',')]); P0[0]=RAIZ   # (Roger: que empiece más abajito y hacia su derecha: así queda centradita con el cuerpo y no tapa el sol de la espalda); P0[0]+=[0,0,.06]   # (la raíz un poquito metida en el cuerpo)
+RAIZ=np.array([float(v) for v in os.environ.get('RAIZ','0,.165,-.1').split(',')]); P0[0]=RAIZ   # (Roger: que empiece más abajito, para no tapar el sol de la espalda, y al centro); P0[0]+=[0,0,.06]   # (la raíz un poquito metida en el cuerpo)
 dt=cv2.distanceTransform(np.isin(RAW['perfil_der'],[12]).astype(np.uint8),cv2.DIST_L2,5); R0=float(np.percentile(dt[dt>0],90))*SC['perfil_der']
 print('inicio',P0.round(3).tolist(),'grosor',round(R0,3))
 def curva(P,n=60):   # Catmull-Rom por los puntitos
