@@ -1,5 +1,6 @@
 # Los huesitos de la abejita (mascota, v315, vuela): python3 pesos_abeja.py huesos.json out/malla.npz abeja_huesos_anim.json (igual que pesos_pollito.py)
 # Cuerpo (con el aguijón), cabeza, 2 antenitas y 2 alas. Las alas y las antenitas no salen del ajuste sino de la piel (out/ala.json y out/antena.json).
+# Las alas no llevan bolitas (el juego las arma aparte y las pega enteras a su hueso): solo su hueso, que gira desde la raíz.
 # Igual que pesos_ronda2.py: cada hueso junta unas bolitas del ajuste y gira desde su unión (en la orilla de su bolita principal que mira hacia su papá).
 # Medidas en las del ajuste (k=1): la mascota se escala completa a su alto en el juego.
 import json, sys, numpy as np
@@ -26,11 +27,11 @@ for bn in names:
   if papa is None: piv[bn]=bl[0][2].copy(); continue
   c,r,R=bl[0][2],bl[0][3],bl[0][4]; t=[b for b in B if b[0]==hacia and b[1] in (sd,'')][0][2] if hacia else info[papa][0][0][2]
   u=t-c; u/=np.linalg.norm(u); piv[bn]=c+u*borde(c,r,R,u)*.9
-for sd in ('d','i'):   # las alas giran desde su raíz: la orilla del disquito más cerca del centro del cuerpo
-  c,r,R=info['ala_'+sd][0][0][2:5]; q=R.T@(np.array([0,c[1],c[2]])-c); q[2]=0; q/=np.linalg.norm(q); piv['ala_'+sd]=c+R@(q*r*.85)
+_raiz=np.array([b for b in H if b['n']=='ala'][0]['raiz']); piv['ala_d']=_raiz; piv['ala_i']=_raiz*[-1,1,1]   # las alas giran desde su raíz (arriba de la espalda)
 BI={n:i for i,n in enumerate(names)}; blobs=[]; extra={}
 for bn in names:
   for (nm,sd,c,r,R) in info[bn][0]: blobs.append([BI[bn],*[round(float(v),4) for v in c],*[round(float(v),4) for v in r],*[round(float(v),5) for v in R.ravel()]])
+blobs=[b for b in blobs if not names[b[0]].startswith('ala')]   # (las alas van aparte en el juego: sin bolitas, así ningún pedacito del cuerpo se va con ellas)
 par=[(BI[info[n][1]] if info[n][1] else -1) for n in names]
 out=dict(extra); out.update({'bones':[[n,*[round(float(v),4) for v in piv[n]],par[i]] for i,n in enumerate(names)],'blobs':blobs})
 Dm=np.stack([np.linalg.norm(((P-np.array(bl[1:4]))@np.array(bl[7:16]).reshape(3,3))/np.array(bl[4:7]),axis=1) for bl in blobs],1); S=np.exp(-(Dm-Dm.min(1,keepdims=True))/TAU); W=np.zeros((len(P),len(names)))

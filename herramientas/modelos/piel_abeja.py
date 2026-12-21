@@ -55,35 +55,18 @@ RA=np.sqrt((La==12).sum()/np.pi)*SC['atras']; YA=(Ls.shape[0]-_ys.mean())*sS
 AB=_ray([0,YA,ZT-.05],[0,0,1]); AB[2]+=.03; AT=np.array([0,YT,ZT])
 print('aguijón base',AB.round(3),'punta',AT.round(3),'radio',round(RA,3))
 add('aguijon',lambda P:cono(P,AB,AT,RA,.012),.02)
-# alas: un disquito ovalado de fieltro blanco que se ajusta aparte a lo blanco del mapa de frente, de arriba y de lado (con el óvalo del ajuste
-# salían larguísimas). Se guarda en out/ala.json para los huesitos
-from scipy.optimize import minimize as _min
-from scipy.spatial import cKDTree
-_TB=_g['TB']; _HZ0=_g['HZ0']; _Lt=np.load('seg/C_arriba.npy').astype(int)
-def _pts(M,lab,fn,lado=None):
-  ys,xs=np.where(M==lab); Q=fn(xs.astype(float),ys.astype(float),M.shape[0],M.shape[1])
-  if lado is not None: Q=Q[lado(Q)]
-  return Q[::7]
-_kx,_kz,_ux,_vz=_TB['arriba']
-WF=_pts(Lf,3,lambda u,v,h,w:np.stack([(u-cF)*sF,(h-v)*sF],1),lambda Q:Q[:,0]>0)   # (x, y) de frente
-WT=_pts(_Lt,3,lambda u,v,h,w:np.stack([-(u-_ux)*_kx,(_vz-v)*_kz+_HZ0],1),lambda Q:Q[:,0]>0)   # (x, z) de arriba
-WS=_pts(Ls,3,lambda u,v,h,w:np.stack([(u-w/2)*sS,(h-v)*sS],1))   # (z, y) de lado (las dos alas: la IA las dibujó una detrás de otra)
-_kd=[cKDTree(WF),cKDTree(WT),cKDTree(WS)]
-_an,_rr=np.meshgrid(np.linspace(0,2*np.pi,36,endpoint=False),np.linspace(.15,1,6)); _an=_an.ravel(); _rr=_rr.ravel()
-def _disco(q):
-  c=q[:3]; a,b=abs(q[3])+.02,abs(q[4])+.02; Rm=Rot.from_euler('XYZ',q[5:8]).as_matrix()
-  return c+(np.cos(_an)*_rr*a)[:,None]*Rm[:,0]+(np.sin(_an)*_rr*b)[:,None]*Rm[:,1]
-def _loss(q):
-  D=_disco(q); L=0
-  for kd,M,pr,w in [(_kd[0],WF,D[:,[0,1]],1),(_kd[1],WT,D[:,[0,2]],1),(_kd[2],WS,D[:,[2,1]],1)]:
-    L+=w*(np.mean(np.minimum(kd.query(pr)[0],.08))+np.mean(np.minimum(cKDTree(pr).query(M)[0],.08)))
-  return L
-_c0=np.array([WF[:,0].mean(),WF[:,1].mean(),WT[:,1].mean()]); _q=np.concatenate([_c0,[.2,.12],[0,0,.5]])
-for _ in range(3): _q=_min(_loss,_q,method='Powell',options={'maxfev':6000,'xtol':1e-4,'ftol':1e-7}).x
-c_w=_q[:3]; WA,WB=abs(_q[3])+.02,abs(_q[4])+.02; R_w=Rot.from_euler('XYZ',_q[5:8]).as_matrix(); WU,WV=R_w[:,0],R_w[:,1]
-hoja('ala',c_w,WU,WV,WA,WB,.022,.012)
-json.dump({'c':c_w.round(4).tolist(),'r':[round(WA,4),round(WB,4),.022],'e':_q[5:8].round(4).tolist()},open('out/ala.json','w'))
-print('ala',c_w.round(3),'largo',round(WA,3),'ancho',round(WB,3),'error',round(_loss(_q),4))
+# alas (Roger: las redondas de lado se veían peor que las de antes): una hojita que nace arriba de la espalda, justo detrás de la cabeza, y se abre
+# hacia el lado subiendo un poco e inclinada hacia atrás (como la hoja de 6 vistas de frente y de arriba, y como las de antes). Su cara mira afuera, un poco al frente. Angosta en la raíz y ancha y redondita en la punta.
+# No va en la piel: el juego la arma aparte (lisita, un poquito transparente y con su costurita). Aquí solo se calcula dónde va (out/ala.json y piel.json)
+_ad=[float(v) for v in os.environ.get('ALA_DIR','.75,.55,-.35').split(',')]; WU=np.array(_ad)/np.linalg.norm(_ad)
+WLEN=float(os.environ.get('ALA_L','.55')); WR=float(os.environ.get('ALA_R','.155')); W0=.05
+_bz=float(os.environ.get('ALA_Z','-.02')); WRAIZ=_ray([.1,1.3,_bz],[0,-1,0]); WRAIZ=WRAIZ+np.array([-.02,-.03,0])   # (un poquito metida en la espalda)
+_av=np.array([float(v) for v in os.environ.get('ALA_V','-.15,.668,.728').split(',')]); WV=_av-WU*(WU@_av); WV/=np.linalg.norm(WV); WN=np.cross(WU,WV)   # (lo ancho del ala, inclinado: así se ve su cara de frente, de lado y de arriba)
+if WN[0]<0: WV=-WV; WN=-WN   # (la cara de arriba de la hojita mira hacia afuera)
+_Rw=np.stack([WU,WV,WN],1)
+json.dump({'c':(WRAIZ+WU*WLEN*.5).round(4).tolist(),'r':[round(WLEN*.58,4),round(WR*1.1,4),.06],'e':Rot.from_matrix(_Rw).as_euler('XYZ').round(4).tolist(),'raiz':WRAIZ.round(4).tolist()},open('out/ala.json','w'))
+ALA={'raiz':WRAIZ.round(4).tolist(),'u':WU.round(4).tolist(),'v':WV.round(4).tolist(),'n':WN.round(4).tolist(),'len':WLEN,'r':WR,'w0':W0}
+print('ala raíz',WRAIZ.round(3),'punta',(WRAIZ+WU*WLEN).round(3))
 # antenitas: palito delgadito desde la cabeza hasta su bolita (la bolita: lo más gordito de la mancha, de frente y de lado)
 _lx=np.zeros(Lf.shape,bool); _lx[:,int(cF):]=True
 u,v,rb=bola_px(Lf,14,_lx); BX=(u-cF)*sF; BY1=(Lf.shape[0]-v)*sF; RB=rb*sF*1.05
@@ -148,8 +131,6 @@ def _rayx(y,z):
 Pe=_rayx(ey,ez); Pf=rayz(ex,ey)   # de lado lo pone más atrás y de frente más adelante: el ojito va a la mitad, pegado a la tela
 Pe=proj(Pf[None],6)[0]; ne=nrm(Pe[None])[0]+[0,0,.45]; ne/=np.linalg.norm(ne); ex,ey,zc=Pe[0],Pe[1],Pe[2]-.004; er*=ER/1.15   # en el mapa solo viene lo negro: el ojito saltón con su blanco es más grande, como en la foto
 print('ojos',round(ex,3),round(ey,3),round(zc,3),round(er,3),'mira',ne.round(2))
-def fAla(P):   # las alas blancas: solo lo que sale del cuerpo
-  Q=P.copy(); Q[:,0]=np.abs(Q[:,0]); D=todas(Q); m=np.array([n.startswith('ala') for n in NM]); return np.minimum(D[:,~m].min(1)-D[:,m].min(1),D[:,~m].min(1)-.004)
 # las 2 rayas: en el mapa de lado son las 2 manchas azules (la IA las pintó de azul). Su orilla de adelante y la de atrás se ajustan a rectas,
 # y todo el cuerpo entre las dos va oscuro (de lado, arriba y abajo: un anillo parejito con orillas lisas)
 _n,_cc=cv2.connectedComponents((Ls==7).astype(np.uint8),connectivity=8); _js=sorted(range(1,_n),key=lambda j:-(_cc==j).sum())[:2]
@@ -167,13 +148,13 @@ def fPunta(P): return isPart(P,['aguijon','antena*'])   # aguijón y antenitas (
 exec(open(os.path.join(AQUI,'cortes.py')).read())
 V,F=mitad(V,F); print('mitad',len(V),len(F),flush=True)
 sys.path.insert(0,AQUI); from afinar import afinar,juntar_orillas
-CAMPOS=[fAla,fRaya,fPunta]
+CAMPOS=[fRaya,fPunta]
 V,F=afinar(V,F,CAMPOS,proj,2); print('afinada',len(V),len(F),flush=True)
 VAL={}
 for f in CAMPOS: V,F=split(V,F,f,VAL); print(f.__name__,len(F),flush=True)
 role=np.zeros(len(F),int); TV=lambda n:VAL[n][F].mean(1)>0
-role[TV('fAla')]=1; role[TV('fRaya')]=2; role[TV('fPunta')]=3
-NR=4
+role[TV('fRaya')]=1; role[TV('fPunta')]=2
+NR=3
 # islitas crema sueltas (puntitos en el hombro): vuelven al color del cuerpo
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -188,7 +169,7 @@ for ro in range(NR):
   Fr=F[role==ro]
   if not len(Fr): continue
   u,inv=np.unique(Fr,return_inverse=True); Vr=V[u]; Fr=inv.reshape(-1,3)
-  T_=max(24,int(TRI/2*area[role==ro].sum()/area.sum()*(1 if ro in (0,1) else 2.5)))   # las partecitas chiquitas (naricita, plantas, puntita) con más detalle
+  T_=max(24,int(TRI/2*area[role==ro].sum()/area.sum()*(1 if ro==0 else 2.5)))   # las partecitas chiquitas (naricita, plantas, puntita) con más detalle
   S=pyfqmr.Simplify(); S.setMesh(Vr,Fr); S.simplify_mesh(target_count=T_,aggressiveness=7,preserve_border=True,verbose=0); Vr,Fr,_=S.getMesh()
   Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)); Rs.append(np.full(len(Vr),ro))
 from orillas import alisar
@@ -216,5 +197,5 @@ if cur:
 seams=[pts[r][::3][:,[2,1]].round(3).tolist() for r in sorted(runs,key=len,reverse=True) if len(r)>25]
 print('costuras',[len(s) for s in seams])
 QS=float(np.abs(P).max())*1.002; buf=np.round(P/QS*32767).astype('<i2').tobytes()+np.round(N*127).astype('i1').tobytes()+RB.tobytes(); buf+=b'\0'*(len(buf)%2); buf+=NF.astype('<u2').tobytes()
-json.dump({'n':len(P),'f':len(NF),'q':round(QS,5),'eyes':[round(float(v),3) for v in [ex,ey,zc+.004,er,*ne]],'costura':seams,'b':base64.b64encode(buf).decode()},open('out/piel.json','w'))
+json.dump({'ala':ALA,'n':len(P),'f':len(NF),'q':round(QS,5),'eyes':[round(float(v),3) for v in [ex,ey,zc+.004,er,*ne]],'costura':seams,'b':base64.b64encode(buf).decode()},open('out/piel.json','w'))
 np.savez('out/malla.npz',P=P,F=NF,R=RB); print('bytes',len(buf))
