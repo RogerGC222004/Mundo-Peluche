@@ -119,7 +119,7 @@ def proj(V,n=3):
 # la punta), r0/r1: gordito en la raíz y en la punta, f: hacia dónde es delgadito, a: qué tan aplanado, c: su color (0 rosa, 1 amarillo, 2 menta,
 # 3 azul, 4 lila), b: su huesito
 MECH=[]
-def mech(P,r0,r1,f,a,c,b): MECH.append({'p':np.round(np.array(P),4).tolist(),'r0':round(r0,4),'r1':round(r1,4),'f':np.round(np.asarray(f,float)/np.linalg.norm(f),3).tolist(),'a':a,'c':c,'b':b})
+def mech(P,r0,r1,f,a,c,b,g=1.): MECH.append({'p':np.round(np.array(P),4).tolist(),'r0':round(r0,4),'r1':round(r1,4),'f':np.round(np.asarray(f,float)/np.linalg.norm(f),3).tolist(),'a':a,'c':c,'b':b,'g':g})   # g: qué tan gordito en la raíz (1: todo; la cola, menos)
 # la línea de arriba (en el medio) de la cabeza y el cuello, de justo atrás del cuerno hasta donde baja la melena: el contorno de la tela vista de lado
 # (Roger: la melena tiene que cubrir hasta el cuerno; antes empezaba atrás de las orejas y la coronilla quedaba pelona)
 _yy=np.arange(0,1.25,.005); _zz=np.arange(-.8,.7,.005); _YG,_ZG=np.meshgrid(_yy,_zz,indexing='ij'); _S=sdf(np.stack([np.zeros(_YG.size),_YG.ravel(),_ZG.ravel()],1)).reshape(_YG.shape)
@@ -141,22 +141,24 @@ for k in range(NMEL):   # cada mechón sale de la cresta y cae por su lado (uno 
   d0=X*.45+bk*.8+dn*.2 if R[2]>c_o[2]-.06 else X*.7+dn*.5+bk*.55   # (los de la coronilla se van más hacia atrás: así no se suben a las orejas)
   P,N_=caminar(R,d0,.26*e,[-.02,.03,.025,.02]); P[-1]+=N_[-1]*.022   # (la puntita se levanta, enroscada)
   mech(P,.048*e,.005,N_[2],.45,_colm[k],'cabeza' if R[2]>HB['cabeza']['c'][2]-.12 else 'cuerpo')
-# el copetito: un mechón a cada lado del cuerno, abrazando su base, que cae sobre la frente hacia afuera (en la hoja, rosa a un lado y menta al otro),
-# y uno chiquito lila justo detrás del cuerno
+# el copetito (Roger: estaba suelto de la melena): uno rosa y uno menta que nacen de la melena justo detrás del cuerno, pasan por los lados de su base
+# y caen sobre la frente hacia afuera (como la hoja), y uno chiquito lila detrás del cuerno
 for sd,cc in [(-1,0),(1,2)]:
-  R=_ray([.045,HB0[1]+.01,1.],[0,0,-1]); R[0]*=sd; P,N_=caminar(R,np.array([sd*.95,-.25,.25]),.16,[-.015,.028,.024,.018]); P[-1]+=N_[-1]*.018   # (hacia el lado más que hacia abajo: que no tape los ojitos)
-  mech(P,.05,.005,N_[2],.45,cc,'cabeza')
+  R=proj(np.array([[sd*(HRB+.03),CR[0][1],CR[0][2]]]),6)[0]; P,N_=caminar(R,np.array([sd*.85,-.1,.75]),.2,[-.015,.03,.026,.018]); P[-1]+=N_[-1]*.018   # (más hacia el lado: que no tape los ojitos)
+  mech(P,.048,.005,N_[2],.45,cc,'cabeza')
 R=CR[2].copy(); P,N_=caminar(R,np.array([0,.15,-1.]),.13,[-.015,.03,.026,.02]); P[-1]+=N_[-1]*.02
 mech(P,.042,.005,N_[2],.45,4,'cabeza')
-# cola: 4 mechones que salen de arriba del anca, se arquean hacia atrás y caen (bajan y se alejan como la cola del dibujo), en capas y de distinto largo
-_r0=float(np.clip(np.median(TCOL)*.7,.035,.045)); _raiz=_ray([0,CCOL[0][1],-1.],[0,0,1])+np.array([0,0,.03]); DZ=abs(CCOL[-1][2]-CCOL[0][2]); DY=CCOL[-1][1]-CCOL[0][1]
+# cola (Roger: hacía un bulto): 4 mechones que nacen al final del anca, donde el lomo da la vuelta hacia abajo, delgaditos en la raíz; se arquean un
+# poquito hacia atrás y caen hasta donde llega la cola del dibujo, en capas y de distinto largo
+_r0=float(np.clip(np.median(TCOL)*.8,.038,.048)); _sel=(_ct[:,2]<-.15)&(_ct[:,1]>.2); _w=_nn[_sel]@np.array([0,.45,-.89]); _raiz=_ct[_sel][np.argmax(_w)]-_nn[_sel][np.argmax(_w)]*.015
+DY=CCOL[-1][1]-.03-_raiz[1]; DZ=max(abs(CCOL[-1][2]-_raiz[2]),.12)+.1   # (larga como la del dibujo: baja hasta su punta y se aleja un poco más)
 print('raíz de la cola',_raiz.round(3),'baja',round(DY,3),'se aleja',round(DZ,3))
 for i,(fr,cc) in enumerate([(.72,0),(.86,1),(1.,3),(.93,4)]):
   P=[]
   for t in (0,.33,.66,1.):
-    tt=t*fr; P.append(_raiz+np.array([(i-1.5)*.03*tt,.06*np.sin(np.pi*min(1,tt*1.25))+DY*tt**2+(1.5-i)*.02*tt,-(DZ+.07)*tt**.75]))
+    tt=t*fr; P.append(_raiz+np.array([(i-1.5)*.03*tt,.09*np.sin(np.pi*min(1,tt*1.3))+DY*tt**2+(1.5-i)*.018*tt,-DZ*tt**.8]))   # (sube un poquito y cae)
   P=np.array(P); d=sdf(P[1:]); P[1:]+=nrm(P[1:])*np.maximum(_r0*.6-d,0)[:,None]   # (que no se meta en el anca)
-  mech(P,_r0*(1-.06*i),.008,[1,0,0],.6,cc,'cola')
+  mech(P,_r0*(1-.05*i),.008,[1,0,0],.6,cc,'cola',g=.5)
 print('mechones',len(MECH))
 lo=np.array([-.5,-.01,-.8]); hi=np.array([.5,1.25,.7]); h=.006   # (el unicornio: con su cuerno)
 xs_,ys_,zs_=[np.arange(lo[a],hi[a]+h,h) for a in range(3)]

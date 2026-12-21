@@ -31,7 +31,7 @@ function petUnicornioMechones(J,G){ const L=UN_PIEL.mech, sk=J.sk; if(!sk||!L) r
     const T=new THREE.Vector3(), W=new THREE.Vector3(), V=new THREE.Vector3(), f=new THREE.Vector3(), p=new THREE.Vector3(), q=new THREE.Vector3();
     for(const m of L){ const cu=new THREE.CatmullRomCurve3(m.p.map(a=>new THREE.Vector3(...a))), c=COL[m.c], bi=Math.max(0,names.indexOf(m.b)), o=pos.length/3; f.set(...m.f);
       const add=(x,y,z,u,v)=>{ pos.push(x,y,z); uv.push(u,v); col.push(c.r,c.g,c.b); si.push(bi,0,0,0); sw.push(1,0,0,0); };
-      for(let i=0;i<=N;i++){ const t=i/N, r=m.r0*(1+.3*Math.sin(Math.PI*t))*Math.sqrt(Math.max(0,1-Math.pow(t,2.2)))+m.r1*t; cu.getPointAt(t,p); cu.getTangentAt(t,T);   // ancho a la mitad y redondito hasta la punta (como llama)
+      for(let i=0;i<=N;i++){ const t=i/N, g0=m.g==null?1:m.g, r=m.r0*(g0+(1-g0)*Math.sin(Math.PI*Math.min(1,t*1.8)))*(1+.3*Math.sin(Math.PI*t))*Math.sqrt(Math.max(0,1-Math.pow(t,2.2)))+m.r1*t; cu.getPointAt(t,p); cu.getTangentAt(t,T);   // ancho a la mitad y redondito hasta la punta (como llama). g: delgadito en la raíz (la cola)
         W.copy(f).addScaledVector(T,-T.dot(f)).normalize(); V.crossVectors(T,W);   // W: hacia lo delgadito, V: hacia lo ancho
         for(let j=0;j<M;j++){ const a=j/M*Math.PI*2; q.copy(p).addScaledVector(V,Math.cos(a)*r).addScaledVector(W,Math.sin(a)*r*m.a); add(q.x,q.y,q.z,t,j/M); } }
       cu.getPointAt(0,p); add(p.x,p.y,p.z,0,0); cu.getPointAt(1,p); add(p.x,p.y,p.z,1,0); const r0=o+(N+1)*M, r1=r0+1;   // las dos puntitas
