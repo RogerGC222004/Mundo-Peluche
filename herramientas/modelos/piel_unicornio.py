@@ -1,5 +1,6 @@
 # Una sola piel suave sobre los huesos del unicornio (mascota, v315): blanco, hocico rosa con 2 naricitas cafés, cuerno dorado en espiral, orejitas en pico
-# con su rosa adentro, melena y cola de mechones arcoíris pastel (rosa, amarillo, menta, azul y lila) y pezuñas doradas clarito.
+# con su rosa adentro y pezuñas doradas clarito. La melena y la cola de mechones arcoíris pastel (rosa, amarillo, menta, azul y lila) no van en la piel:
+# aquí se calcula dónde va cada mechón («mechones» en piel.json) y el juego los arma aparte (petUnicornioMechones).
 # Hecho a partir de piel_koala.py. Uso (en la carpeta del ajuste, con mapa.jpg, ref.jpg y seg/): python3 piel_unicornio.py huesos.json 5000 24000 → out/piel.json
 import numpy as np,json,sys,base64,os,cv2
 from collections import deque
@@ -68,12 +69,13 @@ def cuerno_sdf(P):
   s_,an=cuerno_ang(P); return cono(P,HB0,HT,HRB,.012)-.006*np.sin(an-2*np.pi*HVUELTAS*s_)*(1-s_*.6)   # (la rayita en espiral)
 add('cuerno',cuerno_sdf,.012)
 print('cuerno base',HB0.round(3),'punta',HT.round(3),'radio',round(HRB,3))
-def mechones(n,lab,M,sc,K,pegar,rx,esc=1.,filas=False):   # mechoncitos de fieltro a lo largo de una parte vista de lado (la melena, la cola), uno tras otro como la hoja:
-  # siguen la línea del medio de la mancha (su esqueleto, de punta a punta) y lo gordito sale de qué tan ancha es ahí. Con pegar, cada mechón se acuesta
-  # sobre la tela del costado (la melena cae sobre la cabeza y el cuello); si no, va al centro (la cola)
-  m=M==lab; m=ndi.binary_opening(m,iterations=2); _nc,_cc=cv2.connectedComponents(m.astype(np.uint8)); m=_cc==(1+np.argmax(np.bincount(_cc.ravel())[1:]))
-  dt=ndi.distance_transform_edt(m); sk=skeletonize(m)
-  ys,xs=np.where(sk); idx={(y,x):k for k,(y,x) in enumerate(zip(ys,xs))}; nb=[[idx[(y+a,x+b)] for a in(-1,0,1) for b in(-1,0,1) if (a or b) and (y+a,x+b) in idx] for y,x in zip(ys,xs)]
+# melena y cola (Roger: con la piel salían bloquecitos con picos, en columna y con el color cortado a media pieza; en la hoja son mechones curvos
+# en zigzag, cada uno de un color). Del mapa de lado: hasta dónde baja la melena y la línea del medio de la cola (su esqueleto, de la raíz a la punta)
+_ym,_xm=np.where(ndi.binary_opening(Ls==11,iterations=2)); YMEL=(Ls.shape[0]-_ym.max())*sS; ZMEL=(_xm.min()-Ls.shape[1]/2)*sS; print('la melena baja hasta',round(YMEL,3),'y llega atrás hasta',round(ZMEL,3))
+def camino(M,lab,sc):
+  m=ndi.binary_opening(M==lab,iterations=2); _nc,_cc=cv2.connectedComponents(m.astype(np.uint8)); m=_cc==(1+np.argmax(np.bincount(_cc.ravel())[1:]))
+  dt=ndi.distance_transform_edt(m); sk=skeletonize(m); ys,xs=np.where(sk); idx={(y,x):k for k,(y,x) in enumerate(zip(ys,xs))}
+  nb=[[idx[(y+a,x+b)] for a in(-1,0,1) for b in(-1,0,1) if (a or b) and (y+a,x+b) in idx] for y,x in zip(ys,xs)]
   def bfs(s0):
     d=np.full(len(ys),-1); d[s0]=0; pr=np.full(len(ys),-1); q=deque([s0])
     while q:
@@ -81,37 +83,12 @@ def mechones(n,lab,M,sc,K,pegar,rx,esc=1.,filas=False):   # mechoncitos de fielt
       for w in nb[u]:
         if d[w]<0: d[w]=d[u]+1; pr[w]=u; q.append(w)
     return d,pr
-  d,_=bfs(int(np.argmin(ys))); a=int(np.argmax(d)); d,pr=bfs(a); b=int(np.argmax(d)); path=[b]
+  d,_=bfs(0); a=int(np.argmax(d)); d,pr=bfs(a); b=int(np.argmax(d)); path=[b]
   while pr[path[-1]]>=0: path.append(pr[path[-1]])
-  path=path[::-1]
-  if ys[path[0]]>ys[path[-1]]: path=path[::-1]   # de arriba hacia abajo
   C=np.array([[0,(M.shape[0]-ys[k])*sc,(xs[k]-M.shape[1]/2)*sc] for k in path]); T=np.array([dt[ys[k],xs[k]]*sc for k in path])
-  if filas:   # (la melena: renglón por renglón, el medio de la mancha y qué tan ancha es; su esqueleto sale cortito por las ondas de los mechones)
-    vv=[v for v in range(M.shape[0]) if m[v].sum()>=4]; C=np.array([[0,(M.shape[0]-v)*sc,(np.where(m[v])[0].mean()-M.shape[1]/2)*sc] for v in vv]); T=np.array([m[v].sum()*sc*.5 for v in vv])
-    ZO=ndi.uniform_filter1d(np.array([(np.where(m[v])[0].min()-M.shape[1]/2)*sc for v in vv]),7,mode='nearest')   # la orilla de atrás de la melena
-  C=np.stack([ndi.uniform_filter1d(C[:,i],7,mode='nearest') for i in range(3)],1); L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))])
-  for i in range(K):
-    t=(i+.5)/K; j=min(max(np.searchsorted(L,t*L[-1]),1),len(C)-1); p=C[j].copy(); dd=C[min(j+6,len(C)-1)]-C[max(j-6,0)]; dd=dd if np.linalg.norm(dd)>1e-6 else np.array([0,-1.,0]); dd/=np.linalg.norm(dd)
-    th=min(max(T[j],.025),.07)*esc; ln=max(L[-1]/K*.75,th*1.1)
-    if pegar:   # la melena va por la línea de la espalda (de atrás de la cabeza a la cruz), saliendo un poquito hacia atrás
-      q=_ray([.045,p[1],-1.],[0,0,1]); p[0]=.045
-      if q[2]<p[2]+.25: zo=min(ZO[j],q[2]-.04); p[2]=(q[2]+zo)/2; th=max((q[2]-zo)*.55,.03)   # (del lomo hasta la orilla de la melena del dibujo)
-    else: p[0]=rx*.35
-    w=np.cross(dd,[1.,0,0]); w/=np.linalg.norm(w)+1e-9; ax=np.array([1.,0,0])
-    if pegar: b_=.45; w,ax=w*np.cos(b_)+ax*np.sin(b_),ax*np.cos(b_)-w*np.sin(b_)   # (los mechones de la melena se abren un poquito hacia los lados, como caídos)
-    Rm=np.stack([dd,w,ax],1)
-    add(f'{n}{i}',lambda P,c=p,Rm=Rm,r=np.array([ln,th,rx]):ell((P-c)@Rm,r),.015)
-  print(n,'largo',round(L[-1],3),'mechones',K)
-  return K
-# el copetito: un mechón a cada lado del cuerno, acostado sobre la frente hacia afuera (en la hoja salen junto al cuerno)
-for sd_ in [1]:
-  _fp=_ray([.075,HB0[1]+.02,1.],[0,0,-1]); _fd=np.array([.75,-.55,.1]); _fd/=np.linalg.norm(_fd); _fw=np.cross(_fd,[0,0,1.]); _fw/=np.linalg.norm(_fw)
-  add('melf',lambda P,c=_fp+[.01,0,.01],Rm=np.stack([_fd,_fw,np.cross(_fd,_fw)],1):ell((P-c)@Rm,np.array([.075,.03,.045])),.015)
-# melena: 10 mechones de la frente a la cruz, acostados sobre la cabeza y el cuello (en espejo salen de los dos lados)
-NMEL=mechones('mel',11,Ls,sS,10,True,.055,filas=True)
-# cola: 8 mechones desde el anca hacia atrás y abajo, al centro
-_tw=np.ptp(np.where((La==12).any(0))[0])*SC['atras']/2
-NCOL=mechones('col',12,Ls,sS,8,False,max(.04,_tw*.75),1.3)
+  if C[0,2]<C[-1,2]: C=C[::-1]; T=T[::-1]   # de la raíz (pegada al anca, más adelante) a la punta
+  return np.stack([ndi.uniform_filter1d(C[:,i],9,mode='nearest') for i in range(3)],1),ndi.uniform_filter1d(T,9,mode='nearest')
+CCOL,TCOL=camino(Ls,12,sS); print('cola',CCOL[0].round(3),'->',CCOL[-1].round(3),'gordito',round(float(np.median(TCOL)),3))
 # patitas: las de adelante derechitas, ancas gorditas atrás, y patitas redondas en el piso
 # (zorrito) patitas como columnitas derechas hasta el piso, con su pie un poquito más ancho: así el calcetín café es un calcetín y no una bolita
 c_p,r_p,_=hb('pata_del'); c_f,r_f,_=hb('pie_del'); _rr=min(r_p[0],r_p[2])*.95; _A=c_p+[0,r_p[1]*.5,0]; _B=np.array([c_f[0],.06,c_f[2]]); _FD=np.array([c_f[0],.05,c_f[2]+.012])
@@ -138,6 +115,43 @@ def nrm(P): g=grad(P); return g/np.linalg.norm(g,axis=1,keepdims=True)
 def proj(V,n=3):
   for _ in range(n): d=sdf(V); g=grad(V); V=V-(d/np.maximum((g*g).sum(1),1e-9))[:,None]*g
   return V
+# dónde va cada mechón (el juego los arma: rollito que se adelgaza a la punta, curvo y un poquito aplanado). p: 4 puntos de su curva (de la raíz a
+# la punta), r0/r1: gordito en la raíz y en la punta, f: hacia dónde es delgadito, a: qué tan aplanado, c: su color (0 rosa, 1 amarillo, 2 menta,
+# 3 azul, 4 lila), b: su huesito
+MECH=[]
+def mech(P,r0,r1,f,a,c,b): MECH.append({'p':np.round(np.array(P),4).tolist(),'r0':round(r0,4),'r1':round(r1,4),'f':np.round(np.asarray(f,float)/np.linalg.norm(f),3).tolist(),'a':a,'c':c,'b':b})
+# la línea de arriba (en el medio) de la cabeza y el cuello, de atrás de las orejas hasta donde baja la melena: el contorno de la tela vista de lado
+_yy=np.arange(0,1.25,.005); _zz=np.arange(-.8,.7,.005); _YG,_ZG=np.meshgrid(_yy,_zz,indexing='ij'); _S=sdf(np.stack([np.zeros(_YG.size),_YG.ravel(),_ZG.ravel()],1)).reshape(_YG.shape)
+_ct=max(find_contours(_S,0),key=len); _ct=np.stack([np.zeros(len(_ct)),_ct[:,0]*.005,-.8+_ct[:,1]*.005],1); _nn=nrm(_ct)
+_zA=c_o[2]-.03; _ok=(_ct[:,2]<_zA)&(_ct[:,1]>YMEL)&(_ct[:,2]>ZMEL+.03)&(_nn[:,1]-_nn[:,2]>.2)
+_runs=np.split(np.arange(len(_ct)),np.where(np.diff(_ok.astype(int))!=0)[0]+1); _run=max([r for r in _runs if _ok[r[0]]],key=len); CR=_ct[_run]
+if CR[0,1]<CR[-1,1]: CR=CR[::-1]   # de arriba (atrás de las orejas) hacia abajo (la cruz)
+_Lc=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(CR,axis=0),axis=1))]); print('cresta de la melena',CR[0].round(3),'->',CR[-1].round(3),'largo',round(_Lc[-1],3))
+def caminar(R,d0,L,want,ns=12):   # camina por la tela desde R hacia d0 (siempre pegadito a la superficie) y regresa 4 puntos, un poquito afuera (want)
+  P=R.copy(); pts=[P.copy()]
+  for _ in range(ns):
+    n=nrm(P[None])[0]; d=d0-n*(n@d0); d/=np.linalg.norm(d)+1e-9; P=proj((P+d*L/ns)[None],4)[0]; pts.append(P.copy())
+  Q=np.array([pts[0],pts[ns//3],pts[2*ns//3],pts[ns]]); N_=nrm(Q); Q=Q+N_*np.asarray(want)[:,None]; return Q,N_
+dn=np.array([0,-1.,0])
+NMEL=6; _colm=[0,1,2,3,4,2]
+for k in range(NMEL):   # cada mechón sale de la cresta y cae por su lado (uno a la derecha y el siguiente a la izquierda) hacia atrás, acostado sobre la tela
+  t=(k+.4)/NMEL; j=int(np.searchsorted(_Lc,t*_Lc[-1])); j=min(max(j,2),len(CR)-3); R=CR[j]; bk=CR[min(j+4,len(CR)-1)]-CR[max(j-4,0)]; bk/=np.linalg.norm(bk)
+  sd=1 if k%2==0 else -1; e=1-.2*k/NMEL; P,N_=caminar(R,np.array([sd*.7,0,0])+dn*.5+bk*.55,.26*e,[-.02,.03,.025,.02]); P[-1]+=N_[-1]*.022   # (la puntita se levanta, enroscada)
+  mech(P,.048*e,.005,N_[2],.45,_colm[k],'cabeza' if R[2]>HB['cabeza']['c'][2]-.12 else 'cuerpo')
+# el copetito: un mechón a cada lado del cuerno que cae sobre la frente hacia afuera (en la hoja, rosa a un lado y menta al otro)
+for sd,cc in [(-1,0),(1,2)]:
+  R=_ray([.05,HB0[1]+.005,1.],[0,0,-1]); R[0]*=sd; P,N_=caminar(R,np.array([sd*.8,-.45,.35]),.16,[-.015,.026,.022,.016]); P[-1]+=N_[-1]*.016
+  mech(P,.042,.005,N_[2],.45,cc,'cabeza')
+# cola: 4 mechones que salen de arriba del anca, se arquean hacia atrás y caen (bajan y se alejan como la cola del dibujo), en capas y de distinto largo
+_r0=float(np.clip(np.median(TCOL)*.7,.035,.045)); _raiz=_ray([0,CCOL[0][1],-1.],[0,0,1])+np.array([0,0,.03]); DZ=abs(CCOL[-1][2]-CCOL[0][2]); DY=CCOL[-1][1]-CCOL[0][1]
+print('raíz de la cola',_raiz.round(3),'baja',round(DY,3),'se aleja',round(DZ,3))
+for i,(fr,cc) in enumerate([(.72,0),(.86,1),(1.,3),(.93,4)]):
+  P=[]
+  for t in (0,.33,.66,1.):
+    tt=t*fr; P.append(_raiz+np.array([(i-1.5)*.03*tt,.06*np.sin(np.pi*min(1,tt*1.25))+DY*tt**2+(1.5-i)*.02*tt,-(DZ+.07)*tt**.75]))
+  P=np.array(P); d=sdf(P[1:]); P[1:]+=nrm(P[1:])*np.maximum(_r0*.6-d,0)[:,None]   # (que no se meta en el anca)
+  mech(P,_r0*(1-.06*i),.008,[1,0,0],.6,cc,'cola')
+print('mechones',len(MECH))
 lo=np.array([-.5,-.01,-.8]); hi=np.array([.5,1.25,.7]); h=.006   # (el unicornio: con su cuerno)
 xs_,ys_,zs_=[np.arange(lo[a],hi[a]+h,h) for a in range(3)]
 G=np.stack(np.meshgrid(xs_,ys_,zs_,indexing='ij'),-1).reshape(-1,3); vol=np.concatenate([sdf(G[i:i+200000]) for i in range(0,len(G),200000)]).reshape(len(xs_),len(ys_),len(zs_))
@@ -241,22 +255,16 @@ def fCuernoRaya(P):   # la rayita dorada más oscura que sube en espiral
 # pezuñas: lo de las patitas más abajito que donde empieza lo cian del mapa de lado
 _hy=(Ls.shape[0]-np.where(Ls==10)[0].min())*sS; print('pezuñas hasta',round(_hy,3))
 def fPezuna(P): return np.minimum(_hy-P[:,1],isPart(P,['pata_del','pie_del','pie_tras','anca'])*20)
-ARCO=['#f7b8cc','#f9e3a0','#bfe8cf','#b9d6f2','#cdb8ea']   # rosa, amarillo, menta, azul y lila
-def banda(c):   # los mechones de ese color (de arriba hacia abajo en la melena y en la cola)
-  def f(P): return isPart(P,[f'mel{i}' for i in range(NMEL) if i*5//NMEL==c]+[f'col{i}' for i in range(NCOL) if i*5//NCOL==c]+(['melf'] if c==0 else []))
-  f.__name__=f'fArco{c}'; return f
-FARCO=[banda(c) for c in range(5)]
 exec(open(os.path.join(AQUI,'cortes.py')).read())
 V,F=mitad(V,F); print('mitad',len(V),len(F),flush=True)
 sys.path.insert(0,AQUI); from afinar import afinar,juntar_orillas
-CAMPOS=[fHocico,fOrejaIn,fNari,fCuerno,fCuernoRaya,fPezuna]+FARCO
+CAMPOS=[fHocico,fOrejaIn,fNari,fCuerno,fCuernoRaya,fPezuna]
 V,F=afinar(V,F,CAMPOS,proj,2); print('afinada',len(V),len(F),flush=True)
 VAL={}
 for f in CAMPOS: V,F=split(V,F,f,VAL); print(f.__name__,len(F),flush=True)
 role=np.zeros(len(F),int); TV=lambda n:VAL[n][F].mean(1)>0
 role[TV('fHocico')]=1; role[TV('fOrejaIn')]=2; role[TV('fNari')]=3; role[TV('fCuerno')]=4; role[TV('fCuernoRaya')]=5; role[TV('fPezuna')]=6
-for c in range(5): role[TV(f'fArco{c}')]=7+c
-NR=12
+NR=7
 # islitas crema sueltas (puntitos en el hombro): vuelven al color del cuerpo
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
@@ -288,7 +296,7 @@ N=nrm(P); print('final',len(P),'puntos',len(NF),'triángulos','por color',np.bin
 ys2=np.arange(lo[1],hi[1],.004); zs2=np.arange(lo[2],hi[2],.004); YY,ZZ=np.meshgrid(ys2,zs2,indexing='ij'); P2=np.stack([np.zeros(YY.size),YY.ravel(),ZZ.ravel()],1)
 sl=sdf(P2).reshape(YY.shape); cs=max(find_contours(sl,0),key=len); pts=np.stack([np.zeros(len(cs)),lo[1]+cs[:,0]*.004,lo[2]+cs[:,1]*.004],1)
 TM=trimesh.Trimesh(P,NF,process=False); cp_,_,tid=TM.nearest.on_surface(pts); pts=cp_+TM.face_normals[tid]*.0028
-keep=(isPart(pts,['hocico','oreja','cachete','cuerno','mel*','col*','melf'])<-.01)&(pts[:,1]>HB['cadera']['c'][1])&(nrm(pts)[:,1]>-.2)   # la foto trae costura también en la frente
+keep=(isPart(pts,['hocico','oreja','cachete','cuerno'])<-.01)&(pts[:,1]>HB['cadera']['c'][1])&(nrm(pts)[:,1]>-.2)   # la foto trae costura también en la frente
 runs=[];cur=[]
 for i in range(len(pts)):
   if keep[i]: cur.append(i)
@@ -299,5 +307,5 @@ if cur:
 seams=[pts[r][::3][:,[2,1]].round(3).tolist() for r in sorted(runs,key=len,reverse=True) if len(r)>25]
 print('costuras',[len(s) for s in seams])
 QS=float(np.abs(P).max())*1.002; buf=np.round(P/QS*32767).astype('<i2').tobytes()+np.round(N*127).astype('i1').tobytes()+RB.tobytes(); buf+=b'\0'*(len(buf)%2); buf+=NF.astype('<u2').tobytes()
-json.dump({'n':len(P),'f':len(NF),'q':round(QS,5),'eyes':[round(float(v),3) for v in [ex,ey,zc+.004,er,*ne]],'costura':seams,'b':base64.b64encode(buf).decode()},open('out/piel.json','w'))
+json.dump({'mech':MECH,'n':len(P),'f':len(NF),'q':round(QS,5),'eyes':[round(float(v),3) for v in [ex,ey,zc+.004,er,*ne]],'costura':seams,'b':base64.b64encode(buf).decode()},open('out/piel.json','w'))
 np.savez('out/malla.npz',P=P,F=NF,R=RB); print('bytes',len(buf))
