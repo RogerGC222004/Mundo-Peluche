@@ -11,6 +11,8 @@ lut=np.zeros(18,int)
 for k,v in MAP.items(): lut[k]=v
 VN=['frente','atras','perfil_der','perfil_izq','arriba','abajo']; WV=np.array([1,1,1,1,.15,.15])   # arriba y abajo cuentan la mitad (la IA las dibuja menos parejas)
 L={n:lut[np.load(f'seg/C_{n}.npy').astype(int)] for n in VN}
+for n in VN:   # la cola (gris) cuenta como fondo donde queda afuera del cuerpo (todas menos la de atrás): si no, el cuerpo crecía hacia atrás para
+  if n!='atras': L[n][np.load(f'seg/C_{n}.npy').astype(int)==12]=0   # rellenar su lugar y hacía un bulto detrás de las patas traseras (Roger)
 Lf,Ls=L['frente'],L['perfil_der']
 # cada vista con su propia escala: la IA dibujó unas vistas más chicas. El frente mide HW de alto (con orejas); las demás se igualan por el alto SIN orejas
 def hsin(M): m=(M!=0)&(M!=2)&(M!=-3); ys=np.where(m.any(1))[0]; return M.shape[0]-ys.min()   # (sin orejas ni cuernitos)
