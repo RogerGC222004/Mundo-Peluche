@@ -145,7 +145,7 @@ VIEW={}
 for k,n in enumerate(VN):
   C=np.load(f'seg/C_{n}.npy').astype(int); hh,ww=C.shape
   crema=cv2.GaussianBlur((C==6).astype(np.float32),(0,0),6)>.5;
-  almo=cv2.GaussianBlur((C==16).astype(np.float32),(0,0),3)>.5   # almo: aquí es la banda negra de los hombros (azul marino)
+  almo=cv2.GaussianBlur(np.isin(C,[16,8,9,10]).astype(np.float32),(0,0),3)>.5   # almo: aquí es todo lo negro del cuerpo en el mapa: la banda (azul marino), patas de adelante, ancas y pies (así lo negro de la pata sube parejo hasta la banda)
   if n=='frente': cu=cxf(C); mf=lambda P,cu=cu,s=SC['frente'],hh=hh:(P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,1.]); sc=SC['frente']
   elif n=='atras': cu=cxf(C,False); mf=lambda P,cu=cu,s=SC['atras'],hh=hh:(-P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,-1.]); sc=SC['atras']
   elif n=='perfil_der': mf=lambda P,s=SC['perfil_der'],hh=hh,ww=ww:(P[:,2]/s+ww/2, hh-P[:,1]/s); cam=np.array([-1.,0,0]); sc=SC['perfil_der']
