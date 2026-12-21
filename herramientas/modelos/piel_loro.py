@@ -76,8 +76,8 @@ WN=WN*[1,float(os.environ.get('WNY','.25')),1]; WN/=np.linalg.norm(WN)   # (un p
 WL=R_w[:,_iw[2]]; WL=WL-WN*(WL@WN); WL/=np.linalg.norm(WL); WL=WL if WL[1]<0 else -WL   # a lo largo del ala, hacia la punta (abajo y atrás)
 WC=np.cross(WN,WL); WC/=np.linalg.norm(WC)
 def _rad(d): q=R_w.T@d; return 1/np.linalg.norm(q/r_w)
-WTH=max(min(WT,.05),.03); c_w=c_w+WN*(max(WT-WTH,0)*.8+.008)   # (gordita como ala de peluche, y un poquito más afuera: si no, la parte de arriba se pierde en el cuerpo redondo)
-c_w=c_w+WL*_rad(WL)*.12; WLL=_rad(WL)*1.15; hoja('ala',c_w,WL,WC,WLL,_rad(WC)*1.05,WTH,.015)   # (en la hoja el ala es grande: del hombro casi hasta la cola. Crece hacia la punta, no hacia el hombro)
+WTH=max(min(WT,.05),.03); c_w=c_w+WN*max(WT-WTH,0)*.8   # (gordita como ala de peluche. Más afuera dejaba una rayita entre el ala y el cuerpo, de arriba a abajo: Roger)
+c_w=c_w+WL*_rad(WL)*.12; WLL=_rad(WL)*1.15; hoja('ala',c_w,WL,WC,WLL,_rad(WC)*1.05,WTH,.045)   # (en la hoja el ala es grande: del hombro casi hasta la cola. Crece hacia la punta, no hacia el hombro. Unión suave: el ala queda pegadita)
 for j,a in enumerate([-.5,0,.5]):   # las plumitas de la punta
   d=WL*np.cos(a)+WC*np.sin(a); p=c_w+d*_rad(d)*.95
   hoja(f'ala_p{j}',p,d,np.cross(WN,d),.055,.04,WTH*.9,.008)
@@ -177,10 +177,10 @@ def pintar1(P,key,n,n0=.62):   # lo que se ve de una sola vista, proyectado dere
     if len(_c1)>4: _c1.clear()
     _c1[kk]=(i,mf(P[i]),np.minimum(N[i]@cam-n0,0)*.2)
   i,(u,v),caida=_c1[kk]; out=np.full(len(P),-1.); out[i]=ndi.map_coordinates(VIEW[n][2][key],[v,u],order=1,mode='nearest')+caida; return out   # (se angosta donde la tela da vuelta: orilla redondita)
-_cp=HB['pecho']['c'][1]
 def fRojo(P): return np.minimum(isPart(P,['cabeza','pluma*']),isPart(P,['cabeza','pluma*','pecho','panza']))   # la cabeza y el copetito rojos (el pico va después)
-def fPanza(P):   # la pancita amarilla: de frente, y desde abajo lo de abajo del pecho (sin alas, cola, cabeza ni patitas)
-  c=np.maximum(pintar1(P,'crema','frente',.3),np.minimum(pintar1(P,'crema','abajo'),(_cp-P[:,1])*.5))
+def fPanza(P):   # la pancita amarilla: solo de frente (sin alas, cola, cabeza ni patitas). Desde abajo pintaba una tira que cortaba lo verde redondito de
+  # abajo de la barriga con una orilla recta (Roger)
+  c=pintar1(P,'crema','frente',.3)
   return np.minimum(c,-isPart(P,['cabeza','pico','pluma*','ala*','cola*','pierna','talon','dedo*'])*30)
 def fAla(P):   # alas y cola de un verde un poquito más fuerte: solo lo que sale del cuerpo
   Q=P.copy(); Q[:,0]=np.abs(Q[:,0]); D=todas(Q); m=np.array([n.startswith('ala') or n.startswith('cola') for n in NM]); return np.minimum(D[:,~m].min(1)-D[:,m].min(1),D[:,~m].min(1)-.006)
