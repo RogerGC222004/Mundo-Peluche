@@ -144,8 +144,8 @@ def cells(im):
 VIEW={}
 for k,n in enumerate(VN):
   C=np.load(f'seg/C_{n}.npy').astype(int); hh,ww=C.shape
-  crema=cv2.GaussianBlur((C==6).astype(np.float32),(0,0),6)>.5;
-  almo=cv2.GaussianBlur(np.isin(C,[16,8,9,10]).astype(np.float32),(0,0),3)>.5   # almo: aquí es todo lo negro del cuerpo en el mapa: la banda (azul marino), patas de adelante, ancas y pies (así lo negro de la pata sube parejo hasta la banda)
+  crema=cv2.GaussianBlur((C==7).astype(np.float32),(0,0),6)>.5 if n=='frente' else np.zeros(C.shape,bool)   # crema: aquí es la pancita blanca que se ve de frente, debajo de la banda (azul en el mapa)
+  almo=np.zeros(C.shape,bool)   # (el panda: lo negro del cuerpo ya no se pinta desde el mapa, ver fAlmo)
   if n=='frente': cu=cxf(C); mf=lambda P,cu=cu,s=SC['frente'],hh=hh:(P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,1.]); sc=SC['frente']
   elif n=='atras': cu=cxf(C,False); mf=lambda P,cu=cu,s=SC['atras'],hh=hh:(-P[:,0]/s+cu, hh-P[:,1]/s); cam=np.array([0,0,-1.]); sc=SC['atras']
   elif n=='perfil_der': mf=lambda P,s=SC['perfil_der'],hh=hh,ww=ww:(P[:,2]/s+ww/2, hh-P[:,1]/s); cam=np.array([-1.,0,0]); sc=SC['perfil_der']
@@ -219,8 +219,14 @@ def fParche(P):
   N=nrm(P); du=P[:,0]/sF+cF-PU; dv=(Lf.shape[0]-P[:,1]/sF)-PV; t=np.radians(PANG); a=(du*np.cos(t)+dv*np.sin(t))/(PA/2); b=(-du*np.sin(t)+dv*np.cos(t))/(PB/2)
   f=(1-np.sqrt(a*a+b*b))*min(PA,PB)/2*sF*1.04
   return np.minimum(np.minimum(f,(N[:,2]+.15)*.3),isPart(P,['cabeza','cachete'])*20)
-def fAlmo(P):   # lo negro del cuerpo: las 4 patitas enteras y la banda de los hombros (del mapa, en el cuerpo)
-  pd=np.maximum(isPart(P,['pata_del','pie_del']),isPart(P,['anca','pie_tras'])); bd=np.minimum(pintar(P,'almo'),isPart(P,['pecho','panza','cadera'])*20)
+# la banda de los hombros: su orilla de atrás en el mapa de lado (el trozo azul marino más grande) es casi una línea; se ajusta una recta y todo el cuerpo
+# delante de ella va negro (arriba, a los lados y por abajo, como un anillo parejo). Así la orilla sale recta y lisa, y lo negro de la pata sube hasta la banda
+_Lp=np.load('seg/C_perfil_der.npy').astype(int); _n,_cc=cv2.connectedComponents((_Lp==16).astype(np.uint8),connectivity=8); _j=1+int(np.argmax([(_cc==j).sum() for j in range(1,_n)]))
+_rows=[(v,np.percentile(np.where(_cc[v]==_j)[0],5)) for v in range(_Lp.shape[0]) if (_cc[v]==_j).sum()>8]
+_yb=np.array([(_Lp.shape[0]-v)*sS for v,_ in _rows]); _zb=np.array([(u-_Lp.shape[1]/2)*sS for _,u in _rows]); BB,BA=np.polyfit(_yb,_zb,1)
+print('banda: orilla de atrás z =',round(BA,3),'+',round(BB,3),'· y')
+def fAlmo(P):   # lo negro del cuerpo: las 4 patitas enteras y, delante de la orilla de la banda, el cuerpo (la cabeza no)
+  pd=np.maximum(isPart(P,['pata_del','pie_del']),isPart(P,['anca','pie_tras'])); bd=np.minimum(np.minimum(P[:,2]-(BA+BB*P[:,1]),isPart(P,['pecho','panza','cadera'])*20),-pintar1(P,'crema','frente',.3))   # (menos la pancita blanca de frente)
   return np.maximum(pd,bd)
 exec(open(os.path.join(AQUI,'cortes.py')).read())
 V,F=mitad(V,F); print('mitad',len(V),len(F),flush=True)
