@@ -679,3 +679,10 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - **Bigotitos 3D:** en la vista de frente y la de arriba se buscan las columnas donde se ven las 3 rayitas separadas (la más de adentro y la más de afuera) y se une cada una con su pareja: de frente sale su altura, de arriba qué tan atrás van. Se guardan en `piel.json` (`bigotes`, del lado derecho) y en el juego son un tubito de cordoncito (radio 6.5 mm a la medida del ajuste) pegado al huesito de la cabeza, en espejo. Se esconden a más de 8 m de la cámara (en la tienda siempre se ven).
 - `ver_malla.py` ya dibuja los bigotitos. `pesos_raton.py` y `meter_raton_al_juego.py` como los del zorrito. `pasear_mascotas.py` revisa también que los bigotitos se vean de cerca y se escondan de lejos.
 - Coincide: frente 96 %, atrás 95 %, perfiles 94 %, arriba 89 %, abajo 88 %. 6,876 triángulos.
+
+### Lo que se aprendió con el hámster (mascota, grupo B)
+
+- `ajustar_huesos_hamster.py` (del zorrito). En el mapa los cachetotes y el hocico son un solo azul clarito: el ajuste hacía un hocico enorme (como plato) que aplanaba la cara. **Arreglo:** el hocico no puede medir más de 0.1 (los cachetes se quedan con lo demás). Con `RESUME=best.npy` se siguió desde lo que ya llevaba.
+- `piel_hamster.py huesos.json 5000 24000`: para que salga **bolita**, las uniones del cuerpo y la cabeza son muy suavecitas (0.12 y 0.1); cachetotes más redondos (más altos y gorditos que largos); orejitas más gorditas y con la cucharita menos honda (delgadas, de lado parecían piquito); la **colita de pompón** es una esfera donde la pone el mapa de lado (con el dibujo como cola larga salía un piquito).
+- `meter_hamster_al_juego.py`: pasitos más cortos y seguidos (60 %, 1.4 veces más rápido) con un rebotito del cuerpo, y la colita se menea.
+- Coincide: frente 93 %, atrás 94 %, perfiles 94 %, arriba 93 %, abajo 92 %. 6,038 triángulos.
