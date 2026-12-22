@@ -54,6 +54,10 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; for(const [k,f] of [['raton',P=>[P.tail]],['gusano',P=>[P.head,...P.seg,...P.ant]]]){ const c=__go(MOON,k); if(!c){ o[k]=null; continue; } c.st='walk'; c.hide=0; c.cool=99; __far(c,12); let sk=null; c.B.o.traverse(m=>{ if(m.isSkinnedMesh) sk=m; });
         const L=f(c.B.parts), q0=L.map(b=>b.quaternion.clone()); __run(.35); o[k]=[!!sk && L.every(b=>sk.skeleton.bones.includes(b)), L.every((b,i)=>b.quaternion.angleTo(q0[i])>1e-3)]; } return o; })())"""))
     ok(a['raton']==[True,True] and a['gusano']==[True,True], 'v315: la colita del ratoncito y las pancitas del gusanito mueven su piel', a)
+    # 3c. v315: el caracol de queso fundido deja rastro y le caen gotitas; el rastro se seca y la lista no crece sin fin
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, c=__go(MOON,'caracol'); c.st='walk'; c.hide=0; c.cool=99; __far(c,12); let g=0; __run(6,()=>{ g=Math.max(g,LC.qg.length); }); o.rastro=LC.qr.length; o.gotas=g; o.dibuja=LC.qR.count===LC.qr.length;
+      const v=LC.act; for(const x of v.values()) if(x.k==='caracol'){ x.st='shell'; } __far(c,60); LC.act=new Map(); LC.qT=1e9; __run(9); o.seco=LC.qr.length; LC.act=v; LC.qT=0; return o; })())"""))
+    ok(a['rastro']>5 and a['gotas']>0 and a['dibuja'] and a['seco']==0, 'v315: el caracol de queso deja un rastro que se seca y le caen gotitas', a)
     # 4. ninguna atraviesa los adornos grandes (Luna de queso, 40 s caminando)
     a=json.loads(await ev("""JSON.stringify((()=>{ let bad=0, n=0; for(let r=0;r<4;r++){ __run(10); for(const c of LC.act.values()){ if(c.hide>.5) continue; n++; if(lcDecoHit(SURF.S,c.d,0)) bad++; } } const o={bad, n, dc:LC.dc.length/4}; exitSpace(true); __run(.5); return o; })())"""))
     ok(a['bad']==0 and a['n']>0 and a['dc']>0, 'Luna de queso: ninguna criatura queda adentro de un adorno grande', a)

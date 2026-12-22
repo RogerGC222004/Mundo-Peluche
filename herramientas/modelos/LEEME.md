@@ -804,6 +804,12 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
   - Los ojos de `lcGoogly` se juntan con `mergeStatic` (solo junta piezas que están directo en el grupo).
 - Se corre con `piel_rqueso.py huesos.json 6200 30000`. Para medir: `ver_malla.py ... 1.35` y `PIES=mapa.jpg encima6.py`. Coincide: frente 90 %, atrás 91 %, perfiles 87–89 %, arriba y abajo 75 %. 4 dibujos (antes 5).
 
+### Lo que se aprendió con el caracol de queso fundido (Luna de queso)
+
+- Sin hojas nuevas: `piel_rcaracol.py ../caracol_huesos.json` reusa las medidas del caracol mascota y tarda 10 segundos. `gota()` hace un escurrimiento que baja pegado a la tela y acaba en gota; `orilla()` es la capa derretida de la cabeza. No lleva espejo (los escurrimientos son distintos de cada lado). El queso de la concha es otra piel, en las medidas de las galletas.
+- `meter_rcaracol_al_juego.py juego.html carpeta_out`: material propio brilloso (`qcMat`). **Sin la textura de fieltro los colores salen pálidos**: hay que pasarlos con `convertSRGBToLinear` (el juego tiene apagado el manejo de colores de three.js).
+- Al esconderse, el cuerpo se aplasta con `P.soft.scale`; los ojos se apagan (aplastados se veían como brillos blancos).
+
 ### Lo que se aprendió con el gusanito de queso (Luna de queso)
 
 - `piel_gusano.py 6200 30000` (en la carpeta con mapa.jpg y seg/): figura de bolas claras, así que **no hace falta `ajustar_huesos`**: las medidas salen directo del perfil del mapa y el ancho va a la mitad entre el frente y arriba. Salió 93–94 % a la primera y en un minuto. Óvalos un poco llenitos (`bola` con p 2 a 2.25), piso con la orilla redonda (`smax` de .045: sin esquinas), color de las pancitas con `isPart` (la orilla cae justo en el pliegue) y hoyitos solo del perfil. También escribe los huesitos.
