@@ -50,6 +50,10 @@ async def m():
       c=__go(MOON,'caracol'); o.caracol=[!!c]; if(c){ __near(c,2); __run(1.2); o.caracol.push(c.B.parts.soft.scale.y<.15); __far(c,30); __run(1.5); o.caracol.push(c.B.parts.soft.scale.y>.85); }
       return o; })())"""))
     ok(a['raton']==[True,True,True,True,True] and a['gusano']==[True,True,True] and a['caracol']==[True,True,True], 'Luna de queso: el ratón se esconde en su hoyo, el gusanito se mete y sale más allá, el caracol se esconde en su concha', a)
+    # 3b. v315: la piel sigue unida a sus huesitos (si se funde en una pieza fija, la colita del ratoncito y las pancitas del gusanito dejan de moverse)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; for(const [k,f] of [['raton',P=>[P.tail]],['gusano',P=>[P.head,...P.seg,...P.ant]]]){ const c=__go(MOON,k); if(!c){ o[k]=null; continue; } c.st='walk'; c.hide=0; c.cool=99; __far(c,12); let sk=null; c.B.o.traverse(m=>{ if(m.isSkinnedMesh) sk=m; });
+        const L=f(c.B.parts), q0=L.map(b=>b.quaternion.clone()); __run(.35); o[k]=[!!sk && L.every(b=>sk.skeleton.bones.includes(b)), L.every((b,i)=>b.quaternion.angleTo(q0[i])>1e-3)]; } return o; })())"""))
+    ok(a['raton']==[True,True] and a['gusano']==[True,True], 'v315: la colita del ratoncito y las pancitas del gusanito mueven su piel', a)
     # 4. ninguna atraviesa los adornos grandes (Luna de queso, 40 s caminando)
     a=json.loads(await ev("""JSON.stringify((()=>{ let bad=0, n=0; for(let r=0;r<4;r++){ __run(10); for(const c of LC.act.values()){ if(c.hide>.5) continue; n++; if(lcDecoHit(SURF.S,c.d,0)) bad++; } } const o={bad, n, dc:LC.dc.length/4}; exitSpace(true); __run(.5); return o; })())"""))
     ok(a['bad']==0 and a['n']>0 and a['dc']>0, 'Luna de queso: ninguna criatura queda adentro de un adorno grande', a)

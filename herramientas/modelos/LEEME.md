@@ -803,3 +803,9 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
   - **Cabeza en conito** (`cono` del centro de la cabeza a la naricita) y cachetes redondos puestos a mano: el ajuste los hacía como hoja delgada y salían esquinas.
   - Los ojos de `lcGoogly` se juntan con `mergeStatic` (solo junta piezas que están directo en el grupo).
 - Se corre con `piel_rqueso.py huesos.json 6200 30000`. Para medir: `ver_malla.py ... 1.35` y `PIES=mapa.jpg encima6.py`. Coincide: frente 90 %, atrás 91 %, perfiles 87–89 %, arriba y abajo 75 %. 4 dibujos (antes 5).
+
+### Lo que se aprendió con el gusanito de queso (Luna de queso)
+
+- `piel_gusano.py 6200 30000` (en la carpeta con mapa.jpg y seg/): figura de bolas claras, así que **no hace falta `ajustar_huesos`**: las medidas salen directo del perfil del mapa y el ancho va a la mitad entre el frente y arriba. Salió 93–94 % a la primera y en un minuto. Óvalos un poco llenitos (`bola` con p 2 a 2.25), piso con la orilla redonda (`smax` de .045: sin esquinas), color de las pancitas con `isPart` (la orilla cae justo en el pliegue) y hoyitos solo del perfil. También escribe los huesitos.
+- `meter_gusano_al_juego.py`: cambia `lcMake`, el movimiento de `lcTick` (`gquesoMueve`), el tamaño del montoncito y `lcThumb`. Se puede correr otra vez.
+- **OJO con las criaturas de las lunas**: `lcMake` termina con `mergeStatic(st)`, que convierte la piel con huesitos en pieza fija sin avisar (se ve bien, pero no se mueve). La piel va en `o`. `test_v298_criaturas_lunas.py` ya lo revisa.

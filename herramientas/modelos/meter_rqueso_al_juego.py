@@ -32,7 +32,7 @@ function lcGoogly(st,pg,E,A){ const r=E[3]*A, pu=new THREE.Group(), eg=new THREE
   mergeStatic(eg); mergeStatic(pu); st.add(eg); pg.add(pu);   // (los dos ojos juntos: 3 dibujos en vez de 6)
   return {g:pu, off:new THREE.Vector2(), v:new THREE.Vector2(), er:r*.85}; }
 '''% (json.dumps(D,separators=(',',':')),json.dumps(HU,separators=(',',':')),ALTO)
-BR='''  if(k==='raton'){ const sk=aniSkin('rqueso',rquesoGeo(),DES_FVC), E=RQ_PIEL.eyes, A=RQ_ALTO; sk.m.scale.setScalar(A); st.add(sk.m);   // v315: el ratoncito de queso nuevo (ver rquesoGeo)
+BR='''  if(k==='raton'){ const sk=aniSkin('rqueso',rquesoGeo(),DES_FVC), E=RQ_PIEL.eyes, A=RQ_ALTO; sk.m.scale.setScalar(A); o.add(sk.m);   // v315: el ratoncito de queso nuevo (ver rquesoGeo). Va en o, no en st: al final st se funde en una pieza fija y no se movía la colita
     B.eyes=lcGoogly(st,o,E,A); P.tail=sk.b.cola; }   // (los ojos saltones de siempre: Roger)
 '''
 a=s.index("// v315: el ratoncito de queso nuevo (Luna de queso)") if "// v315: el ratoncito de queso nuevo (Luna de queso)" in s else s.index("function lcMake(k){")
@@ -44,7 +44,7 @@ s=s[:a]+BR+s[b:]
 # el dibujito del libro y sus colores
 x="luna:[{k:'raton', n:'Ratoncito de queso', desc:'Ratón de peluche: se esconde en sus hoyos', main:'#d9c8b4', acc:'#f3a6b8'}"
 if x in s: s=s.replace(x,"luna:[{k:'raton', n:'Ratoncito de queso', desc:'Ratón de peluche: se esconde en sus hoyos', main:'#f2c24e', acc:'#e79a2a'}")
-a=s.index("  if(k==='raton'){ const Q='#f2c24e'") if "  if(k==='raton'){ const Q='#f2c24e'" in s else s.index("  if(k==='raton'){ E(.5,.68,.3,.2,"); b=s.index("  else if(k==='gusano'){ for(let j=4",a)   # (la primera vez cambia el de antes; después, el nuevo)
+a=s.index("  if(k==='raton'){ const Q='#f2c24e'") if "  if(k==='raton'){ const Q='#f2c24e'" in s else s.index("  if(k==='raton'){ E(.5,.68,.3,.2,"); b=s.index("  else if(k==='gusano'){",a)   # (la primera vez cambia el de antes; después, el nuevo)
 s=s[:a]+'''  if(k==='raton'){ const Q='#f2c24e', O='#e79a2a'; g.strokeStyle=C(Q); g.lineWidth=X(.025); g.beginPath(); g.moveTo(X(.22),X(.72)); g.quadraticCurveTo(X(.08),X(.6),X(.16),X(.5)); g.stroke();   // v315: todo de queso, con sus hoyitos
     E(.5,.68,.3,.2,Q); E(.68,.56,.16,.15,Q); E(.6,.4,.09,.09,Q); E(.6,.4,.055,.055,O); E(.78,.42,.09,.09,Q); E(.78,.42,.055,.055,O); E(.83,.6,.03,.03,'#ee7a33');
     if(!sil) for(const [x,y,r] of [[.4,.62,.04],[.52,.74,.03],[.34,.74,.025],[.6,.66,.02],[.7,.5,.02]]) E(x,y,r,r,O); eye(.68,.52,.05); eye(.76,.52,.04); }
