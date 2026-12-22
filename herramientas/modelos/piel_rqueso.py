@@ -33,13 +33,17 @@ def elip(n,k,esc=(1,1,1),lado=1):
   if HB[n]['t']=='p' and lado<0: c=c*[-1,1,1]; Rm=Rot.from_euler('XYZ',np.array(HB[n]['e'])*[1,-1,-1]).as_matrix()
   add(n,lambda P,c=c,r=r,Rm=Rm:ell((P-c)@Rm,r),k)
 for n in ['cadera','panza','pecho']: elip(n,.06)
-elip('cabeza',.05); elip('cachete',.05); elip('hocico',.03,(.9,1.0,1.1))
+# (la cabeza se afina como conito hacia la naricita, igual que en la hoja vista de arriba y de lado: con los óvalos del ajuste salía chata de enfrente. Los
+# cachetes van más atrás y gorditos)
+elip('cabeza',.05); _cc=np.array([.118,HB['cabeza']['c'][1]-.085,HB['cabeza']['c'][2]+.035]); add('cachete',lambda P:ell(P-_cc,np.array([.155,.15,.165])),.06)
 # naricita: la manchita rosa del mapa en la punta del hocico (en la foto es negra)
-Lf=np.load('seg/C_frente.npy').astype(int); Ls=np.load('seg/C_perfil_der.npy').astype(int); La=np.load('seg/C_atras.npy').astype(int); sF=SC['frente']; sS=SC['perfil_der']; cF=cxf(Lf)
+Lf=np.load('seg/C_frente.npy').astype(int); Ls=np.load('seg/C_perfil_der.npy').astype(int); La=np.load('seg/C_atras.npy').astype(int)[:_g['L']['atras'].shape[0]]; sF=SC['frente']; sS=SC['perfil_der']; cF=cxf(Lf)
 ys,xs=np.where(Ls==5); nz=((xs-Ls.shape[1]/2)*sS).mean(); ny=((Ls.shape[0]-ys)*sS).mean()
 ys,xs=np.where(Lf==5); nrx=(xs.max()-xs.min())/2*sF; nry=(ys.max()-ys.min())/2*sF
 ys,xs=np.where(Ls==5); zf=(xs.max()-Ls.shape[1]/2)*sS; _ch,_rh,_=hb('hocico')
-_nr=(nrx+nry)/2; NC=np.array([0,ny,zf-_nr*.55]); add('nariz',lambda P:ell(P-NC,np.array([nrx*1.05,nry*1.05,_nr*.95])),.008)   # bolita de queso anaranjado en la punta (gordita: si no, la punta del hocico se asomaba en medio)
+_nr=(nrx+nry)/2; NC=np.array([0,ny,zf-_nr*.95])   # bolita de queso anaranjado, entera, en la punta del conito
+_h0=np.array([0,HB['cabeza']['c'][1]-.03,HB['cabeza']['c'][2]+.03]); _h1=NC-[0,.004,_nr*1.0]; add('hocico',lambda P:cono(P,_h0,_h1,.205,_nr*.5),.07)
+add('nariz',lambda P:np.linalg.norm(P-NC,axis=1)-_nr*1.05,.006)
 # orejotas en pico: una hoja delgada girada en diagonal (como el conejo), que se afina hacia arriba, con el frente hundido
 # orejotas redondas como en la hoja: un disco de fieltro gordito con el frente hundidito (anaranjado). Su lugar y su tamaño salen del mapa (de frente: dónde
 # y qué tan grande; de lado: qué tan adelante). La hoja las dibuja mirando de frente en cada vista, así que van un poco giradas hacia afuera (OYAW) y la punta
@@ -124,25 +128,23 @@ def rayo(P0,d):
     if np.abs(P).max()>3: return None
   return None
 _TBk=_g['TB']; _HZ0=_g['HZ0']; _cA=cxf(La); _sA=SC['atras']; _sI=SC['perfil_izq']; _Li=np.load('seg/C_perfil_izq.npy').astype(int); _Lt=np.load('seg/C_arriba.npy').astype(int)
+# Solo las manchas redonditas (que llenan su cuadrito): la orilla entre dos colores del mapa se lee como rayitas azul marino y salían hoyitos de más.
+# Los del cuerpo y los cachetes se toman del perfil derecho (cada vista los pone un poquito corridos: juntarlas todas los repetía) y el de atrás de la
+# cabeza, que de lado lo tapa la oreja, de la vista de arriba
 _H=[]
-for n_,M_,sc_,f_ in [('frente',Lf,sF,lambda u,v:([(u-cF)*sF,(Lf.shape[0]-v)*sF,1.5],[0,0,-1])),('atras',La,_sA,lambda u,v:([-(u-_cA)*_sA,(La.shape[0]-v)*_sA,-1.5],[0,0,1])),
-                     ('perfil_der',Ls,sS,lambda u,v:([-1.5,(Ls.shape[0]-v)*sS,(u-Ls.shape[1]/2)*sS],[1,0,0])),('perfil_izq',_Li,_sI,lambda u,v:([1.5,(_Li.shape[0]-v)*_sI,-(u-_Li.shape[1]/2)*_sI],[-1,0,0])),
+for n_,M_,sc_,f_ in [('perfil_der',Ls,sS,lambda u,v:([-1.5,(Ls.shape[0]-v)*sS,(u-Ls.shape[1]/2)*sS],[1,0,0])),
                      ('arriba',_Lt,_TBk['arriba'][0],lambda u,v:([-(u-_TBk['arriba'][2])*_TBk['arriba'][0],2.,(_TBk['arriba'][3]-v)*_TBk['arriba'][1]+_HZ0],[0,-1,0]))]:
-  k_,cc_,st_,cen_=cv2.connectedComponentsWithStats((M_==16).astype(np.uint8),8)
+  k_,cc_,st_,cen_=cv2.connectedComponentsWithStats((M_==16).astype(np.uint8),8); _cab=np.where((M_==1).any(1))[0]
   for j in range(1,k_):
-    if st_[j,4]<40: continue
+    if st_[j,4]<300 or st_[j,4]<.5*st_[j,2]*st_[j,3]: continue
+    if n_=='arriba' and not (200<cen_[j][1]<_cab.max()): continue   # (de arriba, solo el de atrás de la cabeza)
     r_=np.sqrt(st_[j,4]/np.pi)*sc_; P0,d0=f_(*cen_[j]); p_=rayo(P0,d0)
-    if p_ is None or r_<.012: continue
+    if p_ is None: print('hoyito sin tela',n_,cen_[j]); continue
     p_[0]=abs(p_[0]); _H.append([*p_,r_])
-_H=sorted(_H,key=lambda h_:-h_[3]); HL=[]
-for h_ in _H:
-  if all(np.linalg.norm(np.array(h_[:3])-np.array(q[:3]))>.7*(h_[3]+q[3]) for q in HL): HL.append(h_)
-HL=[h_ for h_ in HL if not (h_[2]>.4 and h_[1]<.5)]   # (debajo de la naricita y en la barbilla no: dos hoyitos ahí parecían boquita)
-_HB=[]
-for x_,y_,z_,r_ in HL:
-  if x_<r_*.8: x_=0.   # (los que caen casi en el centro van justo en medio: si no, con el espejo salen dos encimados)
-  p_=np.array([x_,y_,z_]); n_=nrm(p_[None])[0]; _HB.append([*(p_+n_*r_*.72),r_*1.02])
-print('hoyitos de queso',len(HL),'(de',len(_H),'manchas)')
+HL=_H; _HB=[]
+for x_,y_,z_,r_ in HL:   # la bolita que muerde: su boca mide lo que la mancha y se hunde como la mitad de su radio
+  p_=np.array([x_,y_,z_]); n_=nrm(p_[None])[0]; _HB.append([*(p_+n_*r_*.8),r_*1.28])
+print('hoyitos de queso',len(HL),'por lado',np.round(HL,3).tolist())
 HOL=np.array(_HB)
 lo=np.array([-.62,-.01,-.8]); hi=np.array([.62,1.12,.88]); h=.006   # (la naricita llega hasta z .75 y las orejotas salen a los lados)
 xs_,ys_,zs_=[np.arange(lo[a],hi[a]+h,h) for a in range(3)]
@@ -271,7 +273,7 @@ for ro in range(NR):
   Fr=F[role==ro]
   if not len(Fr): continue
   u,inv=np.unique(Fr,return_inverse=True); Vr=V[u]; Fr=inv.reshape(-1,3)
-  T_=max(24,int(TRI/2*area[role==ro].sum()/area.sum()*(1 if ro==0 else 2.5)))   # las partecitas chiquitas (naricita, hoyitos, orejitas) con más detalle
+  T_=max(24,int(TRI/2*area[role==ro].sum()/area.sum()*(1 if ro==0 else 2.5 if ro==1 else 6)))   # las partecitas chiquitas (naricita, hoyitos, orejitas) con más detalle
   S=pyfqmr.Simplify(); S.setMesh(Vr,Fr); S.simplify_mesh(target_count=T_,aggressiveness=7,preserve_border=True,verbose=0); Vr,Fr,_=S.getMesh()
   Ps.append(Vr.astype(float)); Fs.append(Fr.astype(int)); Rs.append(np.full(len(Vr),ro))
 from orillas import alisar

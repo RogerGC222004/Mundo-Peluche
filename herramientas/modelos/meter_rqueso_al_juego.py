@@ -24,12 +24,13 @@ function rquesoGeo(){ if(RQ_GEO) return RQ_GEO; const D=RQ_PIEL, s=atob(D.b), u=
   return RQ_GEO=desMerge([[g,0,0,0,1,1,1,0,0,0,'vc'], ...seams]); }
 // los ojos saltones de siempre (como googlyEyes: base blanca plana, bolita negra plana y domo de vidrio), mirando hacia donde mira la tela, pero con el
 // bamboleo de las criaturas de las lunas (lcEyeTick mueve las bolitas negras): en la luna no se usa el de la isla
-function lcGoogly(st,pg,E,A){ const r=E[3]*A, pu=new THREE.Group(), z=new THREE.Vector3(0,0,1);
-  for(const s of [1,-1]){ const d=new THREE.Vector3(s*E[4],E[5],E[6]).normalize(), q=new THREE.Quaternion().setFromUnitVectors(z,d), c=new THREE.Vector3(s*E[0]*A,E[1]*A,E[2]*A), g=new THREE.Group(); g.position.copy(c); g.quaternion.copy(q); st.add(g);
-    const w=new THREE.Mesh(sphereG,GOOGLY.W); w.scale.set(r,r,r*.3); g.add(w);
-    if(!ULTRA){ const dm=new THREE.Mesh(sphereG,GOOGLY.D); dm.scale.set(r*.97,r*.97,r*.5); dm.position.z=r*.05; dm.renderOrder=3; g.add(dm); }
+function lcGoogly(st,pg,E,A){ const r=E[3]*A, pu=new THREE.Group(), eg=new THREE.Group(), z=new THREE.Vector3(0,0,1);
+  for(const s of [1,-1]){ const d=new THREE.Vector3(s*E[4],E[5],E[6]).normalize(), q=new THREE.Quaternion().setFromUnitVectors(z,d), c=new THREE.Vector3(s*E[0]*A,E[1]*A,E[2]*A);
+    const w=new THREE.Mesh(sphereG,GOOGLY.W); w.scale.set(r,r,r*.3); w.position.copy(c); w.quaternion.copy(q); eg.add(w);
+    if(!ULTRA){ const dm=new THREE.Mesh(sphereG,GOOGLY.D); dm.scale.set(r*.97,r*.97,r*.5); dm.position.set(0,0,r*.05).applyQuaternion(q).add(c); dm.quaternion.copy(q); eg.add(dm); }
     const p=new THREE.Mesh(sphereLo,GOOGLY.P); p.scale.set(r*.6,r*.6,r*.08); p.position.set(0,-r*.32,r*.34).applyQuaternion(q).add(c); p.quaternion.copy(q); pu.add(p); }
-  pg.add(pu); return {g:pu, off:new THREE.Vector2(), v:new THREE.Vector2(), er:r*.85}; }
+  mergeStatic(eg); mergeStatic(pu); st.add(eg); pg.add(pu);   // (los dos ojos juntos: 3 dibujos en vez de 6)
+  return {g:pu, off:new THREE.Vector2(), v:new THREE.Vector2(), er:r*.85}; }
 '''% (json.dumps(D,separators=(',',':')),json.dumps(HU,separators=(',',':')),ALTO)
 BR='''  if(k==='raton'){ const sk=aniSkin('rqueso',rquesoGeo(),DES_FVC), E=RQ_PIEL.eyes, A=RQ_ALTO; sk.m.scale.setScalar(A); st.add(sk.m);   // v315: el ratoncito de queso nuevo (ver rquesoGeo)
     B.eyes=lcGoogly(st,o,E,A); P.tail=sk.b.cola; }   // (los ojos saltones de siempre: Roger)

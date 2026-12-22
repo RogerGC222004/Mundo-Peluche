@@ -11,6 +11,8 @@ lut=np.zeros(18,int)
 for k,v in MAP.items(): lut[k]=v
 VN=['frente','atras','perfil_der','perfil_izq','arriba','abajo']; WV=np.array([1,1,1,1,.15,.15])   # arriba y abajo cuentan la mitad (la IA las dibuja menos parejas)
 L={n:lut[np.load(f'seg/C_{n}.npy').astype(int)] for n in VN}
+def pies(C): return int(np.where(((C!=0)&(C!=12)).any(1))[0].max())+1   # el renglón de los pies (sin la cola)
+for n in VN[:4]: L[n]=L[n][:pies(np.load(f'seg/C_{n}.npy').astype(int))]   # de atrás la cola cuelga más abajo que los pies: el piso son los pies, no la punta de la cola (si no, todo quedaba corrido hacia arriba)
 Lf,Ls=L['frente'],L['perfil_der']
 # cada vista con su propia escala: la IA dibujó unas vistas más chicas. El frente mide HW de alto (con orejas); las demás se igualan por el alto SIN orejas
 def hsin(M): m=(M!=0)&(M!=2)&(M!=-3); ys=np.where(m.any(1))[0]; return M.shape[0]-ys.min()   # (sin orejas ni cuernitos)
@@ -106,7 +108,7 @@ def reg(x):
   pen=0
   for n,lab,t in PARTS:
     c_,r,e=part(n,t,x)
-    pen+=.02*max(0,r.max()/r.min()-(8 if lab==2 else 4 if lab in (8,9) else 2.8))**2   # las orejotas son largas
+    pen+=.02*max(0,r.max()/r.min()-(8 if lab==2 else 4 if lab in (8,9) else 1.7 if n=='cachete' else 2.8))**2*(6 if n=='cachete' else 1)   # las orejotas son largas
     if t=='p': pen+=.003*(e[1]**2)
     Rm=Rot.from_euler('XYZ',e).as_matrix(); ex=np.sqrt(((Rm*r[None,:])**2).sum(1))
     pen+=20*max(0,ex[1]-c_[1]-.01)**2+20*sum(max(0,v)**2 for v in [abs(c_[0])-.5,c_[1]-1.25,-c_[1],abs(c_[2])-.6])+20*max(0,r.max()-.45)**2
