@@ -27,6 +27,13 @@ async def m():
     ok(a['n']>=110 and not a['sin'] and not a['sobra'], 'v315: cada pez tiene su propia receta (y no sobra ninguna)', [a['n'],a['sin'],a['sobra']])
     ok(not a['mal'] and not a['pesados'] and a['dib']<=4, 'todas las figuras están completas, no pasan de 7,500 triangulitos y se dibujan con 4 piezas o menos', [a['mal'],a['pesados'],a['dib']])
     ok(not a['ojos'], 'los ojitos saltones van pegados a la piel', a['ojos'])
+    r=json.loads(await ev("""(()=>{ const out=[], rc=new THREE.Raycaster(); for(const f of FISH){ const R=pzFig(f.id), E=R.eye, r=E[3], m=new THREE.Mesh(R.g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})); m.updateMatrixWorld(true); const res=[];
+      for(const s of [1,-1]){ const c=new THREE.Vector3(s*E[0],E[1],E[2]), d=new THREE.Vector3(s*E[4],E[5],E[6]).normalize(), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d); let tapa=0, aire=0, n=0;
+        for(let k=0;k<16;k++) for(const ra of [.45,.85]){ const a=k/16*6.283, o=new THREE.Vector3(Math.cos(a)*r*ra,Math.sin(a)*r*ra,r*1.6).applyQuaternion(q).add(c); rc.set(o,d.clone().negate()); rc.far=r*5; const h=rc.intersectObject(m)[0], al=h?r*1.6-h.distance:-9; n++; if(al>r*.3*Math.sqrt(1-ra*ra)) tapa++; if(ra>.6 && al<-r*.75) aire++; }
+        res.push(Math.round(tapa/n*100), Math.round(aire/16*100)); }
+      const sep=2*E[0]/(2*r); out.push([f.id,f.n,...res,+sep.toFixed(2),+(E[6]).toFixed(2),+r.toFixed(3)]); } return JSON.stringify(out); })()"""))
+    mal=[x[:6] for x in r if max(x[2],x[4])>25 or (max(x[3],x[5])>35 and x[1]!='Tiburón martillo') or x[6]<=0]
+    ok(not mal, 'ningún ojito está hundido, flotando ni perdido (el martillo los lleva en las puntas de su cabeza)', mal)
     ok(a['tam'][0]>.6 and a['tam'][1]<1.45, 'todos miden parecido (el juego les pone su tamaño)', a['tam'])
     ok(a['mats']<=30, 'solo se guardan las últimas 30 telitas', a['mats'])
     c=json.loads(await ev("""(()=>{ PZ.mat.clear(); PZ.geo.clear(); for(const f of FISH) if(f.id%3) FDEX[f.id]=2; player.pos.set(0,5,0); fishTab='dex'; const T=[...ui('fishTabs').querySelectorAll('button')].map(b=>b.dataset.tab); openFishOv('shop'); fishTab=T.find(t=>/dex|cat/.test(t)); renderFishOv(); return JSON.stringify([T,ui('fishBody').querySelectorAll('.fish-it canvas').length]); })()"""))
