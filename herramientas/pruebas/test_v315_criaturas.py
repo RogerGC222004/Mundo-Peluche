@@ -1,0 +1,61 @@
+# v315: las criaturas de los planetas nuevas: las 9 formas con sus adornos, materiales y de 1 a 4 ojitos se arman completas, sin piezas sueltas y con sus ojitos bien puestos;
+# hay de 12 a 40 por planeta, las chiquitas van en familia, y al salir se sueltan sus figuras; el libro de planetas muestra su foto.
+import asyncio, os, json, base64
+from playwright.async_api import async_playwright
+REAL=open('threerepo/build/three.min.js').read()
+html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+open(os.environ.get('JUEGO','/home/claude/mundo-peluche.html')).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
+RES=[]; FOTOS=os.environ.get('FOTOS')
+def ok(c,t,x=''):
+  RES.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t, x, flush=True)
+async def m():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":876,"height":393}, locale='es-MX', has_touch=True, is_mobile=True); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    await pg.add_init_script("localStorage.clear(); localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
+    async def route(r):
+      if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
+      elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
+      else: await r.abort()
+    await pg.route("https://**/*", route); await pg.goto("https://test.local/", timeout=120000); await pg.wait_for_function("window.__T", timeout=180000); await pg.wait_for_timeout(800)
+    ev=lambda s: pg.evaluate("s=>__T.ev(s)", s)
+    await ev("startGame(); 1"); await pg.wait_for_timeout(1500); await ev("window.requestAnimationFrame=()=>0; 1")
+    await ev("""(()=>{ window.__sueltas=g=>{ const T=new THREE.Triangle(), v=new THREE.Vector3(), q=new THREE.Vector3(), a=new THREE.Vector3(), b=new THREE.Vector3(), c=new THREE.Vector3(); const P=g.attributes.position.array, I=g.index.array, n=P.length/3, id=new Map(), w=new Int32Array(n); for(let i=0;i<n;i++){ const k=[0,1,2].map(j=>Math.round(P[i*3+j]*2000)).join(); if(!id.has(k)) id.set(k,id.size); w[i]=id.get(k); }
+        const par=[...Array(id.size).keys()], F=x=>{ while(par[x]!==x){ par[x]=par[par[x]]; x=par[x]; } return x; }; for(let t=0;t<I.length;t+=3){ const x=F(w[I[t]]); par[F(w[I[t+1]])]=x; par[F(w[I[t+2]])]=x; }
+        const C=new Map(); for(let i=0;i<n;i++){ const k=F(w[i]); if(!C.has(k)) C.set(k,{v:[],t:[]}); C.get(k).v.push(i); } for(let t=0;t<I.length;t+=3) C.get(F(w[I[t]])).t.push(t); const L=[...C.values()].sort((x,y)=>y.v.length-x.v.length), m=L.length;
+        for(const c1 of L){ c1.b=new THREE.Box3(); for(const i of c1.v) c1.b.expandByPoint(v.fromArray(P,i*3)); }
+        const D=(A,B)=>{ if(A.b.clone().expandByScalar(.012).intersectsBox(B.b)===false) return 9; let d=9; const [S,G]=A.v.length<B.v.length?[A,B]:[B,A]; for(const i of S.v){ v.fromArray(P,i*3); if(G.b.distanceToPoint(v)>Math.min(d,.03)) continue; for(const t of G.t){ T.set(a.fromArray(P,I[t]*3),b.fromArray(P,I[t+1]*3),c.fromArray(P,I[t+2]*3)); T.closestPointToPoint(v,q); const e=q.distanceTo(v); if(e<d) d=e; } if(d<.004) return d; } if(d<.012) return d;
+          const ray=new THREE.Ray(), h=new THREE.Vector3(); for(const [X,Y] of [[A,B],[B,A]]) for(const t of X.t) for(const [e,g2] of [[0,1],[1,2],[2,0]]){ a.fromArray(P,I[t+e]*3); b.fromArray(P,I[t+g2]*3); const l=a.distanceTo(b); if(l<1e-5) continue; const bb=new THREE.Box3().setFromPoints([a,b]); if(!bb.intersectsBox(Y.b)) continue; const o=a.clone(), dd=b.clone().sub(a).divideScalar(l); ray.set(o,dd);
+            for(const t2 of Y.t){ if(ray.intersectTriangle(q.fromArray(P,I[t2]*3),c.fromArray(P,I[t2+1]*3),v.fromArray(P,I[t2+2]*3),false,h) && h.distanceTo(o)<=l) return 0; } } return d; };
+        const vis=new Set([0]), cola=[0]; while(cola.length){ const x=cola.pop(); for(let y=0;y<m;y++) if(!vis.has(y) && D(L[x],L[y])<.012){ vis.add(y); cola.push(y); } }
+        const S=[]; for(let y=0;y<m;y++) if(!vis.has(y)){ const z=L[y].b.getCenter(new THREE.Vector3()), k=L[y].b.getSize(new THREE.Vector3()); S.push([z.x,z.y,z.z,Math.max(k.x,k.y,k.z)].map(e=>+e.toFixed(2))); } return S; };
+      window.__sp=(shape,mat,eyes,legs,extra,k)=>({i:k%10,key:'prueba'+k+shape+mat,name:'x',shape,mat,size:1,main:['#5fae4f','#ff9ec0','#ffffff','#4fc3f7'][k%4],acc:['#ffd166','#c77dff','#ff5d6c'][k%3],eyes,legs,extra,speed:1,fly:shape==='medusa'||shape==='pajaro'}); return 1; })()""")
+    a=json.loads(await ev("""(()=>{ const o={n:0, sueltas:[], ojos:[], pesan:[], mal:[], faltan:[]}, EX=['orejas','antenas','cuernos','cola','cresta','nada'], rc=new THREE.Raycaster(); let k=0;
+      for(const mat of ['peluche','piedra','cristal','peludo']) for(const shape of SP_SHAPES) for(const extra of (mat==='peluche'?EX:[EX[k%6],EX[(k+3)%6]])){ k++; const sp=__sp(shape,mat,1+k%4,[2,4,6][k%3],extra,k), F=crFig(sp), P=F.g.attributes.position; o.n++; const id=[shape,mat,extra,sp.eyes].join(' ');
+        for(let i=0;i<P.array.length;i++) if(!isFinite(P.array[i])){ o.mal.push(id); break; }
+        const t=F.g.index.count/3; if(t>6000) o.pesan.push(id+' '+t); if(F.eye.length!==sp.eyes) o.faltan.push(id+' '+F.eye.length);
+        if(mat!=='peludo'){ const S=__sueltas(F.g); if(S.length) o.sueltas.push([id,S.slice(0,3)]); }
+        const m=new THREE.Mesh(F.g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})); m.updateMatrixWorld(true);
+        F.eye.forEach((e,j)=>{ const r=e[3], c=new THREE.Vector3(e[0],e[1],e[2]), d=new THREE.Vector3(e[4],e[5],e[6]), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d); let ta=0, ai=0; for(let h=0;h<12;h++) for(const ra of [.45,.85]){ const an=h/12*6.283, O=new THREE.Vector3(Math.cos(an)*r*ra,Math.sin(an)*r*ra,r*1.6).applyQuaternion(q).add(c); rc.set(O,d.clone().negate()); rc.far=r*5; const H=rc.intersectObject(m)[0], al=H?r*1.6-H.distance:-9; if(al>r*.3*Math.sqrt(1-ra*ra)) ta++; if(ra>.6&&al<-r*.85) ai++; }
+          if(ta>5||ai>5) o.ojos.push([id,j,ta,ai]); for(let h=0;h<j;h++){ const f=F.eye[h], D=Math.hypot(f[0]-e[0],f[1]-e[1],f[2]-e[2]); if(D<(f[3]+r)*.9) o.ojos.push([id,j,h,'encimados '+D.toFixed(2)]); } });
+        crSuelta(sp.key); } o.fig=CRP.fig.size; return JSON.stringify(o); })()"""))
+    ok(a['n']>100 and not a['mal'] and not a['pesan'], 'v315: las 9 formas con todos los adornos se arman bien y sin pasarse de triangulitos', [a['n'],a['mal'],a['pesan']])
+    ok(not a['faltan'] and not a['ojos'], 'cada criatura tiene todos sus ojitos: ni hundidos, ni flotando, ni encimados', [a['faltan'],a['ojos']])
+    ok(not a['sueltas'], 'ninguna pieza queda suelta (patitas, bracitos, alas, orejas, antenas, cuernos, colitas y crestas)', a['sueltas'])
+    ok(a['fig']==0, 'las figuras que ya no se usan se sueltan', a['fig'])
+    b2=json.loads(await ev("""(()=>{ window.__run=(sec)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); update(.05,t); } };
+      const L=[]; for(let i=-6;i<6&&L.length<400;i++) for(let j=-3;j<3;j++) for(let k=-6;k<6;k++){ const P=planetAt(i,j,k); if(P && !P.home && !LC_SP[P.key]) L.push(P); } window.__L=L; const o={planetas:L.length, min:99, max:0, r:[]};
+      const S=L.map(P=>[P,speciesOf(P)]), uno=S.find(([P,s])=>s.length===1), dos=S.find(([P,s])=>s.length===10), fam=S.find(([P,s])=>s.length>2&&s.some(q=>q.size<.8&&!q.fly&&q.legs)); o.tot=S.map(([P,s])=>s.length);
+      for(const x of [uno,dos,fam]){ const P=x[0]; enterSpace('walk',{P,d:new THREE.Vector3(.3,.8,.5).normalize()}); __run(1); const C=SURF.S.critters; let jun=0, nj=0; __run(14); for(const c of C) if(c.jefe){ nj++; if(c.o.position.distanceTo(c.jefe.o.position)<14+5*c.s) jun++; } const n=new Set(C.map(c=>c.sp.key)).size; let mal=0; for(const c of C) if(!isFinite(c.o.position.x)) mal++; o.r.push([x[1].length,C.length,n,nj,jun,mal,CRP.fig.size]); exitSpace(true); __run(.3); o.r[o.r.length-1].push(CRP.fig.size); }
+      return JSON.stringify(o); })()"""))
+    R=b2['r']
+    ok(all(12<=x[1]<=40 and x[2]==x[0] for x in R), 'cada planeta tiene de 12 a 40 criaturas, y salen todas sus especies', b2['r'])
+    ok(all(x[4]>=x[3]*.8 for x in R) and any(x[3] for x in R) and not any(x[5] for x in R), 'las chiquitas andan en familia y ninguna se pierde', b2['r'])
+    ok(all(x[7]==0 for x in R), 'al salir del planeta se sueltan sus figuras', b2['r'])
+    await ev("""(()=>{ const P=__L.find(P=>speciesOf(P).length>=5); window.__cv=speciesOf(P).slice(0,4).map((q,i)=>{ const c=document.createElement('canvas'); c.width=c.height=128; document.body.appendChild(c); drawSpecies(c,q,i<2); return c; }); return 1; })()""")
+    for _ in range(60):
+      if await ev("PHQ.length===0"): break
+      await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(400)
+    l=json.loads(await ev("""JSON.stringify([__cv.map(c=>{ const D=c.getContext('2d').getImageData(0,0,128,128).data, r=new Set(); let n=0; for(let k=0;k<D.length;k+=4) if(D[k+3]>200){ n++; r.add((D[k]>>4)+','+(D[k+1]>>4)+','+(D[k+2]>>4)); } return [n,r.size]; }), CRP.fig.size])"""))
+    ok(all(x[0]>300 for x in l[0]) and min(l[0][0][1],l[0][1][1])>max(l[0][2][1],l[0][3][1]) and l[1]==0, 'el libro de planetas muestra la foto de las que ya viste y la silueta de las que no', l)
+    ok(not errs, 'sin errores', errs[:3]); print('RESUMEN', sum(RES), 'de', len(RES)); await b.close()
+asyncio.run(m())

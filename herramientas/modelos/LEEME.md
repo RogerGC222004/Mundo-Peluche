@@ -834,3 +834,10 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - `hoja_peces.py juego.html salida.png "[0,1,2]" columnas [giro] [altura]`: foto de varios peces juntos.
 - **Ojitos**: `G.eye` es solo el del lado derecho y el otro va en espejo, así que la figura nunca se corre de lado al centrarla (al cangrejo violinista se le perdía un ojo). En los casi blancos lleva un aro de fieltro más oscuro (`pzAro`).
 - **Piezas sueltas**: `test_v315_peces.py` revisa que cada aleta, patita, antena o pico toque el cuerpo (al camarón mantis le flotaban los mazos). Correrla siempre que se mueva una pieza, y hacer la misma revisión en las criaturas de los planetas.
+
+### Lo que se aprendió con las criaturas de los planetas (sin hojas)
+
+- Usan las mismas piezas que los peces (`pzTubo`, `pzPalo`, `pzAl4`, `pzBola`). Para retocar una forma, cambiar su renglón de `CR_FORMA`; `cara` es la altura y el ancho donde van los ojos.
+- `crToca` busca dónde toca al cuerpo una línea: así los ojos, orejas, cuernos y colita salen siempre pegados, sea cual sea la forma.
+- **Pelo que no parezca escamas**: los mechones llevan la luz del cuerpo (no la suya) y su mismo color de telita; así solo se notan en la orilla. Los pelitos de en medio van pintados.
+- `hoja_criaturas.py juego.html salida.png "[[forma,material,color,color2,ojos,patas,adorno],…]" columnas [giro] [altura]`.
