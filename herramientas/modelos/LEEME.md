@@ -833,3 +833,4 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - Para repartir picos o puntitos usar .7549 y .5698 (con .618 y .381 salen todos en una rayita).
 - `hoja_peces.py juego.html salida.png "[0,1,2]" columnas [giro] [altura]`: foto de varios peces juntos.
 - **Ojitos**: `G.eye` es solo el del lado derecho y el otro va en espejo, así que la figura nunca se corre de lado al centrarla (al cangrejo violinista se le perdía un ojo). En los casi blancos lleva un aro de fieltro más oscuro (`pzAro`).
+- **Piezas sueltas**: `test_v315_peces.py` revisa que cada aleta, patita, antena o pico toque el cuerpo (al camarón mantis le flotaban los mazos). Correrla siempre que se mueva una pieza, y hacer la misma revisión en las criaturas de los planetas.
