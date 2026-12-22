@@ -32,7 +32,8 @@ async def m():
       const LS=[]; for(const mat of ['peluche','piedra','cristal','peludo']) for(const shape of SP_SHAPES) for(const extra of (mat==='peluche'?EX:[EX[k%6]])){ k++; LS.push(__sp(shape,mat,1+k%4,[2,4,6][k%3],extra,k)); }
       const V=[...['caidas','osito','murci','una','espiral','borrego','uno','venado','brote','copete','gorro'].map(q=>({cab:q})),...CR_ESP.map(q=>({esp:q})),...CR_COLA.map(q=>({cola:q})),...CR_BRA.map(q=>({bra:q})),...CR_PIE.map(q=>({pie:q})),...CR_DET.map(q=>({det:q})),{ojo:'palitos'}], SH=[...SP_SHAPES,...CR_NUEVAS]; let nv=0;
       for(const z of V) for(let j=0;j<5;j++){ k++; const sh=SH[(nv++*7+j*3)%SH.length], q=__sp(sh,['peluche','gomita','piedra'][k%3===2&&j===4?2:k%2],1+k%4,['fantasma','caracol','gusano','medusa','pajaro'].includes(sh)?0:sh==='dino'?4:2+2*(k%2),'nada',k); q.pz=z; LS.push(q); }
-      for(let i=-5;i<5&&LS.length<560;i++) for(let j=-3;j<3;j++) for(let q=-5;q<5;q++){ const P=planetAt(i,j,q); if(P&&!P.home&&!LC_SP[P.key]) for(const s of speciesOf(P)) if(LS.length<560) LS.push(s); }   // y cientos de especies de verdad
+      for(const z of [{cab:'borrego'},{cab:'uno'},{cab:'venado'},{cab:'cuernos'},{cab:'brote'},{esp:'flores'},{esp:'caparazon'},{esp:'cresta'}]) for(const sh of SH){ k++; const q=__sp(sh,'peluche',1+k%4,['fantasma','caracol','gusano','medusa','pajaro'].includes(sh)?0:sh==='dino'?4:2,'nada',k); q.pz=z; LS.push(q); }
+      for(let i=-5;i<5&&LS.length<700;i++) for(let j=-3;j<3;j++) for(let q=-5;q<5;q++){ const P=planetAt(i,j,q); if(P&&!P.home&&!LC_SP[P.key]) for(const s of speciesOf(P)) if(LS.length<700) LS.push(s); }   // y cientos de especies de verdad
       o.dist=new Set(LS.slice(200).map(s=>JSON.stringify([s.shape,s.eyes,s.legs,crLleva(s)]))).size; o.reales=LS.length-200;
       for(const sp of LS){ const {shape,mat,extra}=sp, F=crFig(sp), P=F.g.attributes.position; o.n++; const lv=crLleva(sp), id=[shape,mat,extra,sp.eyes,sp.legs,Object.entries(lv).filter(([a,b])=>b&&b!=='normal').map(x=>x.join(':')).join(',')].join(' ');
         for(let i=0;i<P.array.length;i++) if(!isFinite(P.array[i])){ o.mal.push(id); break; }
@@ -43,6 +44,7 @@ async def m():
           for(let t=0;t<I.length;t+=3) for(const [x,y] of [[I[t],I[t+1]],[I[t+1],I[t+2]]]){ if(f(x)!==cu) continue; const A=mv(x), B=mv(y), d1=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]); const d0=Math.hypot(Q[x*3]-Q[y*3],Q[x*3+1]-Q[y*3+1],Q[x*3+2]-Q[y*3+2]); if(d1>.2+d0*1.1){ rota++; if(!o.dd) o.dd=[id,d0,d1,[x,y].map(q=>[Q[q*3],Q[q*3+1],Q[q*3+2],M[q*3],M[q*3+2],C[q*3],C[q*3+1],C[q*3+2]].map(v=>+v.toFixed(2)))]; } }
           const esp=new Set(crPartes(sp,crAlto(CR_FORMA[shape](),lv.pie==='ave'&&sp.legs?.36:0)).filter(l=>l.t>0&&!(l.t===4&&l.c[0]===0)).map(l=>l.t+'|'+l.c.map(v=>v.toFixed(2)))).size, nh=[...hue].filter(h=>!h.startsWith('4|0.00|')&&!(shape==='dino'&&h.startsWith('6|0.00|0.75'))).length;
           if(nh<esp||fuera.size||rota) (o.piel||(o.piel=[])).push([id,'huesitos '+nh+' de '+esp,'aparte '+fuera.size,'estirones '+rota]); }
+        for(const r of F.raiz) if(!(r[3]<.03)) (o.raiz||(o.raiz=[])).push([id,r.map(v=>+v.toFixed(2))]);
         if(mat!=='peludo'){ const S=__sueltas(F.g); if(S.length) o.sueltas.push([id,S.slice(0,3)]); }
         const m=new THREE.Mesh(F.g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})); m.updateMatrixWorld(true);
         F.eye.forEach((e,j)=>{ const r=e[3], c=new THREE.Vector3(e[0],e[1],e[2]), d=new THREE.Vector3(e[4],e[5],e[6]), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),d); let ta=0, ai=0; for(let h=0;h<12;h++) for(const ra of [.45,.85]){ const an=h/12*6.283, O=new THREE.Vector3(Math.cos(an)*r*ra,Math.sin(an)*r*ra,r*1.6).applyQuaternion(q).add(c); rc.set(O,d.clone().negate()); rc.far=r*5; const H=rc.intersectObject(m)[0], al=H?r*1.6-H.distance:-9; if(al>r*.3*Math.sqrt(1-ra*ra)) ta++; if(ra>.6&&al<-r*.85) ai++; }
@@ -51,6 +53,7 @@ async def m():
     ok(a['n']>100 and not a['mal'] and not a['pesan'], 'v315: las 17 formas con las 44 piezas, y cientos de especies de los planetas, se arman bien y sin pasarse de triangulitos', [a['n'],a['dist'],a['reales'],a['mal'],a['pesan']])
     ok(not a['faltan'] and not a['ojos'], 'cada criatura tiene todos sus ojitos: ni hundidos, ni flotando, ni encimados', [a['faltan'],a['ojos']])
     ok(not a.get('piel'), 'una sola piel: brazos, piernas, orejas, antenas, colitas, alas y tentáculos son parte del cuerpo, cada uno con su huesito, y al moverse la piel no se rompe', [a.get('piel'),a.get('dd')])
+    ok(not a.get('raiz'), 'los cuernos, el brotecito, las flores, la cresta y el caparazón nacen de adentro de la piel (no solo la rozan)', a.get('raiz'))
     ok(not a['sueltas'], 'ninguna pieza queda suelta (patitas, bracitos, alas, orejas, antenas, cuernos, colitas y crestas)', a['sueltas'])
     ok(a['fig']==0, 'las figuras que ya no se usan se sueltan', a['fig'])
     b2=json.loads(await ev("""(()=>{ window.__run=(sec)=>{ let t=clock.elapsedTime; for(let i=0;i<Math.round(sec/.05);i++){ clock.elapsedTime=(t+=.05); update(.05,t); } };
