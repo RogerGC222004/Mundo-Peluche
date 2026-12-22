@@ -52,7 +52,7 @@ async def m():
       place(0,0,-b.D/2-5,0,1); __run(4); keys.KeyW=true; __run(2.5); keys.KeyW=false; __run(.5); o.door=NB.inB===b && Math.abs(L().y)<.2;
       const s=nbPlan(b).st[0]; place(s.x0-1,0,(s.z0+s.z1)/2,1,0); __run(.5); keys.KeyW=true; __run(2.2); keys.KeyW=false; __run(.3); o.stair=+L().y.toFixed(2);
       const h=nbPlan(b).sh; place(h.x0-1.5,0,(h.z0+h.z1)/2,1,0); __run(.5); keys.KeyW=true; __run(.6); keys.KeyW=false; let mx=0; for(let i=0;i<40;i++){ __run(.5); mx=Math.max(mx,L().y); } o.elev=[+mx.toFixed(1), b.N*NB_FH];
-      o.hud=ui('spTxt').textContent.includes('Techo');
+      o.hud=nbHud().includes('Techo');   // (v315: de donde se arma el letrero; el de la pantalla se refresca cada tanto y a veces la prueba lo leía antes)
       place(b.W/2-2,0,0,1,0); keys.KeyW=true; __run(2); keys.KeyW=false; o.wall=+(b.W/2-L().x).toFixed(2);
       return o; })())"""))
     ok(a['n']==300 and a['cities']==8 and a['inCity']>=100 and a['floors'][0]>=3 and a['floors'][1]<=12 and a['near']>=1 and a['door'] and abs(a['stair']-4)<.3 and a['elev'][0]==a['elev'][1] and a['hud'] and a['wall']>=.5 and a['calls']<200,

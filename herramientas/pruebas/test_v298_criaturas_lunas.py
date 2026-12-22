@@ -98,5 +98,11 @@ async def m():
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
+    # v315: las tres de la Luna Neón mueven su piel (huesitos o tarjeta de video) y el robotito cambia su pantallita al seguirte
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:NEON, d:new THREE.Vector3(.3,.9,.2).normalize()}); __run(1.5);
+      for(const k of ['robot','gato']){ const c=__go(NEON,k); if(!c){ o[k]=null; continue; } c.st='walk'; c.cool=99; __far(c,12); let sk=null; c.B.o.traverse(m=>{ if(m.isSkinnedMesh) sk=m; }); const B=sk?sk.skeleton.bones:[], q0=B.map(b=>b.quaternion.clone()), p0=B.map(b=>b.position.clone()); __run(.4);
+        o[k]=[!!sk && sk.parent!==null, B.filter((b,i)=>b.quaternion.angleTo(q0[i])>1e-3 || b.position.distanceTo(p0[i])>1e-3).length>=5]; if(k==='robot'){ const a0=c.B.parts.pan.map; c.st='follow'; c.stT=9; __near(c,5); __run(.8); o.pan=c.B.parts.pan.map===nnPant().am && a0!==nnPant().am; } }
+      { const c=__go(NEON,'medusa'), u=c&&c.B.nU, t0=u?u.uT.value:0; __run(.4); o.medusa=!!u && u.uT.value>t0+.2 && c.B.cv===c.v; } __draw(); return o; })())"""))
+    ok(a['robot']==[True,True] and a['gato']==[True,True] and a['pan'] and a['medusa'], 'v315: medusa, robotito y gatito de neón se mueven, y al robotito le sale un corazón al seguirte', a)
     await b.close()
 asyncio.run(m())

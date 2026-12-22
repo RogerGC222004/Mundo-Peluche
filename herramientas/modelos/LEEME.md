@@ -804,6 +804,14 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
   - Los ojos de `lcGoogly` se juntan con `mergeStatic` (solo junta piezas que están directo en el grupo).
 - Se corre con `piel_rqueso.py huesos.json 6200 30000`. Para medir: `ver_malla.py ... 1.35` y `PIES=mapa.jpg encima6.py`. Coincide: frente 90 %, atrás 91 %, perfiles 87–89 %, arriba y abajo 75 %. 4 dibujos (antes 5).
 
+### Lo que se aprendió con las criaturas de la Luna Neón (sin hojas)
+
+- Todo en `meter_neon_al_juego.py juego.html` (se puede correr otra vez): no hay pieles guardadas; se arman en el juego con lo que ya existe (`MD_PIEL`, `CRIT_MK('gatito')`) o con código (robotito).
+- **Rayas nítidas sin gastar triángulos**: `nnRayas` las dibuja la tarjeta de video según el lugar del punto en la piel quieta, así siguen al cuerpo al doblarse. Lo que brilla entero se marca punto por punto en `aK`.
+- **La textura de fieltro solo trae el canal rojo**: en un material nuevo hay que leerla como gris (`.r`), si no, todo sale café rojizo.
+- **Resortes que se estiran**: los puntos del cable se reparten entre dos huesitos según su lugar (0 = el de arriba, 1 = el de abajo).
+- Ojo con las esferas de muchos lados en piezas chiquitas: el robotito salió primero con 28,700 triangulitos.
+
 ### Lo que se aprendió con el caracol de queso fundido (Luna de queso)
 
 - Sin hojas nuevas: `piel_rcaracol.py ../caracol_huesos.json` reusa las medidas del caracol mascota y tarda 10 segundos. `gota()` hace un escurrimiento que baja pegado a la tela y acaba en gota; `orilla()` es la capa derretida de la cabeza. No lleva espejo (los escurrimientos son distintos de cada lado). El queso de la concha es otra piel, en las medidas de las galletas.
