@@ -60,11 +60,11 @@ async def m():
     a=json.loads(await ev("""JSON.stringify((()=>{ I18N.set('en'); const r=['de diamante','de dado','de nube','montañoso','con mesetas y barrancos','con cañones','casi plano'].map(t=>txl(t)); I18N.set('es'); return r; })())"""))
     ok(a==['diamond-shaped','dice-shaped','cloud-shaped','mountainous','with mesas and cliffs','with canyons','almost flat'], 'en inglés', a)
     # 7. los líquidos: como las sustancias del Modo libre (olitas, transparencia y qué tan pesados son)
-    a=json.loads(await ev("""JSON.stringify((()=>{ const kinds={}; for(const t of PT_LIST){ const y=STY[t]; if(y && y.lq) kinds[t]=y.lq; } const dn=k=>+Math.max(.12,.95/LIQ_K[k].dn).toFixed(2);
-      const P=__all().find(P=>P.type==='bosque'&&P.R>8000), m=liquidMat(makeSurf(surfPrep(P))); return {kinds, agua:dn('agua'), miel:dn('espeso'), lodo:dn('lodo'), merc:dn('mercurio'), spd:[LIQ_K.agua.spd,LIQ_K.espeso.spd,LIQ_K.lodo.spd], shader:!!m.onBeforeCompile}; })())"""))
+    a=json.loads(await ev("""JSON.stringify((()=>{ const kinds={}; for(const t of PT_LIST){ const y=STY[t]; if(y && y.lq) kinds[t]=y.lq; } const dn=k=>LV_T[k].hu?LV_T[k].hu[0]:1.02;
+      const P=__all().find(P=>P.type==='bosque'&&P.R>8000), m=lvMat(makeSurf(surfPrep(P)),false), va=k=>LV_T[k].na?.66:1-LV_T[k].fr; return {kinds, agua:dn('agua'), miel:dn('espeso'), lodo:dn('lodo'), merc:dn('mercurio'), spd:[va('agua'),va('espeso'),va('lodo'),va('mercurio')], shader:!!m.isShaderMaterial}; })())"""))
     ok(a['kinds']['bosque']=='agua' and a['kinds']['pan']=='espeso' and a['kinds']['hongos']=='slime' and a['kinds']['pantano']=='lodo' and a['kinds']['metal']=='mercurio' and a['kinds']['lava']=='lava' and len(a['kinds'])==22
-       and a['agua']>a['miel']>a['lodo']>a['merc'] and a['spd'][0]>a['spd'][1] and a['shader'],
-       'líquidos: cada planeta con el suyo (agua, leche, espeso, slime, lodo, lava, mercurio) con olitas; más pesado = flotas más arriba, más espeso = más lento', a)
+       and a['agua']>a['miel']>a['lodo']>a['merc'] and a['spd'][3]>a['spd'][0]>a['spd'][1]>a['spd'][2] and a['shader'],
+       'líquidos: cada planeta con el suyo (agua, leche, espeso, slime, lodo, lava, mercurio) con su simulación (LV_T, v315); más pesado = flotas más arriba, más espeso = más lento', a)
     e=[x for x in errs if 'WebGL' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))

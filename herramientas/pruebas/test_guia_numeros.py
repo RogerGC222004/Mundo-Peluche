@@ -26,7 +26,7 @@ CUENTA={'Avatares':"SHOP.filter(i=>i.slot==='body').length", 'Artículos en la t
  'Pantallas de carga':"SHOP.filter(i=>i.slot==='lscr').length", 'Cosas del perfil':"SHOP.filter(i=>i.slot==='pl').length", 'Peces':"FISH.length", 'Minerales':"ORES.length", 'Cultivos':"CROPS.length", 'Conchas':"SHL_T.length",
  'Tablas de surf':"TBL_BOARDS.length", 'Motos':"JSK_D.length", 'Picos':"PICKS.length", 'Minijuegos grandes':"AR_SPOTS.length", 'Minijuegos del Modo fiesta':"PF_MG.length", 'Naves espaciales':"SHOP.filter(i=>/^veh_/.test(i.id)).length",
  'Juegos de la feria':"MINIS.length", 'Lugares de viaje':"TELEPORTS.length", 'Islas flotantes':"Object.keys(FI).length", 'Vecindarios':"BARRIOS.length", 'Piezas de la casita':"Object.keys(DK_).length", 'Piezas de vehículos':"VPARTS_RAW.length",
- 'Cuerpos de las criaturas':"Object.keys(CR_FORMA).length", 'Biomas':"PT_LIST.length+PT_NEW.length", 'Formas de planeta':"new Set([...SHAPES,...SHAPES_NEW]).size", 'Líquidos':"Object.keys(LIQ_K).length", 'Logros':"LOGROS.length", 'Misiones':"QPOOL.length",
+ 'Cuerpos de las criaturas':"Object.keys(CR_FORMA).length", 'Biomas':"PT_LIST.length+PT_NEW.length", 'Formas de planeta':"new Set([...SHAPES,...SHAPES_NEW]).size", 'Líquidos':"Object.keys(LV_T).length", 'Logros':"LOGROS.length", 'Misiones':"QPOOL.length",
  'Cosas en «Física»':"FREE_PHYS.length", 'Formas de bloque':"FREE_SHAPES.length", 'Sustancias':"SU_T.filter(Boolean).length", 'Estilos visuales':"document.querySelectorAll('#optVStyle button:not([hidden])').length", 'Calidades':"Object.keys(QPR).length", 'Anuncios':"ADS.MAX"}
 A_OJO=['Estadios','Islas lejanas','Idiomas']   # no hay una lista en el juego para contarlos
 async def m():
