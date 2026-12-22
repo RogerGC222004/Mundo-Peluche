@@ -837,7 +837,9 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 
 ### Lo que se aprendió con las criaturas de los planetas (sin hojas)
 
-- Usan las mismas piezas que los peces (`pzTubo`, `pzPalo`, `pzAl4`, `pzBola`). Para retocar una forma, cambiar su renglón de `CR_FORMA`; `cara` es la altura y el ancho donde van los ojos.
+- **Una sola piel armada en el teléfono**: cada parte es una «masa» (una cuenta que dice qué tan lejos está un punto), se funden con `crMin` y `crPiel` las cubre juntas. Para retocar el cuerpo, su renglón de `CR_FORMA`; para brazos y piernas, `crPartes`.
+- Entre dos partes vecinas, y donde una mano o un pie roza el cuerpo, la piel se queda quieta (`m2-m`, `dom`): si no, se estira feo. Dejar siempre un hueco de más de un cuadrito (0.09) entre pies.
+- La orilla del segundo color la dibuja la tarjeta de video (`aZ`): sale nítida aunque haya pocos triángulos.
 - `crToca` busca dónde toca al cuerpo una línea: así los ojos, orejas, cuernos y colita salen siempre pegados, sea cual sea la forma.
 - **Pelo que no parezca escamas**: los mechones llevan la luz del cuerpo (no la suya) y su mismo color de telita; así solo se notan en la orilla. Los pelitos de en medio van pintados.
 - `hoja_criaturas.py juego.html salida.png "[[forma,material,color,color2,ojos,patas,adorno],…]" columnas [giro] [altura]`.
