@@ -11640,7 +11640,7 @@ function desActions(){ const C=DES.chest; if(!C || player.car||player.ac||player
   return desDone() ? [{label:'Cofre vacío: vuelve mañana', disabled:true, run:()=>{}}, null]
     : [{label:'Abrir el cofre de la pirámide', run:()=>{ if(desDone()) return; try{ localStorage.setItem(DES_KEY,today()); }catch(e){} addCoins(100); adOffer(100); flashNote('¡100 monedas en el cofre de la pirámide! Vuelve mañana por más'); try{ audio.wave(); }catch(e){} }}, null]; }
 // ---------- v273 (parte 2): tabla de arena, camello para montar, remolinos y animalitos del desierto ----------
-const DES_FVC=(()=>{ const m=felt('#ffffff','rgba(0,0,0,.1)'); m.vertexColors=true; return m; })();
+const DES_FVC=(()=>{ const m=felt('#ffffff','rgba(0,0,0,.1)'); m.vertexColors=true; m.userData.mundo=true; return m; })();
 const FOR_BARK_M=texIAFeltOwn((()=>{ const m=felt('#ffffff','rgba(60,30,10,.2)'); m.vertexColors=true; return m; })(),'bark'), FOR_LEAF_M=texIAFeltOwn((()=>{ const m=felt('#ffffff','rgba(0,0,0,.1)'); m.vertexColors=true; return m; })(),'leaf');   // v306: árboles gigantes y pinos: corteza y hojas de IA (con el color de cada pieza)
 // --- la tabla de arena: bajas las dunas deslizándote (como el trineo); con Saltar das un brinquito ---
 function desBoardGeo(){ return DES.boardGeo||(DES.boardGeo=desMerge([[rboxGeo(),0,.04,0,.62,.08,1.6,0,0,0,'#ff9d3b'],[rboxGeo(),0,.085,0,.48,.02,1.3,0,0,0,'#ffd23f'],[rboxGeo(),0,.09,.5,.28,.02,.22,0,0,0,'#ff5b5b'],[rboxGeo(),0,.09,-.5,.28,.02,.22,0,0,0,'#3fa7ff']])); }
@@ -13751,7 +13751,11 @@ function wxTick(dt,fe,now,W){ let s, w;
   if(!off) try{ wxGround(dt); }catch(e){ if(!WX.err){ WX.err=1; console.warn('clima suelo',e); } } }
 // los peluches (el tuyo, los de los demás y tu mascota) no se cubren de nieve ni se mojan
 function wxNo(M){ if(!M || !M.isMaterial || (M.userData.noWx && M.defines && 'NO_WX' in M.defines)) return; M.userData.noWx=true;   /* (v264: una copia del material trae la marca pero no el «NO_WX»: se revisa lo de verdad) */ M.defines=Object.assign({},M.defines||{},{NO_WX:''}); M.needsUpdate=true; }
-function wxNoObj(o){ if(o) o.traverse(m=>{ if(m.isMesh || m.isSkinnedMesh) [].concat(m.material).forEach(wxNo); }); }
+// v315: hay telas que comparten muchas cosas del mundo: los animalitos, las rocas, los muelles… (userData.mundo) y las piezas quietas ya juntadas de toda la isla (batchShared). Si algo de eso lo lleva puesto tu peluche o es tu mascota, usa su propia copia sin nieve:
+// antes se marcaba la de todos, y la isla dejaba de cubrirse de nieve (y además había que preparar otra vez todos esos dibujos)
+const WX_COP=new Map();
+function wxCopia(m){ if(!m || !m.isMaterial || (m.userData.noWx && m.defines && 'NO_WX' in m.defines)) return m; let c=WX_COP.get(m); if(c) return c; c=m.clone(); c.userData=Object.assign({},m.userData); delete c.userData.mundo; c.onBeforeCompile=m.onBeforeCompile; c.customProgramCacheKey=m.customProgramCacheKey; c.defines=Object.assign({},m.defines); wxNo(c); WX_COP.set(m,c); return c; }
+function wxNoObj(o){ if(o) o.traverse(m=>{ if(!m.isMesh && !m.isSkinnedMesh) return; const M=m.material; if(M && !Array.isArray(M) && (M.userData.mundo || M.userData.batchShared)) m.material=wxCopia(M); else [].concat(M).forEach(wxNo); }); }
 function wxNoWxTick(dt){ if((WX.nwT-=dt)>0) return; WX.nwT=1.5; wxNoObj(plush); for(const r of mp.remotes.values()) if(r.obj) wxNoObj(r.obj); if(myPet.inst && myPet.inst.P) wxNoObj(myPet.inst.P.root); }
 // ¿aquí cae nieve o lluvia? (no bajo techo, no en el agua)
 function wxOpen(x,z,y){ const r=roofTopAt(x,z); return r<1e8 && r<=y+.15; }
@@ -15962,7 +15966,7 @@ float stTh(int p){ if(p==2||p==6) return .42; if(p==7) return .22; return .04; }
 `;
 function stInject(sh){ sh.vertexShader=ST_VS+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vStO=transformed; vStP=(uStInv*(modelMatrix*vec4(transformed,1.0))).xyz; vStV=(uVxM*(modelMatrix*vec4(transformed,1.0))).xyz;');
   sh.fragmentShader=ST_FS+sh.fragmentShader.replace('#include <roughnessmap_fragment>',ST_COL+'#include <roughnessmap_fragment>\n  roughnessFactor=mix(roughnessFactor,.14,stWet);'); }
-function stMat(S,m){ let c=S.mats.get(m); if(c) return c; try{ c=m.clone(); }catch(e){ return null; } const U=stUni(S), ob=m.onBeforeCompile, ok=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
+function stMat(S,m){ let c=S.mats.get(m); if(c) return c; try{ c=m.clone(); }catch(e){ return null; } wxNo(c);   /* (v315: la copia pierde su «NO_WX»; antes se le ponía hasta después y todo se preparaba dos veces) */ const U=stUni(S), ob=m.onBeforeCompile, ok=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
   c.userData.stOrig=m; c.onBeforeCompile=(sh,r)=>{ if(ob) ob.call(m,sh,r); Object.assign(sh.uniforms,U); stInject(sh); }; c.customProgramCacheKey=()=>'st|'+(ok?ok():''); S.mats.set(m,c); return c; }
 function stOkMat(M){ return M && M.isMeshStandardMaterial && !M.transparent && M.visible!==false && M.colorWrite!==false && M!==tagMat; }
 function stOkMesh(o,m,skip){ const M=m.material; if(!m.isMesh || !M || skip.has(m) || m.userData.noStain) return false; return Array.isArray(M)?M.some(stOkMat):stOkMat(M); }   // (v240: el dado tiene un material por cara)
@@ -16084,8 +16088,8 @@ const myStn=stNew(); myStn.clm=new Map();
 function stWarm(){ try{ if(!FREE.on || myStn.on) return; stSyncCloth(plush,myStn); plush.userData.stn=myStn; stUni(myStn).uSt.value.forEach(v=>v.set(0,0,0,0)); stWrap(plush,myStn); myStn.wr=true; myStn.warm=3; }catch(e){} }   // (se dibuja así 3 cuadros, sin manchas, y se quita)
 // v277: las manchas (agua, lodo…) usan una copia de cada material de tu peluche; la primera vez que te mojabas se preparaban
 // esas copias y el juego se trababa ~2 s. Ahora se preparan con la pantalla de carga y al salir de la tienda (sin manchas: no se ve nada).
-function stPrecompile(){ try{ if(myStn.on || myStn.wr) return; const added=!plush.parent; if(added) scene.add(plush); stSyncCloth(plush,myStn); plush.userData.stn=myStn; stUni(myStn).uSt.value.forEach(v=>v.set(0,0,0,0));
-    stWrap(plush,myStn); let root=plush; while(root.parent) root=root.parent; renderer.compile(root,camera); stRestore(plush); myStn.wr=false; if(added) scene.remove(plush); }catch(e){ try{ stRestore(plush); myStn.wr=false; }catch(e2){} } }
+function stPrecompile(tgt){ try{ wxNoObj(plush);   /* (v315: ya con su tela sin nieve, para no preparar todo otra vez un segundo después) */ if(myStn.on || myStn.wr) return; const added=!plush.parent; if(added) scene.add(plush); stSyncCloth(plush,myStn); plush.userData.stn=myStn; stUni(myStn).uSt.value.forEach(v=>v.set(0,0,0,0));
+    stWrap(plush,myStn); let root=plush; if(!tgt) while(root.parent) root=root.parent; renderer.compile(root,camera,tgt||null); stRestore(plush); myStn.wr=false; if(added) scene.remove(plush); }catch(e){ try{ stRestore(plush); myStn.wr=false; }catch(e2){} } }
 function stPresence(){ return stPack(myStn); }
 function stPresenceX(){ try{ return stPackX(myStn); }catch(e){ return null; } }
 // tu peluche: lo que pisas, en lo que nadas o te tiras, y el agua de la isla (el mar, el lago); tus manos; tu ropa
@@ -22520,6 +22524,7 @@ function remoteBowPose(r){
 // su peso y se sacude cuando el animalito se mueve (solo se calcula de cerca: googlyTick).
 const GOOGLY={list:[], W:new THREE.MeshStandardMaterial({color:0xf4f4f2, roughness:.45}), P:new THREE.MeshStandardMaterial({color:0x0c0c0c, roughness:.5}),
   D:new THREE.MeshStandardMaterial({color:0xffffff, roughness:.04, metalness:.1, transparent:true, opacity:.22, depthWrite:false}), R:70};
+for(const m of [GOOGLY.W,GOOGLY.P,GOOGLY.D]) wxNo(m);   // v315: sin nieve encima desde el principio (antes, al ponerte una mascota había que prepararlos otra vez)
 // v314: los ojitos van siempre delante de la piel, y la bolita negra delante de lo blanco, cuando quedan casi pegados (de muy lejos)
 // Solo con pasitos de la profundidad: con la parte por inclinación, de lado se asomaba la orilla del ojo de atrás por la cabeza
 function eyeFront(m,k){ m.polygonOffset=true; m.polygonOffsetFactor=0; m.polygonOffsetUnits=-2*k; return m; }
@@ -25773,7 +25778,7 @@ function petNuevo(P){ const spec=P.spec, kind=PET_NUEVO[spec.id], fig=new THREE.
       if(g.parent) g.parent.remove(g); g.visible=true; fig.add(g); const ey=new THREE.Group(); sk.b.cabeza.add(ey); ey.position.setFromMatrixPosition(sk.hInv);
       googlyEyes(ey,E[0],E[1],E[2],E[3],{dir:kind==='pato'?[.35,.1,1]:[0,0,1], key:'pet:'+kind}); N={kind, sk, crit:true, fl:[]}; }
   }catch(e){ console.warn('mascota nueva',e); return false; }
-  fig.traverse(o=>{ if(o.isMesh){ o.userData.petShared=true; o.userData.noBatch=true; o.userData.noCol=true; } });   // (sus piezas son las mismas de los animalitos del mundo: no se tiran al cerrar la tienda)
+  fig.traverse(o=>{ if(o.isMesh){ o.userData.petShared=true; o.userData.noBatch=true; o.userData.noCol=true; o.material=wxCopia(o.material); } });   // (sus piezas son las mismas de los animalitos del mundo: no se tiran al cerrar la tienda; la tela sí es una copia, sin nieve)
   P.body.add(fig); P.nw=N; return true; }
 // cómo se mueve cada una (mv: qué tanto camina, de 0 a 1; hop: qué tan alto va su saltito)
 const _pnV=new THREE.Vector3();
@@ -37715,11 +37720,27 @@ function lvLee(x,z){ const u=x/LV_C, v=z/LV_C, i=Math.floor(u), j=Math.floor(v),
 // llena lo que falta alrededor de (ci, cj) (en pasos de 3.2 m); regresa true cuando ya está todo
 function lvLlenaFondo(ci,cj,ms){ const h=LV.h+4, i0=ci*4-h, j0=cj*4-h, n=h*2+1, t0=performance.now(); let q=0; for(let b=0;b<n;b++) for(let a=0;a<n;a++){ const i=i0+a, j=j0+b; if(LV.bk[(j&127)*LV_N+(i&127)]===lvLlave(i,j)) continue; if(lvPunto(i,j)<0) return false; if((++q&31)===0 && performance.now()-t0>ms) return false; } return true; }
 // ---- entrar y salir ----
-// los dibujos del lago se preparan al llegar, con la pantalla todavía tapada por el cielo (si no, la primera vez que ves el agua el juego da un tironcito)
-LV.prep=null;
-function lvPrepara(S){ LV.prep=null; try{ const E=new THREE.Scene(), g=new THREE.BufferGeometry(), L=[lvMat(S,false)]; g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, 0,0,0, 0,0,0],3)); if(lvSim()) L.push(lvMat(S,true)); if(S.type==='pantano' || S.type==='bosque' || S.type==='flores') L.push(lvHojaMat()); for(const m of L) E.add(new THREE.Mesh(g,m)); renderer.compile(E,camera,spaceScene); LV.prep=L; }catch(e){} }
-function lvListo(){ if(!LV.prep) return true; for(const m of LV.prep){ const p=renderer.properties.get(m).currentProgram; if(p && p.isReady && !p.isReady()) return false; } LV.prep=null; return true; }
-function lvIni(S,K){ LV.S=S; LV.K=K; LV.anc=false; LV.on=false; LV.agT=0; LV.hayA=false; LV.ci=LV.cj=1e9; LV.q=LV.qi=lvCal(); LV.eco=false; LV.ms=0; lvTela(); lvPrepara(S); if(!lvSim()) return; lvFondoIni(); LV.bk.fill(NaN); lvMotor(); lvLimpia(); LV.sol=null; LV.U.uSm.value=K.ol?LV.t128:LV.t256; LV.h=LV.q>1?48:32; LV.H=LV.h*LV_C;   // (hasta dónde llega: 38 m, o 26 en calidad Baja)
+// ---- v315: al llegar a un planeta, lo que se va a dibujar se prepara con la pantalla todavía tapada por su cielo ----
+// (la primera vez que sale algo nuevo, el teléfono prepara su dibujo y el juego da un tironcito. La peor era la primera embarrada: son todas las telas de tu peluche)
+// paso 1, sin esperar al suelo: el lago con sus gotas, burbujas e hilitos, las criaturas de ese planeta y tu peluche (limpio y embarrado)
+// paso 2, con el suelo ya armado: todo lo que hay alrededor (adornos, cuevas, tu cohete…). El cielo espera a que terminen (máximo 4.5 s, como siempre)
+const PREP={S:null, e:0, g:null, gc:null, t:null, cr:new Map(), cu:null};
+const prPide=L=>{ if(L.length) renderer.compile({traverse:f=>L.forEach(f), traverseVisible(){}},camera,spaceScene); };
+function prLago(S){ const K=lvKind(S); if(!K) return []; const L=[new THREE.Mesh(PREP.g,lvMat(S,false))]; if(S.type==='pantano' || S.type==='bosque' || S.type==='flores') L.push(new THREE.Mesh(PREP.g,lvHojaMat()));
+  if(lvSim()){ L.push(new THREE.Mesh(PREP.g,lvMat(S,true)),lvGotaI()); if(K.na || K.bu) L.push(lvBurbI()); if(K.v===4) L.push(lvHiloI()); } return L; }
+function prCriaturas(S){ if(S.home || LC_SP[S.key]) return []; const L=[PZ.W,PZ.P,PZ.D].map(m=>new THREE.Mesh(PREP.g,m));
+  for(const sp of speciesOf(S)){ const lun=crLleva(sp).det==='lunares', k=sp.mat+(lun?'*':''); let q=PREP.cr.get(k); if(!q) PREP.cr.set(k,q=new THREE.Mesh(PREP.g,crMat({mat:sp.mat,acc:sp.acc},{t:PREP.t,te:PREP.t,lun}))); L.push(q); } return L; }
+// (las bocas de las cuevas se sueltan al alejarte y se vuelven a armar cuando te acercas a otra: así su dibujo se queda listo)
+function prCuevas(S){ if(S.home || S.ast) return []; return PREP.cu||(PREP.cu=[new THREE.MeshStandardMaterial({roughness:.95, flatShading:true}),new THREE.MeshBasicMaterial({color:'#050308'}),new THREE.MeshBasicMaterial({map:cvGlowTex, color:'#000000', transparent:true, depthWrite:false})].map(m=>new THREE.Mesh(PREP.g,m))); }
+// una muestra de los adornos de este planeta (cuesta unas milésimas): así también quedan listas las telas de los que aún no han salido a tu alrededor
+function prAdornos(S){ if(S.home || S.ast) return []; const R=rngOf(4242), hay=new Set(), L=[]; for(let i=0;i<150;i++){ const o=surfProp(S,R,i,.8+R()*1.4,false); if(o) o.traverse(q=>{ if(!q.isMesh) return; const D=q.material.userData.decoT, MI=D?null:matInfo(q.material), c=D?true:MI.key[0]==='C' && !q.material.transparent, k=D?'D|'+D:c?MI.key:q.material.uuid; if(hay.has(k)) return; hay.add(k); L.push(new THREE.Mesh(c?PREP.gc:PREP.g,c?sharedMat(q.material,D?'D|'+D:MI.props):q.material)); }); } return L; }   // (las telas se escogen igual que en nodeGen)
+function prPeluche(S){ if(plush.parent!==spaceScene) return; const v=plush.visible; plush.visible=true; try{ renderer.compile(plush,camera,spaceScene); if(lvKind(S)) stPrecompile(spaceScene); } finally{ plush.visible=v; } }
+function prAlrededor(){ const V=new Map(), ve=o=>{ if(o.material) for(const m of Array.isArray(o.material)?o.material:[o.material]){ const c=o.geometry && o.geometry.attributes.color, k=m.uuid+(o.isInstancedMesh?'i'+(o.instanceColor?1:0):o.isSkinnedMesh?'s':'')+(c?c.itemSize:''); if(!V.has(k)) V.set(k,o); } }; spaceScene.traverseVisible(ve); if(EV.g) EV.g.traverse(ve); return [...new Set(V.values())]; }   // (y lo de los eventos: géiseres, volcán y meteoritos, que está escondido hasta que pasan)
+function prTick(){ const S=SURF.S; if(!S) return true; if(PREP.S!==S){ PREP.S=S; PREP.e=0; }
+  if(!PREP.g){ PREP.g=new THREE.BufferGeometry(); PREP.g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, 0,0,0, 0,0,0],3)); PREP.gc=PREP.g.clone(); PREP.gc.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1, 1,1,1, 1,1,1],3)); PREP.t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat); }
+  try{ if(PREP.e===0 && (!lvKind(S) || LV.S===S)){ PREP.e=1; prPide([...prLago(S),...prCriaturas(S),...prCuevas(S),...prAdornos(S)]); prPeluche(S); } else if(PREP.e===1 && qtReady()){ PREP.e=2; prPide(prAlrededor()); return false; } }catch(e){ PREP.e=2; if(!window.__prE){ window.__prE=1; console.warn('preparar',e); } }
+  if(PREP.e<2 || !qtReady()) return false; for(const p of renderer.info.programs) if(!p.isReady()) return false; return true; }
+function lvIni(S,K){ LV.S=S; LV.K=K; LV.anc=false; LV.on=false; LV.agT=0; LV.hayA=false; LV.ci=LV.cj=1e9; LV.q=LV.qi=lvCal(); LV.eco=false; LV.ms=0; lvTela(); if(!lvSim()) return; lvFondoIni(); LV.bk.fill(NaN); lvMotor(); lvLimpia(); LV.sol=null; LV.U.uSm.value=K.ol?LV.t128:LV.t256; LV.h=LV.q>1?48:32; LV.H=LV.h*LV_C;   // (hasta dónde llega: 38 m, o 26 en calidad Baja)
   if(!LV.g){ LV.g=new THREE.Group(); LV.g.matrixAutoUpdate=true; LV.par=new THREE.Mesh(lvMalla(LV.h),lvMat(S,true)); LV.par.frustumCulled=false; LV.par.renderOrder=1; LV.par.onBeforeRender=lvAntes; LV.g.add(LV.par); }
   LV.par.geometry=lvMalla(LV.h); LV.par.material=lvMat(S,true); LV.g.visible=false; spaceScene.add(LV.g); }
 function lvEsconde(){ LV.on=false; LV.U.uPH.value=0; LV.U.uWn.value.w=0; if(LV.g) LV.g.visible=false; }
@@ -37800,8 +37821,9 @@ function lvGotas(dt){ const D=SU.drops, ol=LV.K.ol, v=LV.K.v; for(let k=D.length
 function lvPon(x,z,y,r,ry){ const X=(x-LV.ax)/LV.Rs, Z=(z-LV.az)/LV.Rs, R=_lvQ[0]+y, k=Math.sqrt(1+X*X+Z*Z); _lvM.makeScale(r,ry,r).setPosition(X*R/k,R/k-LV.r0,Z*R/k); }   // (después de lvLee: en _lvQ está el nivel)
 // de qué color y material son las gotas, las burbujas y los hilos de este lago
 function lvPinGota(m,S){ const [a,b]=lvCols(S), v=lvKind(S).v; m.transparent=v===1; m.opacity=v===1?.85:1; m.metalness=v===7?.92:0; m.roughness=v===7?.12:.2; m.envMap=v===7?toyEnv:null; m.color.copy(a); if(v===1) m.color.lerp(_lvW,.55); else if(v===6) m.color.set('#ff8a2a'); else if(v!==7) m.color.lerp(b,v===5?.1:.4); m.emissive.copy(m.color).multiplyScalar(v===1?.45:v===6?.9:v===7?0:v===4?.22:.1); }
-function lvDibGotas(){ const D=LV.su.drops; let I=LV.dm; if(!D.length){ if(I && I.visible){ I.visible=false; I.count=0; } return; }
-  if(!I){ I=LV.dm=new THREE.InstancedMesh(_suDropG,new THREE.MeshStandardMaterial({color:'#ffffff', roughness:.2}),120); I.frustumCulled=false; I.userData.noBatch=true; LV.g.add(I); } if(LV.dmS!==LV.S){ LV.dmS=LV.S; lvPinGota(I.material,LV.S); I.material.needsUpdate=true; }
+const lvCopias=(g,r,n)=>{ const I=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:'#ffffff', roughness:r}),n); I.count=0; I.visible=false; I.frustumCulled=false; I.userData.noBatch=true; LV.g.add(I); return I; };
+function lvGotaI(){ const I=LV.dm||(LV.dm=lvCopias(_suDropG,.2,120)); if(LV.dmS!==LV.S){ LV.dmS=LV.S; lvPinGota(I.material,LV.S); I.material.needsUpdate=true; } return I; }
+function lvDibGotas(){ const D=LV.su.drops; let I=LV.dm; if(!D.length){ if(I && I.visible){ I.visible=false; I.count=0; } return; } I=lvGotaI();
   let n=0; for(const d of D){ if(n>=120) break; if(!lvLee(d.x,d.z)) continue; lvPon(d.x,d.z,d.y,d.r,d.r); I.setMatrixAt(n++,_lvM); } I.count=n; I.visible=n>0; I.instanceMatrix.needsUpdate=true; }
 // ---- de la simulación a la textura que lee el dibujo (rojo = cuánto sube o baja, verde = espuma, o en el lodo qué tan recién revuelto está) ----
 // (las baldosas son los trozos de 16×16; cada una sabe de qué trozo es: al moverte se van reusando)
@@ -37908,6 +37930,8 @@ function lvPose(o,up,face,a){ const b=SWIM_PIVOT*Math.sin(a); o.position.addScal
 function lvAmigo(r,P){ _lvD.copy(r.spPos).sub(P.c); const q=_lvD.length(); _lvD.divideScalar(q); const top=nivelR(P,_lvD)+lvOla(P,_lvD,.75)-1.07; if(Math.abs(q-top)<.45) r.obj.position.copy(P.c).addScaledVector(_lvD,top); }   // (en la superficie, sube y baja con la ola que ves tú)
 // ---- burbujitas: las que sueltas al bucear y las que suben y truenan en el lodo ----
 LV.bb=[]; LV.bbT=0;
+function lvBurbI(){ const I=LV.bm||(LV.bm=lvCopias(new THREE.SphereGeometry(1,14,10),.12,40)), v=LV.K.v, agua=LV.K.na;
+  if(LV.bmS!==LV.S){ LV.bmS=LV.S; const [a,b]=lvCols(LV.S), m=I.material; m.transparent=agua; m.opacity=agua?.42:1; m.depthWrite=!agua; if(agua){ m.color.set('#eefaff'); m.emissive.set('#5f8796'); m.roughness=.1; } else { m.color.copy(b).lerp(a,v===4?.6:.45); m.emissive.set('#000000'); m.roughness=.28; if(v===6){ m.color.set('#ff7a20'); m.emissive.set('#c23a08'); } } m.needsUpdate=true; } return I; }
 function lvBurb(dt,K){ const agua=K.na, v=K.v, L=LV.bb, x=LV.px, z=LV.pz; LV.bbT-=dt;
   if(agua){ if(SP.sw && SP.wy+1.35<LV.top && LV.bbT<=0 && L.length<34){ LV.bbT=.12+Math.random()*.4; const f=SP.face, fx=f.dot(LV.e1), fz=f.dot(LV.e2); for(let k=0;k<1+Math.random()*2;k++) L.push({x:x+fx*.55+(Math.random()-.5)*.2,y:LV.py+1.15+Math.random()*.15,z:z+fz*.55+(Math.random()-.5)*.2,r:.025+Math.random()*.05,t:Math.random()*6}); }
     for(let k=L.length-1;k>=0;k--){ const b=L[k]; b.t+=dt; b.y+=(.7+b.r*9)*dt; b.x+=Math.sin(b.t*5)*.12*dt; b.z+=Math.cos(b.t*4.3)*.12*dt; if(b.y>-.03 || b.t>30) L.splice(k,1); } }
@@ -37915,16 +37939,16 @@ function lvBurb(dt,K){ const agua=K.na, v=K.v, L=LV.bb, x=LV.px, z=LV.pz; LV.bbT
     for(let k=L.length-1;k>=0;k--){ const b=L[k]; b.t+=dt; const q=Math.min(1,b.t/b.T); b.r=b.R*(1-(1-q)*(1-q))*(1+.05*Math.sin(b.t*17)*q); b.y=lvSimAlto(b.x,b.z)-b.r*.3; if(v===6) lvEspuma(b.x,b.z,b.R+.12,dt*1.5); if(q<1) continue; L.splice(k,1);   // ¡blop!
       const cerca=Math.hypot(b.x-x,b.z-z); lvCon(x,LV.py,z,()=>{ const st=suAt(b.x,b.z), top=st?st[2]:0; suPush(b.x,b.z,top-b.R*.35,Math.max(.16,b.R*.9),0,0,'r',1); lvChisp(b.x,top+b.R*.5,b.z,b.R*.6,4+b.R*(v===4?10:22),.42,v===6?1.4:1); if(v===6) lvEspuma(b.x,b.z,b.R+.3,1); });
       if(cerca<8){ try{ const A=audio.raw(); if(A){ const v=.05*(1-cerca/9); A.tone('sine',190+Math.random()*90,420+Math.random()*120,A.ctx.currentTime,.09,v); } }catch(e){} } } }
-  let I=LV.bm; if(!L.length){ if(I && I.visible) I.visible=false; return; } if(!I){ I=LV.bm=new THREE.InstancedMesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:'#ffffff', roughness:.12}),40); I.frustumCulled=false; I.userData.noBatch=true; LV.g.add(I); }
+  let I=LV.bm; if(!L.length){ if(I && I.visible) I.visible=false; return; } I=lvBurbI();
   I.renderOrder=agua && LV.bajo?2:0;   // (vistas desde abajo van delante de la superficie; desde arriba, detrás)
-  if(LV.bmS!==LV.S){ LV.bmS=LV.S; const [a,b]=lvCols(LV.S), m=I.material; m.transparent=agua; m.opacity=agua?.42:1; m.depthWrite=!agua; if(agua){ m.color.set('#eefaff'); m.emissive.set('#5f8796'); m.roughness=.1; } else { m.color.copy(b).lerp(a,v===4?.6:.45); m.emissive.set('#000000'); m.roughness=.28; if(v===6){ m.color.set('#ff7a20'); m.emissive.set('#c23a08'); } } m.needsUpdate=true; }
   let n=0; for(const b of L){ if(!lvLee(b.x,b.z)) continue; const r=Math.max(.001,b.r); lvPon(b.x,b.z,b.y,r,agua?r:r*.8); I.setMatrixAt(n++,_lvM); } I.count=n; I.visible=n>0; I.instanceMatrix.needsUpdate=true; }
 // ---- los hilitos de lo espeso: al brincar se estiran de tus pies a la superficie, se adelgazan y se cortan ----
 LV.hi=[];
 function lvHilo(){ if(!LV.on) return; const n=LV.q>1?7:5; for(let k=0;k<n && LV.hi.length<20;k++){ const a=k/n*6.283+Math.random()*.5, r=.1+Math.random()*.2; LV.hi.push({a:Math.cos(a)*r, b:Math.sin(a)*r, x:LV.px+Math.cos(a)*r*1.5, z:LV.pz+Math.sin(a)*r*1.5, r:.05+Math.random()*.055, L:.7+Math.random()*.7, u:Math.random()*.3, t:0, y1:0, roto:0}); } }
+function lvHiloI(){ let I=LV.him; if(!I){ const g=new THREE.CylinderGeometry(1,1,1,7,6,true), p=g.attributes.position; for(let i=0;i<p.count;i++){ const y=p.getY(i)*2, w=.5+.5*y*y; p.setX(i,p.getX(i)*w); p.setZ(i,p.getZ(i)*w); } g.computeVertexNormals(); I=LV.him=lvCopias(g,.16,20); }   // (más delgado en medio)
+  if(LV.hiS!==LV.S){ LV.hiS=LV.S; lvPinGota(I.material,LV.S); I.material.needsUpdate=true; } return I; }
 function lvHilos(dt){ const H=LV.hi; let I=LV.him; if(!H.length){ if(I && I.visible){ I.visible=false; I.count=0; } return; }
-  if(!I){ const g=new THREE.CylinderGeometry(1,1,1,7,6,true), p=g.attributes.position; for(let i=0;i<p.count;i++){ const y=p.getY(i)*2, w=.5+.5*y*y; p.setX(i,p.getX(i)*w); p.setZ(i,p.getZ(i)*w); } g.computeVertexNormals(); I=LV.him=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:'#ffffff', roughness:.16}),20); I.frustumCulled=false; I.userData.noBatch=true; LV.g.add(I); }   // (más delgado en medio)
-  if(LV.hiS!==LV.S){ LV.hiS=LV.S; lvPinGota(I.material,LV.S); I.material.needsUpdate=true; }
+  I=lvHiloI();
   let n=0; for(let k=H.length-1;k>=0;k--){ const h=H[k]; h.t+=dt; const y0=lvSimAlto(h.x,h.z)-.05, pie=LV.py+.1+h.u; if(!h.roto){ h.x+=(LV.px+h.a-h.x)*Math.min(1,dt*3); h.z+=(LV.pz+h.b-h.z)*Math.min(1,dt*3); h.y1=pie; if(h.y1-y0>h.L || h.t>1.6){ h.roto=1; LV.su.drops.push({x:h.x,y:h.y1-.05,z:h.z,vx:0,vy:-.3,vz:0,p:3,c:0,s:0,v:0,r:h.r*1.1,t:0}); } else if(h.t>.1 && h.y1<y0+.04){ H.splice(k,1); continue; } } else { h.roto+=dt*4.5; h.y1-=(h.y1-y0)*Math.min(1,dt*7); if(h.roto>3 || h.y1-y0<.04){ H.splice(k,1); continue; } }   // (al cortarse, se encoge hacia abajo y cae una gota)
     if(!lvLee(h.x,h.z)) continue; const L=h.y1-y0, r=h.r/Math.sqrt(1+L*3.2); lvPon(h.x,h.z,(h.y1+y0)/2,r,L); I.setMatrixAt(n++,_lvM); } I.count=n; I.visible=n>0; I.instanceMatrix.needsUpdate=true; }
 // ---- las hojas que flotan (pantano, bosque y flores): suben, bajan y se ladean con la ola de verdad ----
@@ -40730,7 +40754,7 @@ const _alv=new THREE.Vector3();
 function altOf(P,p){ _alv.copy(p).sub(P.c); const L=_alv.length(); _alv.divideScalar(L); return L-(P.isSurf?Math.max(surfR(P,_alv),nivelR(P,_alv)):surfR(P,_alv)); }
 function atmTick(dt){
   if(ATM.ph==='in'){ ATM.k=Math.min(1,ATM.k+dt/.45); if(ATM.k>=1 && ATM.P.home){ ATM.ph=''; homeArrive(); return; } if(ATM.k>=1){ setSurface(ATM.P,_alv.copy(SP.pos).sub(ATM.P.c).normalize()); ATM.ph='hold'; ATM.t=0; } return; }
-  if(ATM.ph==='hold'){ ATM.t+=dt; if((ATM.t>.6 && qtReady() && lvListo()) || ATM.t>4.5) ATM.ph='clear'; return; }
+  if(ATM.ph==='hold'){ ATM.t+=dt; const listo=prTick(); if((ATM.t>.6 && listo) || ATM.t>4.5) ATM.ph='clear'; return; }
   if(ATM.ph==='out'){ ATM.k=Math.min(1,ATM.k+dt/.4); if(ATM.k>=1){ clearSurface(); ATM.ph='clear'; } return; }
   if(ATM.ph==='clear'){ ATM.k=Math.max(0,ATM.k-dt/1.4); if(ATM.k<=0) ATM.ph=''; }
   if(SP.anim || SP.seat || !(SP.mode==='fly'||SP.mode==='ride')) return;
@@ -52904,10 +52928,10 @@ frame();
     try{ if(!VE.built) vehBuildTaller(); }catch(e){ VE.built=true; console.warn('taller',e); }
     try{ HOWTO.warm(); }catch(e){}   // v228: el papel de los carteles de los minijuegos, listo desde la carga   // v228: los talleres de vehículos se arman aquí (antes, en el primer cuadro del juego: ~140 ms de tirón al llegar)
     // todos los materiales de la isla se preparan ahora (si no, se preparan la primera vez que los ves y el juego da un tironcito)
-    let cbWk=null; try{ cbWk=new THREE.Group(); const gb=new THREE.BoxGeometry(.01,.01,.01), sk=cbSkirtMesh({legs:[]}); sk.geometry=gb; sk.visible=true; cbWk.add(sk,new THREE.Mesh(gb,CB_MAT),new THREE.Mesh(gb,CB_GLOW)); cbWk.position.copy(camera.position); scene.add(cbWk); }catch(e){}   // v258: la falda que se mueve y los cubitos que brillan del Cubito
+    let cbWk=null; try{ cbWk=new THREE.Group(); const gb=new THREE.BoxGeometry(.01,.01,.01), sk=cbSkirtMesh({legs:[]}); sk.geometry=gb; sk.visible=true; cbWk.add(sk,new THREE.Mesh(gb,CB_MAT),new THREE.Mesh(gb,CB_GLOW)); { const h=new THREE.Bone(), p=new THREE.SkinnedMesh(gb,wxCopia(DES_FVC)); p.add(h); p.bind(new THREE.Skeleton([h])); cbWk.add(p); }   /* v315: y la tela de las mascotas */ cbWk.position.copy(camera.position); scene.add(cbWk); }catch(e){}   // v258: la falda que se mueve y los cubitos que brillan del Cubito
     try{ desFlyInit(); }catch(e){}   // v278: los brillitos del desierto se arman antes, así su dibujo también se prepara aquí
     try{ if(!GULLS.I) gullInit(); }catch(e){}   // v313: las gaviotas nuevas (con su tela de fieltro) también se arman aquí: si no, se preparaban al llegar al mar
-    try{ splash.m.visible=true; renderer.compile(scene,camera); splash.m.visible=false; }catch(e){} if(cbWk) scene.remove(cbWk);   // v313: las gotitas (escondidas mientras no salpicas) también se preparan aquí
+    try{ wxNoObj(plush); splash.m.visible=true; renderer.compile(scene,camera); splash.m.visible=false; }catch(e){} if(cbWk) scene.remove(cbWk);   // v313: las gotitas (escondidas mientras no salpicas) también se preparan aquí
     stPrecompile();   // v277: las manchas de tu peluche (si no, la primera vez que tocas el agua se traba)
     L.step('Juntando las piezas…',.72); await paint();
     { const tb=performance.now(); try{ batchWarm(); }catch(e){ console.warn('batchWarm',e); } window.__ldBatchMs=Math.round(performance.now()-tb); }   // v221
