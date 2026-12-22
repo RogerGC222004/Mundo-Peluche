@@ -13796,7 +13796,7 @@ function capsuleGeo(r,len,lite){
   for(let i=0;i<=seg;i++){ const a=-Math.PI/2+i/seg*Math.PI/2; pts.push(new THREE.Vector2(Math.cos(a)*r, -h+Math.sin(a)*r)); }
   for(let i=0;i<=seg;i++){ const a=i/seg*Math.PI/2; pts.push(new THREE.Vector2(Math.cos(a)*r, h+Math.sin(a)*r)); }
   pts[0].x=0; pts[pts.length-1].x=0;
-  return capsuleCache[key]=new THREE.LatheGeometry(pts,ULTRA||lite?10:18);
+  const g=capsuleCache[key]=new THREE.LatheGeometry(pts,ULTRA||lite?10:18); g.userData.cap=[r,len]; return g;   // (v315: cap = su medida, para las colisiones de los planetas)
 }
 // Extremidad de dos partes que cuelga hacia abajo desde su articulación.
 // Devuelve el pivote de arriba (hombro/cadera); el codo/rodilla queda en userData.joint.
@@ -37171,12 +37171,14 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12, f
   yield;
   // adornos (siempre los mismos en el mismo lugar), solo en los cuadros más chicos
   const nDeco=meshes.length;
-  if(nd.L>=QT.Lmax){ nd.dc=[]; const R=rngOf(hash3(S.nseed^(f*7919),nd.i,nd.j)+3+nd.L*131), root=new THREE.Group(), cnt=Math.round(y.dens*(.7+R()*.6)*Math.pow(nd.size/120,2)/.55);
+  if(nd.L>=QT.Lmax){ nd.dc=[]; const R=rngOf(hash3(S.nseed^(f*7919),nd.i,nd.j)+3+nd.L*131), root=new THREE.Group(), sA=[], sQ=[], cnt=Math.round(y.dens*(.7+R()*.6)*Math.pow(nd.size/120,2)/.55);
     for(let q=0;q<cnt;q++){ faceDir(f,A0+R()*(nd.a1-A0),B0+R()*(nd.b1-B0),_sd); if(R()>.12+.88*zoneAt(S,_sd.x*S.R,_sd.y*S.R,_sd.z*S.R)) continue; if(S.key==='neon' && nbBlocked(S,_sd)) continue;   // (en las zonas tupidas hay muchos; en los claros, poquitos)
       const r=surfSR(S,_sd), lr=liquidR(S,_sd), wetHere=r<lr-.15;
       let s=.8+R()*1.4; if(R()<.05) s*=3.5;   // de vez en cuando uno gigante
-      const o=surfProp(S,R,q,s,wetHere); if(!o) continue; { const z=_dbx.setFromObject(o).getSize(_dbs), rd=Math.max(z.x,z.z)/2; if(rd>.5) nd.dc.push(_sd.x,_sd.y,_sd.z,rd*.85); }   // v298: los adornos grandes, para que las criaturas no los atraviesen
-      o.position.copy(_sd).multiplyScalar(wetHere?lr:r-.05).sub(sc); o.quaternion.setFromUnitVectors(_y1,_sd); o.rotateY(R()*6.28); root.add(o); if((q&7)===7) yield; }
+      const o=surfProp(S,R,q,s,wetHere); if(!o) continue; const gi=R()*6.28, as=wetHere?0:solAsienta(S,o,_sd,r); if(as<0) continue;   // (v315: en lo muy empinado no cabe)
+      { const z=_dbx.setFromObject(o).getSize(_dbs), rd=Math.max(z.x,z.z)/2; if(rd>.5) nd.dc.push(_sd.x,_sd.y,_sd.z,rd*.85); }   // v298: los adornos grandes, para que las criaturas no los atraviesen
+      o.position.copy(_sd).multiplyScalar(wetHere?lr:r-.05-as).sub(sc); o.quaternion.setFromUnitVectors(_y1,as?_sd:_soC); if(wetHere) o.quaternion.setFromUnitVectors(_y1,_sd); o.rotateY(gi); solPack(o,s,sA,sQ); root.add(o); if((q&7)===7) yield; }
+    nd.solP=at.clone(); nd.solA=new Float32Array(sA); nd.solQ=new Float32Array(sQ); nd.solC=null;   // v315: lo sólido de este cuadro
     yield;
     if(root.children.length){ root.updateMatrixWorld(true); const groups=new Map();
       root.traverse(o=>{ if(!o.isMesh) return; const D=o.material.userData.decoT, MI=D?null:matInfo(o.material), colored=D?true:MI.key[0]==='C' && !o.material.transparent, key=(D?'D|'+D:colored?MI.key:'M|'+o.material.uuid)+'|'+batchSig(o);   // (D: adornos con imagen de IA: una pieza por imagen, cada uno con su color)
@@ -37200,7 +37202,7 @@ function qtInit(S){ qtFree(); QT.S=S; QT.roots=[0,1,2,3,4,5].map(f=>qtNode(S,f,0
   QT.Lmax=Math.max(1,Math.round(Math.log2(QT.roots[0].size/(QT_LEAF[settings.quality]||QT_LEAF.low))));   // los más chicos miden ~200 m (con cuadritos de ~6 m; en Mínima, más grandes)
   // qué tan abajo puede llegar el suelo (para saber qué queda detrás del horizonte)
   const R=rngOf(S.nseed+9), d=new THREE.Vector3(); let lo=1e12; for(let i=0;i<400;i++){ d.set(R()-.5,R()-.5,R()-.5).normalize(); lo=Math.min(lo,surfBase(S,d)); } QT.rLo=lo-(S.A+S.M)*1.6-S.amp*.2; }
-function qtFreeMesh(n){ if(n.m) for(const x of n.m){ spaceScene.remove(x); x.geometry.dispose(); } n.m=null; n.st=0; QT.live.delete(n); QT.shown.delete(n); }
+function qtFreeMesh(n){ if(n.m) for(const x of n.m){ spaceScene.remove(x); x.geometry.dispose(); } n.m=null; n.solA=n.solQ=n.solC=null; n.st=0; QT.live.delete(n); QT.shown.delete(n); }
 function qtKill(n){ n.dead=true; qtFreeMesh(n); if(n.kids){ for(const k of n.kids) qtKill(k); n.kids=null; } }
 function qtFree(){ if(QT.roots) for(const r of QT.roots) qtKill(r); for(const n of [...QT.live]) qtFreeMesh(n); QT.roots=null; QT.job=null; QT.S=null; QT.lastE=null; QT.shown.clear(); QT.draw.length=0; QT.want.length=0; }
 function qtWant(n,dist){ if(n.wf===QT.fr) return; n.wf=QT.fr; n.pri=(dist+1)/n.size; QT.want.push(n); }
@@ -37272,23 +37274,124 @@ function surfUpdate(dt,t){ const S=SURF.S; if(!S) return; LQ_T.value+=dt; if(S.k
   _sun.copy(d).multiplyScalar(.82).addScaledVector(_st,.5).addScaledVector(_sa.crossVectors(d,_st),.28).normalize();
   spSun.position.copy(_sun); spHemi.position.copy(d);
   updateCrittersSpace(S,dt,t); lcTick(S,dt,t); if(LC.S!==S){ LC.dcT-=dt; if(LC.dcT<=0){ LC.dcT=.6; lcDecoRefresh(S); } } }   // v298: las criaturas de las lunas y los adornos grandes cercanos
+// ---------------- v315: LO SÓLIDO DE LOS PLANETAS Y LAS LUNAS (idea de Roger: «no traspasar nada que debería detenerte») ----------------
+// Cada adorno guarda la forma de verdad de sus piezas (caja, cilindro, bolita, cono, pirámide, aro, arco, cuña o cápsula), con su tamaño y su giro.
+// Lo alto te detiene, lo que llega a la rodilla (SOL_STEP) lo subes caminando, arriba te puedes parar, y por debajo de un arco pasas.
+// Lo blandito (flores, pasto, carrizos, hojas caídas) no detiene: surfProp le pone userData.bl. Solo cuenta lo que tienes cerca (se busca 5 veces por segundo).
+const SOL_STEP=.5, SOL_RAD=.42, SOL_HS=[.56,.85,1.15,1.45], SOL_S=12;
+const SOL={near:[], t:0, S:null, at:new THREE.Vector3(), p:new THREE.Vector3(), h:0, tg:0, sm:0, ny:1, nv:new THREE.Vector3(), fix:new WeakMap()};
+// una rebanada cerrada de pastel o queso: el cilindro de three.js deja abiertos los dos lados del corte
+function sectorGeo(seg,a0,th){ const g=new THREE.CylinderGeometry(1,1,1,seg,1,false,a0,th), P=[...g.attributes.position.array], N=[...g.attributes.normal.array], U=[...g.attributes.uv.array], I=[...g.index.array];
+  for(const [a,s] of [[a0,-1],[a0+th,1]]){ const x=Math.sin(a), z=Math.cos(a), b=P.length/3; P.push(0,-.5,0, x,-.5,z, x,.5,z, 0,.5,0); for(let k=0;k<4;k++) N.push(z*s,0,-x*s); U.push(0,0,1,0,1,1,0,1); if(s<0) I.push(b,b+1,b+2, b,b+2,b+3); else I.push(b,b+2,b+1, b,b+3,b+2); }
+  const o=new THREE.BufferGeometry(); o.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); o.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); o.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); o.setIndex(I); o.userData.sec=[a0,th]; return o; }
+// un arco (medio aro) con sus dos puntas tapadas
+function archGeo(R,r,rs,ts){ const g=new THREE.TorusGeometry(R,r,rs,ts,Math.PI), P=[...g.attributes.position.array], N=[...g.attributes.normal.array], U=[...g.attributes.uv.array], I=[...g.index.array];
+  for(const s of [1,-1]){ const b=P.length/3; P.push(s*R,0,0); N.push(0,-1,0); U.push(.5,.5); for(let k=0;k<=rs;k++){ const a=k/rs*Math.PI*2; P.push(s*R+Math.cos(a)*r,0,Math.sin(a)*r); N.push(0,-1,0); U.push(.5+Math.cos(a)*.5,.5+Math.sin(a)*.5); if(k<rs) I.push(b,b+1+k,b+2+k); } }
+  const o=new THREE.BufferGeometry(); o.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); o.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); o.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); o.setIndex(I); o.userData.arco=[R,r]; return o; }
+// la forma de una pieza: [tipo, a, b, c, e, centro x, y, z]. Tipos: 0 caja · 1 cilindro · 2 bolita · 3 cono · 4 pirámide · 5 rebanada · 6 aro · 7 arco · 8 cápsula
+function solForma(g,s){ const q=g.parameters||{}, u=g.userData, sx=Math.abs(s.x), sy=Math.abs(s.y), sz=Math.abs(s.z);
+  if(u.sec) return [5,sx,sy/2,u.sec[0],u.sec[1],0,0,0]; if(u.arco) return [7,u.arco[0]*sx,u.arco[1]*sx,u.arco[1]*sz,0,0,0,0]; if(u.cap) return [8,u.cap[0]*sx,u.cap[1]/2*sy,0,0,0,0,0];
+  switch(g.type){
+    case 'BoxGeometry': return [0,q.width/2*sx,q.height/2*sy,q.depth/2*sz,0,0,0,0];
+    case 'SphereGeometry': return [2,q.radius*sx,q.radius*sy,q.radius*sz,0,0,0,0];
+    case 'IcosahedronGeometry': return [2,q.radius*sx*.9,q.radius*sy*.9,q.radius*sz*.9,0,0,0,0];
+    case 'OctahedronGeometry': return [2,q.radius*sx*.75,q.radius*sy*.85,q.radius*sz*.75,0,0,0,0];
+    case 'TorusGeometry': return [q.arc<6?7:6,q.radius*sx,q.tube*sx,q.tube*sz,0,0,0,0];
+    case 'ConeGeometry': if(!g.boundingBox) g.computeBoundingBox(); return [q.radialSegments===4?4:3,q.radius*sx*(q.radialSegments<6?.92:1),q.height/2*sy,q.radius*sz,0,0,(g.boundingBox.max.y+g.boundingBox.min.y)/2*s.y,0];
+    case 'CylinderGeometry': if(q.radiusTop===q.radiusBottom) return [1,q.radiusTop*sx,q.height/2*sy,q.radiusTop*sz,0,0,0,0]; return [3,q.radiusBottom*sx,q.height/2*sy,q.radiusBottom*sz,q.radiusTop/q.radiusBottom,0,0,0]; }
+  if(!g.boundingBox) g.computeBoundingBox(); const B=g.boundingBox, hx=(B.max.x-B.min.x)/2*sx, hy=(B.max.y-B.min.y)/2*sy, hz=(B.max.z-B.min.z)/2*sz, cx=(B.max.x+B.min.x)/2*s.x, cy=(B.max.y+B.min.y)/2*s.y, cz=(B.max.z+B.min.z)/2*s.z;
+  return g.type==='LatheGeometry' ? [1,hx,hy,hz,0,cx,cy,cz] : [0,Math.max(.04,hx),Math.max(.04,hy),Math.max(.04,hz),0,cx,cy,cz]; }
+// qué tan lejos está un punto de la pieza (negativo = adentro); el punto ya va en los ejes de la pieza
+function solDist(k,a,b,c,e,x,y,z){
+  if(k===0){ const qx=Math.abs(x)-a, qy=Math.abs(y)-b, qz=Math.abs(z)-c; return Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0); }
+  if(k===2){ const k0=Math.hypot(x/a,y/b,z/c), k1=Math.hypot(x/(a*a),y/(b*b),z/(c*c)); return k1>1e-6?k0*(k0-1)/k1:-Math.min(a,b,c); }
+  if(k===1){ const d=a===c?Math.hypot(x,z)-a:(Math.hypot(x/a,z/c)-1)*Math.min(a,c), q=Math.abs(y)-b; return d>0&&q>0?Math.hypot(d,q):Math.max(d,q); }
+  if(k===3 || k===4){ const t=(y+b)/(2*b), r=a*(1-t*(1-e)), m=a*(1-e)/(2*b), l=k===4?(Math.abs(x)+Math.abs(z)-r)*.7071:(Math.hypot(x,z)-r), d=l/Math.sqrt(1+m*m), q=Math.abs(y)-b; return Math.max(d,q); }
+  if(k===5){ const s0=Math.sin(c), c0=Math.cos(c), s1=Math.sin(c+e), c1=Math.cos(c+e), p0=-(x*c0-z*s0), p1=x*c1-z*s1, w=e<=Math.PI+1e-6?Math.max(p0,p1):Math.min(p0,p1); return Math.max(w,Math.hypot(x,z)-a,Math.abs(y)-b); }
+  if(k===6 || k===7){ const h=k===7&&y<0?Math.hypot(Math.abs(x)-a,y):Math.abs(Math.hypot(x,y)-a); return (Math.hypot(h/b,z/c)-1)*Math.min(b,c); }
+  { const q=Math.max(0,Math.abs(y)-b); return Math.hypot(x,q,z)-a; } }
+// guardar los adornos de un cuadro del suelo en dos listas de números (pesa poquito): A = cada adorno, Q = sus piezas
+const _soE=new THREE.Euler(), _soV=new THREE.Vector3(), _soM=new THREE.Matrix4(), _soQ=new THREE.Quaternion(), _soS=new THREE.Vector3(), _soB=new THREE.Vector3();
+const solExt=(f,E)=>{ const [k,a,b,c]=f, hx=k===5?a:k===6||k===7?a+b:a, hy=k===5?b:k===6||k===7?a+b:k===8?b+a:b, hz=k===5||k===3||k===4||k===8?a:c; return E.set(hx,hy,hz); };
+function solPack(o,s,A,Q){ const P=[]; let R=0, H=-1e9;
+  if(o.userData.bl && !o.children.some(m=>{ const f=solForma(m.geometry,m.scale), e=solExt(f,_soB); return m.position.y-e.y<.4 && Math.min(e.x,e.z)>.3; })) return;   // (una flor gigante sí detiene: su tallo ya es un tronco)
+  for(const m of o.children){ if(!m.isMesh) continue; const f=solForma(m.geometry,m.scale), e=solExt(f,_soB), q=m.quaternion;
+    const c=_soV.set(f[5],f[6],f[7]).applyQuaternion(q).add(m.position), M=_soM.makeRotationFromQuaternion(q).elements;
+    const X=Math.abs(M[0])*e.x+Math.abs(M[4])*e.y+Math.abs(M[8])*e.z, Y=Math.abs(M[1])*e.x+Math.abs(M[5])*e.y+Math.abs(M[9])*e.z, Z=Math.abs(M[2])*e.x+Math.abs(M[6])*e.y+Math.abs(M[10])*e.z;
+    if(c.y+Y<.12 || Math.max(X,Z)<.04) continue; R=Math.max(R,Math.hypot(c.x,c.z)+Math.hypot(X,Z)); H=Math.max(H,c.y+Y); P.push(f[0],c.x,c.y,c.z,q.x,q.y,q.z,q.w,f[1],f[2],f[3],f[4]); }
+  if(!P.length) return; A.push(o.position.x,o.position.y,o.position.z,o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w,R,H,Q.length/SOL_S,P.length/SOL_S); for(const v of P) Q.push(v); }
+// v315: que nada cuelgue en el aire en una ladera. Regresa cuánto se hunde el adorno para que toda su base toque el suelo (-1 = no cabe ahí);
+// lo planito (cráteres, pistas, botones) no se hunde: se acuesta siguiendo el suelo (su «arriba» queda en _soC)
+const _soT1=new THREE.Vector3(), _soT2=new THREE.Vector3(), _soD=new THREE.Vector3();
+function solAsienta(S,o,d,r){ _soC.copy(d); let B=0, H=0; for(const m of o.children){ if(!m.isMesh) continue; const f=solForma(m.geometry,m.scale), e=solExt(f,_soB), M=_soM.makeRotationFromQuaternion(m.quaternion).elements, Y=Math.abs(M[1])*e.x+Math.abs(M[5])*e.y+Math.abs(M[9])*e.z, y=m.position.y+f[6]; H=Math.max(H,y+Y); if(y-Y<.3) B=Math.max(B,Math.hypot(m.position.x,m.position.z)+Math.max(Math.abs(M[0])*e.x+Math.abs(M[4])*e.y+Math.abs(M[8])*e.z,Math.abs(M[2])*e.x+Math.abs(M[6])*e.y+Math.abs(M[10])*e.z)); }
+  if(B<.35) return 0; _soT1.set(1,0,0).addScaledVector(d,-d.x); if(_soT1.lengthSq()<1e-3) _soT1.set(0,0,1).addScaledVector(d,-d.z); _soT1.normalize(); _soT2.crossVectors(d,_soT1); const h=[];
+  for(const [t,s] of [[_soT1,1],[_soT1,-1],[_soT2,1],[_soT2,-1]]) h.push(surfSR(S,_soD.copy(d).addScaledVector(t,s*B/S.R).normalize())-r);
+  if(H<B*.45){ _soC.addScaledVector(_soT1,-(h[0]-h[1])/(2*B)).addScaledVector(_soT2,-(h[2]-h[3])/(2*B)).normalize(); return 0; }
+  const x=Math.max(0,-Math.min(h[0],h[1],h[2],h[3])); return x>H*.5?-1:x; }
+// listo para usar: la base (ejes del adorno) y cada pieza con sus ejes
+const solPz=(Q,i)=>{ const M=_soM.makeRotationFromQuaternion(_soQ.set(Q[i+4],Q[i+5],Q[i+6],Q[i+7])).elements; return {k:Q[i],x:Q[i+1],y:Q[i+2],z:Q[i+3],m:[M[0],M[1],M[2],M[4],M[5],M[6],M[8],M[9],M[10]],a:Q[i+8],b:Q[i+9],c:Q[i+10],e:Q[i+11],r:solExt([Q[i],Q[i+8],Q[i+9],Q[i+10]],_soB).length()}; };
+function solObj(p,q,R,H,L){ const o={p, e1:new THREE.Vector3(1,0,0).applyQuaternion(q), n:new THREE.Vector3(0,1,0).applyQuaternion(q), e2:new THREE.Vector3(0,0,1).applyQuaternion(q), R, H, L}; return o; }
+function solD(o,x,y,z){ let d=1e9; for(const q of o.L){ const px=x-q.x, py=y-q.y, pz=z-q.z, h=Math.hypot(px,py,pz)-q.r; if(h>.6 || h>d){ if(h<d) d=h; continue; } const m=q.m, v=solDist(q.k,q.a,q.b,q.c,q.e,px*m[0]+py*m[1]+pz*m[2],px*m[3]+py*m[4]+pz*m[5],px*m[6]+py*m[7]+pz*m[8]); if(v<d) d=v; } return d; }
+// las cosas puestas aparte (cohete, vetas, letreros, cuevas): cada malla es un sólido con su forma; lo que es pura luz no cuenta
+function solMallas(root,up,o={}){ const out=[], q0=new THREE.Quaternion().setFromUnitVectors(_y1,up), qi=q0.clone().invert(), W=new THREE.Matrix4(), W2=new THREE.Matrix4(), p=new THREE.Vector3(), q=new THREE.Quaternion(), s=new THREE.Vector3(); root.updateWorldMatrix(true,true);
+  const uno=(m,M)=>{ M.decompose(p,q,s); if(Math.max(Math.abs(s.x),Math.abs(s.y),Math.abs(s.z))<1e-3) return; const f=solForma(m.geometry,s), c=_soV.set(f[5],f[6],f[7]).applyQuaternion(q).add(p).clone(), r=solExt(f,_soB).length(), ql=qi.clone().multiply(q); if(r<.12) return;
+    const Q=[f[0],0,0,0,ql.x,ql.y,ql.z,ql.w,f[1],f[2],f[3],f[4]]; const O=solObj(c,q0,r,r,[solPz(Q,0)]); if(m.userData.sube) O.sube=1; out.push(O); };
+  const ve=m=>{ if(!m.visible || (o.salta && o.salta(m))) return; if(m.isMesh){ const mt=Array.isArray(m.material)?m.material[0]:m.material, t=m.geometry.type; if(mt.blending!==THREE.AdditiveBlending && mt.side!==THREE.BackSide && t!=='CircleGeometry' && (t!=='PlaneGeometry' || o.planos)){
+      if(m.isInstancedMesh){ if(o.copias) for(let i=0;i<m.count;i++){ m.getMatrixAt(i,W2); uno(m,W.multiplyMatrices(m.matrixWorld,W2)); } } else uno(m,m.matrixWorld); } } for(const h of m.children) ve(h); };
+  ve(root); return out; }
+// (se guardan mientras la cosa siga en el mismo lugar; si se mueve, como un cohete llegando, todavía no cuenta)
+function solFijo(root,up,o){ const e=root.matrixWorld.elements, k=[e[12],e[13],e[14],e[0],e[5],e[9]].map(v=>v.toFixed(2)).join()+(o&&o.k||''); let c=SOL.fix.get(root); if(!c || c.k!==k){ SOL.fix.set(root,c={k,L:null}); return []; } return c.L||(c.L=solMallas(root,up,o)); }
+function solBusca(P,all){ SOL.t=.2; SOL.p.copy(SP.pos); const N=SOL.near; N.length=0; const up=_soB.copy(SP.pos).sub(P.c).normalize().clone(), add=(L,x)=>{ for(const o of L) if(o.p.distanceTo(SP.pos)<o.R+(x||6)) N.push(o); };
+  if(PCV.in){ if(PCV.ig) add(solFijo(PCV.ig,PCV.in.m,{copias:1})); return; }
+  for(const n of QT.live){ const A=n.solA; if(!A || !A.length || n.solP.distanceTo(SP.pos)>n.size+30) continue; const Q=n.solQ;
+    for(let i=0;i<A.length;i+=11){ const x=n.solP.x+A[i]-SP.pos.x, y=n.solP.y+A[i+1]-SP.pos.y, z=n.solP.z+A[i+2]-SP.pos.z, d=A[i+7]+5; if(Math.abs(x)>d+A[i+8] || Math.abs(y)>d+A[i+8] || Math.abs(z)>d+A[i+8]) continue;
+      const h=x*up.x+y*up.y+z*up.z; if(x*x+y*y+z*z-h*h>d*d) continue; const C=n.solC||(n.solC={}); let o=C[i]; if(!o){ const L=[]; for(let j=0;j<A[i+10];j++) L.push(solPz(Q,(A[i+9]+j)*SOL_S)); o=C[i]=solObj(new THREE.Vector3(n.solP.x+A[i],n.solP.y+A[i+1],n.solP.z+A[i+2]),_soQ.set(A[i+3],A[i+4],A[i+5],A[i+6]),A[i+7],A[i+8],L); } N.push(o); } }
+  if(SP.rocketAt && !SP.anim && myRocket.g.visible && myRocket.g.position.distanceTo(SP.pos)<30) add(solFijo(myRocket.g,SP.rocketAt.d));
+  for(const [r,R] of remoteRockets) if(R.g.visible && r.sp && r.sp[0]!==1 && r.sp[0]!==3 && R.g.position.distanceTo(SP.pos)<30) add(solFijo(R.g,up));
+  if(VN.g && VN.V) for(const v of VN.V) if(v.on && v.p.distanceTo(SP.pos)<8) N.push(v.sol||(v.sol=solObj(v.p.clone(),v.q,.85,2,[{k:3,x:0,y:.95,z:0,m:[1,0,0,0,1,0,0,0,1],a:.85,b:1.05,c:.85,e:.25,r:1.4}])));
+  if(LR.site) add(solFijo(LR.site.g,LR.site.up,{planos:1})); if(PP.site) add(solFijo(PP.site.g,PP.site.up,{planos:1}));
+  for(const c of pcvList(P)) if(c.vis && c.ty===3 && c.vis.position.distanceTo(_soV.copy(SP.pos).sub(P.c))<20) add(solFijo(c.vis,c.m)); }
+const _soA=new THREE.Vector3(), _soC=new THREE.Vector3(), _soN=[0,0,0], solL=[0,0,0];
+function solLoc(o,p){ const x=p.x-o.p.x, y=p.y-o.p.y, z=p.z-o.p.z; solL[0]=x*o.e1.x+y*o.e1.y+z*o.e1.z; solL[1]=x*o.n.x+y*o.n.y+z*o.n.z; solL[2]=x*o.e2.x+y*o.e2.y+z*o.e2.z; return solL; }
+function solNorm(o,x,y,z){ const h=.02, a=solD(o,x+h,y,z)-solD(o,x-h,y,z), b=solD(o,x,y+h,z)-solD(o,x,y-h,z), c=solD(o,x,y,z+h)-solD(o,x,y,z-h), l=Math.hypot(a,b,c)||1; _soN[0]=a/l; _soN[1]=b/l; _soN[2]=c/l; return _soN; }
+// caminar de prev a p sin atravesar nada: en pasitos cortos; lo que tocas del muslo a la cabeza te empuja hacia afuera (y resbalas por la orilla)
+function solPush(p,prev){ const N=SOL.near; if(!N.length) return false; const D=_soA.copy(p).sub(prev), L=D.length(), n=L>4?1:Math.max(1,Math.min(10,Math.ceil(L/.25))), c=_soC.copy(L>4?p:prev); if(L<=4) D.divideScalar(n); else D.set(0,0,0); let any=false;
+  const tope=q=>{ for(const o of N){ const l=solLoc(o,q); if(Math.hypot(l[0],l[2])>o.R || l[1]+1.5<-o.H-o.R) continue; for(const h of [1.15,1.45]) if(solD(o,l[0],l[1]+h,l[2])<.03 && solNorm(o,l[0],l[1]+h,l[2])[1]<-.5) return true; } return false; }, libre=!tope(prev);
+  for(let i=0;i<n;i++){ c.add(D); if(libre && tope(c)){ c.sub(D); any=true; SP.vel.multiplyScalar(.3); break; }   /* (un techo más bajito que tú: no pasas) */
+    for(let it=0;it<2;it++){ let mv=false;
+      for(const o of N){ if(o.sube) continue; const l=solLoc(o,c); let x=l[0], z=l[2]; const y=l[1]; if(Math.hypot(x,z)>o.R+SOL_RAD || y>o.H || y<-o.H-3-o.R) continue; const x0=x, z0=z;
+        for(const h of SOL_HS){ const d=solD(o,x,y+h,z); if(d>=SOL_RAD) continue; const g=solNorm(o,x,y+h,z), nh=Math.hypot(g[0],g[2]); if(nh<.35 || h-g[1]*d<SOL_STEP) continue; const k=Math.min(.6,(SOL_RAD-d)/nh)/nh;   /* (si lo que tocas queda bajo la rodilla, es un escalón: no empuja) */  x+=g[0]*k; z+=g[2]*k; }
+        if(x!==x0 || z!==z0){ c.addScaledVector(o.e1,x-x0).addScaledVector(o.e2,z-z0); const w=Math.hypot(x-x0,z-z0); if(w>1e-4){ _soV.set(0,0,0).addScaledVector(o.e1,(x-x0)/w).addScaledVector(o.e2,(z-z0)/w); const v=SP.vel.dot(_soV); if(v<0) SP.vel.addScaledVector(_soV,-v); } mv=any=true; } }
+      if(!mv) break; } }
+  if(any) p.copy(c); return any; }
+// lo más alto que tienes bajo los pies (en metros sobre donde están tus pies; -1e9 = nada). También dice qué tan parejo está (SOL.ny)
+const SOL_PT=[[0,0],[.2,0],[-.2,0],[0,.2],[0,-.2]];
+function solTop(p,lo){ let best=-1e9; SOL.ny=1;
+  for(const o of SOL.near){ const l=solLoc(o,p), x=l[0], y=l[1], z=l[2]; if(Math.hypot(x,z)>o.R+.25 || y+lo>o.H) continue;
+    for(const [ax,az] of SOL_PT){ let h=Math.min(o.sube?1.8:SOL_STEP+.045,o.H-y+.05); if(solD(o,x+ax,y+h,z+az)<.01) continue; for(let k=0;k<26;k++){ const d=solD(o,x+ax,y+h,z+az); if(d<.012){ if(h>best){ best=h; const g=solNorm(o,x+ax,y+h,z+az); SOL.ny=g[1]; SOL.nv.set(0,0,0).addScaledVector(o.e1,g[0]).addScaledVector(o.e2,g[2]); } break; } h-=Math.max(.012,d*.85); if(h<Math.max(lo,best)) break; } } }
+  return best; }
+// ¿cabe el peluche si sube tanto? (para no treparse a algo que tiene otra cosa encima)
+function solCabe(p,up){ for(const o of SOL.near){ const l=solLoc(o,p); if(Math.hypot(l[0],l[2])>o.R+.2 || l[1]+up>o.H) continue; for(const h of SOL_HS) if(solD(o,l[0],l[1]+up+h,l[2])<.12) return false; } return true; }
+function solTecho(p,sube){ let m=sube; for(const o of SOL.near){ const l=solLoc(o,p), x=l[0], z=l[2]; if(Math.hypot(x,z)>o.R+.2) continue; let y=l[1]+1.55; const y0=y; if(solD(o,x,y,z)<.05){ if(solNorm(o,x,y,z)[1]<-.5) return 0; continue; } for(let k=0;k<14 && y-y0<m;k++){ const d=solD(o,x,y,z); if(d<.05){ m=y-y0; break; } y+=Math.max(.03,d*.85); } } return m; }   // cuánto puede subir la cabeza sin atravesar nada
+
 // ---- adornos de cada tipo de planeta ----
-const sTorusG=new THREE.TorusGeometry(1,.32,8,18), halfTorusG=new THREE.TorusGeometry(1,.09,6,24,Math.PI), sliceG=new THREE.CylinderGeometry(1,1,.3,16,1,false,0,Math.PI), wedgeG=new THREE.CylinderGeometry(1,1,1,12,1,false,0,Math.PI/3);
+const sTorusG=new THREE.TorusGeometry(1,.32,8,18), halfTorusG=archGeo(1,.09,6,24), sliceG=sectorGeo(16,Math.PI/2,Math.PI), wedgeG=sectorGeo(12,0,Math.PI/3);   // v315: cerradas (antes se veían huecas por los lados del corte)
 const sdMats={}; const SDM=(c,o={})=>{ const k=c+JSON.stringify(o); return sdMats[k]||(sdMats[k]=new THREE.MeshStandardMaterial({roughness:.6, ...o, color:new THREE.Color(c).convertSRGBToLinear()})); };
 function surfProp(S,R,k,s,wet){ const o=new THREE.Group(), M=SDM, T=decoTexMat, pick=a=>a[(R()*a.length)|0];
   const add=(g,m,sx,sy,sz,x,y,z,rx=0,ry=0,rz=0)=>{ if(g===decoSphG && Math.max(sx,sy,sz)*s<.2) g=decoSphS; const q=new THREE.Mesh(g,m); q.scale.set(sx*s,sy*s,sz*s); q.position.set(x*s,y*s,z*s); q.rotation.set(rx,ry,rz); o.add(q); return q; };
-  const old=()=>{ const q=decoObj(S,R,k,s); return q; };
+  const old=()=>{ const q=decoObj(S,R,k,s); if(q && (S.type==='flores' || S.type==='luciernagas')) q.userData.bl=1; return q; };   // (v315: bl = blandito)
   const rock=c=>add(decoGeo.ico,T(M(c,{flatShading:true, roughness:.9}),'rock','det'),.7+R()*.5,.45+R()*.3,.6+R()*.4,0,.1,0);
   const tree=(tr,lf)=>{ add(fCyl,T(M(tr),'bark','fit'),.22,2.2,.22,0,1.1,0); add(decoSphG,T(M(lf),'leaf','det',3,2),1.2,1.1,1.2,0,2.7,0); add(decoSphG,T(M(lf),'leaf','det',3,2),.8,.75,.8,.6,2.2,.3); };
-  const flower=c=>{ add(fCyl,M('#4f9a3a'),.04,.6,.04,0,.3,0); add(decoSphG,M(c),.16,.1,.16,0,.62,0); add(decoSphG,M('#ffe14d'),.07,.07,.07,0,.68,0); };
+  const bl=()=>{ o.userData.bl=1; };   // v315: blandito (se atraviesa)
+  const flower=c=>{ bl(); add(fCyl,M('#4f9a3a'),.04,.6,.04,0,.3,0); add(decoSphG,M(c),.16,.1,.16,0,.62,0); add(decoSphG,M('#ffe14d'),.07,.07,.07,0,.68,0); };
   const lolli=()=>{ add(fCyl,M('#ffffff'),.05,1.6,.05,0,.8,0); add(fCyl,M(pick(['#ff5d6c','#4fc3f7','#7ed957','#c77dff','#ffd166']),{roughness:.25}),.5,.12,.5,0,1.8,0,Math.PI/2); };
   const t=S.type;
-  if(wet){ if(t==='pantano'||t==='bosque'||t==='flores'){ add(fCyl,M('#4f9a3a'),.7,.03,.7,0,.02,0); if(R()<.3) add(decoSphG,M('#ff9ec0'),.14,.1,.14,.2,.1,.1); return o; } return null; }
+  if(wet){ bl(); if(t==='pantano'||t==='bosque'||t==='flores'){ add(fCyl,M('#4f9a3a'),.7,.03,.7,0,.02,0); if(R()<.3) add(decoSphG,M('#ff9ec0'),.14,.1,.14,.2,.1,.1); return o; } return null; }
   switch(t){
     case 'pastel': { const r=R(); if(r<.35) return old(); if(r<.65){ add(fCyl,M(pick(['#ff9ec0','#9fe0ff','#fff1a6'])),.5,.45,.5,0,.22,0); add(decoSphG,M('#fff6fb'),.55,.35,.55,0,.5,0); add(decoSphG,M('#d9243a',{roughness:.2}),.14,.14,.14,0,.85,0); } else lolli(); break; }
     case 'galleta': { const r=R(); if(r<.4) return old(); for(let q=0;q<3;q++) add(fCyl,T(M(q%2?'#c08a4a':'#d6a15f'),'pl_galleta','det'),.8-q*.08,.16,.8-q*.08,0,.08+q*.17,0); add(decoSphG,M('#4a2412'),.1,.06,.1,.2,.56,.1); break; }
     case 'pan': { const r=R(); if(r<.4) return old(); { const bm=T(M('#d39448',{roughness:.8}),'pl_pan','det',2,1); add((bm.map?cactusGeo:capsuleGeo)(.28,1.4,1),bm,1,1,1,0,.28,0,0,0,Math.PI/2); } break; }
-    case 'sandia': { const r=R(); if(r<.45) return old(); if(r<.75){ const sl=add(sliceG,M('#ff4f6a'),.8,1,.8,0,0,0,Math.PI/2,0,0); sl.position.y=.0; add(sliceG,M('#3f9b45'),.84,1.02,.84,0,0,-.02,Math.PI/2,0,0); [[-.3,.35],[0,.5],[.3,.35]].forEach(([x,y])=>add(decoSphG,M('#1d1d22'),.05,.08,.03,x,y,.17)); }
+    case 'sandia': { const r=R(); if(r<.45) return old(); if(r<.75){ add(sliceG,M('#ff4f6a'),.8,.3,.8,0,0,0,Math.PI/2,0,0); add(sliceG,M('#3f9b45'),.84,.306,.84,0,0,-.02,Math.PI/2,0,0); [[-.3,.35],[0,.5],[.3,.35]].forEach(([x,y])=>add(decoSphG,M('#1d1d22'),.05,.08,.03,x,y,.17)); }
       else flower(pick(['#ff9ec0','#ff6b7a','#fff3d6'])); break; }
     case 'queso': { const r=R(); if(r<.3){ const q=old(); if(q) return q; } if(r<.7) add(wedgeG,T(M('#ffd04d',{roughness:.7}),'pl_queso','det'),.9,.5,.9,0,.25,0); else add(fBox,T(M('#f2c94c',{roughness:.9}),'pl_queso','det'),.6,.1,.6,0,.05,0); break; }
     case 'helado': { const r=R(); if(r<.45) return old(); if(r<.75){ add(fCyl,M('#e2b46a'),.04,.5,.04,0,.25,0); add(fBox,M(pick(['#ff9ec0','#9fe0ff','#ffe58a','#b8f0c0'])),.3,.7,.12,0,.85,0); } else [[0,.3,.5],[.4,.2,.35],[-.35,.25,.4]].forEach(([x,y,r2])=>add(decoSphG,T(M(pick(['#ffd0e4','#fff4e0','#bff0dc','#d6c2ff'])),'pl_helado','det',2,1),r2,r2,r2,x,y,0)); break; }
@@ -37300,7 +37403,7 @@ function surfProp(S,R,k,s,wet){ const o=new THREE.Group(), M=SDM, T=decoTexMat, 
     case 'malvavisco': { const r=R(); if(r<.5) return old(); add(fCyl,M('#c08a4a'),.04,2,.04,0,1,0,0,0,.3); for(let q=0;q<3;q++) add(fCyl,T(M(q%2?'#ffd0e4':'#ffffff',{roughness:.95}),'pl_malvavisco','det'),.25,.3,.25,-.3*(q*.25+.2),.7+q*.4,0); break; }
     case 'caramelo': { const r=R(); if(r<.35) return old(); if(r<.65){ add(fCyl,M('#ffffff',{roughness:.3}),.12,2,.12,0,1,0); add(halfTorusG,M('#e5534b',{roughness:.3}),.4,.4,1.3,.4,2,0); } else lolli(); break; }
     case 'bosque': { const r=R(); if(r<.35) return old(); if(r<.55) tree('#7a5232',pick(['#3f8f3a','#57a845','#2f7a3e'])); else if(r<.75) add(decoSphG,T(M(pick(['#4f9e45','#5fae4f'])),'leaf','det',3,2),.7,.5,.7,0,.3,0); else if(r<.9) flower(pick(['#ff9ec0','#ffe14d','#c77dff','#ffffff'])); else rock('#8b8f99'); break; }
-    case 'desierto': { const r=R(); if(r<.5) return old(); if(r<.8) rock(pick(['#c9a06a','#b88a5a'])); else { for(let q=0;q<5;q++) add(fCyl,M('#a8915a'),.03,.6,.03,0,.3,0,(R()-.5)*1.2,0,(R()-.5)*1.2); } break; }
+    case 'desierto': { const r=R(); if(r<.5) return old(); if(r<.8) rock(pick(['#c9a06a','#b88a5a'])); else { bl(); for(let q=0;q<5;q++) add(fCyl,M('#a8915a'),.03,.6,.03,0,.3,0,(R()-.5)*1.2,0,(R()-.5)*1.2); } break; }
     case 'hielo': { const r=R(); if(r<.45) return old(); if(r<.75) add(fBox,T(M('#e6faff',{transparent:true, opacity:.75, roughness:.08}),'pl_hielo','det'),.9,.7,.8,0,.35,0); else { add(decoSphG,M('#ffffff'),.55,.5,.55,0,.5,0); add(decoSphG,M('#ffffff'),.4,.38,.4,0,1.25,0); add(decoSphG,M('#ffffff'),.28,.27,.28,0,1.8,0); add(decoGeo.cone10,M('#ff9a3c'),.06,.3,.06,0,1.82,.35,Math.PI/2,0,0); } break; }
     case 'lava': { const r=R(); if(r<.5) return old(); if(r<.8) add(decoGeo.cone5,M('#ff8a3a',{emissive:'#ff4a10', emissiveIntensity:.8, roughness:.3}),.3,1.4,.3,0,.7,0,0,0,(R()-.5)*.6); else { add(fCyl,M('#2a1612',{flatShading:true}),.6,.5,.6,0,.25,0); add(decoSphG,M('#ff6a1a',{emissive:'#ff4a10', emissiveIntensity:1}),.35,.12,.35,0,.5,0); } break; }
     case 'oceano': { const r=R(); if(r<.4) return old(); if(r<.65){ add(fCyl,T(M('#9a6b45'),'bark','fit'),.15,3.2,.15,0,1.6,0,0,0,.18); for(let q=0;q<5;q++){ const a=q/5*Math.PI*2; add(decoSphG,T(M('#4fae55'),'leaf','det',2,1),.9,.08,.3,.29+Math.cos(a)*.7,3.25,Math.sin(a)*.7,0,-a,0); } }
@@ -37314,11 +37417,11 @@ function surfProp(S,R,k,s,wet){ const o=new THREE.Group(), M=SDM, T=decoTexMat, 
     case 'tela': { const r=R(); if(r<.35) return old(); if(r<.6){ add(fCyl,M(pick(['#e5534b','#4fc3f7','#ffd166','#7ed957','#c77dff']),{roughness:.5}),.8,.12,.8,0,.06,0); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,z])=>add(fCyl,M('#2a2226'),.1,.14,.1,x*.2,.07,z*.2)); }
       else if(r<.85){ add(fCyl,M('#c8935a'),.45,.12,.45,0,.06,0); add(fCyl,M(pick(['#e5534b','#4fc3f7','#7ed957','#ff9ec0'])),.36,.7,.36,0,.47,0); add(fCyl,M('#c8935a'),.45,.12,.45,0,.88,0); }
       else { add(decoSphG,M('#e5534b'),.55,.45,.55,0,.4,0); for(let q=0;q<5;q++){ const a=q/5*6.28; add(fCyl,M('#c9ccd6',{metalness:.6, roughness:.3}),.02,.6,.02,Math.cos(a)*.3,.8,Math.sin(a)*.3,Math.sin(a)*.5,0,-Math.cos(a)*.5); add(decoSphG,M(pick(['#ffd166','#4fc3f7','#ffffff'])),.07,.07,.07,Math.cos(a)*.45,1.06,Math.sin(a)*.45); } } break; }
-    case 'flores': { const r=R(); if(r<.3) return old(); if(r<.7){ for(let q=0;q<4;q++){ const c=pick(['#ff9ec0','#ffe14d','#c77dff','#ffffff','#ff7f6e']), x=(R()-.5)*1.2, z=(R()-.5)*1.2; add(fCyl,M('#4f9a3a'),.04,.6,.04,x,.3,z); add(decoSphG,M(c),.18,.1,.18,x,.62,z); add(decoSphG,M('#ffe14d'),.07,.07,.07,x,.68,z); } }
+    case 'flores': { bl(); const r=R(); if(r<.3) return old(); if(r<.7){ for(let q=0;q<4;q++){ const c=pick(['#ff9ec0','#ffe14d','#c77dff','#ffffff','#ff7f6e']), x=(R()-.5)*1.2, z=(R()-.5)*1.2; add(fCyl,M('#4f9a3a'),.04,.6,.04,x,.3,z); add(decoSphG,M(c),.18,.1,.18,x,.62,z); add(decoSphG,M('#ffe14d'),.07,.07,.07,x,.68,z); } }
       else if(r<.88){ add(fCyl,M('#4f9a3a'),.07,2.2,.07,0,1.1,0); add(fCyl,M('#ffd23f'),.6,.08,.6,0,2.25,.05,Math.PI/2.4,0,0); add(fCyl,M('#6a4228'),.28,.1,.28,0,2.27,.1,Math.PI/2.4,0,0); }
       else { add(fCyl,M('#4f9a3a'),.05,.8,.05,0,.4,0); add(decoSphG,M(pick(['#e5534b','#ff9ec0','#ffd166']),{roughness:.4}),.2,.3,.2,0,.95,0); } break; }
     case 'otono': { const r=R(); if(r<.3) return old(); if(r<.55) tree('#6a4228',pick(['#e8822a','#d9482b','#f0b030'])); else if(r<.75){ add(decoSphG,M('#ff8a2a',{roughness:.5}),.55,.42,.55,0,.4,0); add(fCyl,M('#4a6a3a'),.06,.25,.06,0,.85,0); }
-      else if(r<.9) for(let q=0;q<3;q++) add(decoSphG,M(pick(['#e8822a','#d9482b','#f0b030','#a85a2a'])),.58,.2,.46,(R()-.5)*.6,.1+q*.06,(R()-.5)*.6); else { add(fCyl,M('#fbf3e4'),.1,.35,.1,0,.18,0); add(decoSphG,M('#a8542a'),.3,.15,.3,0,.38,0); } break; }
+      else if(r<.9) for(let q=(bl(),0);q<3;q++) add(decoSphG,M(pick(['#e8822a','#d9482b','#f0b030','#a85a2a'])),.58,.2,.46,(R()-.5)*.6,.1+q*.06,(R()-.5)*.6); else { add(fCyl,M('#fbf3e4'),.1,.35,.1,0,.18,0); add(decoSphG,M('#a8542a'),.3,.15,.3,0,.38,0); } break; }
     case 'juguetes': { const r=R(); if(r<.3) return old(); if(r<.6){ let y=0; for(let q=0;q<3;q++){ const h=.5; add(fBox,T(M(pick(['#ff5d6c','#4fc3f7','#ffd166','#7ed957']),{roughness:.35}),'pl_juguetes','det',.25,.25),.8-q*.1,h,.8-q*.1,(R()-.5)*.15,y+h/2,(R()-.5)*.15,0,R()*.6,0); y+=h; } }
       else if(r<.8) add(decoSphG,M(pick(['#ff5d6c','#4fc3f7','#ffd166']),{roughness:.3}),.55,.55,.55,0,.55,0); else { add(decoGeo.cone10,M(pick(['#c77dff','#ff9a3c']),{roughness:.3}),.5,.6,.5,0,.4,0,Math.PI,0,0); add(fCyl,M('#ffffff'),.06,.4,.06,0,.85,0); } break; }
     case 'playa': { const r=R(); if(r<.3) return old(); if(r<.55){ add(fCyl,T(M('#9a6b45'),'bark','fit'),.15,3.2,.15,0,1.6,0,0,0,.18); for(let q=0;q<5;q++){ const a=q/5*Math.PI*2; add(decoSphG,T(M('#4fae55'),'leaf','det',2,1),.9,.08,.3,.29+Math.cos(a)*.7,3.25,Math.sin(a)*.7,0,-a,0); } add(decoSphG,M('#7a5232'),.14,.14,.14,.2,3.0,.1); }
@@ -37326,9 +37429,9 @@ function surfProp(S,R,k,s,wet){ const o=new THREE.Group(), M=SDM, T=decoTexMat, 
       else { ['#ff5d6c','#ffffff','#4fc3f7','#ffd166'].forEach((c,q)=>add(decoSphG,M(c),.4,.4,.4,0,.4,0,0,q*Math.PI/2,0)); } break; }
     case 'luciernagas': { const r=R(); if(r<.3) return old(); const gl=c=>M(c,{emissive:c, emissiveIntensity:.9});
       if(r<.6){ add(fCyl,M('#e6eef0'),.18,.9,.18,0,.45,0); add(decoSphG,gl(pick(['#7fe0ff','#b8ff6a','#c77dff'])),.7,.35,.7,0,.95,0); }
-      else if(r<.85){ for(let q=0;q<3;q++){ const x=(R()-.5)*.8, z=(R()-.5)*.8, h=.6+R()*.6; add(fCyl,M('#2f5a4a'),.04,h,.04,x,h/2,z); add(decoSphG,gl('#e8ff6a'),.12,.16,.12,x,h+.08,z); } }
+      else if(r<.85){ bl(); for(let q=0;q<3;q++){ const x=(R()-.5)*.8, z=(R()-.5)*.8, h=.6+R()*.6; add(fCyl,M('#2f5a4a'),.04,h,.04,x,h/2,z); add(decoSphG,gl('#e8ff6a'),.12,.16,.12,x,h+.08,z); } }
       else add(decoSphG,M('#3a4a5a',{roughness:.9}),.6,.35,.5,0,.15,0); break; }
-    case 'pantano': { const r=R(); if(r<.4) return old(); if(r<.75) for(let q=0;q<5;q++) add(fCyl,M(q%2?'#6a7a40':'#8a7a40'),.04,1.4+R()*.6,.04,(R()-.5)*.6,.7,(R()-.5)*.6,(R()-.5)*.2,0,(R()-.5)*.2); else add(fCyl,M('#fbf3e4'),.12,.5,.12,0,.25,0)&&add(decoSphG,M('#9ab87a'),.4,.2,.4,0,.52,0); break; }
+    case 'pantano': { const r=R(); if(r<.4) return old(); if(r<.75) for(let q=(bl(),0);q<5;q++) add(fCyl,M(q%2?'#6a7a40':'#8a7a40'),.04,1.4+R()*.6,.04,(R()-.5)*.6,.7,(R()-.5)*.6,(R()-.5)*.2,0,(R()-.5)*.2); else add(fCyl,M('#fbf3e4'),.12,.5,.12,0,.25,0)&&add(decoSphG,M('#9ab87a'),.4,.2,.4,0,.52,0); break; }
     case 'neon': { const r=R(), G=c=>neonGlowMat(c), nc=()=>pick(NEON_PAL), blk=M('#151722',{roughness:.22, metalness:.45});
       // torres de vidrio negro con orillas de luz
       if(r<.2){ const h=1.6+R()*3.4, w=.5+R()*.45, c=nc(); add(fBox,blk,w,h,w,0,h/2,0); for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]) add(fBox,G(c),.06,h,.06,x*w/2,h/2,z*w/2); add(fBox,G(c),w+.04,.07,w+.04,0,h,0); add(fBox,G(c),w+.04,.05,w+.04,0,h*.55,0); }
@@ -39427,7 +39530,7 @@ function lrBot(){}   // (la CPU vuela en lrBotTick)
 function moonPlate(F,x,z,g){ let mx=-1e9, mn=1e9; for(let k=0;k<=12;k++){ const a=k/12*Math.PI*2, r=k===12?0:1.2, h=lrGround(F,x+Math.cos(a)*r,z+Math.sin(a)*r); mx=Math.max(mx,h); mn=Math.min(mn,h); }
   const up=lrDir(F,x,z), top=mx+.08, dep=top-mn+.3, q=new THREE.Quaternion().setFromUnitVectors(_y1,up);
   const m=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.08,28),[FM('#c79a2a'), new THREE.MeshStandardMaterial({map:padTex, roughness:.6, emissive:0xffd34d, emissiveIntensity:.12}), FM('#c79a2a')]); m.position.copy(lrW(F,x,top-.04,z)); m.quaternion.copy(q); g.add(m);
-  const sk=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.2,dep,28),FM('#a07a1e')); sk.position.copy(lrW(F,x,top-.08-dep/2,z)); sk.quaternion.copy(q); g.add(sk); m.userData.top=top; m.userData.low=top-.08-dep; return m; }
+  const sk=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.2,dep,28),FM('#a07a1e')); sk.position.copy(lrW(F,x,top-.08-dep/2,z)); sk.quaternion.copy(q); g.add(sk); m.userData.top=top; m.userData.low=top-.08-dep; m.userData.sube=sk.userData.sube=1; return m; }   // (v315: sube = a la placa te subes de un pasito por cualquier lado, aunque esté en una loma)
 // la plaza: placa dorada, letrero, cartel de «cómo se juega» y los aros (un solo dibujo para todos)
 function lrSite(S){ if(LR.site && LR.site.S===S) return LR.site; lrSiteFree(); const F=lrFrame(S), g=new THREE.Group(), up=lrDir(F,LR_PL.x,LR_PL.z), base=lrW(F,LR_PL.x,lrGround(F,LR_PL.x,LR_PL.z),LR_PL.z);
   const plate=moonPlate(F,LR_PL.x,LR_PL.z,g);
@@ -40212,22 +40315,27 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
   else if(SP.vel.lengthSq()>.04 && !D) SP.face.lerp(_f.copy(SP.vel).normalize(),1-Math.exp(-dt*12)).normalize();
   SP.face.addScaledVector(up,-SP.face.dot(up)).normalize();
   // moverse sobre la superficie
-  const g0=SP.pos.distanceTo(P.c)-SP.hv; _sa.copy(SP.pos);
+  const g0=SP.pos.distanceTo(P.c)-SP.hv; _sa.copy(SP.pos); if(SOL.at.distanceToSquared(SP.pos)>.25) SOL.h=0; const gT=g0-SOL.h;   // (v315: gT = el suelo de antes sin lo que estabas pisando)
   SP.pos.addScaledVector(SP.vel,dt); if(PCV.in) pcvKeepIn(SP.pos); else nbPush(P,SP.pos,_sa);   // (v296: las paredes de los edificios de la Luna Neón)
+  if((SOL.t-=dt)<=0 || SOL.S!==P || SOL.p.distanceToSquared(SP.pos)>2.2){ SOL.S=P; if(P.isSurf) solBusca(P); else SOL.near.length=0; } if(solPush(SP.pos,_sa) && PCV.in) pcvKeepIn(SP.pos);   // v315: lo que está cerca y no se atraviesa
   if(!PCV.in && SP.hv<=.5 && spgTry(P,dt,mag)){ renderSpaceHud(); return; }   // v301: con el gecko, te pegas a la pared
   const d=_u.copy(SP.pos).sub(P.c).normalize(); let ground=PCV.in?pcvGround(d):nbG(P,d,surfR(P,d),_sa);   // (v291: en una cueva, su piso)
   // paredes muy empinadas (picos, orillas de cráteres): no se pueden subir caminando
-  if(P.isSurf && ground-g0>SP.vel.length()*dt*1.6+.25 && SP.hv<ground-g0){ SP.pos.copy(_sa); d.copy(SP.pos).sub(P.c).normalize(); ground=PCV.in?pcvGround(d):nbG(P,d,surfR(P,d),_sa); SP.vel.multiplyScalar(.2); }
+  if(P.isSurf && ground-gT>SP.vel.length()*dt*1.6+.25 && SP.hv+SOL.h<ground-gT){ SP.pos.copy(_sa); d.copy(SP.pos).sub(P.c).normalize(); ground=PCV.in?pcvGround(d):nbG(P,d,surfR(P,d),_sa); SP.vel.multiplyScalar(.2); }
+  let sh=0; if(SOL.near.length){ const fe=SP.pos.distanceTo(P.c), t=solTop(SP.pos,ground-fe); if(t>.12 && !solCabe(SP.pos,t)){ SP.pos.copy(_sa); d.copy(SP.pos).sub(P.c).normalize(); ground=PCV.in?pcvGround(d):nbG(P,d,surfR(P,d),_sa); sh=SOL.h; ground+=sh; SP.vel.multiplyScalar(.2); }
+    else if(t>-1e8 && fe+t>ground+.02){ sh=fe+t-ground; ground+=sh; if(SOL.ny<.6) SP.vel.addScaledVector(SOL.nv,40*dt); } if(SP.vy>0){ const su=SP.vy*dt, li=solTecho(SP.pos,su); if(li<su-1e-4) SP.vy=li>.02?li/dt:0; } }   // v315: te paras encima (en lo muy inclinado te resbalas) y con la cabeza no lo atraviesas
   // lagos: flotas con medio cuerpo adentro y vas más lento
-  const LK=P.isSurf?liqK(P):null, lq=P.isSurf && !PCV.in?liquidR(P,d)-Math.max(.12,.95/LK.dn):-1e9; SP.swim=lq>ground; if(SP.swim){ ground=lq;   // (v291: en el mercurio casi caminas encima)
+  const LK=P.isSurf?liqK(P):null, lq=P.isSurf && !PCV.in?liquidR(P,d)-Math.max(.12,.95/LK.dn):-1e9; SP.swim=lq>ground; if(SP.swim){ sh=0; ground=lq;   // (v291: en el mercurio casi caminas encima)
     if(performance.now()-SURF.swimNote>20000){ SURF.swimNote=performance.now(); flashNote(P.type==='lava'?'¡Uy, lava! Es de peluche: solo hace cosquillas 🔥':'¡Al lago de '+P.sty.liqN+'!'); }
     if(P.type==='lava' && SP.hv<=.02 && Math.random()<dt*1.5){ SP.vy=6; } }
   if(NB.S===P && !SP.swim && g0-ground>1.2) SP.hv+=g0-ground;   // v296: si te caes de un piso o de un techo, caes (no apareces abajo)
+  if(sh!==SOL.h){ const pi=SP.hv<=.02; SP.hv+=SOL.h-sh; if(SP.hv<0){ SOL.sm=Math.max(-.7,SOL.sm+SP.hv); SP.hv=0; if(SP.vy<0) SP.vy=0; } else if(pi && SP.hv<.35){ SOL.sm=Math.min(.7,SOL.sm+SP.hv); SP.hv=0; } SOL.h=sh; }   // v315: subir o bajar un escaloncito (suavecito: SOL.sm) o caer desde arriba
+  SOL.sm*=Math.exp(-dt*13);
   if((keys.Space||touchHold.up) && SP.hv<=.02 && SP.vy<=0 && !D){ SP.vy=8.2; if(ESP.sjOn && espMine()==='saltar'){ SP.vy=ESP_SJ*(P.ast?.6:1); ESP.sjSeq++; try{ freeTone(260,.3,'sine',.14,900); sendPresence(true); }catch(e){} } try{ audio.jump(); }catch(e){} }   // (v301: las botas saltarinas)
   spJetpack(P,dt);
   // v301: en un planeta el globo te sube y bajas flotando; con el paraguas, despacito
   SP.vy-=(P.ast?6:18)*dt; if(SP.soft){ SP.vy=Math.max(SP.vy,-3.5); if(SP.hv<=.01 && SP.vy<=0) SP.soft=false; } if(ESP.bl){ if(ESP.blT>clock.elapsedTime) SP.vy=ESP_BL_VY; else if(SP.vy<ESP_BL_FALL) SP.vy=ESP_BL_FALL; } else if(ESP.open && SP.vy<ESP_GLIDE) SP.vy=ESP_GLIDE; SP.hv+=SP.vy*dt; if(SP.hv<=0){ if(SP.vy<-6) player.squash=1; SP.hv=0; SP.vy=0; }   // (v290: en los asteroides saltas muchísimo más alto)   // (v296: bajando de la nave, flotas suavecito)
-  SP.pos.copy(P.c).addScaledVector(d,ground+SP.hv);
+  SP.pos.copy(P.c).addScaledVector(d,ground+SP.hv); SOL.at.copy(SP.pos);
   SP.walkMv=Math.min(1,SP.vel.length()/4.2); SP.walk+=dt*(6+SP.walkMv*6)*(SP.walkMv>.05?1:0);
   if(!PCV.in) pcvAuto();   // v291: llegaste a la boca de una cueva
   renderSpaceHud(); }
@@ -40238,7 +40346,7 @@ function spacePose(t,dt){ if(!SP.on) return; const P=SP.planet;
     if(SP.chomp>0){ const k=SP.chomp/.5; plush.userData.arms.forEach(a=>{ a.rotation.x=-1.4*k; }); }
     if(SPG.b) espGkPose(plush,1,SPG.ph,SPG.mv);   // v301: trepando con el gecko
     if(P.ast){ const M=plush.userData.mg; if(M && M.pick && M.pick.visible) gearPose(M,dt); }   // v290: el pico listo (o dando el golpe)
-    const bob=Math.abs(Math.sin(SP.walk))*.06*mv; plush.position.copy(SP.pos).addScaledVector(SP.up,bob);
+    const bob=Math.abs(Math.sin(SP.walk))*.06*mv; plush.position.copy(SP.pos).addScaledVector(SP.up,bob+SOL.sm);
     _r.crossVectors(SP.up,SP.face).normalize(); _m.makeBasis(_r,SP.up,SP.face); plush.quaternion.setFromRotationMatrix(_m);
     if(da>.01){ plush.position.addScaledVector(SP.up,diveLift(da)); plush.rotateX(da); }
     const sq=player.squash*.18+(SP.chomp>0?.15*Math.sin(SP.chomp*30):0); plush.userData.body.scale.set(1+sq*.6,1-sq,.78*(1+sq*.6)); shapeHead(plush);
@@ -40263,7 +40371,7 @@ function spaceCamera0(dt){ if(!SP.on) return false; if(LR.fly) return lrCamera(d
     const P=SP.planet; if(P){ const dd=_d.copy(_cw).sub(P.c), r=surfR(P,dd.clone().normalize())+1.5; if(dd.length()<r) _cw.copy(P.c).addScaledVector(dd.normalize(),r); }
     camera.up.lerp(up,1-Math.exp(-dt*8)).normalize(); camera.position.lerp(_cw,1-Math.exp(-dt*6)); camera.lookAt(_ct); return true; }
   if(SP.mode==='walk' && !SP.anim && camMode==='first' && !SP.seat){ const up=SP.up, da=player.diveAngle;
-    _ct.copy(SP.pos).addScaledVector(up,diveLift(da)+1.62*Math.cos(da)).addScaledVector(SP.face,Math.sin(da)*1.5);
+    _ct.copy(SP.pos).addScaledVector(up,SOL.sm+diveLift(da)+1.62*Math.cos(da)).addScaledVector(SP.face,Math.sin(da)*1.5);
     if(camera.position.distanceTo(_ct)>30) camera.up.copy(up);
     camera.position.copy(_ct); camera.up.lerp(up,1-Math.exp(-dt*10)).normalize();
     const pc=THREE.MathUtils.clamp(pitch,-1.45,1.45); _cw.copy(_ct).addScaledVector(SP.camFwd,Math.cos(pc)).addScaledVector(up,Math.sin(pc)); camera.lookAt(_cw); return true; }

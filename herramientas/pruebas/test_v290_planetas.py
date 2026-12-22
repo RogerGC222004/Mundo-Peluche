@@ -58,8 +58,8 @@ async def m():
       o.visited=!!visitedPl[__P.key]; o.fade=fadeSeen; o.acts=spaceActions().map(a=>a&&a.label); o.calls=__draw(); o.near=camera.near; return o; })())"""))
     ok(a['anim']=='descend' and a['mode']=='walk' and a['park'] and 4<a['dr']<14 and abs(a['ground'])<1.5 and a['visited'] and not a['fade'] and a['acts'][0]=='Subir al cohete' and a['calls']<170 and a['near']<=.3,
        'aterrizar: el cohete baja ahí mismo (sin pantalla negra), te bajas junto a él y el planeta queda en tu libro', a)
-    # 6. caminar: el suelo se arma solo al avanzar
-    a=json.loads(await ev("""JSON.stringify((()=>{ stick.y=-1; const p0=SP.pos.clone(); __run(10); stick.y=0; __run(1); return {d:Math.round(SP.pos.distanceTo(p0)), holes:QT.holes, ready:qtReady(), live:QT.live.size, draw:QT.draw.length}; })())"""))
+    # 6. caminar: el suelo se arma solo al avanzar (v315: primero te das la vuelta, porque al bajar miras al cohete y ya no se atraviesa)
+    a=json.loads(await ev("""JSON.stringify((()=>{ yaw+=Math.PI; __run(.1); stick.y=-1; const p0=SP.pos.clone(); __run(10); stick.y=0; __run(1); return {d:Math.round(SP.pos.distanceTo(p0)), holes:QT.holes, ready:qtReady(), live:QT.live.size, draw:QT.draw.length}; })())"""))
     ok(a['d']>25 and a['holes']==0 and a['ready'], 'caminando: el suelo de alrededor siempre está listo', a)
     # 7. despegar volando y salir al espacio
     a=json.loads(await ev("""JSON.stringify((()=>{ const fe=ui("spFade"); SP.seat=null; SP.pos.copy(myRocket.g.position); startTakeoff(); let fadeSeen=false; const o={};
