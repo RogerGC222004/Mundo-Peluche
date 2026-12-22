@@ -37243,7 +37243,7 @@ function setSurface(P,d){ if(SURF.on && SURF.P===P) return SURF.S; clearSurface(
   if(P===NEON) neonShipBuild(S);
   spawnCritters(S); showFlags(S,true); return S; }
 function clearSurface(){ if(!SURF.on) return; const S=SURF.S; lcFree(); lrSiteFree(); ppSiteFree(); qtFree(); vnFree(); evFree(); pcvFree(); neonShipFree(); nbFree();
-  (S.critters||[]).forEach(c=>{ c.o.parent&&c.o.parent.remove(c.o); if(c.M) c.M.m.dispose(); }); S.critters=null; showFlags(S,false); [...CRP.fig.keys()].forEach(crSuelta);   // v315: sus figuras y telitas se sueltan
+  (S.critters||[]).forEach(c=>{ c.o.parent&&c.o.parent.remove(c.o); if(c.M) c.M.m.dispose(); }); if(S.crLibre){ S.crLibre.forEach(a=>a.forEach(M=>M.m.dispose())); S.crLibre=null; } S.critters=null; showFlags(S,false); [...CRP.fig.keys()].forEach(crSuelta);   // v315: sus figuras y telitas se sueltan
   SURF.on=false; SURF.S=null; SURF.P=null; spNebula.forEach(s=>s.visible=true); planetDots.visible=true;
   spSun.position.set(.5,.8,.3); spHemi.position.set(0,1,0); spCheckT=0; }
 // el suelo listo alrededor de un lugar (sync: de una vez, con la pantalla tapada)
@@ -37546,20 +37546,34 @@ function crMat(sp,F){ const K=sp.mat, o={map:F.t, roughness:.95}; if(K==='gomita
 function crModelo(sp){ const F=crFig(sp), b=new THREE.Group(), m=crMat(sp,F), sk=new THREE.Mesh(F.g,m); sk.castShadow=true; b.add(sk); let pu=null, dm=null; if(F.eg[0]){ b.add(new THREE.Mesh(F.eg[0],PZ.W)); pu=new THREE.Mesh(F.eg[1],PZ.P); b.add(pu); if(F.eg[2]){ dm=new THREE.Mesh(F.eg[2],PZ.D); dm.renderOrder=3; b.add(dm); } } b.scale.setScalar(sp.size); return {b,m,u:m.userData.u,pu,dm,er:F.er}; }
 function makeCritter(P,sp,n){ const o=new THREE.Group(), s=sp.size, M=crModelo(sp); o.add(M.b);
   const R=rngOf(P.seed*53+sp.i*29+n*7); const d=rdirOf(R), hd=rdirOf(R); hd.addScaledVector(d,-hd.dot(d)); if(hd.lengthSq()<1e-6) hd.set(1,0,0).addScaledVector(d,-d.x); hd.normalize();
-  spaceScene.add(o); return {o, sp, d, hd, t:R()*10, s, turn:0, M, off:new THREE.Vector2(), ov:new THREE.Vector2()}; }
+  spaceScene.add(o); return {o, sp, d, hd, t:R()*10, s, turn:0, nace:1, M, off:new THREE.Vector2(), ov:new THREE.Vector2()}; }
 // su paso, su respiración y la bolita de sus ojitos (también para las que viven en las cuevas)
-function crAnima(c,dt,hop){ const sp=c.sp, M=c.M, w=c.t*sp.speed*8; M.u.uW.value=w; M.u.uT.value=c.t; const k=sp.fly?.025*Math.sin(c.t*2.2):.07*Math.sin(w-1.2)*(sp.legs?1:.3); M.b.scale.set(c.s*(1-k*.5),c.s*(1+k),c.s*(1-k*.5));
+function crAnima(c,dt,hop){ const sp=c.sp, M=c.M, w=c.t*sp.speed*8; M.u.uW.value=w; M.u.uT.value=c.t; const k=sp.fly?.025*Math.sin(c.t*2.2):.07*Math.sin(w-1.2)*(sp.legs?1:.3); let z=c.s; if(c.nace<1){ c.nace=Math.min(1,c.nace+dt*.9); z*=pzSm(0,1,c.nace)*.98+.02; } M.b.scale.set(z*(1-k*.5),z*(1+k),z*(1-k*.5));
   if(M.pu){ const o=c.off, v=c.ov; v.x+=(-o.x*60+Math.sin(w)*1.2-v.x*4)*dt; v.y+=(-o.y*60-Math.abs(Math.cos(w))*1.5-v.y*4)*dt; o.addScaledVector(v,dt); const L=o.length(); if(L>.3) o.multiplyScalar(.3/L); M.pu.position.set(o.x*M.er*.7,Math.max(-.02,o.y+.02)*M.er*.7,0); } }
 // v315: cuántas viven a tu alrededor: al menos 12 por planeta (aunque tenga una sola especie) y hasta 40 (28 en los teléfonos más sencillos). De las chiquitas hay más, y van en familia
 const CRP_MAX=ULTRA||MIN_Q?28:40, CRP_MIN=12;
 function spawnCritters(P){ if(P.home) return; P.critters=[]; if(lcInit(P)) return;   // v298: en las lunas, sus criaturas propias (LC)
   const list=speciesOf(P), cu=list.map(sp=>sp.size<.6?6:sp.size<1?5:sp.size<1.8?3:2); for(let n=cu.reduce((a,b)=>a+b,0), i=0;n<CRP_MIN && list.length;n++,i++) cu[i%cu.length]++;
-  const jefe=[]; for(let n=0;n<14;n++) list.forEach((sp,i)=>{ if(P.critters.length>=CRP_MAX || n>=cu[i]) return; const c=makeCritter(P,sp,n), g=sp.size<1?3+(sp.i%3):sp.size<1.8?2:1; if(n%g===0) jefe[i]=c; else { c.jefe=jefe[i]; c.lado=(n%g)*2.4; crJunto(P,c); } P.critters.push(c); }); }
+  const jefe=[]; for(let n=0;n<14;n++) list.forEach((sp,i)=>{ if(P.critters.length>=CRP_MAX || n>=cu[i]) return; const c=makeCritter(P,sp,n), g=sp.size<1?3+(sp.i%3):sp.size<1.8?2:1; if(n%g===0) jefe[i]=c; else { c.jefe=jefe[i]; c.lado=(n%g)*2.4; crJunto(P,c); } crTalla(c); P.critters.push(c); }); }
 const _crA=new THREE.Vector3(), _crB=new THREE.Vector3();
 function crJunto(P,c){ const J=c.jefe, a=c.lado+J.t, r=(1.8+1.5*c.s)/P.R; _crA.copy(J.hd).multiplyScalar(Math.cos(a)).addScaledVector(_crB.crossVectors(J.d,J.hd),Math.sin(a)); c.d.copy(J.d).addScaledVector(_crA,r).normalize(); c.hd.copy(J.hd).addScaledVector(c.d,-J.hd.dot(c.d)).normalize(); if(c.up) c.up.copy(c.d); }   // al lado del mayor de su familia
 // las de una familia caminan juntas (sin encimarse)
 function crFamilia(P,c,dt){ const J=c.jefe; if(!J) return; const al=J.d.dot(c.d); if(al<Math.cos(Math.min(3,45/P.R))){ crJunto(P,c); return; } _crA.copy(J.d).addScaledVector(c.d,-al); const dist=_crA.length()*P.R, cerca=1.5+1.4*c.s; if(dist<1e-3) return; _crA.normalize();
   if(dist<cerca) c.hd.addScaledVector(_crA,-dt*2.5).normalize(); else if(dist>cerca*2.4) c.hd.addScaledVector(_crA,dt*Math.min(4,dist/cerca)).normalize(); else c.hd.lerp(J.hd,dt*1.2).normalize(); c.hd.addScaledVector(c.d,-c.hd.dot(c.d)).normalize(); c.prisa=dist>cerca*2.4?1.35:1; }
+// v315 (idea de Roger): cuando un grupo se queda lejos y reaparece, sale como otro grupo: otra especie del mismo planeta, otros tamaños y otra cantidad. Así parece que el
+// planeta está lleno de criaturas distintas, sin tener más a la vez. Los modelos que se sueltan se guardan en P.crLibre y se vuelven a usar (no se crea nada nuevo cada vez)
+const crTalla=c=>{ c.s=c.sp.size*(c.jefe&&Math.random()<.55?.5+.3*Math.random():.78+.5*Math.random()); };   // adultas de distintos tamaños, y a veces crías
+const crGrupo=sp=>{ const r=Math.random(); return sp.size<.6?2+(r*5|0):sp.size<1?1+(r*5|0):sp.size<1.8?1+(r*3|0):r<.25?2:1; };
+function crCambia(P,c,sp){ if(c.sp===sp) return; const L=P.crLibre||(P.crLibre=new Map()), a=L.get(c.sp.key)||[]; a.push(c.M); L.set(c.sp.key,a); c.o.remove(c.M.b); const l=L.get(sp.key); c.M=l&&l.length?l.pop():crModelo(sp); c.o.add(c.M.b); c.sp=sp; c.off.set(0,0); c.ov.set(0,0); }
+function crRenueva(P,c){ const list=speciesOf(P), C=P.critters, lejos=q=>q.d.dot(_scw)<Math.cos(Math.min(Math.PI,190/P.R)); let G=[c,...C.filter(q=>q.jefe===c)]; const fuera=new Set(G), hay=new Set(C.filter(q=>!fuera.has(q)).map(q=>q.sp.key)), faltan=list.filter(q=>!hay.has(q.key));   // primero, una especie que ya no esté por aquí
+  const L=faltan.length?faltan:list, sp=L[(Math.random()*L.length)|0], n=crGrupo(sp);
+  if(G.length<n) for(const q of C){ if(G.length>=n) break; if(q.jefe||fuera.has(q)||!lejos(q)||C.some(h=>h.jefe===q)) continue; G.push(q); }   // se le juntan otras que también se quedaron lejos
+  const R=G.splice(n); R.forEach(q=>{ q.jefe=null; });   // las que sobran siguen por su cuenta (y les toca su propio cambio)
+  // adelante (lejos y chiquitas, crecen suavecito) o a tus espaldas
+  const ade=Math.random()<.5, ang=((ade?135:70)+Math.random()*(ade?35:90))/P.R; _crA.copy(SP.camFwd).addScaledVector(_scw,-SP.camFwd.dot(_scw)); if(_crA.lengthSq()<1e-6) _crA.set(_scw.y,-_scw.x,0); _crA.normalize(); if(!ade) _crA.negate(); _crB.crossVectors(_scw,_crA); const g=(Math.random()-.5)*(ade?1.5:2.6); _scz.copy(_crA).multiplyScalar(Math.cos(g)).addScaledVector(_crB,Math.sin(g)).normalize();
+  c.jefe=null; c.d.copy(_scw).multiplyScalar(Math.cos(ang)).addScaledVector(_scz,Math.sin(ang)).normalize(); c.hd.copy(_scw).addScaledVector(_crB,(Math.random()-.5)*1.6); c.hd.addScaledVector(c.d,-c.hd.dot(c.d)).normalize(); c.t=Math.random()*20;
+  G.forEach((q,i)=>{ crCambia(P,q,sp); q.up=null; q.lift=0; q.nace=0; if(q!==c){ q.jefe=c; q.lado=i*2.4; q.t=Math.random()*20; crJunto(P,q); } crTalla(q); });
+  for(const q of R) if(lejos(q)) crRenueva(P,q); }
 // ---- la foto de cada especie para el libro de planetas ----
 function crFoto(sp){ return phObj('cr'+sp.key,()=>{ const M=crModelo(sp), g=new THREE.Group(); M.b.scale.setScalar(1); M.b.rotation.y=sp.shape==='gusano'?.95:.5; g.add(M.b); g.rotation.x=.14; return g; }); }
 function crDibuja(cv,sp,seen){ const tenia=CRP.fig.has(sp.key), k=.72+.28*THREE.MathUtils.clamp((sp.size-.35)/2.6,0,1); phIcon2(cv,'cr'+sp.key,()=>{ const u=crFoto(sp); if(!tenia) crSuelta(sp.key); return u; },(g,W,H,im)=>{ g.clearRect(0,0,W,H); const f=Math.min(W*.96/im.width,H*.92/im.height)*k, w=im.width*f, h=im.height*f, y=H*.95-h; g.drawImage(im,(W-w)/2,y,w,h);
@@ -37591,17 +37605,16 @@ function critterPlace(P,c,hop,dt){ const d=c.d, sp=c.sp; if(!c.up) c.up=d.clone(
   _krQ.crossVectors(c.up,_kfQ).normalize(); _scm.makeBasis(_krQ,c.up,_kfQ); c.o.quaternion.setFromRotationMatrix(_scm); }
 function updateCrittersSpace(P,dt,t){ if(!P.critters) return; const here=SP.mode==='walk' && SP.planet===P;
   if(here) _scw.copy(SP.pos).sub(P.c).normalize();
-  for(const c of P.critters){ c.t+=dt; const sp=c.sp; if(Math.random()<dt*.3) c.turn=(Math.random()-.5)*2;
+  for(const c of P.critters){ c.t+=dt; let sp=c.sp; if(Math.random()<dt*.3) c.turn=(Math.random()-.5)*2;
     c.hd.applyAxisAngle(c.d,c.turn*dt); const step=sp.speed*(c.prisa||1)*dt/P.R;
     if(P.isSurf && !sp.fly && !c.swim){ _scz.copy(c.d).addScaledVector(c.hd,2.5*c.s/P.R+2/P.R).normalize(); if(liquidR(P,_scz)>surfR(P,_scz)+.1 || lcDecoHit(P,_scz,.45*c.s)){ c.hd.negate(); c.turn=(Math.random()-.5)*2; } }   // hay lago o un adorno grande enfrente: da la vuelta (v298)
     c.d.addScaledVector(c.hd,step).normalize(); c.hd.addScaledVector(c.d,-c.hd.dot(c.d)).normalize();
     if(here){ const dd=c.d.dot(_scw);
       // en planetas grandes, las que quedan muy lejos reaparecen cerca (detrás de ti) para que siempre encuentres criaturas
-      if(P.R>70 && !c.jefe && dd<Math.cos(Math.min(Math.PI,200/P.R))){ const a=(70+Math.random()*90)/P.R; _scz.set(Math.random()-.5,Math.random()-.5,Math.random()-.5); _scz.addScaledVector(_scw,-_scz.dot(_scw)).normalize();
-        if(_scz.dot(SP.camFwd)>0) _scz.addScaledVector(SP.camFwd,-2*_scz.dot(SP.camFwd)).normalize(); c.d.copy(_scw).multiplyScalar(Math.cos(a)).addScaledVector(_scz,Math.sin(a)).normalize(); c.hd.copy(_scw).addScaledVector(c.d,-_scw.dot(c.d)).normalize(); }
+      if(P.R>70 && !c.jefe && dd<Math.cos(Math.min(Math.PI,200/P.R))) crRenueva(P,c);   // v315: reaparece como otro grupo
       // si estás cerca, se acercan con curiosidad
       else if(dd>Math.cos(Math.min(Math.PI,30/P.R)) && dd<.99995){ _scz.copy(_scw).addScaledVector(c.d,-dd).normalize(); c.hd.lerp(_scz,dt*.6).normalize(); } }
-    crFamilia(P,c,dt); const hop=sp.fly ? (.5+Math.sin(c.t*1.3)*.35)*c.s : Math.abs(Math.sin(c.t*sp.speed*4))*(sp.legs?.2:.05)*c.s; critterPlace(P,c,hop,dt); crAnima(c,dt,hop);
+    sp=c.sp; crFamilia(P,c,dt); const hop=sp.fly ? (.5+Math.sin(c.t*1.3)*.35)*c.s : Math.abs(Math.sin(c.t*sp.speed*4))*(sp.legs?.2:.05)*c.s; critterPlace(P,c,hop,dt); crAnima(c,dt,hop);
     if(c.M.dm && here) c.M.dm.visible=c.o.position.distanceToSquared(SP.pos)<45*45;   // (el vidrio de los ojitos, solo de cerca)
     // ¿la viste de cerca? queda anotada en tu libro
     if(here && !speciesSeen.has(sp.key) && SP.pos.distanceTo(c.o.position)<10+c.s*3) markSeen(P,sp); } }
