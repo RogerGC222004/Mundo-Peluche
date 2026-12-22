@@ -1402,7 +1402,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 ---
 
 ## 26. Pendientes conocidos (al 22 dic 2026)
-- **APK de prueba de un borrador (v315, idea de Roger):** `git push -f origin borrador:prueba-apk` arma «Peluche Prueba» (`.github/workflows/app-prueba.yml`): una app aparte, con su propio progreso, sin anuncios y con la llave de prueba. No crea Release. El APK sale en la rama `apk-listo`; se baja y se borran las dos ramas.
+- **APK de prueba de un borrador (v315, idea de Roger):** `git push -f origin borrador:prueba-apk` arma «Peluche Prueba» (`.github/workflows/app-prueba.yml`): una app aparte, con su propio progreso, sin anuncios y con la llave de prueba. No crea Release. El APK sale en la rama `apk-listo`; se baja de ahí. Desde esta sesión no se pueden borrar ramas (error 403): se quedan y cada armado nuevo las reemplaza; Roger las puede borrar en GitHub.
 - **Superficies de los planetas (idea de Roger, 21 dic):** ✅ las 3 rondas: lo hueco y las colisiones (sección 18, «Lo sólido»), los lagos de agua y lodo, y los otros 5 líquidos (sección 18, «Lagos de verdad»; 22 dic). **Falta que Roger las pruebe en el Huawei.** Ideas para sugerir después: piedras que se asomen del líquido (hoy en los lagos no crece nada sólido, solo hojas) y sonido de la orilla.
 - **Antes de publicar la v315:** textos de «¿Qué hay de nuevo?» y de Play (cuando Roger los pida); probar en el Huawei cómo se sienten los lagos nuevos, los planetas con muchas criaturas y el catálogo de peces; probar en dos teléfonos el libro de planetas con un amigo (esa prueba se queda sin memoria en la computadora).
 
