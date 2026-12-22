@@ -29,10 +29,10 @@ async def m():
         const D=LC.D, S=SURF.S, want=speciesOf(P).findIndex(q=>q.lc===k), pd=SP.pos.clone().sub(S.c).normalize(); let bi=-1, bd=-2;
         for(let i=0;i<D.N;i++){ if(D.kind[i]!==want || D.roof[i]>=0) continue; const d=new THREE.Vector3(D.pos[i*3],D.pos[i*3+1],D.pos[i*3+2]); if(!lcFree2(S,d,1.5)) continue; const c=d.dot(pd); if(c>bd){ bd=c; bi=i; } }
         const h=new THREE.Vector3(D.pos[bi*3],D.pos[bi*3+1],D.pos[bi*3+2]), t=new THREE.Vector3(1,0,0).addScaledVector(h,-h.x).normalize(), q=h.clone().addScaledVector(t,30/S.R).normalize();
-        SP.pos.copy(S.c).addScaledVector(q,surfSR(S,q)+1); __up(); LC.qT=0; __run(.6); return LC.act.get(bi)||null; };
+        SP.pos.copy(S.c).addScaledVector(q,surfR(S,q)+1); __up(); LC.qT=0; __run(.6); return LC.act.get(bi)||null; };
       window.__up=()=>{ const S=SURF.S, u=SP.pos.clone().sub(S.c).normalize(); SP.up.copy(u); SP.face.addScaledVector(u,-SP.face.dot(u)); if(SP.face.lengthSq()<1e-6) SP.face.set(1,0,0).addScaledVector(u,-u.x); SP.face.normalize(); };   // (en el juego, al caminar)
       window.__near=(c,m)=>{ const S=SURF.S; SP.pos.copy(c.o.position).addScaledVector(c.hd,m); __up(); };
-      window.__far=(c,m)=>{ const S=SURF.S, d=c.d.clone().addScaledVector(c.hd,-m/S.R).normalize(); SP.pos.copy(S.c).addScaledVector(d,surfSR(S,d)+1); }; return 1; })()""")
+      window.__far=(c,m)=>{ const S=SURF.S, d=c.d.clone().addScaledVector(c.hd,-m/S.R).normalize(); SP.pos.copy(S.c).addScaledVector(d,surfR(S,d)+1); }; return 1; })()""")
     # 1. cada luna tiene sus criaturas propias (las mismas claves de siempre: lo que ya descubriste sigue contando)
     a=json.loads(await ev("""JSON.stringify([speciesOf(MOON).map(q=>[q.key,q.name,q.lc]), speciesOf(NEON).map(q=>[q.key,q.name,q.lc])])"""))
     ok([x[1] for x in a[0]]==['Ratoncito de queso','Gusanito de queso','Caracol de galleta'] and [x[0] for x in a[0]]==['luna#0','luna#1','luna#2'] and [x[1] for x in a[1]]==['Medusa de neón','Robotito de cable','Gatito de neón','Lucecitas pixel'] and a[1][3][0]=='neon#3',
@@ -81,12 +81,12 @@ async def m():
       onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Amigo', id:'~~ami1', sp:[2,SP.pos.x+3,SP.pos.y,SP.pos.z,1,0,0,up.x,up.y,up.z,'neon',0], lp:22}}]}); for(let i=0;i<10;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
       const r=[...mp.remotes.values()].find(r=>uidOf(r)==='~~ami1'), A=r&&LC.ra.get(r); o.amigo=[!!A, !!(A&&A.h.visible), !!(A&&A.B.o.visible), A?A.B.parts.cube.count:0];
       onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Amigo', id:'~~ami1', sp:[2,SP.pos.x+3,SP.pos.y,SP.pos.z,1,0,0,up.x,up.y,up.z,'neon',0], lp:null}}]}); for(let i=0;i<4;i++){ __run(.05); updateSpaceRemotes(.05,clock.elapsedTime); } o.amigoFin=LC.ra.size; onPeers({peers:[]}); __run(.2);
-      { let low=9; for(let i=0;i<40;i++){ __run(.1); const S=SURF.S, P=c.B.parts, M=new THREE.Matrix4(); c.B.o.updateMatrixWorld(true); for(let j=0;j<c.B.n;j++){ P.cube.getMatrixAt(j,M); const q=new THREE.Vector3().setFromMatrixPosition(M).applyMatrix4(c.B.o.matrixWorld), d=q.clone().sub(S.c).normalize(); low=Math.min(low,q.distanceTo(S.c)-surfSR(S,d)); } } o.suelo=low>0; }   // (libres: nunca bajo el suelo)
+      { let low=9; for(let i=0;i<40;i++){ __run(.1); const S=SURF.S, P=c.B.parts, M=new THREE.Matrix4(); c.B.o.updateMatrixWorld(true); for(let j=0;j<c.B.n;j++){ P.cube.getMatrixAt(j,M); const q=new THREE.Vector3().setFromMatrixPosition(M).applyMatrix4(c.B.o.matrixWorld), d=q.clone().sub(S.c).normalize(); low=Math.min(low,q.distanceTo(S.c)-surfR(S,d)); } } o.suelo=low>0; }   // (libres: nunca bajo el suelo)
       return o; })())"""))
     ok(a['c'] and a['color'] and 15<=a['n'][0]<=25 and a['n'][0]==a['n'][1] and a['cuerpo']==[True,True,True] and a['suelo'] and a['pega']==[True,True,True,True,True] and a['suelta']==[None,'scatter',None,False] and a['amigo']==[True,True,True,22] and a['amigoFin']==0,
        'lucecitas: grupos de 15 a 25, cambian de color, nunca bajo el suelo; quieto cerca se te pegan de verdad (sobre tu peluche o encima de otra) (aviso, brillas, tus amigos lo ven); al moverte se dispersan', a)
     # 6. ninguna atraviesa los edificios (en una ciudad, 60 s)
-    a=json.loads(await ev("""JSON.stringify((()=>{ const S=SURF.S; let bad=0, n=0, w=0; for(const C of NB.C.slice(0,3)){ SP.pos.copy(S.c).addScaledVector(C.d,surfSR(S,C.d)+1); LC.qT=0; for(let r=0;r<4;r++){ __run(5); for(const c of LC.act.values()){ if(c.roof) continue; n++; if(c.k!=='medusa' && c.k!=='pixel') w++; if(nbBlocked(S,c.d,0)) bad++; } } } return {bad, n, w}; })())"""))
+    a=json.loads(await ev("""JSON.stringify((()=>{ const S=SURF.S; let bad=0, n=0, w=0; for(const C of NB.C.slice(0,3)){ SP.pos.copy(S.c).addScaledVector(C.d,surfR(S,C.d)+1); LC.qT=0; for(let r=0;r<4;r++){ __run(5); for(const c of LC.act.values()){ if(c.roof) continue; n++; if(c.k!=='medusa' && c.k!=='pixel') w++; if(nbBlocked(S,c.d,0)) bad++; } } } return {bad, n, w}; })())"""))
     ok(a['bad']==0 and a['n']>0, 'Luna Neón: ninguna criatura queda adentro de un edificio', a)
     # 7. el libro: dibujito propio y «de diminuta a gigante»; verla de cerca la anota
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, sp=speciesOf(NEON)[1], cv=document.createElement('canvas'); cv.width=cv.height=128; drawSpecies(cv,sp,true); const px=cv.getContext('2d').getImageData(0,0,128,128).data; let n=0; for(let i=3;i<px.length;i+=4) if(px[i]>0) n++; o.px=n>800;
