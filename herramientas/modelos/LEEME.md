@@ -843,3 +843,4 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - `crToca` busca dónde toca al cuerpo una línea: así los ojos, orejas, cuernos y colita salen siempre pegados, sea cual sea la forma.
 - **Pelo que no parezca escamas**: los mechones llevan la luz del cuerpo (no la suya) y su mismo color de telita; así solo se notan en la orilla. Los pelitos de en medio van pintados.
 - `hoja_criaturas.py juego.html salida.png "[[forma,material,color,color2,ojos,patas,adorno],…]" columnas [giro] [altura]`.
+- **Agregar una pieza**: su nombre en la lista que toca (`CR_CAB`, `CR_COLA`…), su masa en `crPartes` (con su caja `b` bien justa) y, si no le queda a alguna forma, su regla en `crLleva`. La prueba la revisa sola en varias formas y en cientos de especies de los planetas.
