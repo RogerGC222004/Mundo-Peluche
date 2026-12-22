@@ -11,7 +11,7 @@ def ok(c,t,x=''):
 D={}
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":480,"height":300}); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":480,"height":300}, locale='es-MX'); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.add_init_script("localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'high', qDef:1, hints:false, weather:false, shadows:true}))")
     async def route(r):
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
