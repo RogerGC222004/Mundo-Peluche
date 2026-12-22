@@ -1,0 +1,52 @@
+# APK de PRUEBA de un borrador (v315): una app aparte («Peluche Prueba») que se instala junto a la de verdad, con su propio progreso y sin anuncios.
+# No crea ninguna Release ni toca el enlace de descarga. Se arma al subir la rama prueba-apk; el APK queda en la rama apk-listo (se borra después de bajarlo).
+name: APK de prueba
+on:
+  push:
+    branches: [prueba-apk]
+permissions:
+  contents: write
+concurrency:
+  group: app-prueba
+  cancel-in-progress: true
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Que sea otra app, sin anuncios
+        working-directory: app
+        run: |
+          node -e '
+            const fs=require("fs"), J=(f,g)=>{ const o=JSON.parse(fs.readFileSync(f,"utf8")); g(o); fs.writeFileSync(f,JSON.stringify(o,null,2)); };
+            J("capacitor.config.json",o=>{ o.appId+=".prueba"; o.appName="Peluche Prueba"; });
+            J("config.json",o=>{ o.pruebas=true; o.admobPremio=""; o.admobAppId="ca-app-pub-3940256099942544~3347511713"; });'
+      - name: Armar
+        working-directory: app
+        run: |
+          set -o pipefail
+          { npm install --no-audit --no-fund && node construir.js && npx cap add android && node preparar-android.js && npx cap sync android; } 2>&1 | tee -a ../registro.txt
+          sed -i -E 's#(<string name="(app_name|title_activity_main)">)[^<]*#\1Peluche Prueba#' android/app/src/main/res/values/strings.xml android/app/src/main/res/values-es/strings.xml
+          mkdir -p ~/.android && cp llave/prueba-debug.keystore ~/.android/debug.keystore
+          cd android && chmod +x gradlew
+          for i in 1 2 3; do ./gradlew --no-daemon assembleDebug 2>&1 | tee -a ../../registro.txt && break; [ $i = 3 ] && exit 1; sleep 45; done
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/peluche-prueba.apk"
+      - name: Dejar el resultado (o el registro, si falló)
+        if: always()
+        run: |
+          git config user.name "armado-app"; git config user.email "armado-app@users.noreply.github.com"
+          tail -c 300000 registro.txt > "$RUNNER_TEMP/registro.txt" || echo "sin registro" > "$RUNNER_TEMP/registro.txt"
+          git checkout --orphan apk-listo; git rm -rfq --cached .
+          mkdir -p salida && cp "$RUNNER_TEMP"/registro.txt "$RUNNER_TEMP"/*.apk salida/ 2>/dev/null || true
+          git add -f salida; git commit -qm "prueba ${GITHUB_SHA::7}"; git push -f origin apk-listo
