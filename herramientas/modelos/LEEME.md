@@ -823,3 +823,12 @@ En las fotos no hay que llamar `startGame()`: los animalitos ya están armados a
 - `piel_gusano.py 6200 30000` (en la carpeta con mapa.jpg y seg/): figura de bolas claras, así que **no hace falta `ajustar_huesos`**: las medidas salen directo del perfil del mapa y el ancho va a la mitad entre el frente y arriba. Salió 93–94 % a la primera y en un minuto. Óvalos un poco llenitos (`bola` con p 2 a 2.25), piso con la orilla redonda (`smax` de .045: sin esquinas), color de las pancitas con `isPart` (la orilla cae justo en el pliegue) y hoyitos solo del perfil. También escribe los huesitos.
 - `meter_gusano_al_juego.py`: cambia `lcMake`, el movimiento de `lcTick` (`gquesoMueve`), el tamaño del montoncito y `lcThumb`. Se puede correr otra vez.
 - **OJO con las criaturas de las lunas**: `lcMake` termina con `mergeStatic(st)`, que convierte la piel con huesitos en pieza fija sin avisar (se ve bien, pero no se mueve). La piel va en `o`. `test_v298_criaturas_lunas.py` ya lo revisa.
+
+### Lo que se aprendió con los 122 peces de la pesca (sin hojas)
+
+- Todo vive en el juego (busca «los peces de la pesca nuevos»): `PZ_BASE` (medidas de base), `PZ_ES` (receta de cada especie: base, cambios, dibujo, adornos), `PZ_FIG` (las figuras que no son peces) y `pzTela` (el dibujo). Para retocar una especie basta con cambiar su renglón de `PZ_ES`.
+- **El dibujo va en una telita de 256x256 por especie**: rayas y manchitas nítidas sin gastar triángulos. A lo ancho va de la nariz a la cola; a lo alto, del lomo a la panza (los dos lados son iguales). La pancita empieza atrás de los ojos: de frente no parece sonrisa.
+- **No se guarda todo**: solo las últimas 30 telitas, y las fotos del libro sueltan su figura y su telita al terminar (122 telitas serían ~40 MB en el teléfono).
+- El muelle se arma antes de que exista `GOOGLY`: por eso los ojitos usan materiales iguales en `PZ.W/P/D`.
+- Para repartir picos o puntitos usar .7549 y .5698 (con .618 y .381 salen todos en una rayita).
+- `hoja_peces.py juego.html salida.png "[0,1,2]" columnas [giro] [altura]`: foto de varios peces juntos.
