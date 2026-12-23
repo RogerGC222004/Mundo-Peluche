@@ -18,7 +18,7 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - Modo fiesta: las 5 rondas del plan están hechas (v310) y las 2 ideas chicas (v311). Roger puede cambiar lo que escogió Claude en la Ronda 5 (tema, truco y premio).
 
 ## Última versión publicada
-- **En Play Store: la última publicada es la 313** (dato de Roger, 22 dic 2026). La `.aab` de la 315 ya se la mandé; falta que la suba.
+- **En Play Store: la última publicada es la 313** (dato de Roger, 22 dic 2026). La 315 la mandó a publicar el 22 dic; en espera de Google.
 - **v315 PUBLICADA (22 dic 2026; Roger; lista completa revisada, ver arriba):** lagos con simulación real, mascotas, criaturas y peces nuevos, adornos sólidos y la revisión completa.
 - **REGLA (Roger, 22 dic): no armar APK de prueba a menos que él la pida.** Lo nuevo lo prueba en el artefacto de claude.ai, como siempre.
 - **v312 PUBLICADA (14 dic 2026; pruebas: idioma, primera vez y novedades: todas bien)**: «¿Qué hay de nuevo?» con bienvenida («¡Bienvenid@ a Mundo Peluche! Gracias por jugar.»: Roger quiso «@» para que sea para todos) y el resumen del Modo fiesta (la ventana solo enseña lo de la versión actual, y en Play venían de la 294); el regalo de la primera vez también dice «Bienvenid@». Esta es la que se sube a Play.
