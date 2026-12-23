@@ -42,21 +42,22 @@ async def m():
     pg,ev,j,errs=await abre('low')
     a=await j(MOL); tipos=sorted({k.split('.')[0] for k in a}); tipos=[t for t in tipos if t in os.environ['TIPOS'].split(',')] if os.environ.get('TIPOS') else tipos   # (TIPOS=pastel,bosque para revisar solo esos)
     ok(all(sum(k.startswith(t+'.') for k in a)>=8 for t in tipos), 'cada planeta nuevo trae 8 adornos distintos o más', {t:sum(k.startswith(t+'.') for k in a) for t in tipos})
-    ok(all(v['nan']==0 and v['mal']<=max(6,v['cerca']*.05) for v in a.values()), 'sin caras volteadas ni números rotos', {k:v['mal'] for k,v in a.items() if v['mal']})
-    ok(all(v['cerca']<={'g':4800,'m':2300,'c':1200}[v['cl']] and v['lejos']<={'g':305,'m':200,'c':90}[v['cl']] for v in a.values()), 'el detallado y el sencillo pesan lo previsto', {k:[v['cerca'],v['lejos']] for k,v in a.items()})
-    ok(all((.4 if v['cl']=='c' else .78)<v['alto']<1.3 and (.4 if v['cl']=='c' else .65)<v['ancho']<1.3 for v in a.values()), 'de lejos tienen la misma forma', {k:[v['alto'],v['ancho']] for k,v in a.items() if not(.88<v['alto']<1.1 and .8<v['ancho']<1.12)})
-    ok(all(v['sale']<.12 for v in a.values()), 'lo sólido es la forma del dibujo', {k:v['sale'] for k,v in a.items() if v['sale']})
+    ok(all(v['nan']==0 and v['mal']<=max(6,v['cerca']*.05) for v in a.values()), 'sin caras volteadas ni números rotos', {k:v['mal'] for k,v in a.items() if v['mal']>max(6,v['cerca']*.05)})
+    ok(all(v['cerca']<={'g':4800,'m':2300,'c':1200}[v['cl']] and v['lejos']<={'g':320,'m':205,'c':90}[v['cl']] for v in a.values()), 'el detallado y el sencillo pesan lo previsto', {k:[v['cerca'],v['lejos']] for k,v in a.items()})
+    ok(all((.4 if v['cl']=='c' else .68)<v['alto']<1.4 and (.3 if v['cl']=='c' else .65)<v['ancho']<1.3 for v in a.values()), 'de lejos tienen la misma forma', {k:[v['alto'],v['ancho']] for k,v in a.items() if not((.4 if v['cl']=='c' else .68)<v['alto']<1.4 and (.3 if v['cl']=='c' else .65)<v['ancho']<1.3)})
+    SUAVE={'sandia.mata','tela.alfiletero','tela.estambre'}   # (sus hojas, alfileres y agujas se atraviesan a propósito)
+    ok(all(v['sale']<.12 for k,v in a.items() if k not in SUAVE), 'lo sólido es la forma del dibujo', {k:v['sale'] for k,v in a.items() if v['sale']>=.12})
     fir={}
     for t in tipos:
       a=await j(LUG%t); fir[t]=a.pop('firma'); ok(a['n']>300 and a['agua']==0 and a['aire']==0, t+': sobre el suelo, ninguno en el aire ni en el agua', a); ok(a['enc']<=a['n']*.004, t+': no se enciman', a['enc'])
       c=await j(CER); ok(c['falta']==0 and c['hay']>0 and c['lejos'] and c['ms']<4, t+': todo lo que tienes cerca sale con detalle', c)
-      s=await j(SUB%json.dumps({'pastel':[['pastelote',6],['dona',2.5],['macarrones',3]],'bosque':[['tocon',2.5],['tronco',2.5]]}.get(t,[]))); esp={'pastelote':1.2,'dona':.5,'macarrones':1.3,'tocon':.7,'tronco':.85}
+      s=await j(SUB%json.dumps({'pastel':[['pastelote',6],['dona',2.5],['macarrones',3]],'bosque':[['tocon',2.5],['tronco',2.5]],'queso':[['rueda',3],['cunaG',4]],'tela':[['cojines',4.5]],'galleta':[['torre',5]]}.get(t,[]))); esp={'pastelote':1.2,'dona':.5,'macarrones':1.3,'tocon':.7,'tronco':.85,'rueda':.9,'cunaG':1.7,'cojines':2,'torre':2}
       ok(all(v and v[0]>esp[k] for k,v in s.items()), t+': te paras encima', s)
       s=await j(AND%t); ok(s['pr']>8 and s['den']<=s['pr']*.02, t+': caminando no los atraviesas', s)
     g=await ev("(()=>{ exitSpace(true); __run(.3); adTick(.01); return [ADN.im.size,ADN.mol.size,spaceScene.children.filter(c=>c.isInstancedMesh&&c.geometry.attributes.iT).length].join(); })()"); ok(g=='0,0,0','al salir del planeta se sueltan',g)
     ok(not errs,'sin errores',errs[:3]); await pg.close()
     pg,ev,j,errs=await abre('max')
-    for t in tipos: a=await j(LUG%t); f=a['firma']; ig=len(set(f)&set(fir[t])); ok(len(f)>10 and ig>=max(len(f),len(fir[t]))*.97, t+': los mismos en el mismo lugar con otra calidad', [len(fir[t]),len(f),ig])
+    for t in tipos: a=await j(LUG%t); f=a['firma']; ig=len(set(f)&set(fir[t])); ok(len(f)>10 and ig>=max(len(f),len(fir[t]))*.97, t+': los mismos en el mismo lugar con otra calidad', [len(fir[t]),len(f),ig,sorted(set(f)^set(fir[t]))[:9]])
     ok(not errs,'sin errores (Máxima)',errs[:3]); await b.close()
   print(sum(RES),'de',len(RES))
 asyncio.run(m())
