@@ -51,9 +51,9 @@
 | Cosa | Cuántas | Notas |
 |---|---|---|
 | Avatares (tipos de cuerpo) | 4 | Frijolito, Chibi, Amigurumi, Cubito (gratis) |
-| Artículos en la tienda (en total) | 3,972 | Contando los de los 4 avatares, gestos, pinturas, pantallas de carga, perfil, objetos especiales, trajes, cohetes y naves (no cuenta las 24 mascotas) |
+| Artículos en la tienda (en total) | 3,973 | Contando los de los 4 avatares, gestos, pinturas, pantallas de carga, perfil, objetos especiales, trajes, cohetes y naves (no cuenta las 24 mascotas) |
 | Mascotas | 24 | 22 con monedas (240 a 720) y 2 con estrellas fugaces |
-| Objetos especiales | 17 | Arco, bandera, linterna, jetpack y 13 más |
+| Objetos especiales | 18 | Arco, bandera, linterna, jetpack, goggles de buzo y 13 más |
 | Gestos | 13 | 2 gratis |
 | Globos de pintura | 20 | 1 gratis |
 | Pantallas de carga | 15 | 1 gratis |
@@ -346,7 +346,7 @@ Código: `GESTS`, `GEST_DEF`, `PAINTS`, `PBALL`, `LC_BG`, `PL_DEF`, `PLATE`, `pl
 
 ## 7. Objetos especiales, traje de astronauta y cohetes de colores
 
-### Objetos especiales (17; Personalizar → ✨ Objetos especiales)
+### Objetos especiales (18; Personalizar → ✨ Objetos especiales)
 Se compran una vez, **van al inventario** y se usan **con el objeto en la mano** (botoncito redondo). No funcionan en minijuegos grandes, fútbol, béisbol, coche, nadando ni en el espacio; sí en el Modo libre (no al probar un minijuego).
 
 | Objeto | Precio | Qué hace |
@@ -366,11 +366,12 @@ Se compran una vez, **van al inventario** y se usan **con el objeto en la mano**
 | Trompetita | 250 | Toca 8 notas |
 | Botas saltarinas | 300 | Modo saltarín: tus saltos son súper saltos (~4.5 m) |
 | Botas veloces | 300 | Turbo prendido o apagado, sin límite |
+| Goggles de buzo | 300 | (v316) No van al inventario ni a la mano: con tenerlos basta. Se ponen solitos al sumergirte (mar de la isla y cualquier líquido de los planetas) y se ve mucho más lejos y menos oscuro; tus amigos te los ven puestos |
 | Botas de gecko | 400 | Caminas por paredes y techos (patitas de gecko) |
 | Jetpack | 60 estrellas fugaces (con el Michi galáctico) | Mantén «Saltar» en el aire para subir; 3.2 s de combustible que se recarga en el piso; hasta 13 m sobre el piso |
 
 - Quien jugaba antes de la v289 recibió gratis el arco, la bandera y la linterna una vez.
-- Los amigos ven tus objetos (presencia `eo`, 13 números).
+- Los amigos ven tus objetos (presencia `eo`, 13 números). Los goggles de buzo puestos van en `bz`.
 
 ### Traje de astronauta (Personalizar → Astronauta; para los 4 avatares)
 | Traje | Precio |
@@ -602,7 +603,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 ## 11. El mar, la playa y lo de abajo del agua
 
 ### Nadar
-- En el mar: mantén Saltar para subir y Tirarse para bajar. Mientras más hondo, más oscuro. «Subir a la superficie» te sube rápido.
+- En el mar: mantén Saltar para subir y Tirarse para bajar. Mientras más hondo, más oscuro. «Subir a la superficie» te sube rápido. **Con los goggles de buzo (v316)** se ve hasta 105 m (sin ellos, 60) y se oscurece menos.
 - Olas: olas grandes al azar; a veces «¡Viene una serie!» (2 o 3 olas con espuma; una puede traer tubo para surfear). Hay delfines y gaviotas.
 - Con tormenta sube la marea en la playa (hasta ~18 m tierra adentro).
 
@@ -969,7 +970,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
   | Líquido | Dónde | Cómo se ve | Cómo se siente |
   |---|---|---|---|
   | **Agua** | sandía, bosque, arena, hielo, agua, cristal, nubes, roca, tela, otoño, playa tropical, noche de luciérnagas | transparente, con olas y espuma | se nada y se bucea |
-  | **Leche** | pastel (de fresa), galleta | blanca, con nata y espuma de burbujitas | se nada y se bucea, pero adentro solo se ve a unos 12 m; sales blanquito un rato |
+  | **Leche** | pastel (de fresa), galleta | blanca, con nata y espuma de burbujitas | se nada y se bucea, pero adentro solo se ve a unos 12 m (46 con goggles); sales blanquito un rato |
   | **Espeso** | queso (derretido), helado (malteada), chocolate, algodón de azúcar (jarabe), pan (miel), malvavisco (chocolate caliente), caramelo, flores (néctar) | lomos lisos, listones que se revuelven despacio y la orilla gordita; en la miel, el jarabe, el caramelo y el néctar se alcanza a ver el fondo en lo bajito | te hundes 62 cm (casi 1 m si te quedas quieto), vas muy lento, tu camino se cierra despacio y al brincar se estiran hilitos |
   | **Slime** | gomita, hongos (baba brillante), juguetes | gelatina con burbujas adentro | te hundes 27 cm y **rebotas**: al caer sales para arriba, y con «Saltar» apretado, cada vez más alto (hasta unos 4.8 m) |
   | **Lodo** | pantano | con grumos, partes más aguadas y burbujas que truenan | te hundes medio metro (76 cm quieto); se quedan tus huellas |
@@ -978,7 +979,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
   - **Cómo se ve el agua:** transparente en lo bajito y del color de su planeta en lo hondo, con oleaje, olitas, brillitos, el cielo reflejado, espuma en la orilla y olitas que llegan. **El lodo:** casi no se mueve, con grumos suaves, unas partes más aguadas que otras, la orilla mojada y burbujas que se inflan y truenan.
   - **Son dos partes que se juntan sin raya:** el resto del lago (`lvNodo`, una capa por cuadro del suelo) y **el parche** que te sigue (`lvMalla`, 38 m para cada lado; 26 m en Baja), donde la superficie sube y baja de verdad. En el parche, a unos metros de ti (13 m en el agua, la leche y el mercurio, 9 en Baja; 7 a 9 m en los demás), corre **la simulación completa del Modo libre** (el mismo motor, prestado): el agua se abre donde te metes, dejas estela y espuma, las olas viajan y rebotan, el líquido rodea las rocas y salpican gotas de su color. **En el lodo se quedan tus huellas** mientras andes cerca (~25 m) y se borran al irte. Donde nadie toca, la simulación duerme y no cuesta nada.
   - **Nadar en el agua** (desde 1.1 m de hondo; igual que en el mar): flotas con la ola, «Saltar» sube y «Tirarse» baja; en la superficie, un toque de «Saltar» te saca de un brinco; en 1ª persona nadas hacia donde miras. Bajo el agua todo se ve del color del lago (más oscuro mientras más hondo), sueltas burbujas, el sonido se apaga y arriba dice cuántos metros llevas («🌊 5 m»). En lo bajito vadeas: más lento y con chapoteo. El agua moja y lava las manchas.
-  - **Los que no se nadan** (todos menos agua y leche): caminas adentro y la cámara nunca se mete en ellos. **Te embarran de su color** hasta donde llegaron, menos la lava y el mercurio, que no manchan. Cada uno suena distinto (`lvSuena`: glup, boing, plop, tss, tin).
+  - **Los que no se nadan** (todos menos agua y leche): caminas encima, hundido, y la cámara no se mete (desde la v316 también puedes sumergirte: ver abajo «Bucear en todos los líquidos»). **Te embarran de su color** hasta donde llegaron, menos la lava y el mercurio, que no manchan. Cada uno suena distinto (`lvSuena`: glup, boing, plop, tss, tin).
   - **Los demás:** tus amigos se ven nadando y flotan con la ola que ves tú; en tu teléfono también dejan su estela. **Cada teléfono calcula su agua:** no se manda nada, solo la clave `s` (nadando), que antes solo se usaba en la isla. Las criaturas se meten según qué tan pesado es el líquido (`cr`: en el agua, medio cuerpo; en el mercurio, casi nada) y las 5 más cercanas también empujan el líquido. Las hojas de los lagos (pantano, bosque y flores) suben, bajan y se ladean con la ola.
   - **Calidades:** en **Mínima** (o ultra ligero, o sin WebGL 2) solo el resto del lago: las olitas y la espuma se mueven, pero sin parche ni simulación; igual se nada. **Baja:** parche más chico y menos capas de olitas. **Ahorro solo (`LV.eco`):** si en ese teléfono la simulación pasa de 6 ms por cuadro, se achica (6 m en el agua, 5 en los demás).
   - **Lo que cuesta (computadora de pruebas, Baja):** la cuenta del lago, de 1 a 1.4 ms por cuadro mientras te mueves adentro y de 0.4 a 0.8 si estás quieto, casi igual en los siete; los dibujos por cuadro son casi los mismos que antes. **Falta sentirlo en el Huawei.**
@@ -999,11 +1000,38 @@ Código: `MINIS`, `FAIR`, `endMini`.
 - **Mares de verdad (v316, idea de Roger del 23 dic: «que el líquido que tengan no sean simples charquitos»; en borrador, ronda 1):** antes los lagos eran solo los huecos entre lomas (7 a 21 % del planeta y ~10 m de hondo).
   - **Tres clases de planeta** (sale de su semilla, igual para todos): **con mar** (la mayoría: de 30 a 60 % del planeta y de 40 a 300 m de hondo), **con lagos grandes y hondos**, y **casi secos** (como antes). El de **agua** siempre tiene mar (85–92 %, con islas) y la **playa** también (60–80 %). El desierto y la roca, pocas veces. Los asteroides y las lunas no cambian.
   - **De la orilla hacia adentro:** playa pareja, bajada suave, talud, fondo y a veces **fosas**; en medio, **islas** que suben suave. Cerca del mar se acaban los cerros y la arena de la orilla es más ancha.
-  - **Es el líquido de cada planeta:** mares de lava, miel, chocolate, gomita, lodo, mercurio… En los de agua y leche se bucea hasta el fondo. Se ven desde el espacio en el mismo lugar.
+  - **Es el líquido de cada planeta:** mares de lava, miel, chocolate, gomita, lodo, mercurio… En todos menos la lava se bucea hasta el fondo. Se ven desde el espacio en el mismo lugar.
   - **El agua de lejos también es agua:** antes iba pintada en el suelo y con un mar grande se notaba la raya. La lava de lejos tiene manchas grandes que brillan (las grietas se volvían rayitas).
   - **Siempre en lo seco:** si llegas (o tu bandera quedó) en medio del mar, apareces en la tierra más cercana. **Volando sobre mar abierto no se aterriza:** dice «🌊 Aquí es puro mar. La tierra más cercana: ↙ 1.5 km». Las cuevas y huecos no caen en el mar; los volcanes sí pueden ser islas.
   - Los planetas cambiaron de terreno respecto a la v315 (lagos, cuevas y adornos en otro lugar): dos amigos con versiones distintas verían terrenos distintos.
   - Código: `MAR_T` (qué tan seguido y cuánto mar por tipo), `marPrep` (lo de cada planeta: `P.rf.mar`), `marN`, `marX` (metros desde la orilla), dentro de `reliefAt`; `SB_AM` = cuánto de las lomas finas va ahí. Prueba: test_v316_mares (11).
+- **Terreno variado (v316, idea de Roger del 23 dic: «que se vea mucho más variado con diferentes variaciones del terreno»; en borrador, ronda 2):** cada tipo de planeta tiene sus formas, además de los cerros, cordilleras, mesetas, cañones y cráteres de siempre.
+  - **8 formas** (se reparten por zonas; de 5 a 60 m): **dunas** (un lado suave y otro parado), **costillas** (lomos en fila), **barras** (bloques cuadrados de distintas alturas, como tablilla o piezas de juguete), **hoyos** (como los del queso), **bultos** (medias bolas), **remolinos** (como betún), **montículos** (cerritos de cima plana) y **grietas**. Por ejemplo: desierto = dunas y grietas; bosque = montículos, lomos y hoyos; queso = hoyos y bultos; chocolate = barras; helado = remolinos; juguetes = barras altas.
+  - También **valles anchos** de fondo parejo, **terrazas** (escalones en los cerros) y **acantilados** en algunas costas. El color marca lo alto y lo hondo, con un segundo tono en cada planeta.
+  - Todo se sube y se baja caminando. No hay formas en las playas ni adentro de los huecos de las cuevas. Las criaturas rodean las paredes empinadas y en las laderas miran hacia donde de verdad avanzan (`c.fd`); los adornos en una pared se entierran un poco más para no dejar una orilla en el aire.
+  - **De lejos** las formas se apagan, pero el suelo queda a su altura promedio (`FO_M`) y la faldita de cada cuadro es más larga: así no hay escalones ni rendijas entre lo de cerca y lo de lejos. El agua de lejos ya es agua también en los planetas de puros lagos.
+  - **Monumentos naturales:** cosas de 15 a 70 m, más o menos una cada 600 m, que se ven de lejos (hasta 2.2 km; 900 m en Mínima): **arco** (pasas por debajo), **columnas** de seis lados, **aguja**, **piedra en equilibrio**, **costillas**, **cuerno** en espiral, **anillo** (también se cruza), **pila** de capas, **círculo de piedras** y **cristales**. Cada tipo de planeta tiene de 3 a 4 formas con sus colores. Son sólidos (el cohete también choca) y siempre los mismos para todos. No salen en laderas empinadas, en lo hondo del mar ni junto a cuevas.
+  - **Lo que cuesta (Baja):** cerca de 7 % más triángulos y 8 % más dibujos que con los mares solos. De lejos, los monumentos usan una versión sencilla.
+  - Código: `FORMAS` (qué formas lleva cada tipo: [forma, separación, altura]; `te` terrazas, `va` valles), `formaPrep`, `surfForma` (`FO_H` = lo que subió), `SB_FO` (cuánto de las formas va ahí), `MO_F` (las figuras), `MO_T` (cuáles y de qué color por tipo), `moItem`, `moTick`, `moSol`, `moChoca`, `moEn`. Prueba: test_v316_terreno (15).
+- **Bucear en todos los líquidos y vida en el fondo (v316, idea de Roger del 23 dic: «estaría bien poder sumergirse en todos los líquidos menos en la lava… y unos goggles especiales»; en borrador, ronda 3):**
+
+  | Líquido | Cómo se bucea | Se ve (m) | Con goggles (m) |
+  |---|---|---|---|
+  | Agua | como en el mar de la isla | 44 | 120 |
+  | Leche | igual que el agua | 12 | 46 |
+  | Slime | lento | 7.5 | 32 |
+  | Espeso (chocolate, miel…) | lento y pesado | 7 | 27 |
+  | Lodo | lentísimo | 6.5 | 17 |
+  | Mercurio | cuesta bajar y te empuja hacia arriba | 6.5 | 19 |
+  | Lava | no se puede | – | – |
+
+  - En los que no son agua: parado encima, en lo hondo (más de 1.9 m), **mantén «Tirarse»** para sumergirte y bajar; «Saltar» sube, y al llegar arriba vuelves a caminar encima. La primera vez sale un avisito.
+  - **La cámara baja contigo** (en lo que no deja ver se acerca, para que siempre te veas). Mientras más hondo, más oscuro: el color y también las luces; con goggles, la mitad.
+  - **Vida en el fondo:** 56 cosas distintas, según el líquido. **Agua:** algas, corales, abanicos, anémonas, esponjas de tubo, estrellas, conchas, caracolas, peñones, chimeneas y farolitos que alumbran. **Leche:** aritos de cereal, galletotas, fresas, malvaviscos, popotes, una cucharota. **Espeso:** gotas congeladas, azúcar en cristales, nueces, panales, dulces, remolinos. **Slime:** rizos, bultos, hongos de gelatina, donas, antenas que brillan. **Lodo:** raíces, troncos, helechos, huesos de juguete, una botella. **Mercurio:** tornillos, engranes, resortes, esferas, focos. Las grandes son sólidas.
+  - **Peces:** tres cardúmenes por planeta (de los mismos de la pesca, con sus ojitos) que se hacen a un lado si te acercas, y a más de 24 m de hondo, a veces **uno gigante** (mantarraya, ballena, manatí, pez espada… de 4.5 a 9 m). Cada quien ve los suyos: no se mandan.
+  - **Solo existe mientras vas sumergido:** arriba no cuesta nada. Abajo se dibuja menos que en tierra (Baja: ~120 mil triángulos y 65 dibujos; en tierra, ~235 mil y 130), porque lo que tapa el color del líquido ya no se dibuja (`QT.nf`).
+  - **Goggles de buzo:** ver sección 7. Van en la presencia como `bz` (solo cuando los traes puestos).
+  - Código: `LV_T` (`vi`, `vg` = hasta dónde se ve sin y con goggles; `bz` = cómo se bucea lo que no es agua), `lvPaso`, `lvNada`, `lvCamHondo`, `lvOscuro`, `lvLuces`; `ADM` (los moldes del fondo por líquido; para agregar uno: su molde en `.m` y su nombre en un renglón de `.rin`), `FDO`, `fdoCelda`, `fdoTick`, `fdoSol`; `PZM`, `PZM_L` (qué peces por líquido), `pzmTick`; `BZ`, `bzPon`, `bzTick`, `uwVe`. Prueba: test_v316_buceo (23).
 - **Boca de las cuevas (v316):** entras en cuanto pisas su orilla; a veces el borde de piedra te detenía a un paso.
 - **Pisas lo que ves (v315):** el suelo se dibuja con cuadritos de varios metros, y antes se pisaba la fórmula exacta: entre punto y punto quedabas hasta 1 m arriba o abajo de lo dibujado (en Baja, el peluche flotaba o la cámara se metía bajo el suelo). Ahora `surfMalla` busca el triangulito que está debajo de ti y todo se apoya ahí: tú, la cámara, los adornos, las criaturas, el cohete, las banderas, las vetas y los eventos (lo que se puso antes de que se armara el suelo se vuelve a sentar solo, `surfSienta`). **Para decidir dónde va algo que debe ser igual para todos se sigue usando la fórmula** (`surfSR`, `evDry`, `dryNear`): lo dibujado cambia con la calidad de cada teléfono.
 - **Otros arreglos de la v315:** en Mínima, algunos planetas tenían sus lagos solo pintados en el suelo (ya tienen su líquido); la niebla de los planetas es del mismo color que su cielo (salía más oscura); de lejos, los lagos se pintan del color que tienen de cerca (`liqF`); las lucecitas, copos y polvo del aire se ven encima del lago (antes el lago las tapaba); en Caricatura, Neón y Crayones ya no se marcan las orillas del fondo del lago, sino la del agua; y al llegar a pie junto a un lago el cohete se estaciona del lado seco.
@@ -1454,7 +1482,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 | Quién | Claves |
 |---|---|
-| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo mn pq ps pf fsl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu ep cu sh dk pz tz pt sn sx bl bs ai |
+| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo bz mn pq ps pf fsl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu ep cu sh dk pz tz pt sn sx bl bs ai |
 | `pfPresence` (Modo fiesta) | fy |
 | `obPresence` (objetos creados) | oa ob ol |
 | `fnPresence` (Modo libre en sala) | fa fb fd fe fg fh fk fm fo fq fs fw fy fz pi |

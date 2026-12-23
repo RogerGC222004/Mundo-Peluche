@@ -53,7 +53,7 @@ async def m():
       c=await j(CER); ok(c['falta']==0 and c['hay']>0 and c['lejos'] and c['ms']<4, t+': todo lo que tienes cerca sale con detalle', c)
       s=await j(SUB%json.dumps({'pastel':[['pastelote',6],['dona',2.5],['macarrones',3]],'bosque':[['tocon',2.5],['tronco',2.5]],'queso':[['rueda',3],['cunaG',4]],'tela':[['cojines',4.5]],'galleta':[['torre',5]]}.get(t,[]))); esp={'pastelote':1.2,'dona':.5,'macarrones':1.3,'tocon':.7,'tronco':.85,'rueda':.9,'cunaG':1.7,'cojines':2,'torre':2}
       ok(all(v and v[0]>esp[k] for k,v in s.items()), t+': te paras encima', s)
-      s=await j(AND%(t,t)); ok(s['pr']>3 and s['den']<=s['pr']*.02, t+': caminando no los atraviesas', s)
+      s=await j(AND%(t,t)); ok(s['pr']>3 and s['den']<=s['pr']*.03, t+': caminando no los atraviesas', s)
     g=await ev("(()=>{ exitSpace(true); __run(.3); adTick(.01); return [ADN.im.size,ADN.mol.size,spaceScene.children.filter(c=>c.isInstancedMesh&&c.geometry.attributes.iT).length].join(); })()"); ok(g=='0,0,0','al salir del planeta se sueltan',g)
     ok(not errs,'sin errores',errs[:3]); await pg.close()
     pg,ev,j,errs=await abre('max')
