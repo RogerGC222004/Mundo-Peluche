@@ -6,6 +6,7 @@
 #  E) el cohete que llamas se estaciona del lado seco  ·  F) las fichas de las criaturas, bien escritas en español y completas en inglés
 #  G) en el espacio, lo de la isla que solo es dibujo descansa, y al regresar todo sigue
 #  H) al llegar a un planeta todo se prepara con la pantalla tapada: al voltear, caminar, meterte al lago y embarrarte ya no se arma ningún dibujo nuevo (en el Huawei, cada uno es un tirón)
+#  K) al pasar a 1ª persona y volver, nada se queda invisible (aunque traigas algo de tela compartida) y ya no se preparan dibujos cada vez
 #  I) ponerte una mascota no le quita la nieve a las demás cosas del mundo (cada quien su tela)  ·  J) las manchas de tu peluche se preparan una sola vez
 import asyncio, os, json
 from playwright.async_api import async_playwright
@@ -74,6 +75,11 @@ async def m():
     # ---- J) las manchas ----
     j=json.loads(await ev(r"""(()=>{ const o={n:0, sin:0}; const S=stNew(); S.clm=new Map(); plush.traverse(q=>{ if(!q.isMesh) return; for(const m of [].concat(q.material)) if(stOkMat(m)){ const c=stMat(S,m); if(!c) continue; o.n++; if(!(c.defines && 'NO_WX' in c.defines)) o.sin++; } }); return JSON.stringify(o); })()"""))
     ok(j['n']>=3 and j['sin']==0, 'J las telas manchadas nacen ya sin nieve (antes se preparaban dos veces: al mojarte y un segundo después)', j)
+    # ---- K) 1ª persona ----
+    q=json.loads(await ev(r"""(()=>{ const o={}, B=plush.userData.body, piezas=[new THREE.Mesh(sphereG,DES_FVC)]; { let t=null; scene.traverse(z=>{ if(!t && z.isMesh && !z.isSkinnedMesh && !z.isInstancedMesh && z.material && !Array.isArray(z.material) && z.material.userData.batchShared) t=z.material; }); if(t) piezas.push(new THREE.Mesh(sphereG,t)); o.junta=!!t; } for(const m of piezas){ m.scale.setScalar(.05); B.add(m); }
+      const cu=n=>{ for(let i=0;i<n;i++){ __run(1); updateSky(.033); renderer.render(scene,camera); } }, inv=()=>{ let n=0; plush.traverse(m=>{ if(m.isMesh && m.material && [].concat(m.material).every(x=>x.colorWrite===false)) n++; }); return n; }, ult=()=>Math.max(...renderer.info.programs.map(p=>p.id)); cu(4); const u0=ult();
+      setCam('first'); cu(3); WX.nwT=0; wxNoWxTick(.05); cu(22); WX.nwT=0; wxNoWxTick(.05); cu(6); o.primera=inv(); setCam('third'); cu(18); o.tercera=inv(); o.piezas=piezas.map(m=>m.material.colorWrite!==false); o.nuevos=ult()-u0; o.tela='NO_WX' in (DES_FVC.defines||{}); piezas.forEach(m=>B.remove(m)); return JSON.stringify(o); })()"""))
+    ok(q['primera']>10 and q['tercera']==0 and all(q['piezas']) and not q['tela'] and q['nuevos']<=1, 'K al volver de 1ª persona nada se queda invisible, y cambiar de cámara no prepara dibujos nuevos', q)
     # ---- H) preparar al llegar (dibujando de verdad) ----
     k=json.loads(await ev(r"""(async()=>{ const T=ms=>new Promise(r=>setTimeout(r,ms)), out=[]; const cu=async(n,f)=>{ for(let i=0;i<n;i++){ if(f) f(i); __run(1,.05); renderer.render(spaceScene,camera); if(i%10===9) await T(0); } };
       for(const ty of ['pastel','galleta','pantano']){ const P=__tipo(ty), S0=makeSurf(P), R=rngOf(5), q=new THREE.Vector3(), t1=new THREE.Vector3(), t2=new THREE.Vector3(); let D=null, H=null; for(let i=0;i<9000 && !D;i++){ q.set(R()-.5,R()-.5,R()-.5).normalize(); const e=liquidR(S0,q)-surfSR(S0,q); if(e<1.2||e>5) continue; t1.set(1,0,0).addScaledVector(q,-q.x).normalize(); t2.crossVectors(q,t1); for(let a=0;a<12 && !D;a++) for(let m=4;m<50;m+=2){ const z=q.clone().addScaledVector(t1,Math.cos(a*.524)*m/S0.R).addScaledVector(t2,Math.sin(a*.524)*m/S0.R).normalize(); if(liquidR(S0,z)<surfSR(S0,z)-.2 && flatAt(S0,z)){ D=z; H=q.clone(); break; } } }

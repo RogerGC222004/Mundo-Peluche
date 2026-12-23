@@ -13754,8 +13754,9 @@ function wxNo(M){ if(!M || !M.isMaterial || (M.userData.noWx && M.defines && 'NO
 // v315: hay telas que comparten muchas cosas del mundo: los animalitos, las rocas, los muelles… (userData.mundo) y las piezas quietas ya juntadas de toda la isla (batchShared). Si algo de eso lo lleva puesto tu peluche o es tu mascota, usa su propia copia sin nieve:
 // antes se marcaba la de todos, y la isla dejaba de cubrirse de nieve (y además había que preparar otra vez todos esos dibujos)
 const WX_COP=new Map();
-function wxCopia(m){ if(!m || !m.isMaterial || (m.userData.noWx && m.defines && 'NO_WX' in m.defines)) return m; let c=WX_COP.get(m); if(c) return c; c=m.clone(); c.userData=Object.assign({},m.userData); delete c.userData.mundo; c.onBeforeCompile=m.onBeforeCompile; c.customProgramCacheKey=m.customProgramCacheKey; c.defines=Object.assign({},m.defines); wxNo(c); WX_COP.set(m,c); return c; }
-function wxNoObj(o){ if(o) o.traverse(m=>{ if(!m.isMesh && !m.isSkinnedMesh) return; const M=m.material; if(M && !Array.isArray(M) && (M.userData.mundo || M.userData.batchShared)) m.material=wxCopia(M); else [].concat(M).forEach(wxNo); }); }
+function wxCopia(m){ if(!m || !m.isMaterial || (m.userData.noWx && m.defines && 'NO_WX' in m.defines)) return m; let c=WX_COP.get(m); if(c) return c; c=m.clone(); c.userData=Object.assign({},m.userData); delete c.userData.mundo; delete c.userData.batchShared; c.onBeforeCompile=m.onBeforeCompile; c.customProgramCacheKey=m.customProgramCacheKey; c.defines=Object.assign({},m.defines); wxNo(c); WX_COP.set(m,c); return c; }
+function wxNoObj(o){ if(o) o.traverse(m=>{ if(!m.isMesh && !m.isSkinnedMesh) return; const M=m.material; if(!M || [].concat(M).every(q=>q.colorWrite===false)) return;   /* (en 1ª persona tu peluche lleva copias invisibles: esas no se tocan, ver fpHide) */
+  if(!Array.isArray(M) && (M.userData.mundo || M.userData.batchShared)) m.material=wxCopia(M); else [].concat(M).forEach(wxNo); }); }
 function wxNoWxTick(dt){ if((WX.nwT-=dt)>0) return; WX.nwT=1.5; wxNoObj(plush); for(const r of mp.remotes.values()) if(r.obj) wxNoObj(r.obj); if(myPet.inst && myPet.inst.P) wxNoObj(myPet.inst.P.root); }
 // ¿aquí cae nieve o lluvia? (no bajo techo, no en el agua)
 function wxOpen(x,z,y){ const r=roofTopAt(x,z); return r<1e8 && r<=y+.15; }
@@ -27466,7 +27467,7 @@ let fpHideT=0, fpCamNow=false;
 // con un material invisible regresa al suyo (antes, si algo cambiaba el material mientras estabas en 1ª persona, el cuerpo se quedaba invisible).
 const FP_ORIG=new WeakMap();   // (copia invisible → material de verdad; fuera de userData para que no se copie al clonar)
 const fpReal=mm=>{ let q=mm; for(let i=0;i<4 && q; i++){ const o=FP_ORIG.get(q); if(o) q=o; else if(q.colorWrite===false && q.userData && q.userData.stOrig && q.userData.stOrig.isMaterial) q=q.userData.stOrig; else break; } return q; };
-const fpMk=mm=>{ const o=fpReal(mm), c=o.clone(); c.colorWrite=false; c.depthWrite=false; FP_ORIG.set(c,o); return c; };
+const fpMk=mm=>{ const o=fpReal(mm), c=o.clone(); c.colorWrite=false; c.depthWrite=false; if(o.defines) c.defines=Object.assign({},o.defines); c.onBeforeCompile=o.onBeforeCompile; c.customProgramCacheKey=o.customProgramCacheKey; FP_ORIG.set(c,o); return c; };   // (v315: usa el mismo dibujo que la de verdad: antes, cada vez que pasabas a 1ª persona se preparaban otros y daba un tironcito)
 function fpHide(o,on){ const u=o.userData; if(!on && !u.fpHid) return; if(on && u.fpHid && (fpHideT=(fpHideT+1)%15)!==0) return;   // (cada 15 cuadros revisa ropa nueva)
   if(on && !u.fpHid && u.stn && u.stn.wr){ stRestore(o); u.stn.wr=false; }   // (las manchas se quitan antes de copiar)
   u.fpHid=on; o.traverse(m=>{ if(!(m.isMesh||m.isSprite) || !m.material) return; const d=m.userData;

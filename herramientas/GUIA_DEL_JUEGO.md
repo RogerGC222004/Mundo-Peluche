@@ -448,7 +448,7 @@ Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTR
   - **Menos tirones al salir una mascota o un animalito:** el tamaño de una piel con huesitos se toma de su forma quieta (`pielMide`), no punto por punto con todos sus huesitos.
   - Al cambiar de mascota se suelta también la tabla de sus huesitos (`petDispose`, `petStudio`).
   - **Cada mascota lleva su propia copia de la tela** (`wxCopia`). Las nuevas compartían la tela de los animalitos, que es la misma de las rocas y palmeras del desierto, los muelles y varias casitas; y como a las mascotas se les quita la nieve (v254), al ponerte cualquiera **todo eso dejaba de cubrirse de nieve** (y se tenía que preparar otra vez). Los ojitos saltones van sin nieve desde el principio.
-  - Prueba: test_v315_revision (16).
+  - Prueba: test_v315_revision (17).
 
 Código: `PETS`, `PET_BY` (aquí se ajustan los precios ×0.6 de la lista original), `pets`, `petFollow`, `makePetInst`, `parsePet`, `googlyEyes`.
 
@@ -1417,7 +1417,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
    - `replaceChildren` (de 2020 también) la usan las ventanas de final de minijuego y el aviso al llegar a un planeta: si el navegador no la tiene, el juego pone una igual.
    - Prueba: test_v315_viejitos (7). Correrla **antes de cada publicación**.
 16. **Lo que se esconde no se tira.** Una limpieza que quita «lo que no se ve» debe distinguir **escondido** (sigue en la escena: se queda) de **ya no está** (se quita). Así se perdían los ojitos (sección 8).
-17. **Las telas compartidas no se marcan.** Hay telas que usan muchas cosas a la vez: `DES_FVC` (animalitos, rocas, palmeras, muelles… lleva `userData.mundo`) y las de las piezas quietas ya juntadas de toda la isla (`batchShared`). Cambiarle algo a una (como «sin nieve») se lo cambia a todas. Para lo que lleva puesto un peluche o una mascota, usar `wxCopia(tela)`. Pasaba hasta en la v314 publicada: los lentes o el rodillo de tu peluche le quitaban la nieve a parte de la isla. Además, cada cambio así obliga a preparar otra vez todos esos dibujos (un tirón): por eso las manchas (`stMat`) y tu peluche al abrir el juego ya nacen con su marca puesta.
+17. **Las telas compartidas no se marcan.** Hay telas que usan muchas cosas a la vez: `DES_FVC` (animalitos, rocas, palmeras, muelles… lleva `userData.mundo`) y las de las piezas quietas ya juntadas de toda la isla (`batchShared`). Cambiarle algo a una (como «sin nieve») se lo cambia a todas. Para lo que lleva puesto un peluche o una mascota, usar `wxCopia(tela)`. Pasaba hasta en la v314 publicada: los lentes o el rodillo de tu peluche le quitaban la nieve a parte de la isla. Además, cada cambio así obliga a preparar otra vez todos esos dibujos (un tirón): por eso las manchas (`stMat`) y tu peluche al abrir el juego ya nacen con su marca puesta. En **1ª persona** tu peluche lleva copias invisibles de sus telas (`fpHide`, `fpMk`): esas no se tocan (`wxNoObj` las salta; si se copian, la pieza se queda invisible al volver), y desde la v315 usan el mismo dibujo que la tela de verdad: antes, cada cambio de cámara preparaba otros y daba un tironcito.
 18. **Dos que usan la misma figura:** antes de soltar (`dispose`) la figura de una foto, revisar que nadie la tenga puesta. Las criaturas la marcan con `F.vivo`; los animalitos, con `userData.petShared`.
 
 ---
