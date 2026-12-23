@@ -33,7 +33,8 @@ async def m():
       window.__walk=(P,d)=>{ if(SP.on) exitSpace(true); ATM.k=0; ATM.ph=''; enterSpace('walk',{P,d}); __run(1); return SURF.S; }; return 1; })()""")
     # 1. biomas nuevos: salen seguido, cada planeta con uno solo; sus adornos y telas se arman sin errores
     a=json.loads(await ev("""JSON.stringify((()=>{ const L=__all(), cnt={}; L.forEach(P=>cnt[P.type]=(cnt[P.type]||0)+1); const out={n:L.length, cnt:PT_NEW.map(t=>cnt[t]||0), old:PT_LIST.length, bad:[]};
-      for(const t of PT_NEW){ try{ groundTex(t); planetTex(L.find(P=>P.type===t)); const P=L.find(P=>P.type===t), S=makeSurf(P); let n=0; for(let i=0;i<40;i++){ const o=surfProp(S,rngOf(i+1),i,1,false); if(o && o.children.length) n++; } if(n<25) out.bad.push(t+':'+n);
+      for(const t of PT_NEW){ try{ groundTex(t); planetTex(L.find(P=>P.type===t)); const P=L.find(P=>P.type===t), S=makeSurf(P); let n=0; for(const k in AD[t].m){ const m=adMolde(t,k,1); if(m.G[0]&&m.G[1]) n++; } if(n<8) out.bad.push(t+':'+n);   // v316: los moldes de AD
+       
         if(!STY[t] || !STY[t].lq || !CRIT_THEME[t] || !PART_K[PTYPES[t].part] || !STY_ZC[t]) out.bad.push(t+':datos'); }catch(e){ out.bad.push(t+':'+e.message); } }
       out.types=new Set(L.map(P=>typeof P.type)).size; return out; })())"""))
     ok(all(c>=6 for c in a['cnt']) and a['old']==22 and not a['bad'] and a['types']==1, 'biomas nuevos (tela, flores, otoño, juguetes, playa, luciérnagas): salen seguido, uno por planeta, con sus adornos, telas, líquidos y criaturas', a)
