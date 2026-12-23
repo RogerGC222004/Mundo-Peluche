@@ -1,12 +1,76 @@
 # Catálogo de texturas de Mundo Peluche
 
-Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026; actualizado el 11 dic). Las imágenes de ahora están en `actuales/`.
+Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026; actualizado el 23 dic, v316). Las imágenes de ahora están en `actuales/`.
+
+## Butacas de los estadios — Prioridad alta
+
+![](actuales/is_butacas.png)
+
+- **Dónde se usa:** Los asientos de la cancha de fútbol y del campo de béisbol
+- **Dónde verla:** Cancha de fútbol, Campo de béisbol
+- **Piezas:** Las gradas enteras de 2 estadios
+- **Tamaño en el juego:** Cada imagen es UN asiento; se repite miles de veces por las gradas
+- **Color:** Gris claro (el juego le pone los colores)
+- **Pídela de:** 512 × 512
+- **Nota:** Muy clarita, casi blanca: si sale oscura, los colores de las gradas se ven apagados. Debe verse un solo asiento completo.
+
+```
+Square texture 512x512, straight front view of ONE single stadium seat made as a plush toy, filling the whole image from edge to edge: a rounded padded backrest at the top (upper third) and a bigger rounded padded cushion below it (lower two thirds), both of thick matted felt with a stitched seam around the edge and a soft puffy look, and a thin darker felt gap between them and along the left and right edges. Very light neutral gray, almost white cushions, medium gray gaps, no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Pelaje de las criaturas peludas — Prioridad alta
+
+![](actuales/cr_pelo.png)
+
+- **Dónde se usa:** El pelo de las criaturas peludas (hoy son rayitas pintadas)
+- **Dónde verla:** Planetas de algodón de azúcar, bosque, hielo, nubes, pantano y tela
+- **Piezas:** Todas las criaturas peludas de los planetas
+- **Tamaño en el juego:** Se repite sobre el cuerpo de cada criatura
+- **Color:** Gris claro (cada especie tiene su color)
+- **Pídela de:** 1024 × 1024
+- **Nota:** El pelo debe ir hacia abajo y ser parejo: sus manchas, rayas y pancita las sigue pintando el juego encima.
+
+```
+Texture 1024x1024, straight close-up view of soft fluffy plush toy fur: dense short-to-medium strands gathered in small soft tufts, all combed in the same direction from top to bottom, clean and cuddly, like a premium stuffed animal. Even all over: no swirls, no parting line, no bald spots, no big clumps. Light neutral gray only (light gray tips, medium gray between the tufts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Hielo para patinar — Prioridad media
+
+![](actuales/is_hielo.png)
+
+- **Dónde se usa:** El lago congelado donde patinas
+- **Dónde verla:** Isla Invierno
+- **Piezas:** 1 lago grande
+- **Tamaño en el juego:** Se repite varias veces sobre el lago
+- **Color:** Color real (azul muy clarito)
+- **Pídela de:** 1024 × 1024
+- **Nota:** Con grietitas finas y parejas: si trae una grieta grande, se nota que se repite.
+
+```
+Texture 1024x1024, straight top-down view of a frozen lake for ice skating, covering about 4 x 4 meters. Smooth translucent pale blue ice with depth: fine white hairline cracks at different depths, small trapped air bubbles, light frosty patches and a few thin curved skate marks. Very light icy blue and white, gentle contrast. No big cracks, no large shapes, no snow piles and nothing that stands out, so it can repeat many times without anyone noticing. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
+```
+
+## Pared acolchada de la Estación espacial — Prioridad baja
+
+![](actuales/sp_estacion_pared.png)
+
+- **Dónde se usa:** Las partes rosa y crema de la pared, arriba y abajo de las ventanas
+- **Dónde verla:** Estación espacial
+- **Piezas:** 1 (toda la pared redonda)
+- **Tamaño en el juego:** Se repite alrededor del cuarto
+- **Color:** Gris claro (el juego pone el rosa y el crema)
+- **Pídela de:** 1024 × 512 (horizontal)
+- **Nota:** Sin ventanas: las ventanas con estrellas las sigue dibujando el juego.
+
+```
+Texture 1024x512 (landscape), straight front view of a soft padded wall inside a cozy toy space station: four wide rounded quilted felt panels side by side, each one puffy with a stitched seam around it and a small round fabric button at each corner, with narrow sunken gaps between them. Light neutral gray only, no color at all: the game adds the color on top. No windows, no lights, no screens. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless horizontally: the left edge matches the right edge (top and bottom do NOT need to match).
+```
 
 ## Fieltro de los peluches — Hecha
 
 ![](actuales/fieltro.png)
 
-- **Dónde se usa:** Animalitos, personajes, tu peluche, árboles, casitas, rocas, adornos…
+- **Dónde se usa:** Animalitos, personajes, tu peluche, árboles, casitas, rocas, adornos… · Desde la v316 también en los adornos de los planetas: juguetes, flores y telas
 - **Dónde verla:** Cualquier lugar
 - **Piezas:** ~6000 piezas (casi todo el juego)
 - **Tamaño en el juego:** Se estira una vez sobre cada pieza
@@ -158,7 +222,7 @@ Texture 1024x1024, straight view, extreme close-up. The skin of a red-eared slid
 
 ![](actuales/paja.png)
 
-- **Dónde se usa:** El techo de la casita del muelle de Tortu
+- **Dónde se usa:** El techo de la casita del muelle de Tortu · Desde la v316 también en los adornos de los planetas: pacas de heno
 - **Dónde verla:** Muelle
 - **Piezas:** 2
 - **Tamaño en el juego:** Se repite 5 × 3 veces sobre el techo
@@ -190,7 +254,7 @@ Texture 1024x1024, straight top-down view of a floor of glazed ceramic tiles: 2 
 
 ![](actuales/tablas.png)
 
-- **Dónde se usa:** Pisos y escalones de madera del Bosque Frondoso
+- **Dónde se usa:** Pisos y escalones de madera del Bosque Frondoso · Desde la v316 también en los adornos de los planetas: cajas, canastas y cosas de madera
 - **Dónde verla:** Bosque Frondoso
 - **Piezas:** 1 (pisos y escalones)
 - **Tamaño en el juego:** Se repite sobre los pisos
@@ -238,7 +302,7 @@ Texture 512x512, straight top-down view of a race track road. Realistic asphalt:
 
 ![](actuales/arena_parque.png)
 
-- **Dónde se usa:** El arenero del parque (columpios, sube y baja)
+- **Dónde se usa:** El arenero del parque (columpios, sube y baja) · Desde la v316 también en los adornos de los planetas: castillo de arena
 - **Dónde verla:** Parque
 - **Piezas:** 1
 - **Tamaño en el juego:** Se repite cada 4 m
@@ -334,7 +398,7 @@ Texture 1024x256 (wide), straight top-down view of one long pale weathered woode
 
 ![](actuales/corteza.png)
 
-- **Dónde se usa:** Los troncos y ramas de los árboles de toda la isla y del Bosque Frondoso
+- **Dónde se usa:** Los troncos y ramas de los árboles de toda la isla y del Bosque Frondoso · Desde la v316 también en los adornos de los planetas: troncos y ramas
 - **Dónde verla:** Cualquier lugar; Bosque Frondoso
 - **Piezas:** Muchos árboles
 - **Tamaño en el juego:** Se repite a lo largo de cada tronco
@@ -350,7 +414,7 @@ Texture 1024x1024, straight front view of tree bark on a trunk, with the grain r
 
 ![](actuales/hojas.png)
 
-- **Dónde se usa:** Las copas redondas de los árboles (verdes, rosas, amarillas…)
+- **Dónde se usa:** Las copas redondas de los árboles (verdes, rosas, amarillas…) · Desde la v316 también en los adornos de los planetas: árboles, arbustos y pasto
 - **Dónde verla:** Cualquier lugar
 - **Piezas:** Muchos árboles
 - **Tamaño en el juego:** Se estira sobre cada bolita de la copa
@@ -366,7 +430,7 @@ Texture 1024x1024, straight view of a dense mass of small rounded leaves seen fr
 
 ![](actuales/roca_isla.png)
 
-- **Dónde se usa:** Las rocas y piedras sueltas de toda la isla (no la mina)
+- **Dónde se usa:** Las rocas y piedras sueltas de toda la isla (no la mina) · Desde la v316 también en los adornos de los planetas: rocas, arcos y piedras
 - **Dónde verla:** Cualquier lugar
 - **Piezas:** Muchas rocas
 - **Tamaño en el juego:** Se estira sobre cada roca
@@ -430,7 +494,7 @@ Texture 1024x1024, straight front view of a wall made of cut stone blocks of dif
 
 ![](actuales/nieve.png)
 
-- **Dónde se usa:** Los muñecos de nieve y la nieve en Isla Invierno
+- **Dónde se usa:** Los muñecos de nieve y la nieve en Isla Invierno · Desde la v316 también en los adornos de los planetas: nieve, iglú y pinos nevados
 - **Dónde verla:** Isla Invierno
 - **Piezas:** Muñecos de nieve y montones
 - **Tamaño en el juego:** Se estira sobre cada pieza
@@ -446,7 +510,7 @@ Texture 1024x1024, straight view of packed fresh snow: fine powdery grains, smal
 
 ![](actuales/hongo.png)
 
-- **Dónde se usa:** Los sombreros de los hongos y peluchitos hongo
+- **Dónde se usa:** Los sombreros de los hongos y peluchitos hongo · Desde la v316 también en los adornos de los planetas: hongos gigantes
 - **Dónde verla:** Meseta Champiñón
 - **Piezas:** Hongos de la Meseta Champiñón
 - **Tamaño en el juego:** Se estira sobre cada sombrero
@@ -574,7 +638,7 @@ Texture 1024x1024, straight top-down view of the top of a giant frosted cake. Sm
 
 ![](actuales/pl_galleta.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de galleta (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de galleta (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: casita y galletas
 - **Dónde verla:** En el espacio: aterriza en un planeta de galleta
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
@@ -590,7 +654,7 @@ Texture 1024x1024, straight top-down view of the surface of a giant baked cookie
 
 ![](actuales/pl_sandia.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de sandía (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de sandía (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: rebanadas de sandía
 - **Dónde verla:** En el espacio: aterriza en un planeta de sandía
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 16 × 16 m de suelo y se repite
@@ -606,7 +670,7 @@ Texture 1024x1024, straight top-down view of watermelon rind skin. Light green b
 
 ![](actuales/pl_queso.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de queso (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de queso (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: quesos
 - **Dónde verla:** En el espacio: aterriza en un planeta de queso
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
@@ -622,7 +686,7 @@ Texture 1024x1024, straight top-down view of the cut surface of a giant yellow S
 
 ![](actuales/pl_helado.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de helado (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de helado (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: helados
 - **Dónde verla:** En el espacio: aterriza en un planeta de helado
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
@@ -638,7 +702,7 @@ Texture 1024x1024, straight top-down view of a field of soft melting ice cream. 
 
 ![](actuales/pl_chocolate.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de chocolate (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de chocolate (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: chocolates
 - **Dónde verla:** En el espacio: aterriza en un planeta de chocolate
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 10 × 10 m de suelo y se repite
@@ -670,7 +734,7 @@ Texture 1024x1024, straight top-down close-up of the surface of a giant soft gum
 
 ![](actuales/pl_algodon.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de algodón de azúcar (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de algodón de azúcar (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: algodones de azúcar
 - **Dónde verla:** En el espacio: aterriza en un planeta de algodón de azúcar
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
@@ -686,7 +750,7 @@ Texture 1024x1024, straight top-down view of a thick bed of pink cotton candy: f
 
 ![](actuales/pl_pan.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de pan (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de pan (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: pan y donas
 - **Dónde verla:** En el espacio: aterriza en un planeta de pan
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
@@ -702,7 +766,7 @@ Texture 1024x1024, straight top-down view of the crust of a giant loaf of bread:
 
 ![](actuales/pl_malvavisco.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de malvavisco (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de malvavisco (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: malvaviscos
 - **Dónde verla:** En el espacio: aterriza en un planeta de malvavisco
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
@@ -846,7 +910,7 @@ Texture 1024x1024, straight top-down view of a magical mushroom forest floor: so
 
 ![](actuales/pl_nubes.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de nubes (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de nubes (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: nubes
 - **Dónde verla:** En el espacio: aterriza en un planeta de nubes
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
@@ -1006,7 +1070,7 @@ Texture 1024x1024, straight top-down view of a forest floor at night: dark short
 
 ![](actuales/pd_cactus.png)
 
-- **Dónde se usa:** Los cactus de los planetas de arena
+- **Dónde se usa:** Los cactus de los planetas de arena · Desde la v316 también en los adornos de los planetas: cactus
 - **Dónde verla:** En el espacio: aterriza en un planeta de arena
 - **Piezas:** Los cactus de los planetas de arena
 - **Tamaño en el juego:** Se estira sobre cada cactus
@@ -1022,7 +1086,7 @@ Texture 1024x1024, straight front view of the skin of a green saguaro cactus: ve
 
 ![](actuales/pd_cono.png)
 
-- **Dónde se usa:** Los conos de barquillo de los planetas de helado
+- **Dónde se usa:** Los conos de barquillo de los planetas de helado · Desde la v316 también en los adornos de los planetas: conos de helado
 - **Dónde verla:** En el espacio: aterriza en un planeta de helado
 - **Piezas:** Los conos de helado de los planetas de helado
 - **Tamaño en el juego:** Se estira sobre cada cono
@@ -1070,7 +1134,7 @@ Square image 1024x1024, straight top-down view of a round golden floor plate whe
 
 ![](actuales/is_puzzle.png)
 
-- **Dónde se usa:** El piso de los carritos chocones y los pisos de colores del aeropuerto
+- **Dónde se usa:** El piso de los carritos chocones y los pisos de colores del aeropuerto · Desde la v316 también en los adornos de los planetas: cubos de foami
 - **Dónde verla:** Carritos chocones, Aeropuerto
 - **Piezas:** 3 pisos grandes
 - **Tamaño en el juego:** Se repite cada 5 m
@@ -1534,7 +1598,7 @@ Texture 1024x1024, straight front view of a roof covered with wooden shingles: e
 
 ![](actuales/ca_lamina.png)
 
-- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos)
+- **Dónde se usa:** Los materiales de La casita y Construir (muros, pisos y techos) · Desde la v316 también en los adornos de los planetas: engranes, tornillos y tubos
 - **Dónde verla:** Tu casita (al construir)
 - **Piezas:** 8 techos y 1 muro de lámina
 - **Tamaño en el juego:** Se repite sobre cada techo
@@ -1598,7 +1662,7 @@ Texture 1024x1024, straight view of a cork board: compressed cork granules of di
 
 ![](actuales/av_algodon.png)
 
-- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches
+- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches · Desde la v316 también en los adornos de los planetas: cojines y telas
 - **Dónde verla:** Tu avatar (vestidor)
 - **Piezas:** Toda la ropa con ese estampado
 - **Tamaño en el juego:** Se repite sobre cada prenda
@@ -1630,7 +1694,7 @@ Texture 1024x1024, extreme close-up straight view of denim fabric: diagonal twil
 
 ![](actuales/av_tejido.png)
 
-- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches
+- **Dónde se usa:** La ropa, los gorros y los estampados de tu avatar y de los peluches · Desde la v316 también en los adornos de los planetas: telas y cojines
 - **Dónde verla:** Tu avatar (vestidor)
 - **Piezas:** Toda la ropa con ese estampado
 - **Tamaño en el juego:** Se repite sobre cada prenda
@@ -1934,7 +1998,7 @@ Texture 1024x1024, straight top-down view of a clean spaceship hangar floor made
 
 ![](actuales/mar_coral.png)
 
-- **Dónde se usa:** Los corales de cuerno de venado, de tubos, de burbujas y de mesa (el coral cerebro ya tiene la suya)
+- **Dónde se usa:** Los corales de cuerno de venado, de tubos, de burbujas y de mesa (el coral cerebro ya tiene la suya) · Desde la v316 también en los adornos de los planetas: corales
 - **Dónde verla:** Arrecife Arcoíris, la plataforma alrededor de la isla y el Barco Hundido
 - **Piezas:** Miles (4 tipos de coral)
 - **Tamaño en el juego:** Se repite sobre cada pieza
@@ -1950,7 +2014,7 @@ Texture 1024x1024, extreme close-up straight view of the surface of a living cor
 
 ![](actuales/mar_alga.png)
 
-- **Dónde se usa:** Las algas altísimas del Bosque de Algas y el pasto marino de las praderas
+- **Dónde se usa:** Las algas altísimas del Bosque de Algas y el pasto marino de las praderas · Desde la v316 también en los adornos de los planetas: algas
 - **Dónde verla:** Bosque de Algas y las praderas del fondo
 - **Piezas:** Cientos (algas gigantes y pasto marino)
 - **Tamaño en el juego:** Se repite sobre cada pieza
@@ -1966,7 +2030,7 @@ Texture 1024x1024, straight close-up view of a kelp seaweed blade: smooth leaf s
 
 ![](actuales/mar_concha.png)
 
-- **Dónde se usa:** Las conchitas regadas por el fondo y la parte de abajo de las almejas (la tapa que se abre)
+- **Dónde se usa:** Las conchitas regadas por el fondo y la parte de abajo de las almejas (la tapa que se abre) · Desde la v316 también en los adornos de los planetas: conchas
 - **Dónde verla:** Por todo el fondo del mar
 - **Piezas:** Cientos (conchas y almejas)
 - **Tamaño en el juego:** Se repite sobre cada pieza
@@ -1982,7 +2046,7 @@ Texture 1024x1024, straight close-up view of a seashell surface: fine radial rid
 
 ![](actuales/mar_esponja.png)
 
-- **Dónde se usa:** Las esponjas de mar con forma de jarrón
+- **Dónde se usa:** Las esponjas de mar con forma de jarrón · Desde la v316 también en los adornos de los planetas: coral de tubos
 - **Dónde verla:** Cuevas Coral, la plataforma y lo hondo
 - **Piezas:** Cientos
 - **Tamaño en el juego:** Se repite sobre cada pieza
@@ -2089,6 +2153,13 @@ Texture 512x512, extreme close-up straight view of orange peel: dense small roun
 ```
 Texture 512x512, straight close-up view of a galvanized metal bucket surface: soft brushed metal with faint fine horizontal streaks, a few tiny light scratches and a very subtle crystalline spangle pattern, matte and clean, no rust, no dents. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
+
+## Se mejoran sin imagen nueva
+
+- **Pisos del Modo libre (pasto, arena, nieve, dulce y espacio):** pueden usar el suelo acolchado de la isla con su propio color.
+- **Bloques del Modo libre (madera, piedra, ladrillo, galleta y bastón):** pueden usar las de la isla.
+- **Criaturas de piedra, galleta, chocolate y malvavisco:** pueden usar la roca y los suelos de esos planetas.
+- **Peces en la mano, en el tanque y en exhibición:** pueden usar las escamas del mar.
 
 ## No conviene cambiar
 

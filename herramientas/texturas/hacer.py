@@ -1,28 +1,30 @@
-import sys, base64, io, html, os, shutil
-sys.path.insert(0,'/home/claude/trabajo/catalogo'); from datos import E, NO
+import sys, json, base64, io, html, os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from datos import E, NO, SINIMG
 from PIL import Image
-CAT='/tmp/r1/cat'; TX='/home/claude/trabajo/texturas'; REPO='/home/claude/mundo-peluche/herramientas/texturas'
-os.makedirs(f'{REPO}/actuales',exist_ok=True)
+AQUI=os.path.dirname(os.path.abspath(__file__)); REPO=AQUI; IAJ=json.load(open(f'{AQUI}/../../fuente/texturas-ia.json'))['tex']
+# clave del catálogo → clave de la imagen de IA en el juego
+AL=dict(fieltro='felt',suelo='ground',caminos='path',roca='irock',pared_pastel='wall',techo_pastel='frost',chocolate_chispas='choco',coral='brain',cuco_caparazon='shell',paja='thatch',mosaico='mosaic',tablas='plank',meseta='mesa',asfalto='asph',arena_parque='psand',piso_feria='fairf',lona='tmat',globos='balloon',mimbre='wicker',muelle_estanque='pdock',corteza='bark',hojas='leaf',roca_isla='rock',ladrillo='brick',tejas='rtile',piedra_casa='hstone',nieve='snow',hongo='mush',gusanito='gummy',tortu_traje='tortu_piel',remolino='lolly',baston='cane',is_boton='boton',is_puzzle='puzzle',is_tapete='tapete',sp_neb_nebulosa='sp_neb',sp_neon_suelo='pl_neon')
+def iak(k): return next((x for x in (AL.get(k),k,k.split('_',1)[-1]) if x and x in IAJ),None)
+def uri(im,q=84):
+  im=im.convert('RGB'); im.thumbnail((360,360)); b=io.BytesIO(); im.save(b,'WEBP',quality=q-8); return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(), im.size
 def img(e):
-  if e['k']=='fieltro': im=Image.open(f'{TX}/fieltro_juego.jpg').convert('RGB')
-  elif e['k']=='suelo': im=Image.open(f'{TX}/suelo_juego.jpg').convert('RGB')
-  else:
-    t=Image.open(f"{CAT}/t{e['t']}.png" if isinstance(e['t'],int) else f"{CAT}/{e['t']}.png").convert('RGBA'); bg=Image.new('RGBA',t.size,(255,255,255,255)); bg.alpha_composite(t); im=bg.convert('RGB')
-  im.save(f"{REPO}/actuales/{e['k']}.png"); b=io.BytesIO()
-  if True: im.thumbnail((512,512)); im.save(b,'JPEG',quality=88); mt='jpeg'
-  else: im.save(b,'PNG'); mt='png'
-  return f'data:image/{mt};base64,'+base64.b64encode(b.getvalue()).decode(), im.size
+  k=iak(e['k']) if e['p']=='hecha' else None
+  if k: return (*uri(Image.open(io.BytesIO(base64.b64decode(IAJ[k].split(',')[1])))),True)
+  return (*uri(Image.open(f"{REPO}/actuales/{e['k']}.png")),False)
 P={'planeta':('Planetas','#6a5acd'),'hecha':('Hecha','#2e8b57'),'alta':('Prioridad alta','#d9534f'),'media':('Prioridad media','#e8912d'),'baja':('Prioridad baja','#8a8f98')}
-cards=[]; md=['# Catálogo de texturas de Mundo Peluche','','Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026; actualizado el 11 dic). Las imágenes de ahora están en `actuales/`.','']
+E.sort(key=lambda e:{'alta':0,'media':1,'baja':2}.get(e['p'],3))
+cards=[]; md=['# Catálogo de texturas de Mundo Peluche','','Lista de las texturas del juego para pedir versiones mejores a otra IA de imágenes (v296, 8 dic 2026; actualizado el 23 dic, v316). Las imágenes de ahora están en `actuales/`.','']
 for i,e in enumerate(E):
-  u,(w,h)=img(e); lab,col=P[e['p']]; esc=html.escape
+  u,(w,h),nueva=img(e); lab,col=P[e['p']]; esc=html.escape
   pr=f'''<div class="pr"><div class="prh"><span>Texto para la otra IA (en inglés)</span><button onclick="cp(this)">Copiar</button></div><pre>{esc(e['pr'])}</pre></div>''' if e.get('pr') else ''
-  cards.append(f'''<article class="c" data-p="{e['p']}" data-pr="{1 if e.get('pr') else 0}"><div class="im"><img src="{u}" alt="{esc(e['n'])}" style="aspect-ratio:{w}/{h}"><span class="h">Mantén presionada la imagen (o clic derecho) para guardarla</span></div>
+  cards.append(f'''<article class="c" data-p="{e['p']}" data-pr="{1 if e.get('pr') else 0}"><div class="im"><img src="{u}" alt="{esc(e['n'])}" style="aspect-ratio:{w}/{h}"><span class="h">{"Tu imagen de IA, como está en el juego" if nueva else "Así se ve ahora. Mantén presionada para guardarla"}</span></div>
 <div class="tx"><span class="b" style="background:{col}">{lab}</span><h2>{esc(e['n'])}</h2>
 <dl><dt>Dónde se usa</dt><dd>{esc(e['donde'])}</dd><dt>Dónde verla</dt><dd>{esc(e['ver'])}</dd><dt>Cuántas piezas</dt><dd>{esc(e['piezas'])}</dd><dt>Tamaño en el juego</dt><dd>{esc(e['tam'])}</dd><dt>Color</dt><dd>{esc(e['color'])}</dd><dt>Pídela de</dt><dd>{esc(e['out'])}</dd></dl>
 {f'<p class="n">{esc(e["nota"])}</p>' if e.get('nota') else ''}{pr}</div></article>''')
   md+= [f"## {e['n']} — {lab}", '', f"![]({'actuales/'+e['k']+'.png'})", '', f"- **Dónde se usa:** {e['donde']}", f"- **Dónde verla:** {e['ver']}", f"- **Piezas:** {e['piezas']}", f"- **Tamaño en el juego:** {e['tam']}", f"- **Color:** {e['color']}", f"- **Pídela de:** {e['out']}"]+([f"- **Nota:** {e['nota']}"] if e.get('nota') else [])+([ '', '```', e['pr'], '```'] if e.get('pr') else [])+['']
 no=''.join(f'<li><b>{html.escape(a)}:</b> {html.escape(b)}</li>' for a,b in NO)
+si=''.join(f'<li><b>{html.escape(a)}:</b> {html.escape(b)}</li>' for a,b in SINIMG)
+md+=['## Se mejoran sin imagen nueva','']+[f'- **{a}:** {b}' for a,b in SINIMG]+['']
 md+=['## No conviene cambiar','']+[f'- **{a}:** {b}' for a,b in NO]
 open(f'{REPO}/CATALOGO.md','w',encoding='utf-8').write('\n'.join(md)+'\n')
 n={p:sum(1 for e in E if e['p']==p) for p in P}
@@ -45,11 +47,11 @@ dl{{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;margin:0}} dt{{col
 .no{{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}} .no h2{{margin-top:0}}
 @media (max-width:640px){{.c{{grid-template-columns:1fr}} dl{{grid-template-columns:1fr}} dt{{margin-top:4px}}}}
 </style></head><body>
-<header><h1>Catálogo de texturas · Mundo Peluche</h1><p>Las texturas del juego que vale la pena mejorar con la otra IA, ordenadas por cuánto se ven. Versión 296 · 8 dic 2026 · textos revisados (v3). <b>Nuevo (11 dic):</b> 3 piezas que no tenían ninguna textura: la piel de las fresas, las plumas de gaviotas y pingüinos, y la cáscara de naranja (las 10 de la ronda anterior ya están puestas). Al abrir se ven solo las que faltan.</p>
+<header><h1>Catálogo de texturas · Mundo Peluche</h1><p>Las texturas del juego que vale la pena mejorar con la otra IA, ordenadas por cuánto se ven. Versión 316 · 23 dic 2026. <b>Nuevo:</b> faltan 4 imágenes, encontradas al revisar el juego con «Peluche mejorado» prendido. Las que ya están hechas ahora muestran tu imagen de IA. Al abrir se ven solo las que faltan.</p>
 <div class="how"><b>Cómo usarlo</b><ol><li>Elige una textura (empieza por las de prioridad alta).</li><li>Copia el texto en inglés y pégalo en la otra IA. Activa «seamless / tileable» si la IA lo tiene.</li><li>La imagen de ahora es opcional: pásala solo si la IA no entiende la forma. Si se la pasas, muchas IA la copian casi igual.</li><li>Mándame lo que salga (2 o 3 versiones si puedes): yo la pruebo en el juego y te mando fotos de antes y ahora.</li></ol>
 <p style="margin:8px 0 0"><b>Si no sale bien:</b> casi igual a la de ahora → quítale la imagen de referencia · se ve plana → agrega «more depth, stronger cracks and details» · sale con color y debía ser gris → «make it grayscale» · se ve una raya al repetirla → «fix the seams so it tiles perfectly» · muy caricatura → «more realistic, photographic detail».</p><p style="margin:8px 0 0">«Gris» quiere decir que el juego le pone el color encima: pídela sin color. «Color real» quiere decir que se ve tal cual.</p></div>
 <div class="f"><button class="on" data-f="falta">Faltan ({sum(1 for e in E if e["p"]!="hecha" and e.get("pr"))})</button><button data-f="all">Todas ({len(E)})</button><button data-f="planeta">Planetas ({n['planeta']})</button><button data-f="alta">Alta ({n['alta']})</button><button data-f="media">Media ({n['media']})</button><button data-f="baja">Baja ({n['baja']})</button><button data-f="hecha">Hechas ({n['hecha']})</button></div></header>
-<main>{''.join(cards)}<section class="no"><h2>No conviene cambiar</h2><ul>{no}</ul></section></main>
+<main>{''.join(cards)}<section class="no"><h2>Se mejoran sin imagen nueva</h2><p>Con imágenes que ya hiciste; solo falta conectarlas en el juego.</p><ul>{si}</ul></section><section class="no"><h2>No conviene cambiar</h2><ul>{no}</ul></section></main>
 <script>
 function cp(b){{const t=b.closest('.pr').querySelector('pre').textContent;const ok=()=>{{b.textContent='¡Copiado!';setTimeout(()=>b.textContent='Copiar',1500)}};
 try{{navigator.clipboard.writeText(t).then(ok,()=>sel(b))}}catch(e){{sel(b)}}}}
@@ -57,4 +59,4 @@ function sel(b){{const r=document.createRange();r.selectNodeContents(b.closest('
 document.querySelectorAll('.f button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('.f button').forEach(x=>x.classList.toggle('on',x===b));const f=b.dataset.f;document.querySelectorAll('.c').forEach(c=>c.style.display=(f==='all'||c.dataset.p===f||(f==='falta'&&c.dataset.p!=='hecha'&&c.dataset.pr==='1'))?'':'none')}});
 document.querySelector('.f button.on').click();
 </script></body></html>'''
-open('/home/claude/trabajo/catalogo/index.html','w',encoding='utf-8').write(page); print('ok', len(page)//1024,'KB')
+os.makedirs('/home/claude/trabajo/catalogo',exist_ok=True); open('/home/claude/trabajo/catalogo/index.html','w',encoding='utf-8').write(page); print('ok', len(page)//1024,'KB')
