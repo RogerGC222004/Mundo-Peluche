@@ -24,7 +24,6 @@ for i,e in enumerate(E):
   md+= [f"## {e['n']} — {lab}", '', f"![]({'actuales/'+e['k']+'.png'})", '', f"- **Dónde se usa:** {e['donde']}", f"- **Dónde verla:** {e['ver']}", f"- **Piezas:** {e['piezas']}", f"- **Tamaño en el juego:** {e['tam']}", f"- **Color:** {e['color']}", f"- **Pídela de:** {e['out']}"]+([f"- **Nota:** {e['nota']}"] if e.get('nota') else [])+([ '', '```', e['pr'], '```'] if e.get('pr') else [])+['']
 no=''.join(f'<li><b>{html.escape(a)}:</b> {html.escape(b)}</li>' for a,b in NO)
 si=''.join(f'<li><b>{html.escape(a)}:</b> {html.escape(b)}</li>' for a,b in SINIMG)
-md+=['## Se mejoran sin imagen nueva','']+[f'- **{a}:** {b}' for a,b in SINIMG]+['']
 md+=['## No conviene cambiar','']+[f'- **{a}:** {b}' for a,b in NO]
 open(f'{REPO}/CATALOGO.md','w',encoding='utf-8').write('\n'.join(md)+'\n')
 n={p:sum(1 for e in E if e['p']==p) for p in P}
@@ -51,7 +50,7 @@ dl{{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;margin:0}} dt{{col
 <div class="how"><b>Cómo usarlo</b><ol><li>Elige una textura (empieza por las de prioridad alta).</li><li>Copia el texto en inglés y pégalo en la otra IA. Activa «seamless / tileable» si la IA lo tiene.</li><li>La imagen de ahora es opcional: pásala solo si la IA no entiende la forma. Si se la pasas, muchas IA la copian casi igual.</li><li>Mándame lo que salga (2 o 3 versiones si puedes): yo la pruebo en el juego y te mando fotos de antes y ahora.</li></ol>
 <p style="margin:8px 0 0"><b>Si no sale bien:</b> casi igual a la de ahora → quítale la imagen de referencia · se ve plana → agrega «more depth, stronger cracks and details» · sale con color y debía ser gris → «make it grayscale» · se ve una raya al repetirla → «fix the seams so it tiles perfectly» · muy caricatura → «more realistic, photographic detail».</p><p style="margin:8px 0 0">«Gris» quiere decir que el juego le pone el color encima: pídela sin color. «Color real» quiere decir que se ve tal cual.</p></div>
 <div class="f"><button class="on" data-f="falta">Faltan ({sum(1 for e in E if e["p"]!="hecha" and e.get("pr"))})</button><button data-f="all">Todas ({len(E)})</button><button data-f="planeta">Planetas ({n['planeta']})</button><button data-f="alta">Alta ({n['alta']})</button><button data-f="media">Media ({n['media']})</button><button data-f="baja">Baja ({n['baja']})</button><button data-f="hecha">Hechas ({n['hecha']})</button></div></header>
-<main>{''.join(cards)}<section class="no"><h2>Se mejoran sin imagen nueva</h2><p>Con imágenes que ya hiciste; solo falta conectarlas en el juego.</p><ul>{si}</ul></section><section class="no"><h2>No conviene cambiar</h2><ul>{no}</ul></section></main>
+<main>{''.join(cards)}<section class="no"><h2>No conviene cambiar</h2><ul>{no}</ul></section></main>
 <script>
 function cp(b){{const t=b.closest('.pr').querySelector('pre').textContent;const ok=()=>{{b.textContent='¡Copiado!';setTimeout(()=>b.textContent='Copiar',1500)}};
 try{{navigator.clipboard.writeText(t).then(ok,()=>sel(b))}}catch(e){{sel(b)}}}}

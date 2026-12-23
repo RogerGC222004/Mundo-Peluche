@@ -82,7 +82,7 @@ Texture 1024x512 (landscape), straight front view of a soft padded wall inside a
 
 ![](actuales/suelo.png)
 
-- **Dónde se usa:** Pasto, tierra, nieve y orillas de toda la isla
+- **Dónde se usa:** Pasto, tierra, nieve y orillas de toda la isla · También en los pisos de pasto y dulce del Modo libre
 - **Dónde verla:** Cualquier lugar
 - **Piezas:** Todo el suelo
 - **Tamaño en el juego:** Cada cojín mide 8 m
@@ -142,7 +142,7 @@ Texture 1024x1024, straight front view of the side of a big layered cake wall. T
 
 ![](actuales/techo_pastel.png)
 
-- **Dónde se usa:** El piso de arriba y la cubierta del castillo de pastel
+- **Dónde se usa:** El piso de arriba y la cubierta del castillo de pastel · También en las criaturas de chocolate
 - **Dónde verla:** Inicio (sube al segundo piso)
 - **Piezas:** 2 piezas grandes
 - **Tamaño en el juego:** Se estira una vez sobre la cubierta
@@ -254,7 +254,7 @@ Texture 1024x1024, straight top-down view of a floor of glazed ceramic tiles: 2 
 
 ![](actuales/tablas.png)
 
-- **Dónde se usa:** Pisos y escalones de madera del Bosque Frondoso · Desde la v316 también en los adornos de los planetas: cajas, canastas y cosas de madera
+- **Dónde se usa:** Pisos y escalones de madera del Bosque Frondoso · Desde la v316 también en los adornos de los planetas: cajas, canastas y cosas de madera · También en los bloques de madera del Modo libre
 - **Dónde verla:** Bosque Frondoso
 - **Piezas:** 1 (pisos y escalones)
 - **Tamaño en el juego:** Se repite sobre los pisos
@@ -302,7 +302,7 @@ Texture 512x512, straight top-down view of a race track road. Realistic asphalt:
 
 ![](actuales/arena_parque.png)
 
-- **Dónde se usa:** El arenero del parque (columpios, sube y baja) · Desde la v316 también en los adornos de los planetas: castillo de arena
+- **Dónde se usa:** El arenero del parque (columpios, sube y baja) · Desde la v316 también en los adornos de los planetas: castillo de arena · También en el piso de arena del Modo libre
 - **Dónde verla:** Parque
 - **Piezas:** 1
 - **Tamaño en el juego:** Se repite cada 4 m
@@ -430,7 +430,7 @@ Texture 1024x1024, straight view of a dense mass of small rounded leaves seen fr
 
 ![](actuales/roca_isla.png)
 
-- **Dónde se usa:** Las rocas y piedras sueltas de toda la isla (no la mina) · Desde la v316 también en los adornos de los planetas: rocas, arcos y piedras
+- **Dónde se usa:** Las rocas y piedras sueltas de toda la isla (no la mina) · Desde la v316 también en los adornos de los planetas: rocas, arcos y piedras · También en el piso de espacio del Modo libre y las criaturas de piedra
 - **Dónde verla:** Cualquier lugar
 - **Piezas:** Muchas rocas
 - **Tamaño en el juego:** Se estira sobre cada roca
@@ -446,7 +446,7 @@ Texture 1024x1024, straight view of a smooth weathered boulder surface: rounded 
 
 ![](actuales/ladrillo.png)
 
-- **Dónde se usa:** El material «Ladrillo» de La casita y Construir
+- **Dónde se usa:** El material «Ladrillo» de La casita y Construir · También en los bloques de ladrillo del Modo libre
 - **Dónde verla:** Tu casita
 - **Piezas:** Los bloques de ladrillo que pongas
 - **Tamaño en el juego:** Unas 8 hileras de ladrillos por imagen
@@ -478,7 +478,7 @@ Texture 1024x1024, straight front view of a roof covered with rounded clay tiles
 
 ![](actuales/piedra_casa.png)
 
-- **Dónde se usa:** El material «Piedra» de La casita y Construir
+- **Dónde se usa:** El material «Piedra» de La casita y Construir · También en los bloques de piedra del Modo libre
 - **Dónde verla:** Tu casita
 - **Piezas:** Los bloques de piedra que pongas
 - **Tamaño en el juego:** Se repite sobre cada bloque
@@ -494,7 +494,7 @@ Texture 1024x1024, straight front view of a wall made of cut stone blocks of dif
 
 ![](actuales/nieve.png)
 
-- **Dónde se usa:** Los muñecos de nieve y la nieve en Isla Invierno · Desde la v316 también en los adornos de los planetas: nieve, iglú y pinos nevados
+- **Dónde se usa:** Los muñecos de nieve y la nieve en Isla Invierno · Desde la v316 también en los adornos de los planetas: nieve, iglú y pinos nevados · También en el piso de nieve del Modo libre
 - **Dónde verla:** Isla Invierno
 - **Piezas:** Muñecos de nieve y montones
 - **Tamaño en el juego:** Se estira sobre cada pieza
@@ -638,7 +638,7 @@ Texture 1024x1024, straight top-down view of the top of a giant frosted cake. Sm
 
 ![](actuales/pl_galleta.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de galleta (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: casita y galletas
+- **Dónde se usa:** El suelo de todos los planetas de galleta (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: casita y galletas · También en las criaturas de galleta
 - **Dónde verla:** En el espacio: aterriza en un planeta de galleta
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
@@ -766,7 +766,7 @@ Texture 1024x1024, straight top-down view of the crust of a giant loaf of bread:
 
 ![](actuales/pl_malvavisco.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de malvavisco (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: malvaviscos
+- **Dónde se usa:** El suelo de todos los planetas de malvavisco (al caminar en ellos) · Desde la v316 también en los adornos de los planetas: malvaviscos · También en las criaturas de malvavisco
 - **Dónde verla:** En el espacio: aterriza en un planeta de malvavisco
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 7 × 7 m de suelo y se repite
@@ -782,7 +782,7 @@ Texture 1024x1024, straight top-down view of a soft marshmallow surface: pillowy
 
 ![](actuales/pl_caramelo.png)
 
-- **Dónde se usa:** El suelo de todos los planetas de caramelo (al caminar en ellos)
+- **Dónde se usa:** El suelo de todos los planetas de caramelo (al caminar en ellos) · También en los bloques de dulce del Modo libre
 - **Dónde verla:** En el espacio: aterriza en un planeta de caramelo
 - **Piezas:** Todo el suelo de esos planetas
 - **Tamaño en el juego:** Cada imagen cubre unos 12 × 12 m de suelo y se repite
@@ -1918,7 +1918,7 @@ Texture 1024x512 (2:1 equirectangular, wraps around a sphere), surface of a hot 
 
 ![](actuales/sp_galleta_salada.png)
 
-- **Dónde se usa:** Las 4 galletitas apiladas de la concha del caracol de la Luna de queso
+- **Dónde se usa:** Las 4 galletitas apiladas de la concha del caracol de la Luna de queso · También en los bloques de galleta del Modo libre
 - **Dónde verla:** Luna de queso
 - **Piezas:** La concha de cada caracol
 - **Tamaño en el juego:** Se repite sobre cada galleta
@@ -2030,7 +2030,7 @@ Texture 1024x1024, straight close-up view of a kelp seaweed blade: smooth leaf s
 
 ![](actuales/mar_concha.png)
 
-- **Dónde se usa:** Las conchitas regadas por el fondo y la parte de abajo de las almejas (la tapa que se abre) · Desde la v316 también en los adornos de los planetas: conchas
+- **Dónde se usa:** Las conchitas regadas por el fondo y la parte de abajo de las almejas (la tapa que se abre) · Desde la v316 también en los adornos de los planetas: conchas · También en almejas y caracoles en exhibición
 - **Dónde verla:** Por todo el fondo del mar
 - **Piezas:** Cientos (conchas y almejas)
 - **Tamaño en el juego:** Se repite sobre cada pieza
@@ -2062,7 +2062,7 @@ Texture 1024x1024, straight close-up view of a natural sea sponge: soft porous m
 
 ![](actuales/mar_escamas.png)
 
-- **Dónde se usa:** La piel de los peces y de los caballitos de mar (las rayas y los colores los sigue poniendo el juego)
+- **Dónde se usa:** La piel de los peces y de los caballitos de mar (las rayas y los colores los sigue poniendo el juego) · También en los peces en la mano, el tanque y exhibición
 - **Dónde verla:** Todo el mar (los bancos de peces), Fosa Brillante (peces linterna)
 - **Piezas:** Todos los peces (payaso, de colores, linterna y caballitos de mar)
 - **Tamaño en el juego:** Se repite sobre cada pieza
@@ -2078,7 +2078,7 @@ Texture 1024x1024, straight close-up view of fish skin: small overlapping rounde
 
 ![](actuales/mar_piel.png)
 
-- **Dónde se usa:** La piel de los delfines, las ballenas y las mantarrayas
+- **Dónde se usa:** La piel de los delfines, las ballenas y las mantarrayas · También en tiburones, mantas y otros animales en exhibición
 - **Dónde verla:** Mar abierto
 - **Piezas:** Delfines, ballenas y mantarrayas
 - **Tamaño en el juego:** Se repite sobre cada pieza
@@ -2153,13 +2153,6 @@ Texture 512x512, extreme close-up straight view of orange peel: dense small roun
 ```
 Texture 512x512, straight close-up view of a galvanized metal bucket surface: soft brushed metal with faint fine horizontal streaks, a few tiny light scratches and a very subtle crystalline spangle pattern, matte and clean, no rust, no dents. Neutral gray only (dark gray in the deep parts, light gray on the raised parts), no color at all: the game adds the color on top. Highly detailed and realistic, sharp, high resolution, medium-high contrast so the details are clearly visible even from far away. Lighting: even, like a texture (albedo) map — no sunlight from one side and no cast shadows — but keep soft ambient occlusion: darker inside cracks, gaps, seams and crevices so the surface has real depth. No objects on top, no text, no logos, no watermark, no border, no vignette, no perspective. If a reference image is attached, use it only for the general layout and colors; do NOT copy it: make a new, much more detailed and realistic version. Seamless: it must tile perfectly, left edge matches right edge and top edge matches bottom edge, with no visible seam.
 ```
-
-## Se mejoran sin imagen nueva
-
-- **Pisos del Modo libre (pasto, arena, nieve, dulce y espacio):** pueden usar el suelo acolchado de la isla con su propio color.
-- **Bloques del Modo libre (madera, piedra, ladrillo, galleta y bastón):** pueden usar las de la isla.
-- **Criaturas de piedra, galleta, chocolate y malvavisco:** pueden usar la roca y los suelos de esos planetas.
-- **Peces en la mano, en el tanque y en exhibición:** pueden usar las escamas del mar.
 
 ## No conviene cambiar
 

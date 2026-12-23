@@ -8790,6 +8790,15 @@ function texIAOwnMap(key,mk,rep){ const c=document.createElement('canvas'); c.wi
 function texIAMapHook(mats,t){ const f=on=>{ for(const m of mats){ if(!m) continue; const w=on?t:null; if(m.map!==w){ m.map=w; m.needsUpdate=true; } } }; TEX_IA_HOOK.push(f); f(TEX_IA_ON); }
 // v306: carteles de papel o tela (cremitas con letras y dibujos que el juego pinta): con «Peluche mejorado» se les pone encima la tela de fieltro de IA
 // (multiplicada, así quedan sus colores, letras y dibujos). texIAFeltOver(t) para texturas fijas o que se redibujan sobre su propio lienzo (llamar texIARedo(t) al redibujar).
+// v316: el detalle de una imagen de IA (solo claro y oscuro) encima de una telita ya dibujada (criaturas de los planetas y peces): sus colores y dibujos se quedan.
+// Solo las filas de arriba (H): abajo van la mochila, las aletas y los colores sueltos. Se pone y se quita al cambiar de estilo.
+const TELA_IA=new WeakMap();
+function telaIA(t,key,K,rp,H){ const c=t.image, W=c.width, g=c.getContext('2d'); if(!TELA_IA.has(t)) TELA_IA.set(t,{key,K,rp,H,b:null}); const T=TELA_IA.get(t); ({key,K,rp,H}=T);
+  if(!TEX_IA_ON){ if(T.b){ g.putImageData(T.b,0,0); T.b=null; t.needsUpdate=true; } return; } if(T.b) return;
+  texIA(key,im=>{ if(!TEX_IA_ON || T.b) return; T.b=g.getImageData(0,0,W,H); const s=W/rp, a=document.createElement('canvas'); a.width=W; a.height=H; const q=a.getContext('2d'); for(let x=0;x<rp;x++) for(let y=0;y<H;y+=s) q.drawImage(im,x*s,y,s,s);
+    const D=g.getImageData(0,0,W,H), d=D.data, e=q.getImageData(0,0,W,H).data; let m=0; for(let i=0;i<e.length;i+=4) m+=.3*e[i]+.59*e[i+1]+.11*e[i+2]; m=Math.max(1,m/(e.length/4));
+    for(let i=0;i<d.length;i+=4){ const f=Math.max(.4,Math.min(1.6,1+((.3*e[i]+.59*e[i+1]+.11*e[i+2])/m-1)*K)); d[i]*=f; d[i+1]*=f; d[i+2]*=f; } g.putImageData(D,0,0); t.needsUpdate=true; }); }
+TEX_IA_HOOK.push(()=>{ try{ for(const F of CRP.fig.values()) if(TELA_IA.has(F.t)) telaIA(F.t); for(const m of PZ.mat.values()) if(m.map && TELA_IA.has(m.map)) telaIA(m.map); }catch(e){} });
 let FELT_OV=null; const FELT_OV_CB=[];
 function feltOv(cb){ if(FELT_OV){ cb(FELT_OV); return; } FELT_OV_CB.push(cb); if(FELT_OV_CB.length===1) texIA('felt',im=>{ FELT_OV=texIABright(texIAGray(im),'felt_ov'); FELT_OV_CB.splice(0).forEach(f=>{ try{ f(FELT_OV); }catch(e){} }); }); }
 function feltOvPaint(q,W,H,k=.45,rp=3){ if(!FELT_OV) return; q.save(); q.globalCompositeOperation='multiply'; q.globalAlpha=k; const s=Math.ceil(Math.max(W,H)/rp); for(let x=0;x<W;x+=s) for(let y=0;y<H;y+=s) q.drawImage(FELT_OV,x,y,s,s); q.restore(); }
@@ -21356,7 +21365,7 @@ function pzFig(id){ const F=FISH[id], E=PZ_ES[F.n]||['o',{},[['panza',.36,2]]], 
   const k=(G.T||(X.pic||X.colm||X.sierra?1.3:1.08))/Math.max(x1-x0,y1-y0,z1-z0), cx=0, cy=B?0:(y0+y1)/2, cz=(z0+z1)/2; for(let i=0;i<G.P.length;i+=3){ G.P[i]=(G.P[i]-cx)*k; G.P[i+1]=(G.P[i+1]-cy)*k; G.P[i+2]=(G.P[i+2]-cz)*k; }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(G.P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(G.N,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(G.U,2)); g.setIndex(G.I); g.computeBoundingSphere();
   const e=G.eye; R={g, L:G.L||.8, hc:G.hc||.3, es:(p.ojo||[.2])[0], eye:[(e[0]-cx)*k,(e[1]-cy)*k,(e[2]-cz)*k,e[3]*k,e[4],e[5],e[6]]}; PZ.geo.set(key,R); return R; }
-function pzMat(id){ let m=PZ.mat.get(id); if(m){ PZ.mat.delete(id); PZ.mat.set(id,m); return m; } const F=FISH[id], E=PZ_ES[F.n]||['o',{},[['panza',.36,2]]], t=new THREE.CanvasTexture(pzTela(id,F,pzFig(id),E[2],E[3]||{})); t.encoding=THREE.sRGBEncoding; t.anisotropy=2; m=new THREE.MeshStandardMaterial({map:t, roughness:.86}); PZ.mat.set(id,m);
+function pzMat(id){ let m=PZ.mat.get(id); if(m){ PZ.mat.delete(id); PZ.mat.set(id,m); return m; } const F=FISH[id], E=PZ_ES[F.n]||['o',{},[['panza',.36,2]]], t=new THREE.CanvasTexture(pzTela(id,F,pzFig(id),E[2],E[3]||{})); t.encoding=THREE.sRGBEncoding; t.anisotropy=2; { const f=E[0]; const k=f==='almeja'||f==='caracol'?'mar_concha':PZ_VISTA[f]&&f!=='plano'||/^[sclp]$|ballena|foca|calamar|camaron|pepino|nautilo/.test(f)?'mar_piel':'mar_escamas'; telaIA(t,k,k==='mar_escamas'?1.8:1,4,160); }   /* v316: con «Peluche mejorado», escamas, piel o concha de IA */ m=new THREE.MeshStandardMaterial({map:t, roughness:.86}); PZ.mat.set(id,m);
   if(PZ.mat.size>30){ const k=PZ.mat.keys().next().value, v=PZ.mat.get(k); PZ.mat.delete(k); v.map.dispose(); v.dispose(); }   // (solo se guardan las últimas 30 telitas; si una que se suelta todavía se ve, la tarjeta la vuelve a cargar sola)
   return m; }
 // los ojitos saltones de siempre (los dos juntos: 2 o 3 dibujos). Se arman una vez por figura y los comparten todos los peces iguales
@@ -39302,7 +39311,8 @@ function crTela(sp,G,H){ const c=document.createElement('canvas'); c.width=c.hei
   { const X0=0, W=128, lin=mez(B0,'#1a1030',.42), cl2=mez(B0,'#ffffff',.3), py=v=>216-48*v, px=u=>5+116*u; g.fillStyle=B0; g.fillRect(0,162,256,62); g.fillStyle=cl2; g.fillRect(X0,py(.3),W,60); g.strokeStyle=lin; g.lineWidth=2.4; const l=(...P)=>{ g.beginPath(); P.forEach(([u,v],i)=>g[i?'lineTo':'moveTo'](px(u),py(v))); g.stroke(); }; l([-.1,.31],[1.1,.31]); l([-.1,.72],[1.1,.72]); for(let i=0;i<=3;i++) l([i/3,.31],[i/3,.72]); for(let i=0;i<7;i++) l([i/6,.05],[i/6,.31]); g.lineWidth=5; g.strokeStyle=mez(B0,'#ffffff',.18); for(let i=0;i<3;i++) l([i/3+.09,.44],[i/3+.24,.44]); }
   [A0,B0,'#fff3d6','#6fbf55',crNaranja(B0),osc,mez(A0,'#ffffff',.3),cla].forEach((k,i)=>{ g.fillStyle=k; g.fillRect(i*32,226,32,30); });
   if(K==='peluche'||K==='peludo'||K==='malvavisco'||K==='galleta'||K==='piedra'){ const N=g.getImageData(0,0,256,256), d=N.data, a=K==='malvavisco'?7:16; for(let i=0;i<d.length;i+=4){ const k=(H()-.5)*a; d[i]+=k; d[i+1]+=k; d[i+2]+=k; } g.putImageData(N,0,0); }
-  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=2; return [t,te]; }
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=2; { const q={piedra:['rock',.8,2], galleta:['pl_galleta',.4,2], chocolate:['frost',1.1,2], malvavisco:['pl_malvavisco',.7,2]}[K]; if(q) telaIA(t,q[0],q[1],q[2],160); }   // v316
+  return [t,te]; }
 const crNaranja=c=>{ const h={}; new THREE.Color(c).getHSL(h); return h.h>.06&&h.h<.16&&h.s>.5?'#e8743a':'#ffb43c'; };   // pico y patitas del pájaro (que no se confundan con su color)
 // el material: el de su planeta, con su telita, y los movimientos en la tarjeta de video. Cada criatura tiene el suyo (su propio paso)
 function crMat(sp,F){ const K=sp.mat, o={map:F.t, roughness:.95}; if(K==='gomita') Object.assign(o,{transparent:true, opacity:.84, roughness:.12, envMap:toyEnv, envMapIntensity:.8}); else if(K==='metal') Object.assign(o,{metalness:.7, roughness:.3, envMap:toyEnv}); else if(K==='brillante') Object.assign(o,{roughness:.4, emissive:'#ffffff', emissiveMap:F.t, emissiveIntensity:.55}); else if(K==='piedra') Object.assign(o,{roughness:1, flatShading:true}); else if(K==='cristal') Object.assign(o,{transparent:true, opacity:.8, roughness:.05, metalness:.15, envMap:toyEnv, flatShading:true});
@@ -42632,7 +42642,7 @@ function freeBuildWorld(){ if(FREE.g) return; const g=FREE.g=new THREE.Group(); 
   q.strokeStyle='rgba(255,255,255,.22)'; q.lineWidth=3; q.setLineDash([10,8]); q.strokeRect(1.5,1.5,253,253);   // costurita cada 4 m (para acomodar)
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; const S=FREE.R*2+20; t.repeat.set(S/4,S/4); t.anisotropy=4;
   const TH=FREE.Y-SEA_Y+3, top=new THREE.Mesh(new THREE.BoxGeometry(S,TH,S),[FM('#6fae4a'),FM('#6fae4a'),new THREE.MeshStandardMaterial({map:t,roughness:1}),FM('#6fae4a'),FM('#6fae4a'),FM('#6fae4a')]);
-  top.position.set(FREE.X,FREE.Y-TH/2,FREE.Z);   /* v265: más alta (2 m) para que las olas de tormenta nunca la tapen; el bloque baja hasta el fondo del mar */ top.receiveShadow=true; top.userData.noBatch=true; g.add(top); FREE.floor=top; FREE_FLOOR.pasto=t;   // v216: el piso se puede cambiar
+  top.position.set(FREE.X,FREE.Y-TH/2,FREE.Z);   /* v265: más alta (2 m) para que las olas de tormenta nunca la tapen; el bloque baja hasta el fondo del mar */ top.receiveShadow=true; top.userData.noBatch=true; g.add(top); FREE.floor=top; FREE_FLOOR.pasto=t; freePisoIA(t,'pasto');   // v216: el piso se puede cambiar
   const edge=FM('#c79a6a');   // orillita de madera para saber dónde se acaba
   [[0,-1],[0,1],[-1,0],[1,0]].forEach(([sx,sz])=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(sx?.4:FREE.R*2+.8,.5,sz?.4:FREE.R*2+.8),edge); m.position.set(FREE.X+sx*(FREE.R+.2),FREE.Y+.25,FREE.Z+sz*(FREE.R+.2)); m.castShadow=m.receiveShadow=true; g.add(m); });
   const objs=new THREE.Group(); objs.name='freeObjs'; g.add(objs); FREE.og=objs; }
@@ -42714,7 +42724,7 @@ function freeMatCanvas(mt,hex){ const c=document.createElement('canvas'); c.widt
     const gl=g.createLinearGradient(0,0,S,S); gl.addColorStop(0,'rgba(255,255,255,.3)'); gl.addColorStop(.5,'rgba(255,255,255,0)'); gl.addColorStop(1,'rgba(0,0,0,.08)'); g.fillStyle=gl; g.fillRect(0,0,S,S); }
   return c; }
 function freeTexMat(mt,ci){ const key=mt+':'+ci; if(_fMatT[key]) return _fMatT[key]; const c=freeMatCanvas(mt,FREE_COLS[ci]), t=new THREE.CanvasTexture(c);
-  t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4;
+  t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; freeBloqueIA(t,mt);
   return _fMatT[key]=new THREE.MeshStandardMaterial({map:t, roughness:mt===5?.32:mt===2?.95:.85, metalness:0}); }
 // el vidrio: casi transparente, con su marquito y un brillito
 function freeGlassMat(ci){ const key='v:'+ci; if(_fMatT[key]) return _fMatT[key]; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d');
@@ -49987,7 +49997,11 @@ function freeFloorTex(id){ if(FREE_FLOOR[id]) return FREE_FLOOR[id]; const c=doc
   else { for(let i=0;i<26;i++){ const x=R()*256, y=R()*256, r=4+R()*16; q.fillStyle='rgba(20,16,40,.45)'; q.beginPath(); q.arc(x,y,r,0,7); q.fill(); q.strokeStyle='rgba(160,150,200,.35)'; q.lineWidth=2; q.beginPath(); q.arc(x-1,y-1,r,Math.PI*.9,Math.PI*1.9); q.stroke(); }
     for(let i=0;i<120;i++){ q.fillStyle='rgba(255,255,255,.25)'; q.fillRect(R()*256,R()*256,1.5,1.5); } }
   q.strokeStyle='rgba(255,255,255,.22)'; q.lineWidth=3; q.setLineDash([10,8]); q.strokeRect(1.5,1.5,253,253);
-  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; const S=FREE.R*2+20; t.repeat.set(S/4,S/4); t.anisotropy=4; return FREE_FLOOR[id]=t; }
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; const S=FREE.R*2+20; t.repeat.set(S/4,S/4); t.anisotropy=4; freePisoIA(t,id); return FREE_FLOOR[id]=t; }
+// v316: los pisos y los bloques del Modo libre con las imágenes de IA que ya hay (conservan su color)
+function freePisoIA(t,id){ const [k,K,rp]={pasto:['ground',.8,1], arena:['psand',.9,1], nieve:['snow',.8,1], dulce:['ground',.7,1], espacio:['rock',.8,2]}[id]||['ground',.8,1]; texIAReg(t,k,texIADetail(k,t.image,512,null,K,rp)); }
+function freeBloqueIA(t,mt){ const k={1:'plank',2:'hstone',3:'brick',4:'sp_galleta_salada'}[mt], c=t.image; if(!k){ texIAReg(t,'pl_caramelo',texIADetail('pl_caramelo',c,256,null,.25,2)); return; }
+  const D=c.getContext('2d').getImageData(0,0,c.width,c.height).data, m=[0,0,0]; for(let i=0;i<D.length;i+=4) for(let j=0;j<3;j++) m[j]+=D[i+j]; texIAReg(t,k,texIATint(k,'#'+m.map(v=>Math.round(v/(D.length/4)).toString(16).padStart(2,'0')).join(''),256,256)); }
 function freeEnvApply(){ const e=FREE.env=freeEnvClean(FREE.env); if(!FREE.floor) return; const M=FREE.floor.material, L=FREE_PISO_LOOK[e.piso];
   M[2].map=freeFloorTex(e.piso); M[2].needsUpdate=true; const side=FM(L[2]); for(const i of [0,1,3,4,5]) M[i]=side; }
 // el cielo (lo usa updateSky): hora fija, clima fijo y un tinte según el piso
