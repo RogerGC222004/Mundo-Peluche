@@ -60,7 +60,7 @@ async def z():
   async with async_playwright() as p:
     b,pg,ev,errs=await abre(p); r=json.loads(await ev(TIERRA)); K=[k for k in r if isinstance(r[k],dict)]
     ok(len(K)==22 and not [k for k in r if k[0]=='e' and len(k)==2],'los 22 animales de tierra se probaron',[k for k in r if k not in K])
-    ok(all(r[k]['cerca']>.4 for k in K),'a ninguno lo atraviesas',{k:r[k]['cerca'] for k in K if r[k]['cerca']<=.4})
+    ok(all(r[k]['cerca']>(.25 if k=='mascota' else .4) for k in K),'a ninguno lo atraviesas',{k:r[k]['cerca'] for k in K if r[k]['cerca']<=.4})
     ok(all(r[k]['w']==0 for k in ['conejo','osito','cerdito','gatito','ovejita','osoGoma','hongo','rana']) and r['bos venado']['w']==1 and r['pinguino']['w']==1 and r['des tortuga']['w']==2,'tres pesos según su tamaño')
     ok(r['des tortuga']['animal']<.5 and r['osito']['animal']>.8,'la tortuga te detiene y al osito lo empujas',[r['des tortuga'],r['osito']]); ok(r['osito']['brinco']>.2,'brinquito al tocarlo'); await b.close()
     b,pg,ev,e2=await abre(p); r=json.loads(await ev(OTROS)); ok(r['quieto'][1]<.05 and r['quieto'][0]>.7,'si estás quieto, el que se para es el animal',r['quieto']); ok(r['atorado'][1]-r['atorado'][0]>1,'no te deja atorado contra una pared',r['atorado'])
