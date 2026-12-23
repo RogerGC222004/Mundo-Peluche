@@ -1285,7 +1285,7 @@ Cada uno con 3 medallas: **bronce 50, plata 150, oro 400 monedas**.
 
 ### Novedades
 - «¿Qué hay de nuevo?» sale **una vez** al abrir una versión nueva (`NEWS[GAME_VERSION]`, clave `mundoPelucheNovedades`). Solo muestra la entrada de la versión actual: si se saltan versiones, todo va en la de la que se publica. Textos cortos, en español e inglés (I18N). **Roger aprueba el texto antes de publicar.**
-- **Textos de la v315 (vistos por Roger el 22 dic; ya puestos, en los dos idiomas):** lagos que se mueven de verdad, mascotas nuevas, criaturas nuevas, peces nuevos con su foto, y el Topo, el Tucán, el Michi y las criaturas de las lunas con figura nueva; arreglos: ya no atraviesas los adornos, piezas de queso cerradas y pisas justo el suelo que ves.
+- **Textos de la v315 (vistos por Roger el 22 dic; ya puestos, en los dos idiomas):** lagos que se mueven de verdad, mascotas nuevas, criaturas nuevas, peces nuevos con su foto, y el Topo, el Tucán, el Michi y las criaturas de las lunas con figura nueva; arreglos: los ojitos que se perdían (línea aprobada por Roger), ya no atraviesas los adornos, piezas de queso cerradas y pisas justo el suelo que ves.
 
 ### Guía de bienvenida
 - Para jugadores nuevos: guía con **manitas** que señalan (caminar, mapa, minijuego, Personalizar y misiones) y **100 monedas** de regalo. Línea guía a la placa de un minijuego.
