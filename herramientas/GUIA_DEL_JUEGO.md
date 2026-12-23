@@ -1393,7 +1393,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 | Quién | Claves |
 |---|---|
-| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo mn pq ps pf fsl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu cu sh dk pz tz pt sn sx bl bs ai |
+| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo mn pq ps pf fsl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu ep cu sh dk pz tz pt sn sx bl bs ai |
 | `pfPresence` (Modo fiesta) | fy |
 | `obPresence` (objetos creados) | oa ob ol |
 | `fnPresence` (Modo libre en sala) | fa fb fd fe fg fh fk fm fo fq fs fw fy fz pi |
