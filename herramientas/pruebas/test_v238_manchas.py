@@ -49,7 +49,7 @@ async def m():
 
     # 4. miel en las patas: caminas más lento
     r=await ev("""(()=>{ __RES(); __POOL(4,.08,0,0); __WALK(-2.2,0,50); const a4=myStn.A[4]; const run=(zz)=>{ player.pos.set(FREE.X+6,FREE.Y+.05,FREE.Z+zz); player.vel.set(0,0,0); __S(2); for(let i=0;i<30;i++){ stick.x=0; stick.y=-1; yaw=-Math.PI/2; __S(1); } const x0=player.pos.x; for(let i=0;i<30;i++){ stick.x=0; stick.y=-1; yaw=-Math.PI/2; __S(1); } stick.y=0; return (player.pos.x-x0)/(30*.033); };
-        const conM=run(-4), sl=SU.slow; __CLEAN(); myStn.A[4]=0; __S(60); const sinM=Math.max(run(6),run(10));   /* (dos tramos limpios: a veces uno pisa una gotita) */   /* (lejos de donde goteó la miel) */ return [+a4.toFixed(2), +conM.toFixed(2), +sinM.toFixed(2), +sl.toFixed(2)]; })()""")
+        const conM=run(-4), sl=SU.slow; player.pos.set(FREE.X-8,FREE.Y+.05,FREE.Z+9); player.vel.set(0,0,0); __S(1); __CLEAN(); myStn.A[4]=0; __S(60);   /* (v315: primero se aparta: si no, se limpiaba parado en la miel que él mismo goteó y se volvía a embarrar) */ const sinM=Math.max(run(6),run(10));   /* (dos tramos limpios: a veces uno pisa una gotita) */   /* (lejos de donde goteó la miel) */ return [+a4.toFixed(2), +conM.toFixed(2), +sinM.toFixed(2), +sl.toFixed(2)]; })()""")
     ok(r[0]>.8 and r[1]<r[2]*.88, '🐝 con miel pegada en las patas caminas más lento (%s m/s contra %s limpio)'%(r[1],r[2]))
 
     # 5. arena: seca solo un poquito en las patas; si estás mojado se te pega más
@@ -95,7 +95,7 @@ async def m():
     ok(r[7]<r[1]-60, '💧 y con agua se vuelve a ablandar (%s → %s)'%(r[1],r[7]))
 
     # 12. rendimiento: manchado y sin manchar
-    r=await ev("""(()=>{ __RES(); player.pos.set(FREE.X,FREE.Y+.05,FREE.Z); __S(3); camera.position.set(FREE.X,FREE.Y+1.4,FREE.Z+2.6); camera.lookAt(FREE.X,FREE.Y+.9,FREE.Z); const T=()=>{ for(let i=0;i<3;i++) renderer.render(scene,camera); const t0=performance.now(); for(let i=0;i<10;i++){ __S(1); renderer.render(scene,camera); } return (performance.now()-t0)/10; };
+    r=await ev("""(()=>{ __RES(); player.pos.set(FREE.X,FREE.Y+.05,FREE.Z); __S(3); camera.position.set(FREE.X,FREE.Y+1.4,FREE.Z+2.6); camera.lookAt(FREE.X,FREE.Y+.9,FREE.Z); const T=()=>{ for(let i=0;i<3;i++) renderer.render(scene,camera); const L=[]; for(let i=0;i<15;i++){ const t0=performance.now(); __S(1); renderer.render(scene,camera); L.push(performance.now()-t0); } return L.sort((x,y)=>x-y)[7]; };   /* (v315: el cuadro de en medio de 15: aquí, sin tarjeta de video, de repente uno tarda 30 ms por su cuenta) */
         const a=T(); for(const p of [1,3,4,5,6,7]){ myStn.A[p]=1; myStn.L[p]=.4; } myStn.T[4]=1; myStn.F[5]=1; __S(3); const b2=T(); __CLEAN(); return [+a.toFixed(1), +b2.toFixed(1)]; })()""")
     ok(r[1]<r[0]*1.6+3, '⚡ con 6 manchas a la vez el cuadro tarda %s ms contra %s ms limpio (aquí, sin tarjeta de video: dibujar es lentísimo)'%(r[1],r[0]))
     ok(not errs, 'sin errores %s'%errs[:3])
