@@ -36872,7 +36872,16 @@ function reliefAt(S,d){ const o=S.rf; SB_PK=0; SB_RL=0; SB_RV=0; if(!o) return 0
   SB_RL=h; return h+pz; }   // (los lagos no se meten a los huecos: no cuentan en SB_RL)
 // el nivel del líquido: los lagos no siguen al relieve (su agua queda plana); en el fondo de los cañones, un río
 function liqAt(S,base,lk){ const lake=base-SB_RL+lk; return SB_RV>.01 ? Math.max(lake, base+S.A*.3-(1-SB_RV)*S.A*6) : lake; }
-function makeSurf(P){ surfPrep(P); const S=Object.create(P);
+// v316 (Roger: «vas inclinado, se siente raro moverse»): «arriba» siempre es lo contrario del centro, y en un cubo, un huevo o una nube el suelo quedaba 10 a 30° chueco.
+// Ahora la forma grande solo se ve desde el espacio: al bajar, el suelo es redondo con sus lomas, montañas, cañones y lagos (que además quedan nivelados).
+// fk: cuánta forma se queda (los asteroides y los picos, un poco); ok: cuánto de las ondas grandes. Las lunas no cambian (casi no inclinaban y ahí hay plazas fijas).
+// El cambio de altura al entrar y salir (suDif) pasa con el cielo tapando la pantalla; a los amigos se les manda siempre la altura vista desde el espacio (suAfin).
+function sueloPlano(S,P){ S.nv=!(P.home||P===MOON||P===NEON); S.fk=P.ast?.4:P.shape==='picos'?.2:0; S.ok=P.ast?.6:.3; return S; }
+const suelosP=new WeakMap(), sueloDe=P=>{ if(P.isSurf) return P; let S=suelosP.get(P); if(!S){ surfPrep(P); S=sueloPlano(Object.assign(Object.create(P),{isSurf:true,parent:P}),P); suelosP.set(P,S); } return S; };   // (solo para hacer cuentas)
+const suDif=(S,d)=>S.nv?surfBase(S,d)-surfBase(S.parent,d):0, _suD=new THREE.Vector3();
+function suAfin(v,sg){ const S=SURF.on?SURF.S:null; if(!S || !S.nv) return v; _suD.copy(v).sub(S.c); const r=_suD.length(), a=S.R*1.6+S.atmH*1.3, k=r<a?1:Math.max(0,1-(r-a)/(S.R*.5)); if(k<=0 || r<1) return v; _suD.divideScalar(r); return v.addScaledVector(_suD,sg*k*suDif(S,_suD)); }
+function suMueve(S,sg){ if(!S || !S.nv) return; const d=_alv.copy(SP.pos).sub(S.c).normalize().clone(), k=sg*suDif(S,d); for(const v of [SP.pos,camera.position,myRocket.g.position,SP.camG]) if(v) v.addScaledVector(d,k); }
+function makeSurf(P){ surfPrep(P); const S=sueloPlano(Object.create(P),P);
   Object.assign(S,{isSurf:true, parent:P, mesh:null, hi:false, deco:null, critters:null, flagMeshes:[], atmMesh:null, ringMesh:null}); S.species=speciesOf(P); return S; }
 // ruido suave en 3D (mismo resultado para todos los jugadores)
 const _nh=(i,j,k,s)=>{ let h=(Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(k,83492791)^s)>>>0; h=Math.imul(h^(h>>>15),2246822519); h=Math.imul(h^(h>>>13),3266489917); return ((h^(h>>>16))>>>0)/2147483648-1; };
@@ -36889,11 +36898,11 @@ function surfFine(S,x,y,z,sp=0){ let s=0; for(let k=0;k<4;k++){ const q=FBM_W[k]
 function surfMid(S,x,y,z,sp=0){ let s=0; for(let k=0;k<2;k++){ const q=MID_W[k], w=lodW(q,sp); if(w>0) s+=w*MID_A[k]*vnoise(x*q+k*7.3,y*q-k*5.1,z*q+k*3.7,S.nseed+5000+k*977); } return S.M*s/1.2; }
 // forma grande (la misma que se ve desde el espacio; en picos y estrellas un poco más suave) + montañas y cráteres
 let SB_H=0;   // (lo que subió la montaña en el último surfBase, en metros)
-function surfBase(S,d){ if(!S.wv) surfPrep(S); let k=shapeBase(S,d); if(S.soft) k=1+(k-1)*.55;
+function surfBase(S,d){ if(!S.wv) surfPrep(S); let k=shapeBase(S,d); if(S.soft) k=1+(k-1)*.55; if(S.nv) k=1+(k-1)*S.fk;
   const W=S.wv, C=S.cr, x=d.x, y=d.y, z=d.z; let h=0;
-  for(let i=0;i<W.length;i+=6) h+=W[i+5]*Math.sin((x*W[i]+y*W[i+1]+z*W[i+2])*W[i+3]+W[i+4]);
+  for(let i=0;i<W.length;i+=6) h+=W[i+5]*Math.sin((x*W[i]+y*W[i+1]+z*W[i+2])*W[i+3]+W[i+4]); const hw=S.nv?h*(1-S.ok):0;   // (hw: lo de las ondas que no se sube de cerca)
   for(let i=0;i<C.length;i+=5){ const c=x*C[i]+y*C[i+1]+z*C[i+2]; if(c<.9) continue; const ang=Math.acos(Math.min(1,c))/C[i+3]; if(ang<1.25) h+= ang<1 ? -C[i+4]*(1-ang*ang) : C[i+4]*.45*Math.sin((ang-1)/.25*Math.PI); }
-  SB_H=S.R*h; return S.R*(k+h)+reliefAt(S,d); }   // (v291: + el relieve de cerca)
+  SB_H=S.R*h; return S.R*(k+h-hw)+reliefAt(S,d); }   // (v291: + el relieve de cerca)
 // zonas donde se juntan los adornos (bosques tupidos, campos de hongos…) y claros: de 0 a 1, igual para todos
 function zoneAt(S,x,y,z,sp=0){ const w=lodW(1/420,sp); let v=.7*vnoise(x/1300+3.1,y/1300-1.7,z/1300+5.3,S.nseed+7001); if(w>0) v+=w*.3*vnoise(x/420-2.2,y/420+4.4,z/420-.9,S.nseed+7013); const t=THREE.MathUtils.clamp((v+.16)/.44,0,1); return t*t*(3-2*t); }
 // qué tanto es cima (para pintarla de nieve, betún…): solo en planetas con montañas de verdad
@@ -37801,7 +37810,7 @@ function lvRato(dt,x,z){ if((SU.dk=(SU.dk||0)+dt)<.25) return; const a=SU.dk; SU
 // ---- lo que se mete al líquido lo empuja: tú, tus amigos y las criaturas de cerca (la misma cuenta que en el Modo libre) ----
 function lvEmpujes(x,y,z,dt,K){ const v=SP.vel; lvMueve('me',x,y,z,v.dot(LV.e1),v.dot(LV.e2),.36,stHgt(plush),dt,K);
   const ot=(key,o,r,h)=>{ _lvD.copy(o).sub(LV.S.c); const q=_lvD.length(); if(!(q>1)) return; _lvD.divideScalar(q); const p=lvXZ(_lvD), a=p[0], b=p[1]; if(Math.abs(a-x)>11 || Math.abs(b-z)>11 || !lvLee(a,b)) return; const Y=q-_lvQ[0], e=LV.ant.get(key), ok=e && SU.T-e.T<.4 && SU.T>e.T, vx=ok?(a-e.x)/(SU.T-e.T):0, vz=ok?(b-e.z)/(SU.T-e.T):0; lvMueve(key,a,Y,b,vx,vz,r,h,dt,K); };
-  for(const r of mp.remotes.values()) if(r.sp && r.obj && r.obj.visible && r.obj.parent===spaceScene && r.spPos) ot(r,r.spPos,.34,1.6);
+  for(const r of mp.remotes.values()) if(r.sp && r.obj && r.obj.visible && r.obj.parent===spaceScene && r.spPos) ot(r,r.spL||r.spPos,.34,1.6);
   if(LV.S.critters){ let n=0; for(const c of LV.S.critters){ if(n>=5) break; if(!c.swim || c.sp.fly || c.o.position.distanceToSquared(SP.pos)>110) continue; n++; ot(c,c.o.position,Math.min(.6,.24*c.s+.06),c.s); } } }
 LV.ant=new Map();
 function lvMueve(key,x,y,z,vx,vz,r,h,dt,K){ const me=key==='me', v=K.v, e=LV.ant.get(key), vy=e && SU.T-e.T<.4 && SU.T>e.T?(y-e.y)/(SU.T-e.T):0, y0=e?e.y:y; if(e){ e.x=x; e.y=y; e.z=z; e.T=SU.T; } else LV.ant.set(key,{x,y,z,T:SU.T});
@@ -37926,7 +37935,7 @@ function lvCamBajo(S,cp){ const K=lvKind(S); if(!K || !K.na || PCV.in || SP.mode
 function lvFondoCol(S,uw,o){ const u=lvMat(S,false).uniforms, c=(lvKind(S).v===5?u.uSh:u.uDp).value; o.copy(c).convertLinearToSRGB().lerp(_lvW,.16*Math.exp(-uw*.12)).multiplyScalar(1.02-.5*THREE.MathUtils.smoothstep(uw,2,30)); }   // más oscuro mientras más hondo
 function lvCamR(P,d){ let r=surfR(P,d)+.6; if(P.isSurf){ const K=lvKind(P); if(K && !K.na) r=Math.max(r,nivelR(P,d)+.45); } return r; }   // la cámara nunca se mete a lo que no se bucea
 function lvPose(o,up,face,a){ const b=SWIM_PIVOT*Math.sin(a); o.position.addScaledVector(face,-b).addScaledVector(up,SWIM_PIVOT*(1-Math.cos(a))-.18*Math.sin(a)); if(a>.01) o.rotateX(a); }   // acostado al nadar, desde el centro del cuerpo
-function lvAmigo(r,P){ _lvD.copy(r.spPos).sub(P.c); const q=_lvD.length(); _lvD.divideScalar(q); const top=nivelR(P,_lvD)+lvOla(P,_lvD,.75)-1.07; if(Math.abs(q-top)<.45) r.obj.position.copy(P.c).addScaledVector(_lvD,top); }   // (en la superficie, sube y baja con la ola que ves tú)
+function lvAmigo(r,P){ _lvD.copy(r.spL||r.spPos).sub(P.c); const q=_lvD.length(); _lvD.divideScalar(q); const top=nivelR(P,_lvD)+lvOla(P,_lvD,.75)-1.07; if(Math.abs(q-top)<.45) r.obj.position.copy(P.c).addScaledVector(_lvD,top); }   // (en la superficie, sube y baja con la ola que ves tú)
 // ---- burbujitas: las que sueltas al bucear y las que suben y truenan en el lodo ----
 LV.bb=[]; LV.bbT=0;
 function lvBurbI(){ const I=LV.bm||(LV.bm=lvCopias(new THREE.SphereGeometry(1,14,10),.12,40)), v=LV.K.v, agua=LV.K.na;
@@ -41423,7 +41432,7 @@ function abEscape(){ abFree(true); }
 function vehDoorExit(){ if(!SP.on) return; const ride=SP.mode==='ride', P0=SURF.on?SURF.P:SP.near;
   if(P0 && P0.home && SP.nearD<P0.R*.25+2500){ fade(true,500); setTimeout(()=>exitSpace(false),520); return; }
   const P=P0 && !P0.home && !P0.stn && (SURF.on || SP.nearD<surfPrep(P0).atmH*.8) ? P0 : null;
-  if(P){ const d=SP.pos.clone().sub(P.c).normalize(), alt=Math.max(0,SP.pos.distanceTo(P.c)-surfR(P,d)); enterSpace('walk',{P, d, noRocket:ride}); SP.hv=Math.min(40,alt); SP.vy=0; SP.soft=true;
+  if(P){ const d=SP.pos.clone().sub(P.c).normalize(), alt=Math.max(0,altOf(SURF.on?SURF.S:P,SP.pos)); enterSpace('walk',{P, d, noRocket:ride}); SP.hv=Math.min(40,alt); SP.vy=0; SP.soft=true;
     flashNote(ride?'¡Abriste la puerta y bajas flotando!':'¡Bajas flotando! Tu nave se queda estacionada junto a ti'); }
   else if(ride){ const at=SP.pos.clone(), dir=camera.getWorldDirection(new THREE.Vector3()); enterSpace('fly',{at, dir}); flashNote('¡Saliste! Tu '+vehNoun()+' vino por ti'); }
   else return;
@@ -41533,9 +41542,9 @@ const _alv=new THREE.Vector3();
 // tu altura sobre lo de abajo (suelo o lago)
 function altOf(P,p){ _alv.copy(p).sub(P.c); const L=_alv.length(); _alv.divideScalar(L); return L-(P.isSurf?Math.max(surfR(P,_alv),nivelR(P,_alv)):surfR(P,_alv)); }
 function atmTick(dt){
-  if(ATM.ph==='in'){ ATM.k=Math.min(1,ATM.k+dt/.45); if(ATM.k>=1 && ATM.P.home){ ATM.ph=''; homeArrive(); return; } if(ATM.k>=1){ setSurface(ATM.P,_alv.copy(SP.pos).sub(ATM.P.c).normalize()); ATM.ph='hold'; ATM.t=0; } return; }
+  if(ATM.ph==='in'){ ATM.k=Math.min(1,ATM.k+dt/.45); if(ATM.k>=1 && ATM.P.home){ ATM.ph=''; homeArrive(); return; } if(ATM.k>=1){ suMueve(setSurface(ATM.P,_alv.copy(SP.pos).sub(ATM.P.c).normalize()),1); ATM.ph='hold'; ATM.t=0; } return; }
   if(ATM.ph==='hold'){ ATM.t+=dt; const listo=prTick(); if((ATM.t>.6 && listo) || ATM.t>4.5) ATM.ph='clear'; return; }
-  if(ATM.ph==='out'){ ATM.k=Math.min(1,ATM.k+dt/.4); if(ATM.k>=1){ clearSurface(); ATM.ph='clear'; } return; }
+  if(ATM.ph==='out'){ ATM.k=Math.min(1,ATM.k+dt/.4); if(ATM.k>=1){ suMueve(SURF.S,-1); clearSurface(); ATM.ph='clear'; } return; }
   if(ATM.ph==='clear'){ ATM.k=Math.max(0,ATM.k-dt/1.4); if(ATM.k<=0) ATM.ph=''; }
   if(SP.anim || SP.seat || !(SP.mode==='fly'||SP.mode==='ride')) return;
   if(!SURF.on){ const P=SP.near; if(P && altOf(P,SP.pos)<P.atmH){ ATM.P=P; ATM.ph='in'; atmWhoosh(); } }   // (en la Isla Peluche: bajas a la isla)
@@ -41690,7 +41699,7 @@ function planetForKey(key){ const P=planetByKey(key); return P && SURF.on && SUR
 // ---- viajar de pasajero: el cohete del piloto manda ----
 function pilotRocketPos(r,out){ const s=r.sp; if(!s) return null;
   if((s[0]===2||s[0]===4) && Number.isFinite(s[12])){ const P=planetForKey(s[10]); if(!P) return null; const d=_d.set(s[12],s[13],s[14]).normalize(); return out.copy(P.c).addScaledVector(d,surfR(P,d)+5); }
-  return out.set(s[1],s[2],s[3]); }
+  return suAfin(out.set(s[1],s[2],s[3]),1); }
 function crewUpdate(dt){ const r=arRemote(SP.crew || (SP.seat&&SP.seat.pilot)); const riding=SP.mode==='ride';
   if(!r){ // el piloto se fue de la sala
     if(riding){ SP.mode='fly'; SP.crew=null; SP.speed=40; myRocket.g.visible=true; flashNote('El piloto se fue: ahora manejas tú'); spaceButtons(true); }
@@ -41700,7 +41709,7 @@ function crewUpdate(dt){ const r=arRemote(SP.crew || (SP.seat&&SP.seat.pilot)); 
   if(!s){ if(riding && performance.now()-(SP.crewT||0)<6000) return;   // el piloto todavía va saliendo de la isla
     fade(true,10); exitSpace(false); flashNote('Volviste a la isla con '+nm); return; }   // el piloto volvió a la isla
   if(riding){
-    if(s[0]===1){ const R=remoteRockets.get(r); if(R && R.g.visible){ SP.pos.copy(R.g.position); SP.q.copy(R.g.quaternion); } else SP.pos.set(s[1],s[2],s[3]); renderSpaceHud(); return; }
+    if(s[0]===1){ const R=remoteRockets.get(r); if(R && R.g.visible){ SP.pos.copy(R.g.position); SP.q.copy(R.g.quaternion); } else suAfin(SP.pos.set(s[1],s[2],s[3]),1); renderSpaceHud(); return; }
     // el piloto aterrizó: bajas a su lado
     const P=planetByKey(s[10]); if(!P) return; const at=_ct.set(s[1],s[2],s[3]).sub(P.c).normalize();
     const side=_cw.set(Math.random()-.5,Math.random()-.5,Math.random()-.5); side.addScaledVector(at,-side.dot(at)).normalize();
@@ -42153,9 +42162,9 @@ function pcvList(S){ const B=S.parent||S; if(B.cvL) return B.cvL; surfPrep(B); c
   if(o.cvH && o.cvH.length){ const R=rngOf(((B.seed|0)*69621+77)>>>0), e1=new THREE.Vector3(), e2=new THREE.Vector3(), q=new THREE.Vector3();
     for(let h=0;h<o.cvH.length;h++){ let pick=null, fb=null;
       for(let k=0;k<90 && !pick;k++){ const d=rdirOf(R); if(L.some(c=>c.m.angleTo(d)<(c.ty===3?600:c.Rm+400)/B.R) || (o.vol && d.angleTo(_pcvA.set(o.vol[0],o.vol[1],o.vol[2]))<o.vol[3]*1.6)) continue;
-        const h0=surfBase(B,d); if(B.sty.lk!=null && liquidR(B,d)>h0-1.5) continue;
+        const G=sueloDe(B), h0=surfBase(G,d); if(B.sty.lk!=null && liquidR(G,d)>h0-1.5) continue;   // (v316: G = el suelo como se ve de cerca)
         e1.set(1,0,0).addScaledVector(d,-d.x); if(e1.lengthSq()<1e-4) e1.set(0,0,1).addScaledVector(d,-d.z); e1.normalize(); e2.crossVectors(d,e1);
-        const hx=(surfBase(B,q.copy(d).addScaledVector(e1,8/B.R).normalize())-h0)/8, hy=(surfBase(B,q.copy(d).addScaledVector(e2,8/B.R).normalize())-h0)/8, gr=Math.hypot(hx,hy);
+        const hx=(surfBase(G,q.copy(d).addScaledVector(e1,8/B.R).normalize())-h0)/8, hy=(surfBase(G,q.copy(d).addScaledVector(e2,8/B.R).normalize())-h0)/8, gr=Math.hypot(hx,hy);
         const f=gr>1e-4 ? e1.clone().multiplyScalar(-hx/gr).addScaledVector(e2,-hy/gr) : e1.clone(); if(!fb) fb={d, f};
         if(gr>.18 && gr<.9) pick={d, f}; }
       const w=pick||fb; if(w) L.push({ty:3, m:w.d, f:w.f.normalize(), A:3/B.R, D:0, N:0, e1:w.f.clone(), e2:new THREE.Vector3().crossVectors(w.d,w.f), Rm:3}); } }
@@ -42326,7 +42335,7 @@ function spacePresence(){ const out={sp:null, bt:null, rk:null, fl:null, pv:null
   if(player.rk && player.rk.ph==='ibus') out.rk=[3, player.rk.seatT||0];   // v296: de pasajero en el autobús que vuela por la isla
   if(isfOn()){ const g=islandRocket.g; out.rk=[5, r2(g.position.x), r2(g.position.y), r2(g.position.z), r2(g.rotation.y)]; }   // v296: tu nave volando por la isla
   { const rk=player.rk, hr=rk && rk.ph && rk.ph[0]==='h'; if(!SP.on && stnIn(player.pos) && (STN.hgPad>=0 || hr)) out.hgp=[hr&&rk.pad!==undefined?rk.pad:Math.max(0,STN.hgPad), hr?1:0, STN.hr?Math.max(0,r2(STN.hr.g.position.y-STN_Y)):0]; }   // v290: tu cohete en el hangar (v293: clave hgp, antes hp, que chocaba con la de sentarse en la casita)
-  if(SP.on){ const p=SP.mode==='fly'?myRocket.g.position:SP.pos, f=SP.mode==='fly'?_f.set(0,1,0).applyQuaternion(SP.q):SP.face, u=SP.mode==='fly'?_u.set(0,0,-1).applyQuaternion(SP.q):SP.up;
+  if(SP.on){ const p=suAfin(new THREE.Vector3().copy(SP.mode==='fly'?myRocket.g.position:SP.pos),-1), f=SP.mode==='fly'?_f.set(0,1,0).applyQuaternion(SP.q):SP.face, u=SP.mode==='fly'?_u.set(0,0,-1).applyQuaternion(SP.q):SP.up;
     const pas = SP.mode==='ride' || (SP.seat && SP.seat.pilot), md = pas?3 : SP.anim ? (SP.anim.kind==='off'?4 : SP.anim.kind==='descend'?2 : 1) : SP.mode==='fly'?1 : SP.seat?4 : 2;
     out.sp=[md, Math.round(p.x*10)/10, Math.round(p.y*10)/10, Math.round(p.z*10)/10, r2(f.x), r2(f.y), r2(f.z), r2(u.x), r2(u.y), r2(u.z), SP.planet?SP.planet.key:'', r2(SP.walkMv||0)];
     if(pas) out.sp.push(SP.crew||(SP.seat&&SP.seat.pilot)||'');
@@ -42353,21 +42362,21 @@ function remoteRocketFor(r,space){ let rr=remoteRockets.get(r); if(!rr){ rr=make
 function updateSpaceRemotes(dt,t){
   for(const r of mp.remotes.values()){ const rr=remoteRockets.get(r);
     if(SP.on && r.sp){ if(r.obj.parent!==spaceScene){ spaceScene.add(r.obj); r.obj.rotation.order='XYZ'; }
-      const s=r.sp; r.spPos=r.spPos||new THREE.Vector3(s[1],s[2],s[3]); _ct.set(s[1],s[2],s[3]); if(r.spPos.distanceTo(_ct)>150) r.spPos.copy(_ct); else r.spPos.lerp(_ct,1-Math.exp(-dt*10));
+      const s=r.sp; r.spPos=r.spPos||new THREE.Vector3(s[1],s[2],s[3]); _ct.set(s[1],s[2],s[3]); if(r.spPos.distanceTo(_ct)>150) r.spPos.copy(_ct); else r.spPos.lerp(_ct,1-Math.exp(-dt*10)); r.spL=suAfin((r.spL||new THREE.Vector3()).copy(r.spPos),1);   // (spL: donde lo ves tú)
       const P0=s[0]!==1&&s[0]!==3?planetByKey(s[10]):null, mine=SURF.on && P0 && SURF.P===P0;
-      if(SURF.on && !mine && !(s[0]===1 && r.spPos.distanceTo(SP.pos)<spaceScene.fog.far+400)){ r.obj.visible=false; if(rr) rr.g.visible=false; r.label.visible=false; spMarker(r,null); continue; }   // en tu planeta solo ves a los que están en él (y a los cohetes que vuelan cerca)
-      if(s[0]===1){ r.obj.visible=false; const R=remoteRocketFor(r,true); R.g.visible=true; _f.set(s[4],s[5],s[6]).normalize(); _u.set(s[7],s[8],s[9]); _u.addScaledVector(_f,-_u.dot(_f)).normalize(); R.g.position.copy(r.spPos); _r.crossVectors(_u,_f); _m.makeBasis(_r,_f,_u.negate()); R.g.quaternion.setFromRotationMatrix(_m); R.flames.visible=true; R.flyHint=!(r.az && r.az[0]===PPI && r.az[1]===2); }   // v315: los números llegan redondeados: se enderezan para que su nave no salga un poquito chueca
+      if(SURF.on && !mine && !(s[0]===1 && r.spL.distanceTo(SP.pos)<spaceScene.fog.far+400)){ r.obj.visible=false; if(rr) rr.g.visible=false; r.label.visible=false; spMarker(r,null); continue; }   // en tu planeta solo ves a los que están en él (y a los cohetes que vuelan cerca)
+      if(s[0]===1){ r.obj.visible=false; const R=remoteRocketFor(r,true); R.g.visible=true; _f.set(s[4],s[5],s[6]).normalize(); _u.set(s[7],s[8],s[9]); _u.addScaledVector(_f,-_u.dot(_f)).normalize(); R.g.position.copy(r.spL); _r.crossVectors(_u,_f); _m.makeBasis(_r,_f,_u.negate()); R.g.quaternion.setFromRotationMatrix(_m); R.flames.visible=true; R.flyHint=!(r.az && r.az[0]===PPI && r.az[1]===2); }   // v315: los números llegan redondeados: se enderezan para que su nave no salga un poquito chueca
       else if(s[0]===3){ r.obj.visible=false; if(rr) rr.g.visible=false; }
       else { const P=mine?SURF.S:P0;
         if(P && Number.isFinite(s[12])){ const R=remoteRocketFor(r,true); R.g.visible=true; R.flames.visible=false; R.flyHint=false; R.door.rotation.y=-1.6; placeOn(P,R.g,_d.set(s[12],s[13],s[14]).normalize(),0); } else if(rr) rr.g.visible=false;
-        r.obj.visible=s[0]!==4; _u.set(s[7],s[8],s[9]).normalize(); _f.set(s[4],s[5],s[6]); _f.addScaledVector(_u,-_f.dot(_u)).normalize(); r.obj.position.copy(r.spPos);
+        r.obj.visible=s[0]!==4; _u.set(s[7],s[8],s[9]).normalize(); _f.set(s[4],s[5],s[6]); _f.addScaledVector(_u,-_f.dot(_u)).normalize(); r.obj.position.copy(r.spL);
         if(P && !mine){ _d.copy(r.spPos).sub(P.c).normalize(); r.obj.position.copy(P.c).addScaledVector(_d,surfR(P,_d)); }   // desde el espacio: sobre el planeta chiquito
         _r.crossVectors(_u,_f).normalize(); _m.makeBasis(_r,_u,_f); r.obj.quaternion.setFromRotationMatrix(_m);
         const nada=mine && r.swim===true, mv=s[11]||0, da=Math.min(DIVE_FLAT,Math.max(0,r.diveTarget||0)); if(nada) lvAmigo(r,P,_u);
         r.spDa=(r.spDa||0)+(da-(r.spDa||0))*Math.min(1,dt*8); const dk=r.spDa/DIVE_FLAT;
         if(nada) lvPose(r.obj,_u,_f,r.spDa); else if(r.spDa>.01){ r.obj.position.addScaledVector(_u,diveLift(r.spDa)); r.obj.rotateX(r.spDa); }
         r.spWalk=(r.spWalk||0)+dt*(6+mv*6)*(mv>.05?1:0); poseLimbs(r.obj,t,dt,nada?0:Math.sin(r.spWalk)*.7*mv*(1-dk),false,nada?0:dk,t<r.waveUntil,nada?r.swimT||0:null,r.spWalk,mv,r.held==='map' && !nada); }
-      r.label.visible=r.obj.visible; spMarker(r, s[0]===1 ? (r.vx && r.vx[1] ? null : r.spPos) : s[0]===3 ? null : r.obj.position); }
+      r.label.visible=r.obj.visible; spMarker(r, s[0]===1 ? (r.vx && r.vx[1] ? null : r.spL) : s[0]===3 ? null : r.obj.position); }
     else { spMarker(r,null); if(r.obj.parent!==scene){ scene.add(r.obj); r.obj.quaternion.identity(); r.obj.rotation.order='YXZ'; }
       if(r.sp && !SP.on) r.obj.visible=false; else if(!r.rk) r.obj.visible=true;
       if(r.rk && r.rk[0]===5){ r.obj.visible=false; if(!SP.on){ const R=remoteRocketFor(r,false), tg=_ct.set(r.rk[1],r.rk[2],r.rk[3]); R.g.visible=true; if(R.g.position.distanceTo(tg)>60) R.g.position.copy(tg); else R.g.position.lerp(tg,1-Math.exp(-dt*6)); R.g.rotation.set(0,r.rk[4],0); R.flames.visible=true; R.flyHint=false; R.g.updateMatrixWorld(true); } else if(rr) rr.g.visible=false; }   // v296: su nave volando por la isla
