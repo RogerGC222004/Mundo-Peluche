@@ -29,10 +29,10 @@ async def m():
         const D=LC.D, S=SURF.S, want=speciesOf(P).findIndex(q=>q.lc===k), pd=SP.pos.clone().sub(S.c).normalize(); let bi=-1, bd=-2;
         for(let i=0;i<D.N;i++){ if(D.kind[i]!==want || D.roof[i]>=0) continue; const d=new THREE.Vector3(D.pos[i*3],D.pos[i*3+1],D.pos[i*3+2]); if(!lcFree2(S,d,1.5)) continue; const c=d.dot(pd); if(c>bd){ bd=c; bi=i; } }
         const h=new THREE.Vector3(D.pos[bi*3],D.pos[bi*3+1],D.pos[bi*3+2]), t=new THREE.Vector3(1,0,0).addScaledVector(h,-h.x).normalize(), q=h.clone().addScaledVector(t,30/S.R).normalize();
-        SP.pos.copy(S.c).addScaledVector(q,surfSR(S,q)+1); __up(); LC.qT=0; __run(.6); return LC.act.get(bi)||null; };
+        SP.pos.copy(S.c).addScaledVector(q,surfR(S,q)+1); __up(); LC.qT=0; __run(.6); return LC.act.get(bi)||null; };
       window.__up=()=>{ const S=SURF.S, u=SP.pos.clone().sub(S.c).normalize(); SP.up.copy(u); SP.face.addScaledVector(u,-SP.face.dot(u)); if(SP.face.lengthSq()<1e-6) SP.face.set(1,0,0).addScaledVector(u,-u.x); SP.face.normalize(); };   // (en el juego, al caminar)
       window.__near=(c,m)=>{ const S=SURF.S; SP.pos.copy(c.o.position).addScaledVector(c.hd,m); __up(); };
-      window.__far=(c,m)=>{ const S=SURF.S, d=c.d.clone().addScaledVector(c.hd,-m/S.R).normalize(); SP.pos.copy(S.c).addScaledVector(d,surfSR(S,d)+1); }; return 1; })()""")
+      window.__far=(c,m)=>{ const S=SURF.S, d=c.d.clone().addScaledVector(c.hd,-m/S.R).normalize(); SP.pos.copy(S.c).addScaledVector(d,surfR(S,d)+1); }; return 1; })()""")
     # 1. cada luna tiene sus criaturas propias (las mismas claves de siempre: lo que ya descubriste sigue contando)
     a=json.loads(await ev("""JSON.stringify([speciesOf(MOON).map(q=>[q.key,q.name,q.lc]), speciesOf(NEON).map(q=>[q.key,q.name,q.lc])])"""))
     ok([x[1] for x in a[0]]==['Ratoncito de queso','Gusanito de queso','Caracol de galleta'] and [x[0] for x in a[0]]==['luna#0','luna#1','luna#2'] and [x[1] for x in a[1]]==['Medusa de neón','Robotito de cable','Gatito de neón','Lucecitas pixel'] and a[1][3][0]=='neon#3',
@@ -50,6 +50,14 @@ async def m():
       c=__go(MOON,'caracol'); o.caracol=[!!c]; if(c){ __near(c,2); __run(1.2); o.caracol.push(c.B.parts.soft.scale.y<.15); __far(c,30); __run(1.5); o.caracol.push(c.B.parts.soft.scale.y>.85); }
       return o; })())"""))
     ok(a['raton']==[True,True,True,True,True] and a['gusano']==[True,True,True] and a['caracol']==[True,True,True], 'Luna de queso: el ratón se esconde en su hoyo, el gusanito se mete y sale más allá, el caracol se esconde en su concha', a)
+    # 3b. v315: la piel sigue unida a sus huesitos (si se funde en una pieza fija, la colita del ratoncito y las pancitas del gusanito dejan de moverse)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; for(const [k,f] of [['raton',P=>[P.tail]],['gusano',P=>[P.head,...P.seg,...P.ant]]]){ const c=__go(MOON,k); if(!c){ o[k]=null; continue; } c.st='walk'; c.hide=0; c.cool=99; __far(c,12); let sk=null; c.B.o.traverse(m=>{ if(m.isSkinnedMesh) sk=m; });
+        const L=f(c.B.parts), q0=L.map(b=>b.quaternion.clone()); __run(.35); o[k]=[!!sk && L.every(b=>sk.skeleton.bones.includes(b)), L.every((b,i)=>b.quaternion.angleTo(q0[i])>1e-3)]; } return o; })())"""))
+    ok(a['raton']==[True,True] and a['gusano']==[True,True], 'v315: la colita del ratoncito y las pancitas del gusanito mueven su piel', a)
+    # 3c. v315: el caracol de queso fundido deja rastro y le caen gotitas; el rastro se seca y la lista no crece sin fin
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, c=__go(MOON,'caracol'); c.st='walk'; c.hide=0; c.cool=99; __far(c,12); let g=0; __run(6,()=>{ g=Math.max(g,LC.qg.length); }); o.rastro=LC.qr.length; o.gotas=g; o.dibuja=Math.abs(LC.qR.count-LC.qr.length)<=2;   /* (en el último cuadro puede haber caído una manchita que todavía no se dibuja) */
+      const v=LC.act; for(const x of v.values()) if(x.k==='caracol'){ x.st='shell'; } __far(c,60); LC.act=new Map(); LC.qT=1e9; __run(9); o.seco=LC.qr.length; LC.act=v; LC.qT=0; return o; })())"""))
+    ok(a['rastro']>5 and a['gotas']>0 and a['dibuja'] and a['seco']==0, 'v315: el caracol de queso deja un rastro que se seca y le caen gotitas', a)
     # 4. ninguna atraviesa los adornos grandes (Luna de queso, 40 s caminando)
     a=json.loads(await ev("""JSON.stringify((()=>{ let bad=0, n=0; for(let r=0;r<4;r++){ __run(10); for(const c of LC.act.values()){ if(c.hide>.5) continue; n++; if(lcDecoHit(SURF.S,c.d,0)) bad++; } } const o={bad, n, dc:LC.dc.length/4}; exitSpace(true); __run(.5); return o; })())"""))
     ok(a['bad']==0 and a['n']>0 and a['dc']>0, 'Luna de queso: ninguna criatura queda adentro de un adorno grande', a)
@@ -73,12 +81,12 @@ async def m():
       onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Amigo', id:'~~ami1', sp:[2,SP.pos.x+3,SP.pos.y,SP.pos.z,1,0,0,up.x,up.y,up.z,'neon',0], lp:22}}]}); for(let i=0;i<10;i++){ __run(.05); updateRemotes(.05,clock.elapsedTime); updateSpaceRemotes(.05,clock.elapsedTime); }
       const r=[...mp.remotes.values()].find(r=>uidOf(r)==='~~ami1'), A=r&&LC.ra.get(r); o.amigo=[!!A, !!(A&&A.h.visible), !!(A&&A.B.o.visible), A?A.B.parts.cube.count:0];
       onPeers({peers:[{peer:'X', presence:{p:[0,0,0], n:'Amigo', id:'~~ami1', sp:[2,SP.pos.x+3,SP.pos.y,SP.pos.z,1,0,0,up.x,up.y,up.z,'neon',0], lp:null}}]}); for(let i=0;i<4;i++){ __run(.05); updateSpaceRemotes(.05,clock.elapsedTime); } o.amigoFin=LC.ra.size; onPeers({peers:[]}); __run(.2);
-      { let low=9; for(let i=0;i<40;i++){ __run(.1); const S=SURF.S, P=c.B.parts, M=new THREE.Matrix4(); c.B.o.updateMatrixWorld(true); for(let j=0;j<c.B.n;j++){ P.cube.getMatrixAt(j,M); const q=new THREE.Vector3().setFromMatrixPosition(M).applyMatrix4(c.B.o.matrixWorld), d=q.clone().sub(S.c).normalize(); low=Math.min(low,q.distanceTo(S.c)-surfSR(S,d)); } } o.suelo=low>0; }   // (libres: nunca bajo el suelo)
+      { let low=9; for(let i=0;i<40;i++){ __run(.1); const S=SURF.S, P=c.B.parts, M=new THREE.Matrix4(); c.B.o.updateMatrixWorld(true); for(let j=0;j<c.B.n;j++){ P.cube.getMatrixAt(j,M); const q=new THREE.Vector3().setFromMatrixPosition(M).applyMatrix4(c.B.o.matrixWorld), d=q.clone().sub(S.c).normalize(); low=Math.min(low,q.distanceTo(S.c)-surfR(S,d)); } } o.suelo=low>0; }   // (libres: nunca bajo el suelo)
       return o; })())"""))
     ok(a['c'] and a['color'] and 15<=a['n'][0]<=25 and a['n'][0]==a['n'][1] and a['cuerpo']==[True,True,True] and a['suelo'] and a['pega']==[True,True,True,True,True] and a['suelta']==[None,'scatter',None,False] and a['amigo']==[True,True,True,22] and a['amigoFin']==0,
        'lucecitas: grupos de 15 a 25, cambian de color, nunca bajo el suelo; quieto cerca se te pegan de verdad (sobre tu peluche o encima de otra) (aviso, brillas, tus amigos lo ven); al moverte se dispersan', a)
     # 6. ninguna atraviesa los edificios (en una ciudad, 60 s)
-    a=json.loads(await ev("""JSON.stringify((()=>{ const S=SURF.S; let bad=0, n=0, w=0; for(const C of NB.C.slice(0,3)){ SP.pos.copy(S.c).addScaledVector(C.d,surfSR(S,C.d)+1); LC.qT=0; for(let r=0;r<4;r++){ __run(5); for(const c of LC.act.values()){ if(c.roof) continue; n++; if(c.k!=='medusa' && c.k!=='pixel') w++; if(nbBlocked(S,c.d,0)) bad++; } } } return {bad, n, w}; })())"""))
+    a=json.loads(await ev("""JSON.stringify((()=>{ const S=SURF.S; let bad=0, n=0, w=0; for(const C of NB.C.slice(0,3)){ SP.pos.copy(S.c).addScaledVector(C.d,surfR(S,C.d)+1); LC.qT=0; for(let r=0;r<4;r++){ __run(5); for(const c of LC.act.values()){ if(c.roof) continue; n++; if(c.k!=='medusa' && c.k!=='pixel') w++; if(nbBlocked(S,c.d,0)) bad++; } } } return {bad, n, w}; })())"""))
     ok(a['bad']==0 and a['n']>0, 'Luna Neón: ninguna criatura queda adentro de un edificio', a)
     # 7. el libro: dibujito propio y «de diminuta a gigante»; verla de cerca la anota
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}, sp=speciesOf(NEON)[1], cv=document.createElement('canvas'); cv.width=cv.height=128; drawSpecies(cv,sp,true); const px=cv.getContext('2d').getImageData(0,0,128,128).data; let n=0; for(let i=3;i<px.length;i+=4) if(px[i]>0) n++; o.px=n>800;
@@ -90,5 +98,11 @@ async def m():
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))
+    # v315: las tres de la Luna Neón mueven su piel (huesitos o tarjeta de video) y el robotito cambia su pantallita al seguirte
+    a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:NEON, d:new THREE.Vector3(.3,.9,.2).normalize()}); __run(1.5);
+      for(const k of ['robot','gato']){ const c=__go(NEON,k); if(!c){ o[k]=null; continue; } c.st='walk'; c.cool=99; __far(c,12); let sk=null; c.B.o.traverse(m=>{ if(m.isSkinnedMesh) sk=m; }); const B=sk?sk.skeleton.bones:[], q0=B.map(b=>b.quaternion.clone()), p0=B.map(b=>b.position.clone()); __run(.4);
+        o[k]=[!!sk && sk.parent!==null, B.filter((b,i)=>b.quaternion.angleTo(q0[i])>1e-3 || b.position.distanceTo(p0[i])>1e-3).length>=5]; if(k==='robot'){ const a0=c.B.parts.pan.map; c.st='follow'; c.stT=9; __near(c,5); __run(.8); o.pan=c.B.parts.pan.map===nnPant().am && a0!==nnPant().am; } }
+      { const c=__go(NEON,'medusa'), u=c&&c.B.nU, t0=u?u.uT.value:0; __run(.4); o.medusa=!!u && u.uT.value>t0+.2 && c.B.cv===c.v; } __draw(); return o; })())"""))
+    ok(a['robot']==[True,True] and a['gato']==[True,True] and a['pan'] and a['medusa'], 'v315: medusa, robotito y gatito de neón se mueven, y al robotito le sale un corazón al seguirte', a)
     await b.close()
 asyncio.run(m())

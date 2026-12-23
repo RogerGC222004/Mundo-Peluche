@@ -5,7 +5,7 @@ from scipy import ndimage as ndi
 # colores del mapa (en el orden de los números de parte). 0 es el fondo verde.
 PALETA=[('fondo',(0,255,0)),('cabeza',(255,0,0)),('oreja',(255,0,255)),('oreja_in',(255,255,255)),('ojo',(0,0,0)),('nariz',(255,128,192)),('pecho',(255,128,0)),
         ('cuerpo',(0,0,255)),('pata_del',(255,255,0)),('anca',(128,0,255)),('pie_tras',(0,255,255)),('planta',(128,64,0)),('cola',(128,128,128)),
-        ('hocico',(128,192,255)),('copete',(0,128,128)),('cuerno',(128,128,0)),('mancha',(0,0,128))]   # partes nuevas van al final (así los números de las de antes no cambian). Venado: cuernitos verde olivo, manchitas azul marino
+        ('hocico',(128,192,255)),('copete',(0,128,128)),('cuerno',(128,128,0)),('mancha',(0,0,128)),('collar',(0,128,0))]   # partes nuevas van al final (así los números de las de antes no cambian). Venado: cuernitos verde olivo, manchitas azul marino. Perrito: collar verde oscuro (y su parche del ojo usa el verde olivo)
 VISTAS=['frente','atras','perfil_der','perfil_izq','arriba','abajo']   # cuadrícula de 3 x 2, en este orden
 src,out=sys.argv[1],sys.argv[2]; os.makedirs(out,exist_ok=True)
 im=cv2.imread(src)[:,:,::-1].astype(np.int32); H,W=im.shape[:2]

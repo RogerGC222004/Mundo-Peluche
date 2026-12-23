@@ -20,6 +20,8 @@ def hsin(c):
 tiles=[];res=[]
 for n,(rc,mc) in enumerate(zip(cells(ref),cells(mod))):
   mr=mask(rc); mm=mask(mc); ys,xs=np.where(mr); y0,y1,x0,x1=ys.min(),ys.max(),xs.min(),xs.max(); Y,X=np.where(mm); Y0,Y1,X0,X1=Y.min(),Y.max(),X.min(),X.max()
+  if os.environ.get('PIES') and n<4:   # PIES=mapa.jpg: el piso son los pies, sin la cola (gris en el mapa), cuando la cola cuelga más abajo
+    g_=cells(cv2.imread(os.environ['PIES']))[n].astype(int); b_=mr>0; b_&=~((abs(g_[:,:,0]-128)<45)&(abs(g_[:,:,1]-128)<45)&(abs(g_[:,:,2]-128)<45)); b_=cv2.morphologyEx(b_.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9),np.uint8)); y1=np.where(b_.any(1))[0].max()
   k=(Y1-Y0)/(y1-y0) if n<4 else ((Y1-Y0)/(y1-y0)+(X1-X0)/(x1-x0))/2   # mismo alto (en arriba y abajo: el promedio de alto y ancho)
   if LARGO and n in (2,3): k=(X1-X0)/(x1-x0)
   if ANCHO: k=(X1-X0)/(x1-x0)   # ANCHO=1: todas las vistas se igualan por lo ancho (cuando lo alto cambia a propósito, como las antenas de la mariposa)   # LARGO=1: los perfiles se igualan por lo largo (animales largos y bajitos, como la serpiente de gomita)

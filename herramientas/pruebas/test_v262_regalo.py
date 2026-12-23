@@ -54,8 +54,10 @@ async def m():
     ra=await ev(A,"[DR.mine.length, INV.some(S=>S && S.k==='o:oana1'), !!obById('oana1')]")
     ok(r[:4]==[True,True,'estrella',0] and r[4]==[['Ana',[],False]] and ra==[0,False,True], '4 Beto recoge «Estrellita»: le llega una copia (sus objetos e inventario); Ana ya no la trae pero conserva su diseño B=%s A=%s'%(r,ra))
     # 5. si Beto tiene el inventario lleno, no la pide
+    # (v315: primero se le llena y luego Ana tira el coco: al revés, a veces caía junto a Beto y lo recogía antes de estar lleno)
+    await ev(B,"(()=>{ for(let i=0;i<INV_N;i++) INV[i]={k:'mi:carbon',n:99}; INV[0]={k:'map',n:1}; invChanged(); return 1; })()")
     await ev(A,"invAdd('fr:coco',2); const i=INV.findIndex(S=>S && S.k==='fr:coco'); invDrop(i,2); 1"); await sync(4)
-    await ev(B,"(()=>{ for(let i=0;i<INV_N;i++) INV[i]={k:'mi:carbon',n:99}; INV[0]={k:'map',n:1}; invChanged(); const r=[...mp.remotes.values()][0]; const d=r.drops.find(d=>d.k==='fr:coco'); player.pos.set(d.x,d.y+.05,d.z); return 1; })()")
+    await ev(B,"(()=>{ const r=[...mp.remotes.values()][0]; const d=r.drops.find(d=>d.k==='fr:coco'); player.pos.set(d.x,d.y+.05,d.z); return 1; })()")
     await sync(6)
     r=await ev(B,"[invCount('fr:coco'), DR.claim, [...mp.remotes.values()][0].drops.map(d=>d.k)]")
     ok(r[0]==0 and r[1] is None and r[2]==['fr:coco'], '5 con el inventario lleno no se recoge (se queda en el piso) %s'%r)

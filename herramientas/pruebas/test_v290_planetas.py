@@ -58,8 +58,8 @@ async def m():
       o.visited=!!visitedPl[__P.key]; o.fade=fadeSeen; o.acts=spaceActions().map(a=>a&&a.label); o.calls=__draw(); o.near=camera.near; return o; })())"""))
     ok(a['anim']=='descend' and a['mode']=='walk' and a['park'] and 4<a['dr']<14 and abs(a['ground'])<1.5 and a['visited'] and not a['fade'] and a['acts'][0]=='Subir al cohete' and a['calls']<170 and a['near']<=.3,
        'aterrizar: el cohete baja ahí mismo (sin pantalla negra), te bajas junto a él y el planeta queda en tu libro', a)
-    # 6. caminar: el suelo se arma solo al avanzar
-    a=json.loads(await ev("""JSON.stringify((()=>{ stick.y=-1; const p0=SP.pos.clone(); __run(10); stick.y=0; __run(1); return {d:Math.round(SP.pos.distanceTo(p0)), holes:QT.holes, ready:qtReady(), live:QT.live.size, draw:QT.draw.length}; })())"""))
+    # 6. caminar: el suelo se arma solo al avanzar (v315: primero te das la vuelta, porque al bajar miras al cohete y ya no se atraviesa)
+    a=json.loads(await ev("""JSON.stringify((()=>{ yaw+=Math.PI; __run(.1); stick.y=-1; const p0=SP.pos.clone(); __run(10); stick.y=0; __run(1); return {d:Math.round(SP.pos.distanceTo(p0)), holes:QT.holes, ready:qtReady(), live:QT.live.size, draw:QT.draw.length}; })())"""))
     ok(a['d']>25 and a['holes']==0 and a['ready'], 'caminando: el suelo de alrededor siempre está listo', a)
     # 7. despegar volando y salir al espacio
     a=json.loads(await ev("""JSON.stringify((()=>{ const fe=ui("spFade"); SP.seat=null; SP.pos.copy(myRocket.g.position); startTakeoff(); let fadeSeen=false; const o={};
@@ -69,10 +69,10 @@ async def m():
       o.ph=ph; o.surf2=SURF.on; o.live=QT.live.size; o.alt=Math.round(SP.nearD); o.far=camera.far; o.calls=__draw(); return o; })())"""))
     ok(a['mode']=='fly' and a['surf'] and not a['fade'] and a['ph'][:2]==['out','clear'] and not a['surf2'] and a['live']==0 and a['far']>=3e6 and a['calls']<70,
        'despegar: ya en el aire manejas tú (sin pantalla negra); al salir de la atmósfera vuelve el espacio y el suelo se borra', a)
-    # 8. viajar a una bandera (o llegar de pasajero): todo listo de una vez
+    # 8. viajar a una bandera (o llegar de pasajero): todo listo de una vez (los dibujos se cuentan sin las criaturas: cuántas se ven es al azar, de 5 a 22, y cada una son 3)
     a=json.loads(await ev("""JSON.stringify((()=>{ const P=__find(P=>P.R>40000); enterSpace('walk',{P, d:new THREE.Vector3(-.2,.5,.84).normalize()}); __run(.3); const o={R:P.R, ready:qtReady(), holes:QT.holes, k:ATM.k};
-      __run(6); o.k2=ATM.k; o.walk=SP.mode; o.near=Math.round(SP.nearD*10)/10; o.calls=__draw(); exitSpace(true); __run(.3); o.out=[SP.on, SURF.on, QT.live.size, camera.near, camera.far<5000]; return o; })())"""))
-    ok(a['ready'] and a['holes']==0 and a['k2']==0 and a['walk']=='walk' and abs(a['near'])<1.5 and a['calls']<190 and a['out']==[False,False,0,.1,True],
+      __run(6); o.k2=ATM.k; o.walk=SP.mode; o.near=Math.round(SP.nearD*10)/10; (SURF.S.critters||[]).forEach(c=>{ c.o.visible=false; }); o.calls=__draw(); exitSpace(true); __run(.3); o.out=[SP.on, SURF.on, QT.live.size, camera.near, camera.far<5000]; return o; })())"""))
+    ok(a['ready'] and a['holes']==0 and a['k2']==0 and a['walk']=='walk' and abs(a['near'])<1.5 and a['calls']<160 and a['out']==[False,False,0,.1,True],
        'en un planeta colosal (de bandera o de pasajero) llegas con el suelo listo; al volver a la isla todo se limpia', a)
     # 9. mordidas y banderas viajan con precisión de menos de un metro
     a=json.loads(await ev("""JSON.stringify((()=>{ const P=MOON, d=new THREE.Vector3(.123456,.654321,.2).normalize(), b={d:d.clone(), s:5}; const n0=P.bites.length; addBite(P,b,false); const e=[...knownBites.values()].pop();
