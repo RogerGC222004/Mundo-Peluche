@@ -36697,7 +36697,7 @@ function planetMat(P){ const key=P.type+(P.home?'h':''); if(ptMats[key]) return 
   wxNo(m); return ptMats[key]=m; }   // (v316: sin nieve ni lluvia de la isla en el mapa 3D)
 const _pgC=new THREE.Color(), _pgN=new THREE.Vector3();
 function planetGeo(P,w,h){ const g=new THREE.SphereGeometry(1,w,h), pos=g.attributes.position, n=pos.count, d=new THREE.Vector3(), col=new Float32Array(n*3), H=new Float32Array(n);
-  const HB=new Float32Array(n); for(let i=0;i<n;i++){ d.fromBufferAttribute(pos,i).normalize(); const r=surfBase(P,d); H[i]=r; HB[i]=SB_H; pos.setXYZ(i,d.x*r,d.y*r,d.z*r); }
+  const HB=new Float32Array(n); for(let i=0;i<n;i++){ d.fromBufferAttribute(pos,i).normalize(); let r=surfBase(P,d); H[i]=r; HB[i]=SB_H; if(P.rf && P.rf.mar) r=Math.max(r,liquidR(P,d)); pos.setXYZ(i,d.x*r,d.y*r,d.z*r); }
   g.computeVertexNormals(); const nr=g.attributes.normal, sp=Math.PI*2*P.R/w;
   for(let i=0;i<n;i++){ d.fromBufferAttribute(pos,i).normalize(); _pgN.fromBufferAttribute(nr,i);
     if(P.home) _pgC.setRGB(1,1,1);
@@ -36737,7 +36737,7 @@ function planetHi(P,on){ if(!P.mesh) return; if(on===P.hi) return; P.hi=on; cons
 const CM={job:null, P:null, W:512, keep:[]}, CM_W={min:256, low:512, mid:512, high:1024, max:1024};
 function* cmGen(P,W){ const H=W/2, N=W*H, HT=new Float32Array(N), LQ=new Float32Array(N), NZ=new Float32Array(N), ZN=new Float32Array(N), PK=new Float32Array(N), d=new THREE.Vector3(), sp=Math.PI*2*P.R/W, AM=P.A+P.M, lk=P.sty.lk!=null?P.sty.lk*lakeK(P):null;
   for(let j=0;j<H;j++){ const th=(1-(j+.5)/H)*Math.PI, st=Math.sin(th), ct=Math.cos(th);   // (las filas van del polo sur al norte, como la esfera)
-    for(let i=0;i<W;i++){ const ph=(i+.5)/W*Math.PI*2, k=j*W+i; d.set(-Math.cos(ph)*st,ct,Math.sin(ph)*st); const base=surfBase(P,d), hb=SB_H, x=d.x*P.R, y=d.y*P.R, z=d.z*P.R, dt=surfFine(P,x,y,z,sp)+surfMid(P,x,y,z,sp);
+    for(let i=0;i<W;i++){ const ph=(i+.5)/W*Math.PI*2, k=j*W+i; d.set(-Math.cos(ph)*st,ct,Math.sin(ph)*st); const base=surfBase(P,d), hb=SB_H, x=d.x*P.R, y=d.y*P.R, z=d.z*P.R, dt=(surfFine(P,x,y,z,sp)+surfMid(P,x,y,z,sp))*SB_AM;
       HT[k]=base+dt; LQ[k]=lk===null?-1e9:liqAt(P,base,lk); NZ[k]=dt/AM; ZN[k]=zoneAt(P,x,y,z,sp); PK[k]=peakAt(P,hb+dt*.5); }
     yield; }
   const data=new Uint8Array(N*4), c=new THREE.Color(), dy=Math.PI*P.R/H, b8=v=>Math.max(0,Math.min(255,Math.round(v*255)));
@@ -36829,6 +36829,19 @@ function surfPrep(P){ if(P.wv) return P; P.sty=P.ast?STY_AST:(STY[P.type]||STY.r
 const REL_BIAS={neon:{me:1.5,cr:1.4,ca:.7}, tela:{hi:1.3,ca:.6}, flores:{hi:1.4,mo:.6}, otono:{hi:1.2,mo:1.2}, juguetes:{me:1.6}, playa:{all:.5}, luciernagas:{hi:1.2,ca:1.2}, desierto:{me:1.5,ca:1.4}, lava:{mo:1.5,cr:1.3}, hielo:{mo:1.4,ca:1.2}, roca:{mo:1.2,cr:1.5,me:1.2}, cristal:{mo:1.5}, oceano:{all:.55}, nubes:{hi:1.3,mo:.5,me:.5}, algodon:{hi:1.3,me:.6},
   malvavisco:{hi:1.4,ca:.6}, pantano:{all:.6,ca:.5}, queso:{cr:1.6}, galleta:{me:1.3,cr:1.2}, pastel:{me:1.6}, chocolate:{ca:1.3,mo:1.2}, bosque:{hi:1.3,mo:1.1}, metal:{me:1.5,ca:1.2}, caramelo:{mo:1.2}, gomita:{hi:1.4}};
 const REL_K=['hi','mo','me','ca'];
+// ---- v316 (idea de Roger): LOS MARES ----
+// Antes los lagos solo eran los huecos entre las lomas (~10 m de hondo). Ahora muchos planetas tienen mares de su líquido: se decide con ondas muy grandes cuánto del planeta es mar
+// (MAR_T: [qué tan seguido, mínimo, máximo del planeta]); los que no tienen mar tienen lagos grandes y hondos, o se quedan casi secos. De la orilla hacia adentro: playa, bajada
+// suave, talud, fondo y fosas; y en medio, islas. El nivel es el mismo de los lagos de siempre; lo que baja es el suelo. Como vive en reliefAt, se ve igual desde el espacio.
+const MAR_T={oceano:[1,.84,.92], playa:[1,.58,.72], pantano:[.7,.25,.45], desierto:[.25,.1,.2], roca:[.4,.2,.4], tela:[.55,.2,.42], galleta:[.7,.25,.5], hielo:[.75,.3,.55], lava:[.75,.25,.5]};
+const marN=(M,x,y,z)=>vnoise(x*M.f+7.1,y*M.f-3.3,z*M.f+1.9,M.s)+.45*vnoise(x*M.f*2.3-1.7,y*M.f*2.3+5.9,z*M.f*2.3-8.3,M.s+1)+.2*vnoise(x*M.f*5.3+2.2,y*M.f*5.3+4.1,z*M.f*5.3-6.7,M.s+2);
+function marPrep(P){ if(P.ast || !P.nv || P.sty.lk==null) return null; const R=rngOf(((P.seed|0)*92821+4711)>>>0), T=MAR_T[P.type]||[.62,.24,.52], a=R(), v=R(), w=R(), mar=a<T[0]; if(!mar && a>T[0]+(1-T[0])*.7) return null;
+  const M={mar, cu:mar?T[1]+v*(T[2]-T[1]):.05+v*.08, f:mar?1+w*.9:2.4+w*1.8, s:(P.nseed^0x3a7c51d)>>>0}, N=600, L=new Float64Array(N); let g=0;
+  for(let i=0;i<N;i++){ const y=1-2*(i+.5)/N, r=Math.sqrt(1-y*y), q=i*2.399963229728653, x=Math.cos(q)*r, z=Math.sin(q)*r; L[i]=marN(M,x,y,z); if(i%6===0) g+=Math.hypot(marN(M,x+.01,y,z)-L[i],marN(M,x,y+.01,z)-L[i],marN(M,x,y,z+.01)-L[i])*100; }
+  L.sort(); M.th=L[Math.min(N-1,Math.floor((1-M.cu)*N))]; M.k=P.R/(g/(N/6)*.82); M.n=P.sty.lk*lakeK(P);   // (k: metros por unidad de onda; n: el nivel del líquido)
+  M.D=P.type==='oceano'?THREE.MathUtils.clamp(P.R*.012,60,320):THREE.MathUtils.clamp(P.R*.008,38,240); if(!mar) M.D*=.6; M.dS=THREE.MathUtils.clamp(5+P.M*.22,6,26); M.b=THREE.MathUtils.clamp(M.k*.16,30,500); M.x1=THREE.MathUtils.clamp(M.k*.12,22,420); M.x2=M.x1+Math.max(M.D*1.5,M.k*.2);
+  M.fi=M.f*(P.type==='oceano'||P.type==='playa'?7:6); M.ti=P.type==='oceano'?.4:P.type==='playa'?.46:.55; M.hi=M.dS*.8+P.A*.6+3; return M; }
+const marX=(M,d)=>(marN(M,d.x,d.y,d.z)-M.th)*M.k;   // metros desde la orilla (más = mar adentro)
 function reliefPrep(P){ if(P.home) return null; const R=rngOf(((P.seed|0)*7919+31)>>>0), B=REL_BIAS[P.type]||{}, all=B.all||1;
   const o={Hs:THREE.MathUtils.clamp(P.R*.012,22,650)*(.7+R()*.6)*all, Ls:THREE.MathUtils.clamp(P.R*.07,260,3200)*(.8+R()*.4), flat:R()<.15, terr:1+((R()*2)|0), river:R()<.65, s:((P.nseed||1)^0x2545f491)>>>0};
   for(const k of [...REL_K,'cr']){ const v=R(); o[k]=o.flat ? v*.3 : Math.min(1.2,(.12+v*.9)*(B[k]||1)); }
@@ -36836,11 +36849,11 @@ function reliefPrep(P){ if(P.home) return null; const R=rngOf(((P.seed|0)*7919+3
   if(P.shape==='dado'||P.shape==='diamante') o.Hs*=.55;   // (que se note su forma)
   o.th=REL_K.map(k=>1.07*(.5-Math.min(.75,o[k]*.55)));   // (más peso = más zonas de ese relieve)
   o.riv=P.sty.lk!=null && o.river;
-  const nc=Math.round((2+R()*6)*(.3+o.cr)); o.crt=new Float64Array(nc*6);   // cráteres medianos (de 300 m a 2.5 km)
+  o.mar=marPrep(P); const nc=Math.round((2+R()*6)*(.3+o.cr)); o.crt=new Float64Array(nc*6);   // cráteres medianos (de 300 m a 2.5 km)
   for(let i=0;i<nc;i++){ const d=rdirOf(R), rr=Math.min(.35,(300+R()*R()*2200)/P.R); o.crt.set([d.x,d.y,d.z,rr,o.Hs*(.25+R()*.45),Math.cos(rr*1.25)],i*6); }
   if(!P.ast && (P.type==='lava' || (P.type==='roca' && !o.flat && o.mo>.6))){ const d=rdirOf(R), rr=THREE.MathUtils.clamp(P.R*.05,600,2500)/P.R; o.vol=[d.x,d.y,d.z,rr,Math.min(rr*P.R*.6,1200),Math.cos(rr)]; }   // v291 (ronda E): el volcán
   if(!P.ast){ const R2=rngOf(((P.seed|0)*48271+913)>>>0), n=(R2()*5)|0, C=[], H=[];   // v291 (ronda F): de 0 a 4 cuevas (0 chico, 1 mediano con rampa en espiral, 2 enorme con escalones, 3 en una ladera)
-    for(let i=0;i<n;i++){ const u=R2(); let ty=u<.3?3:u<.58?0:u<.84?1:2; if(ty===2 && P.R<8000) ty=1; const d=rdirOf(R2); if(ty===3){ H.push(i); continue; }
+    for(let i=0;i<n;i++){ const u=R2(); let ty=u<.3?3:u<.58?0:u<.84?1:2; if(ty===2 && P.R<8000) ty=1; let d=rdirOf(R2); if(ty!==3 && o.mar){ const ok=()=>marX(o.mar,d)<-o.mar.b-(ty===2?P.R*.1:ty===1?P.R*.03:15); for(let t=0;t<16 && !ok();t++) d=rdirOf(R2); if(!ok()) continue; }   /* (v316: ninguna cueva en el mar) */ if(ty===3){ H.push(i); continue; }
       const Rm=ty===0 ? 9+R2()*6 : ty===1 ? Math.min(30+R2()*55,P.R*.03) : Math.min(300+R2()*900,P.R*.1), A=Rm/P.R, D=ty===0 ? Rm*.36 : ty===1 ? Rm*.55 : Rm*.28;
       const N=ty===1 ? THREE.MathUtils.clamp(Math.round(D/12),2,4) : ty===2 ? THREE.MathUtils.clamp(Math.round(D/25),3,10) : 1;
       if(o.vol && d.x*o.vol[0]+d.y*o.vol[1]+d.z*o.vol[2]>Math.cos(o.vol[3]*1.5+A)) continue;
@@ -36848,9 +36861,10 @@ function reliefPrep(P){ if(P.home) return null; const R=rngOf(((P.seed|0)*7919+3
       C.push(d.x,d.y,d.z,A,D,Math.cos(A),ty,N,e1.x,e1.y,e1.z,e2.x,e2.y,e2.z); }
     if(C.length) o.cav=new Float64Array(C); o.cvH=H; }
   return o; }
+let SB_AM=1;   // (v316: cuánto de las lomas finas y medianas va aquí: poquito en las playas)
 let SB_PK=0, SB_RL=0, SB_RV=0;   // (lo que dejó el último surfBase: qué tan cima es, cuánto subió el relieve y si ahí va un río)
 const _ss=(a,b,x)=>{ const t=x<=a?0:x>=b?1:(x-a)/(b-a); return t*t*(3-2*t); };
-function reliefAt(S,d){ const o=S.rf; SB_PK=0; SB_RL=0; SB_RV=0; if(!o) return 0; const s=o.s, iL=S.R/o.Ls, x=d.x*iL, y=d.y*iL, z=d.z*iL, H=o.Hs, th=o.th;
+function reliefAt(S,d){ const o=S.rf; SB_PK=0; SB_RL=0; SB_RV=0; SB_AM=1; if(!o) return 0; const s=o.s, iL=S.R/o.Ls, x=d.x*iL, y=d.y*iL, z=d.z*iL, H=o.Hs, th=o.th;
   const mk=k=>{ if(!(o[REL_K[k]]>0)) return 0; return _ss(th[k]-.15,th[k]+.15,vnoise(x*.25+k*17.1,y*.25-k*9.3,z*.25+k*5.7,s+k*131)); };
   let h=0, e=0;
   const wh=mk(0); if(wh>0) h+=wh*H*.4*(vnoise(x*1.3,y*1.3,z*1.3,s+11)*.75+vnoise(x*2.9,y*2.9,z*2.9,s+12)*.25);   // colinas
@@ -36862,6 +36876,11 @@ function reliefAt(S,d){ const o=S.rf; SB_PK=0; SB_RL=0; SB_RV=0; if(!o) return 0
     if(c>0){ h-=wc*H*1.05*c; e+=wc*4*c*(1-c); if(o.riv) SB_RV=wc*_ss(.5,.85,c); } }   // (abajo, el río)
   const C=o.crt; for(let i=0;i<C.length;i+=6){ const c=d.x*C[i]+d.y*C[i+1]+d.z*C[i+2]; if(c<C[i+5]) continue; const ang=Math.acos(Math.min(1,c))/C[i+3];
     h+= ang<1 ? -C[i+4]*(1-ang*ang) : C[i+4]*.45*Math.sin((ang-1)/.25*Math.PI); }
+  const E=o.mar; if(E){ const u=marX(E,d); if(u>-E.b){ const m=_ss(-E.b,0,u); let D=0, am=1-.8*m;
+      if(u>0){ D=E.dS*Math.min(1,u/E.x1); if(u>E.x1){ const q=_ss(E.x1,E.x2,u); D+=(E.D-E.dS)*q; am+=.55*q;
+          if(u>E.x2) D+=E.D*.8*_ss(E.x2,E.x2*1.4,u)*(1-_ss(.02,.12,Math.abs(vnoise(d.x*E.f*3.1+9.7,d.y*E.f*3.1,d.z*E.f*3.1-4.4,E.s+5)))); }   // las fosas
+        if(u>E.x1*.6){ const w=(vnoise(d.x*E.fi-2.9,d.y*E.fi+8.1,d.z*E.fi+3.6,E.s+7)+.12*vnoise(d.x*E.fi*3.4,d.y*E.fi*3.4+1.7,d.z*E.fi*3.4,E.s+8)-E.ti+.2)/.52*_ss(E.x1*.6,E.x1*1.6,u); if(w>0){ D*=1-_ss(0,.6,w); D-=E.hi*_ss(.62,1,w); am+=(.25+.2*_ss(.62,1,w)-am)*_ss(.3,.62,w); } } }   // las islas
+      h+=(E.n-D-h)*m; SB_PK*=1-m; SB_RV*=1-m; SB_AM=am; } }
   const V=o.vol; if(V){ const c=d.x*V[0]+d.y*V[1]+d.z*V[2]; if(c>V[5]){ const t=Math.acos(Math.min(1,c))/V[3]; h+=V[4]*((1-t)*(1-t)*(1+2*t)-.3*Math.max(0,1-t*t/.012)); SB_PK=Math.max(SB_PK,_ss(.35,.75,1-t)*.8); } }   // v291: el volcán (con su cráter arriba)
   let pz=0; const CV=o.cav; if(CV) for(let i=0;i<CV.length;i+=14){ const c=d.x*CV[i]+d.y*CV[i+1]+d.z*CV[i+2]; if(c<CV[i+5]) continue;   // v291 (ronda F): los huecos de las cuevas
     const r=Math.acos(Math.min(1,c))/CV[i+3], ty=CV[i+6], D=CV[i+4], N=CV[i+7];
@@ -36925,7 +36944,7 @@ const alNivel=(p,r)=>AL.r?r:alZ(p)+(r-p.distanceTo(AL.S.c))*AL.c;   // la de un 
 function zoneAt(S,x,y,z,sp=0){ const w=lodW(1/420,sp); let v=.7*vnoise(x/1300+3.1,y/1300-1.7,z/1300+5.3,S.nseed+7001); if(w>0) v+=w*.3*vnoise(x/420-2.2,y/420+4.4,z/420-.9,S.nseed+7013); const t=THREE.MathUtils.clamp((v+.16)/.44,0,1); return t*t*(3-2*t); }
 // qué tanto es cima (para pintarla de nieve, betún…): solo en planetas con montañas de verdad
 function peakAt(S,hb,pk=SB_PK){ if(!STY_PK[S.type]) return 0; let v=pk; if(S.amp>=60){ const t=THREE.MathUtils.clamp((hb-S.amp*1.0)/(S.amp*.35),0,1); v=Math.max(v,t*t*(3-2*t)); } return v; }   // (v291: y las cimas de las cordilleras)
-function surfSR(S,d){ const x=d.x*S.R, y=d.y*S.R, z=d.z*S.R, r=surfBase(S,d)+surfFine(S,x,y,z)+surfMid(S,x,y,z); return S.bites.length?r-biteAt(S,d)[0]:r; }
+function surfSR(S,d){ const x=d.x*S.R, y=d.y*S.R, z=d.z*S.R, b=surfBase(S,d), r=b+(surfFine(S,x,y,z)+surfMid(S,x,y,z))*SB_AM; return S.bites.length?r-biteAt(S,d)[0]:r; }
 const lakeK=S=>S.A+S.M*.5;
 // v315: el suelo TAL COMO SE DIBUJA. Cada cuadro chico guarda la altura de sus puntitos (wH) y el nivel de su líquido (wL); aquí se busca el triangulito
 // que está en esa dirección. Antes se pisaba la fórmula exacta, que entre punto y punto quedaba hasta 1 m arriba o abajo de lo dibujado (en calidad Baja
@@ -36947,7 +36966,7 @@ function groundColor(S,d,H,Lq,sl,nz,out,sp,far,zn=0,pk=0){ const C=gCols(S), w=l
   out.copy(C.gc); if(C.c2) out.lerp(C.c2,THREE.MathUtils.clamp(nv*1.4+.2,0,1)*.6); if(zn>0){ if(C.zc) out.lerp(C.zc,zn*.45); out.multiplyScalar(1-.12*zn); }
   out.multiplyScalar(.92+.1*nv+.06*nz); if(pk>0 && C.pk) out.lerp(C.pk,pk*(1-.45*sl)); out.multiplyScalar(1-.38*sl);
   { const o=S.rf, CV=o && o.cav; if(CV) for(let i=0;i<CV.length;i+=14){ const c=d.x*CV[i]+d.y*CV[i+1]+d.z*CV[i+2]; if(c<CV[i+5]) continue; const r=Math.acos(Math.min(1,c))/CV[i+3]; out.multiplyScalar(1-(CV[i+6]===2?.68:.4)*Math.min(1,(1-r)*1.6)); } }   // v291: los huecos, más oscuros (los enormes se ven desde el espacio)
-  const dl=H-Lq; if(dl<0) out.lerp(far?C.liqF:_cB.copy(C.gc).multiplyScalar(.5).lerp(C.liq,.3),THREE.MathUtils.clamp(-dl/2,0,1)); else if(dl<1) out.lerp(C.shore,(1-dl)*.75);
+  const dl=H-Lq; if(dl<0) out.lerp(far?C.liqF:_cB.copy(C.gc).multiplyScalar(.5).lerp(C.liq,.3),THREE.MathUtils.clamp(-dl/2,0,1)); else { const an=S.rf && S.rf.mar?3:1; if(dl<an) out.lerp(C.shore,(1-dl/an)*.8); }   // (v316: con mar, playas más anchas)
   return out; }
 // ---- telas del suelo (se repiten sin costuras; el color lo pone cada planeta) ----
 const gTexC={};
@@ -37346,11 +37365,11 @@ const _sd=new THREE.Vector3(), _sp=new THREE.Vector3(), _sn=new THREE.Vector3(),
 // Se arma poco a poco (unos milisegundos por cuadro de pantalla): así no se traba.
 const _dbx=new THREE.Box3(), _dbs=new THREE.Vector3();
 function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12 && nd.L<QT.Lmax, f=nd.f, A0=nd.a0, B0=nd.b0, DA=(nd.a1-nd.a0)/Q, DB=(nd.b1-nd.b0)/Q, AM=S.A+S.M, lk=y.lk!=null?y.lk*lakeK(S):null, bites=S.bites.length && sp<12, tapa=S.key==='neon' && nd.L>=QT.Lmax && NB.S===S && NB.L?NB.L.filter(b=>b.n.dot(nd.c)>Math.cos(nd.ang+(b.r+sp*2)/S.R)):null;
-  const P=new Float64Array(n*n*3), H=new Float64Array(n*n), L=new Float64Array(n*n), D=new Float32Array(n*n*3), NZ=new Float32Array(n*n), ZN=new Float32Array(n*n), PK=new Float32Array(n*n);
+  const P=new Float64Array(n*n*3), H=new Float64Array(n*n), L=new Float64Array(n*n), D=new Float32Array(n*n*3), NZ=new Float32Array(n*n), ZN=new Float32Array(n*n), PK=new Float32Array(n*n), PR=flat?new Float64Array(n*n):H;
   for(let gj=0;gj<n;gj++) for(let gi=0;gi<n;gi++){ const k=gj*n+gi; faceDir(f,A0+(gi-1)*DA,B0+(gj-1)*DB,_sd); D[k*3]=_sd.x; D[k*3+1]=_sd.y; D[k*3+2]=_sd.z;
-    const base=surfBase(S,_sd), hb=SB_H, x=_sd.x*S.R, yy=_sd.y*S.R, z=_sd.z*S.R, dt=surfFine(S,x,yy,z,sp)+surfMid(S,x,yy,z,sp); let r=base+dt; if(bites) r-=biteAt(S,_sd)[0]; if(tapa) r=Math.min(r,nbTapa(S,tapa,_sd,sp));
+    const base=surfBase(S,_sd), hb=SB_H, x=_sd.x*S.R, yy=_sd.y*S.R, z=_sd.z*S.R, dt=(surfFine(S,x,yy,z,sp)+surfMid(S,x,yy,z,sp))*SB_AM; let r=base+dt; if(bites) r-=biteAt(S,_sd)[0]; if(tapa) r=Math.min(r,nbTapa(S,tapa,_sd,sp));
     ZN[k]=zoneAt(S,x,yy,z,sp); PK[k]=peakAt(S,hb+dt*.5);
-    H[k]=r; L[k]=lk===null?-1e9:liqAt(S,base,lk); if(flat && r<L[k]) r=L[k]; P[k*3]=_sd.x*r; P[k*3+1]=_sd.y*r; P[k*3+2]=_sd.z*r; NZ[k]=dt/AM; if((k&127)===127) yield; }
+    H[k]=r; L[k]=lk===null?-1e9:liqAt(S,base,lk); if(flat){ if(r<L[k]) r=S.rf && S.rf.mar?Math.max(r,L[k]-1-sp*.12):L[k]; PR[k]=r; }   /* (de lejos el fondo va apenas abajo del agua: tapa las rendijas) */ P[k*3]=_sd.x*r; P[k*3+1]=_sd.y*r; P[k*3+2]=_sd.z*r; NZ[k]=dt/AM; if((k&127)===127) yield; }
   if(nd.L>=QT.Lmax){ const w=Q+1, a=new Float32Array(w*w), b=lk===null?null:new Float32Array(w*w); nd.wr=H[n+1]; for(let j=0;j<w;j++) for(let i=0;i<w;i++){ const k=(j+1)*n+i+1; a[j*w+i]=H[k]-nd.wr; if(b) b[j*w+i]=L[k]-nd.wr; } nd.wL=b; nd.wH=a; nd.agua=false; if(b) for(let k=0;k<a.length;k++) if(b[k]>a[k]-.05){ nd.agua=true; break; } }   // v315: el suelo tal como se dibuja (surfMalla)
   yield;
   const mid=(Q/2+1)*n+(Q/2+1), sc=new THREE.Vector3(P[mid*3],P[mid*3+1],P[mid*3+2]), m=Q+1, NV=m*m+4*m;
@@ -37381,7 +37400,7 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12 &&
   g.setIndex(idx); g.computeBoundingSphere();
   const at=new THREE.Vector3().copy(S.c).add(sc), meshes=[new THREE.Mesh(g,groundMat(S))];
   // líquido: una capa que sigue la forma grande del planeta (los cerros la tapan, en los valles queda el lago); de lejos ya va pintado en el suelo
-  if(wet && !flat){ const M=lvNodo(S,nd,n,P,H,L,sc); if(M) meshes.push(M); }   // v315
+  if(wet && (!flat || S.rf && S.rf.mar)){ const M=lvNodo(S,nd,n,P,H,L,sc,PR); if(M) meshes.push(M); }   // v315
   yield;
   // adornos (siempre los mismos en el mismo lugar), solo en los cuadros más chicos
   const nDeco=meshes.length;
@@ -37411,7 +37430,7 @@ const QT_K={min:.6, low:.8, mid:1, high:1.25, max:1.5}, QT_MAX={min:200, low:260
 const QT_DECO={min:170, low:220, mid:280, high:340, max:400}, QT_LEAF={min:330, low:230, mid:200, high:175, max:150};
 const _qe=new THREE.Vector3();
 function qtNode(S,f,L,i,j,par){ const N=1<<L, a0=-1+2*i/N, a1=-1+2*(i+1)/N, b0=-1+2*j/N, b1=-1+2*(j+1)/N, c=faceDir(f,(a0+a1)/2,(b0+b1)/2,new THREE.Vector3());
-  let ang=0, lo=surfBase(S,c), hi=lo; for(let q=0;q<4;q++){ faceDir(f,q&1?a1:a0,q&2?b1:b0,_sp); ang=Math.max(ang,_sp.angleTo(c)); const r=surfBase(S,_sp); lo=Math.min(lo,r); hi=Math.max(hi,r); }
+  let ang=0, lo=surfBase(S,c), hi=lo; for(let q=0;q<4;q++){ faceDir(f,q&1?a1:a0,q&2?b1:b0,_sp); ang=Math.max(ang,_sp.angleTo(c)); const r=S.rf && S.rf.mar?Math.max(surfBase(S,_sp),liquidR(S,_sp)):surfBase(S,_sp); lo=Math.min(lo,r); hi=Math.max(hi,r); }
   const rel=S.A+S.M+S.amp*.3, size=ang*1.414*S.R, rm=(lo+hi)/2;
   return {f,L,i,j,a0,a1,b0,b1,c,ang,size,sp:size/SURF.Q,rad:ang*S.R*1.05+(hi-lo)/2+rel,rl:ang*S.R+(hi-lo)/2,top:hi+rel,ctr:new THREE.Vector3().copy(S.c).addScaledVector(c,rm),hzA:-1,kids:null,m:null,st:0,used:0,dr:0,wf:0,pri:0,dead:false,par}; }
 function qtKids(S,n){ const out=[]; for(let q=0;q<4;q++) out.push(qtNode(S,n.f,n.L+1,n.i*2+(q&1),n.j*2+(q>>1),n)); return out; }
@@ -37461,6 +37480,7 @@ function flatAt(S,q){ const h0=surfSR(S,q); if(S.nv){ const u=arribaDe(S,q,_abU)
 function dryNear(S,d){ const ok=q=>surfSR(S,q)>liquidR(S,q)+.4 && flatAt(S,q) && !nbBlocked(S,q,6); if(ok(d)) return d;   // (v291: seco y plano, para que el cohete no quede chueco en una ladera)
   const t1=new THREE.Vector3(1,0,0).addScaledVector(d,-d.x); if(t1.lengthSq()<1e-4) t1.set(0,0,1).addScaledVector(d,-d.z); t1.normalize(); const t2=new THREE.Vector3().crossVectors(d,t1), q=new THREE.Vector3();
   for(let r=15;r<900;r+=15) for(let k=0;k<12;k++){ const a=k/12*Math.PI*2+r*.1; q.copy(d).addScaledVector(t1,Math.cos(a)*r/S.R).addScaledVector(t2,Math.sin(a)*r/S.R).normalize(); if(ok(q)) return q.clone(); }
+  if(S.rf && S.rf.mar) for(let r=1000;r<S.R*3;r*=1.22) for(let k=0;k<20;k++){ const a=k/20*Math.PI*2+r, c=Math.cos(r/S.R), e=Math.sin(r/S.R); q.copy(d).multiplyScalar(c).addScaledVector(t1,Math.cos(a)*e).addScaledVector(t2,Math.sin(a)*e).normalize(); if(ok(q)) return q.clone(); }   // v316: en medio del mar, la tierra más cercana aunque esté lejos
   return d; }
 // ---- entrar y salir de la superficie ----
 function setSurface(P,d){ if(SURF.on && SURF.P===P) return SURF.S; clearSurface();
@@ -37662,8 +37682,8 @@ const LV_SLIME=`float hon=smoothstep(0.0,uK2.y,vD); vec3 base=mix(uSh,uDp,clamp(
   if(bajo) col=uDp*(uAmb+uSunC*.45);
   gl_FragColor=vec4(col,max(mix(uAl,uK.z,smoothstep(0.0,1.6,vD)),fr*.8));`;
 // lava: placas oscuras que flotan, grietas que brillan, y donde pisas se rompe la costra y queda al rojo vivo hasta que se enfría
-const LV_LAVA=`vec4 rz=texture2D(uW,vec2(vL.x+2.0*vL.y,vL.y-2.0*vL.x)/64.0-uS2.xy*.5); float g1=smoothstep(.34,.9,a1.a), g2=smoothstep(.4,.95,b1.a), viva=smoothstep(.5,.85,a1.b*.65+rz.b*.35), lat=.86+.14*sin(uT*.9+vL.x*.21+vL.y*.17+h*3.0);
-  float cal=g1*.8+g2*(.16+.5*viva)+viva*.32+(1.0-smoothstep(0.0,.4,vD))*.55*LV_LEJ+clamp(-sh,0.0,.3)*1.2; cal=mix(cal,.34+.22*viva,.8*lej)*lat; float pis=clamp(fo*1.7-.55*(1.0-b1.b)-.12*(1.0-rz.b),0.0,1.0)*(.74+.2*g2+.14*sin(uT*1.6+b1.b*9.0)); cal=clamp(max(cal,pis),0.0,1.2);
+const LV_LAVA=`vec4 rz=texture2D(uW,vec2(vL.x+2.0*vL.y,vL.y-2.0*vL.x)/64.0-uS2.xy*.5); float g1=smoothstep(.34,.9,a1.a), g2=smoothstep(.4,.95,b1.a), viva=smoothstep(.5,.85,a1.b*.65+rz.b*.35), lat=.86+.14*sin(uT*.9+vL.x*.21+vL.y*.17+h*3.0)*(1.0-lej), man=smoothstep(.3,.7,texture2D(uW,vL/1024.0+uS2.xy*.03).b*.6+texture2D(uW,vec2(2.0*vL.x+vL.y,2.0*vL.y-vL.x)/1024.0).b*.4);
+  float cal=g1*.8+g2*(.16+.5*viva)+viva*.32+(1.0-smoothstep(0.0,.4,vD))*.55*LV_LEJ+clamp(-sh,0.0,.3)*1.2; cal=mix(cal,mix(.34+.22*viva,.2+.42*man,smoothstep(250.0,700.0,-vV.z)),lej)*lat; float pis=clamp(fo*1.7-.55*(1.0-b1.b)-.12*(1.0-rz.b),0.0,1.0)*(.74+.2*g2+.14*sin(uT*1.6+b1.b*9.0)); cal=clamp(max(cal,pis),0.0,1.2);
   float dif=max(dot(n,uSunD),0.0); vec3 cst=mix(uDp,uDp*2.3,b1.b*.6)*(uAmb+uSunC*dif*.7); vec3 hv=normalize(uSunD+v); cst+=uSunC*pow(max(dot(n,hv),0.0),40.0)*.1;
   vec3 luz=mix(vec3(.42,.02,.004),uSh,smoothstep(.22,.62,cal)); luz=mix(luz,vec3(1.35,.86,.3),smoothstep(.68,1.2,cal));
   vec3 col=mix(cst,luz,smoothstep(.12,.42,cal)); if(bajo) col=uSh;
@@ -37711,10 +37731,11 @@ function lvMat(S,par){ LV.q=lvCal(); const sim=par && lvSim()?1:0, k=S.type+(par
     vertexShader:par?LV_VP:LV_VR, fragmentShader:LV_FS, defines:{LV_K:K.v, LV_Q:LV.q, LV_P:par?1:0, LV_SIM:sim, LV_LIP:K.lip && g2 && LV.q>0?1:0, LV_TX:(1/(K.ol?128:256)).toFixed(8), LV_LEJ:g2?'min(1.0,.22/max(fwidth(vD),.0001))':'1.0'}, transparent:op<1 || (y.tin||1)<1, side:THREE.DoubleSide, fog:true, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2});
   LV.mat.set(k,m); return m; }   // (aunque sea transparente, el agua sí marca qué tan lejos está: así las lucecitas de encima se ven, las de abajo no, y los estilos de dibujo le ponen bien su orilla)
 // la capa de un cuadro del suelo: con los mismos triangulitos que la tierra (solo donde hay líquido o casi)
-function lvNodo(S,nd,n,P,H,L,sc){ const Q=SURF.Q, m=Q+1, DA=(nd.a1-nd.a0)/Q, DB=(nd.b1-nd.b0)/Q, id=new Int32Array(m*m).fill(-1), V=[], I=[]; let nv=0;
+function lvNodo(S,nd,n,P,H,L,sc,PR=H){   // (PR: qué tan lejos del centro quedó cada punto de P; H: el fondo de verdad)
+   const Q=SURF.Q, m=Q+1, DA=(nd.a1-nd.a0)/Q, DB=(nd.b1-nd.b0)/Q, id=new Int32Array(m*m).fill(-1), V=[], I=[]; let nv=0;
   const ou=1024*Math.floor(Math.tan((nd.a0+nd.a1)/2*QP)*S.R/1024), ov=1024*Math.floor(Math.tan((nd.b0+nd.b1)/2*QP)*S.R/1024);
-  const pt=(k,o)=>{ const q=L[k]/H[k]; return o.set(P[k*3]*q,P[k*3+1]*q,P[k*3+2]*q); };
-  const vi=(gi,gj)=>{ const o=gj*m+gi; if(id[o]>=0) return id[o]; const k=(gj+1)*n+gi+1, r=L[k], q=1/H[k], x=P[k*3]*q, y=P[k*3+1]*q, z=P[k*3+2]*q; _lvD.subVectors(pt(k+1,_sa),pt(k-1,_sb)); _lvE.subVectors(pt(k+n,_sa),pt(k-n,_sb)); _lvD.cross(_lvE).normalize(); if(_lvD.x*x+_lvD.y*y+_lvD.z*z<0) _lvD.negate(); V.push(x*r-sc.x,y*r-sc.y,z*r-sc.z,_lvD.x,_lvD.y,_lvD.z,Math.tan((nd.a0+gi*DA)*QP)*S.R-ou,Math.tan((nd.b0+gj*DB)*QP)*S.R-ov,Math.max(-6,r-H[k]),nd.f); return id[o]=nv++; };
+  const pt=(k,o)=>{ const q=L[k]/PR[k]; return o.set(P[k*3]*q,P[k*3+1]*q,P[k*3+2]*q); };
+  const vi=(gi,gj)=>{ const o=gj*m+gi; if(id[o]>=0) return id[o]; const k=(gj+1)*n+gi+1, r=L[k], q=1/PR[k], x=P[k*3]*q, y=P[k*3+1]*q, z=P[k*3+2]*q; _lvD.subVectors(pt(k+1,_sa),pt(k-1,_sb)); _lvE.subVectors(pt(k+n,_sa),pt(k-n,_sb)); _lvD.cross(_lvE).normalize(); if(_lvD.x*x+_lvD.y*y+_lvD.z*z<0) _lvD.negate(); V.push(x*r-sc.x,y*r-sc.y,z*r-sc.z,_lvD.x,_lvD.y,_lvD.z,Math.tan((nd.a0+gi*DA)*QP)*S.R-ou,Math.tan((nd.b0+gj*DB)*QP)*S.R-ov,Math.max(-6,r-H[k]),nd.f); return id[o]=nv++; };
   for(let gj=0;gj<Q;gj++) for(let gi=0;gi<Q;gi++){ const k=(gj+1)*n+gi+1; if(Math.max(L[k]-H[k],L[k+1]-H[k+1],L[k+n]-H[k+n],L[k+n+1]-H[k+n+1])<-.4) continue; const a=vi(gi,gj), b=vi(gi+1,gj), c=vi(gi,gj+1), e=vi(gi+1,gj+1); I.push(a,b,e, a,e,c); }
   if(!nv) return null; const B=new THREE.InterleavedBuffer(new Float32Array(V),10), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.InterleavedBufferAttribute(B,3,0)); g.setAttribute('normal',new THREE.InterleavedBufferAttribute(B,3,3)); g.setAttribute('aL',new THREE.InterleavedBufferAttribute(B,4,6)); g.setIndex(I); g.computeBoundingSphere();
   const M=new THREE.Mesh(g,lvMat(S,false)); M.renderOrder=1; M.onBeforeRender=lvAntes; return M; }
@@ -39989,7 +40010,7 @@ let flagsDirty=false, spRemN=0;
 function roomFlags(){ const out=[]; try{ for(const r of mp.remotes.values()) if(Array.isArray(r.fl)) for(const f of r.fl){ if(!f) continue; const n=typeof f.n==='string'?f.n:((planetByKey(f.w)||{}).name);   // v283: por la presencia llegan sin nombre (solo la clave del planeta): se lo ponemos aquí
     if(typeof n==='string' && !nameBad(n)) out.push({...f, n:n.slice(0,60), who:r.name||'Alguien'}); } }catch(e){} return out; }
 function showFlags(P,on){ (P.flagMeshes||[]).forEach(m=>spaceScene.remove(m)); P.flagMeshes=[]; if(!on) return;
-  [...flags,...roomFlags()].forEach(f=>{ if(f.w!==P.key) return; const m=flagMesh(f.c), d=new THREE.Vector3(f.dx,f.dy,f.dz).normalize(); placeOn(P,m,d,0); spaceScene.add(m); P.flagMeshes.push(m); }); }
+  [...flags,...roomFlags()].forEach(f=>{ if(f.w!==P.key) return; const m=flagMesh(f.c), d=new THREE.Vector3(f.dx,f.dy,f.dz).normalize(); if(P.isSurf && liquidR(P,d)>surfSR(P,d)) d.copy(dryNear(P,d)); placeOn(P,m,d,0); spaceScene.add(m); P.flagMeshes.push(m); }); }
 function plantFlag(){ const c=FLAG_COLS[flags.length%FLAG_COLS.length]; let f;
   if(SP.on && SP.mode==='walk' && SP.planet){ const P=SP.planet, d=SP.pos.clone().sub(P.c).normalize(); f={n:P.name, w:P.key, dx:+d.x.toFixed(5), dy:+d.y.toFixed(5), dz:+d.z.toFixed(5), c}; }
   else if(!SP.on){ let near=TELEPORTS[0], bd=1e9; for(const t of TELEPORTS){ const d=Math.hypot(t.x-player.pos.x,t.z-player.pos.z); if(d<bd){ bd=d; near=t; } }
@@ -41573,7 +41594,7 @@ function spaceButtons(on){ try{ centerText(ui('tJump'), on&&SP.mode==='fly'?'Ace
 const ATM={k:0, ph:'', P:null, t:0};
 const _alv=new THREE.Vector3();
 // tu altura sobre lo de abajo (suelo o lago)
-function altOf(P,p){ _alv.copy(p).sub(P.c); const L=_alv.length(); _alv.divideScalar(L); const h=L-(P.isSurf?Math.max(surfR(P,_alv),nivelR(P,_alv)):surfR(P,_alv)); return P.isSurf && P.nv?h*arribaDe(P,_alv,_abU).dot(_alv):h; }
+function altOf(P,p){ _alv.copy(p).sub(P.c); const L=_alv.length(); _alv.divideScalar(L); const h=L-(P.isSurf?Math.max(surfR(P,_alv),nivelR(P,_alv)):P.rf && P.rf.mar?Math.max(surfR(P,_alv),liquidR(P,_alv)):surfR(P,_alv)); return P.isSurf && P.nv?h*arribaDe(P,_alv,_abU).dot(_alv):h; }
 function atmTick(dt){
   if(ATM.ph==='in'){ ATM.k=Math.min(1,ATM.k+dt/.45); if(ATM.k>=1 && ATM.P.home){ ATM.ph=''; homeArrive(); return; } if(ATM.k>=1){ setSurface(ATM.P,_alv.copy(SP.pos).sub(ATM.P.c).normalize()); ATM.ph='hold'; ATM.t=0; } return; }
   if(ATM.ph==='hold'){ ATM.t+=dt; const listo=prTick(); if((ATM.t>.6 && listo) || ATM.t>4.5) ATM.ph='clear'; return; }
@@ -41758,6 +41779,7 @@ function padCamera(S,d,dist){ const side=_d.copy(Math.abs(d.y)<.9?_u.set(0,1,0):
 // v290: aterrizar donde quieras: el cohete se endereza encima del lugar (uno seco cerca) y baja despacito hasta el suelo
 function startVLand(){ const S=SURF.S; if(!S || SP.anim) return; let d0=SP.pos.clone().sub(S.c).normalize(); if(S.nv) for(let k=0;k<2;k++){ const u=arribaDe(S,d0,new THREE.Vector3()), h=sobrePiso(S,SP.pos,u); if(h>0) d0.copy(SP.pos).addScaledVector(u,-h).sub(S.c).normalize(); }
   if(S.ast) d0=astLandNear(S,d0,altOf(S,SP.pos)); const d=dryNear(S,d0).clone();   // (v290: en un asteroide, junto a sus vetas)
+  { const L=d.angleTo(d0)*S.R; if(L>950){ flashNote('🌊 Aquí es puro mar. La tierra más cercana: '+evArrow(d.clone().multiplyScalar(surfR(S,d)))+evFm(L)); return; } }
   const up=arribaDe(S,d,new THREE.Vector3()), pad=S.c.clone().addScaledVector(d,surfR(S,d)), h0=THREE.MathUtils.clamp(altOf(S,SP.pos),40,400);
   SP.anim={kind:'descend', t:0, pre:1.4, dur:1.4+2+h0/55, P:S, d, pad, up, h0, cam:padCamera(S,d,62), from:myRocket.g.position.clone(), fq:myRocket.g.quaternion.clone(), tq:new THREE.Quaternion().setFromUnitVectors(_y1,up), live:1};
   SP.mode='walk'; SP.planet=S; SP.rocketAt=null; SP.seat=null; SP.speed=0; myRocket.door.rotation.y=0; spaceButtons(true);
@@ -42309,7 +42331,7 @@ function pcvCam(cw){ const c=PCV.in, g=PCV.ig; if(!c || !g) return; const l=g.wo
 // afuera: si llegas a la boca, entras (también hay botón)
 function pcvNearMouth(){ if(PCV.in || PCV.tr || !PCV.S || !PCV.hint) return null; const c=PCV.hint.c; return c && !c.off && SP.pos.distanceTo(_pcvA.copy(c.l).add(PCV.S.c))<c.mr+2.6 ? c : null; }
 function pcvAuto(){ if(PCV.cool>0 || PCV.tr || !PCV.hint || SP.hv>1.5 || SP.seat || SP.anim || SP.vel.length()<.6) return; const c=PCV.hint.c; if(!c || c.off) return;   // (v292: solo si llegas caminando; parado encima, el botón)
-  if(SP.pos.distanceTo(_pcvA.copy(c.l).add(PCV.S.c))<(c.ty===3?1.5:c.mr*.75)) pcvEnter(c); }
+  if(SP.pos.distanceTo(_pcvA.copy(c.l).add(PCV.S.c))<(c.ty===3?1.7:c.mr*1.05)) pcvEnter(c); }
 function pcvChestNear(){ const c=PCV.in; if(!c || !c.chest) return false; return SP.pos.distanceTo(c.chest.getWorldPosition(_pcvB))<2.6; }
 // el cofre: siempre monedas; a veces una estrella fugaz, una geoda o (muy de vez en cuando) el gorro de hongo brillante
 const PCV_MAX=5, PCV_HATS=['gh_hongo','rg2_hongobr','arg_hongobr','krg_hongobr'];   // (5 cofres al día en total; el gorro, para los 4 avatares)
