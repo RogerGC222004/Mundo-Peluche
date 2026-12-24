@@ -571,12 +571,34 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 | Isla Invierno | los tres pinos, nevados |
 | Islas flotantes | redondo, ancho, en pisos y florido |
 
-- **Arbustos:** de hojas, con moras y con flores. En el bosque cambiaron los que ya había; en prados y arboledas hay unos 770 nuevos (en Baja; en Mínima menos, en ultra ligero no). Se atraviesan y nunca están en un camino.
+- **Arbustos:** de hojas, con moras y con flores. En el bosque cambiaron los que ya había; en prados y arboledas hay unos 700 nuevos (en Baja; en Mínima menos, en ultra ligero no). Se atraviesan y nunca están en un camino.
 - **Tres figuras por planta** (cerca, media y lejos) y **cada una cambia según su propia distancia** (antes cambiaba un grupo entero). Distancias en `ARV.D` por calidad: Mínima 10/30 m, Baja 17/48, Media 26/72, Alta 38/105, Máxima 52/140; las grandes, desde un poco más lejos.
 - **Cuánto cuesta (toda la escena, con sombras):** en lo más tupido, Baja pasó de 539 a unos 370 mil triángulos y Alta de 1.44 millones a 563 mil; Mínima de 187 a 138 mil. Hay ~1,600 piezas menos en la escena y ~55 MB menos de memoria. Escoger qué se dibuja: menos de 1 ms cada 3 m.
 - **Nieve, viento y telas:** se cubren de nieve, se mecen con el viento (las bolas de antes ya se mecían un poco) y usan la corteza y las hojas de siempre, también con «Peluche mejorado» (sin su relieve).
 - Código: `ARB` (las formas; `A.l` = 0 cerca, 1 media, 2 lejos), `arFronda` (copas), `arTronco`, `arPino`, `arPalma`, `ARV` (la lista de cada forma), `arvPon` (anotar una planta: también sirve para lo que se arma después, como las islas), `arvArma`, `arvElige` (cuáles se dibujan), `arMat`, `arvMatas`. **Para agregar una forma:** su figura en `ARB` y llamar a `arvPon`. Prueba: test_v316_arboles (16).
 - **Choques:** cada tronco tiene el suyo (se dibuje o no). Las copas y los arbustos no chocan: se atraviesan (`noCol`); antes algunas copas muy bajas chocaban por accidente.
+
+### Flores, pasto, rocas, hongos, troncos y helechos (ronda 5 de la v316, idea de Roger; en borrador, 23 dic)
+- **Antes** las flores eran una bolita aplastada en un palito, las rocas una bola, los troncos un cilindro y no había hongos en el bosque ni pasto. **Ahora hay 21 formas**, en el mismo taller de los árboles (3 figuras según la distancia).
+
+| Qué | Formas | Dónde |
+|---|---|---|
+| Flores | margarita, tulipán, girasolito, lavanda, amapola | donde siempre, por **manchones de una misma flor** (de ~42 m) y con 1 a 4 matas más a su lado |
+| Pasto cortito | `pasto` | **solo cerca de ti**: Baja 14 m, Media 19, Alta 27, Máxima 35; ni en Mínima ni en ultra ligero |
+| Pasto alto con espigas | `pastoAlto` | bosque, junto a las rocas y hacia el desierto (ahí, seco) |
+| Rocas | normal (la más común), con musgo, montoncito, en capas, de pico, **montañita** | toda la isla; en cerros más de pico; en lo seco, la meseta y la nieve, sin musgo («+n») |
+| Hongos | rojo con puntitos, café gordito, amarillitos | al pie de los árboles (1 de cada 5 en el bosque) y junto a troncos y tocones |
+| Troncos | tronco caído (65), tocón (46) | Bosque Frondoso; se sube uno a los dos |
+| Helechos | del bosque; grande y de hojas grandes | Bosque Frondoso; **Isla Selva** (ahí se quitaron las matitas viejas de tres bolas) |
+
+- **Choques:** rocas, troncos y tocones, sí (se suben; la montañita, por escalones). Flores, pasto, hongos y helechos se atraviesan.
+- **El pasto cortito** (`GP`, `gpTick`): el suelo se reparte en cuadros de 8 m que se preparan de a poquito (menos de 1 ms por cuadro); toma el **color del suelo** de ese punto (`GCOL`), se encoge hacia la orilla para que no se note dónde acaba y **se aparta junto a tus pies**. No sale en caminos (`mtSenda`), agua, playa, pista, plazas, feria, vecindarios, minijuegos, Valle, meseta ni arena; en el oasis y la Isla Selva, sí. Arriba de 28 m no se dibuja.
+- **Viento más fuerte (v316):** con brisa se mecen; con lluvia y, sobre todo, con **tormenta** se doblan hacia donde sopla, por ráfagas (también las copas de los árboles). Está en `arMat`; la fuerza es `WIND.k`.
+- **Meseta Champiñón (idea de Roger):** en su piso gris ya no hay árboles, arbustos ni flores normales (eran 183 árboles y miles de flores de cuando esa tierra todavía no era de hongos). Las rocas se quedaron.
+- **Arreglo:** unas 7,000 matitas del bosque estaban en el fondo del mar; se quitaron.
+- **Cuánto cuesta (toda la escena):** en Baja, entre 2 y 17 % menos triángulos que antes de la ronda 5; en Mínima, casi igual; en Alta, de 9 % menos (Isla Selva) a 14 % más (parque).
+- Código: `matas` → las figuras en `ARB`; `mtFlores`, `mtRocaPon`, `mtRocaTipo`, `mtDetalles`, `mtTocones`, `mtHongo`, `mtAlto`, `mtLibre` (¿se puede poner algo aquí?), `MT_SIN` (las que no dan sombra en Baja). Prueba: test_v316_plantas (18).
+- **Arreglo importante, grupos que desaparecían (desde la v280; en la ronda 4 se notó más):** cuando la lista de copias de un grupo crecía justo después de un cuadro con sombras, three.js no subía la lista nueva y ese grupo dejaba de verse (o salía en franjas blancas) hasta volver a crecer. Ahora `listaNueva()` le avisa; **hay que llamarla siempre que se cambie `instanceMatrix` por una lista nueva** (`icCap`, `splGrow`, `arvElige`).
 
 ### Vecindarios (casitas)
 - **3 vecindarios de 4 terrenos.** En una placa cargas tu casita. Ver sección 19.
@@ -743,7 +765,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Código: `MES`, `MES_GL`, `MF`, `mesGround`, `mesCollide`.
 
 ### Bosque Frondoso
-- **205 árboles gigantes**, piso muy frondoso con helechos y matitas, troncos caídos que se caminan. Los gigantes son de la v316 (tronco `gTronco` y copa `gCopa`; ver «Árboles, pinos, palmeras y arbustos»).
+- **205 árboles gigantes**, piso muy frondoso con helechos, pasto, hongos y matitas, troncos caídos y tocones a los que se sube uno (v316; ver «Flores, pasto, rocas…»). Los gigantes son de la v316 (tronco `gTronco` y copa `gCopa`; ver «Árboles, pinos, palmeras y arbustos»).
 - **Casa del árbol**: escalera en espiral, plataforma redonda con barandal de cuerda y red, casita de tablas con techo de dos aguas, puerta, 3 ventanas, mesita y farolito; 3 árboles vecinos con plataformas y **puentes colgantes** que se mecen.
 - **Arroyo** con agua de verdad (se nada): nace en un **manantial**, tiene una **cascadita** y una pocita; piedras para cruzar.
 - **Estanque** con muelle, **4 cañas** y 4 baldes (v295): aquí salen los **12 peces de agua dulce** (sección 14).
