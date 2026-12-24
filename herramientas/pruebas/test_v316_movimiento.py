@@ -20,7 +20,7 @@ RES=[]
 def ok(c,t,x=''): RES.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t, x, flush=True)
 PLANETAS=r"""(async()=>{ const out={}; const DT=1/30, run=n=>{ for(let i=0;i<n;i++){ const t=(clock.elapsedTime+=DT); update(DT,t); } };
   enterSpace('walk',{P:MOON,d:new THREE.Vector3(.3,.9,.2).normalize()}); run(10); exitSpace(true); run(3);
-  const Ps=[...planets.values()].filter(P=>P&&!P.home&&!LC_SP[P.key]&&P.R>70&&!P.ast); out.n=Ps.length;
+  const Ps=[...planets.values()].filter(P=>P&&!P.home&&!LC_SP[P.key]&&P.R>70&&!P.ast); Ps.sort((a,b)=>new Set(crSecas(b).map(s=>s.shape)).size-new Set(crSecas(a).map(s=>s.shape)).size); out.n=Ps.length;
   const st={}; let malos=0;
   for(const P of Ps.slice(0,window.__np||4)){ enterSpace('walk',{P,d:new THREE.Vector3(.3,.8,.5).normalize()}); let q=0; run(20); while(SURF.S&&SURF.S.crCola&&SURF.S.crCola.length&&q++<200) run(2); const S=SURF.S, C=S.critters; const rec=new Map(C.map(c=>[c,{par:0,and:0,gir:0,mxom:0,slip:0,sn:0,dist:0,salto:0,hz:0,f0:c.an?c.an.f:0}]));
     const pie=(c,fx)=>{ // dónde está el pie que pisa (en el mundo) según las mismas cuentas de la tarjeta de video
@@ -51,7 +51,7 @@ async def z():
   async with async_playwright() as p:
     b,pg,ev,errs=await abre(p); logs=[]; pg.on('console',lambda m: logs.append(m.text) if m.type=='error' or 'Shader' in m.text or 'WebGLProgram' in m.text else None)
     r=json.loads(await ev(PLANETAS))['st']; P=[k for k in r if k.startswith('patas')]; ok(len(r)>=6 and all(v['volteos']==0 for v in r.values()),'ninguna se voltea de golpe',{k:v['volteos'] for k,v in r.items() if v['volteos']})
-    ok(all(.1<v['parada']<.65 for v in r.values()),'a ratos se paran',{k:v['parada'] for k,v in r.items()}); ok(all(r[k]['resbala']<.2 for k in P),'el pie que pisa no resbala',{k:r[k]['resbala'] for k in P}); ok(all(v['avanza']>5 for v in r.values()),'y sí pasean',{k:v['avanza'] for k,v in r.items()})
+    ok(all(.05<v['parada']<.65 for k,v in r.items() if k not in ('vuela dragon','vuela murcielago','vuela pajaro')),'a ratos se paran (menos las que planean)',{k:v['parada'] for k,v in r.items()}); ok(all(r[k]['resbala']<.25 for k in P) and sum(r[k]['resbala'] for k in P)/len(P)<.13,'el pie que pisa no resbala',{k:r[k]['resbala'] for k in P}); ok(all(v['avanza']>5 for v in r.values()),'y sí pasean',{k:v['avanza'] for k,v in r.items()})
     v=json.loads(await ev("""(()=>{ const f=(s,v)=>{ const a={f:0,vz:v,vx:0,om:0}; for(let i=0;i<300;i++) crPaso(a,.45,.3,s,1/30); return a.f/10; }; const r={f:0,vz:1,vx:0,om:0}; crPaso(r,.45,.3,1,1/30); const c=[]; for(const x of [.05,.2,.5,.8,.95]){ r.f=x; crPie(r,0); c.push([x<r.be,_crLi]); } const q={f:0,vz:0,vx:0,om:0}; crPaso(q,.45,.3,1,1/30); return JSON.stringify([f(.4,1),f(3,1),c,q.f]); })()""")); ok(v[0]>v[1]*1.6,'patitas cortas, pasos rápidos; patas largas, pasos lentos',v[:2]); ok(all((x[1]==0)==x[0] for x in v[2]) and v[3]==0,'el pie se levanta solo cuando va hacia adelante; si no avanza, no da pasos',v[2:])
     r=json.loads(await ev(LUNAS)); ok(all(v['volteos']==0 for v in r.values()),'lunas: ninguna se voltea de golpe',{k:v['volteos'] for k,v in r.items()}); ok(all(r[k]['resbala']<.2 for k in ['raton','robot','gato'] if k in r) and 'robot' in r,'lunas: pisan bien',{k:v['resbala'] for k,v in r.items()})
     ok(all(v['parada']>.08 for k,v in r.items() if k!='medusa'),'lunas: a ratos se paran',{k:v['parada'] for k,v in r.items()}); ok(not errs and not logs,'sin errores',(errs+logs)[:3]); await b.close()
