@@ -12,7 +12,7 @@ html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}
 OUT=sys.argv[1] if len(sys.argv)>1 else '.'
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":844,"height":390},has_touch=True); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(locale='es-MX',viewport={"width":844,"height":390},has_touch=True); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.add_init_script("""if(!sessionStorage.getItem('ya')){ sessionStorage.setItem('ya','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false})); localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheMonedas','2000');
       localStorage.setItem('mundoPelucheRopa', JSON.stringify({own:['go_roja'],eq:{hat:'go_roja'}})); }""")
     async def route(r):

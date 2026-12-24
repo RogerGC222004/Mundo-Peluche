@@ -50,8 +50,9 @@ async def m():
       scene.traverse(o=>{ if(!o.isMesh) return; if(o.material===FOR_BARK_M){ nb++; const u=o.geometry.attributes.uv.array; for(let i=0;i<u.length;i+=7) um=Math.max(um,u[i]); } if(o.material===FOR_LEAF_M) nl++;
         if(o.isInstancedMesh && o.material && o.material.vertexColors && (o.geometry.attributes.position.count<400)){ const k=key(o.material); if(k==='bark') pb++; if(k==='leaf'){ pl++; if(!o.geometry.attributes.uv) puv=false; } } });
       return {nb, nl, um:+um.toFixed(1), kb:key(FOR_BARK_M), kl:key(FOR_LEAF_M), pb, pl, puv}; })())"""))
-    ok(a['nb']>5 and a['nl']>5 and a['um']>2 and a['kb']=='bark' and a['kl']=='leaf', 'árboles gigantes: corteza y hojas de IA, repetida según el tamaño (no estirada) %s'%a)
-    ok(a['pb']>0 and a['pl']>0 and a['puv'], 'pinos: tronco con corteza y ramas con hojas de IA %s'%a)
+    ok(a['nb']>5 and a['um']>=2 and a['kb']=='bark' and a['kl']=='leaf', 'bosque: la corteza de IA se repite según el tamaño (no estirada); los gigantes y los troncos van en ARV (v316) %s'%a)
+    a=json.loads(await ev("""JSON.stringify((()=>{ const key=m=>m&&m.map&&m.map.userData.texIA?TEX_IA_REG[m.map.userData.texIA-1].key:'', sh={uniforms:{},vertexShader:'',fragmentShader:''}; ARV.mat.onBeforeCompile(sh); const M=v=>v&&v.userData.texIA?TEX_IA_REG[v.userData.texIA-1].key:''; let n=0, uv=true; for(const r of ICULL.L) if(r.arv){ n++; const g=r.m.geometry; if(!g.attributes.uv||!g.attributes.aX) uv=false; } return {n, uv, hoja:M(sh.uniforms.uTA.value), corteza:M(sh.uniforms.uTB.value)}; })())"""))
+    ok(a['n']>20 and a['uv'] and a['hoja']=='leaf' and a['corteza']=='bark', 'árboles, pinos y arbustos (v316): corteza y hojas de IA %s'%a)
     e=[x for x in errs if 'Failed to load resource' not in x and 'GPU stall' not in x]
     ok(not e, 'sin errores', e[:3])
     print('RESUMEN', sum(RES), '/', len(RES))

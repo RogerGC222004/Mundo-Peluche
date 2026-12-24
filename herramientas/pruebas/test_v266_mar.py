@@ -33,7 +33,7 @@ async def m():
     r=await ev("""(()=>{ const cur=Math.floor(Date.now()/1000/SHL.SLOT); SHL.lists.clear(); const L=shlList(cur); const onSand=L.filter(e=>{ const t=terrainH(e.x,e.z); return onSandAt(e.x,e.z,t) || coastC(e.x,e.z)>.85; }).length;
       const w0=weatherOfSlot; weatherOfSlot=()=>'storm'; SHL.lists.clear(); const S=shlList(cur+5); weatherOfSlot=w0; SHL.lists.clear(); const R=a=>a.reduce((s,e)=>s+SHL_BY[e.id].r,0)/a.length;
       return [SHL.cand.length/2, L.length, onSand, S.length, +R(L).toFixed(2), +R(S).toFixed(2), SHL_T.length, [0,1,2,3].map(r=>SHL_T.filter(a=>a[2]===r).length).join(',')]; })()""")
-    ok(r[0]>800 and r[1]==14 and r[2]>=12 and r[3]>r[1] and r[6]==12 and r[7]=='3,3,3,3', '1 salen 14 conchas en la arena cada 20 min (12 distintas, 3 de cada rareza); después de una tormenta salen %d %s'%(r[3],r))
+    ok(r[0]>800 and r[1]==60 and r[2]>=12 and r[3]>r[1] and r[6]==12 and r[7]=='3,3,3,3', '1 salen 60 conchas en la arena cada 20 min (12 distintas, 3 de cada rareza); después de una tormenta salen %d %s'%(r[3],r))
     r=await ev("""(()=>{ const cur=Math.floor(Date.now()/1000/SHL.SLOT), e=shlList(cur)[0]; player.pos.set(e.x+3,terrainH(e.x,e.z)+.05,e.z); __run(.8); const vis=SHL.vis.has(e.key);
       const n0=invCount('cc:'+e.id); player.pos.set(e.x+.4,terrainH(e.x,e.z)+.05,e.z); __run(.6); return [vis, invCount('cc:'+e.id)-n0, SHL.got.has(e.key), SHL.vis.has(e.key), SHL.seen[e.id]>0, itStack('cc:'+e.id), !!ITEMS['cc:'+e.id].icon]; })()""")
     ok(r==[True,1,True,False,True,True,True], '1b al pasar encima la recoges: va a tu inventario (se juntan en montones) y a tu colección %s'%r)

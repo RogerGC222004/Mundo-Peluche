@@ -96,8 +96,8 @@ async def m():
       o.otros=[...['','caramelo','cometa','peluche','dorado'].map(k=>ok(phRocket(k))), ...TBL_BOARDS.map(b=>ok(phBoard(b.id))), ...JSK_D.map(D=>ok(phJsk(D.id))), ...CROPS.map(c=>ok(phCrop(c))), ...PICKS.map((P,i)=>ok(phPick(i)))];
       const hp=SHOP.find(i=>i.cat==='cpelo'); o.retrato=/contain/.test(chSwatch(hp)||'') && ok((chSwatch(hp).match(/url\("([^"]*)"/)||[])[1]) && shopPor(hp);
       o.cls=['astronauta','especiales','cuerpo'].map(c=>{ shopCat=c; return 1; }); return JSON.stringify(o); })()"""))
-    ok(all(ph['cuerpo']) and len(ph['cuerpo'])==4 and all(ph['esp']) and len(ph['esp'])==17 and all(ph['astro']) and all(ph['otros']) and len(ph['otros'])==5+20+4+8+5 and ph['retrato'],
-       'fotos 3D sin fondo: 4 cuerpos, 17 objetos especiales, 5 trajes, 5 cohetes, 20 tablas, 4 motos, 8 semillas y 5 picos; los peinados sin fondo', ph)
+    ok(all(ph['cuerpo']) and len(ph['cuerpo'])==4 and all(ph['esp']) and len(ph['esp'])==18 and all(ph['astro']) and all(ph['otros']) and len(ph['otros'])==5+20+4+8+5 and ph['retrato'],
+       'fotos 3D sin fondo: 4 cuerpos, 18 objetos especiales, 5 trajes, 5 cohetes, 20 tablas, 4 motos, 8 semillas y 5 picos; los peinados sin fondo', ph)
     rw=json.loads(await ev("""(()=>{ const o={}; coins=5000; openShop(); for(const c of ['astronauta','especiales','cuerpo','cpelo']){ if(c==='cpelo'){ wardrobe.eq.body='av_chibi'; } shopCat=c; renderShop(); o[c]=[...ui('shopGrid').querySelectorAll('.sw')].every(e=>e.classList.contains('ph')); } delete wardrobe.eq.body; closeShop();
       openFishOv('stn'); stnTab='cohetes'; renderStnOv(); o.stn=ui('fishBody').querySelectorAll('.farm-ic').length; closeFishOv(); return JSON.stringify(o); })()"""))
     await pg.wait_for_timeout(300)

@@ -37,7 +37,8 @@ async def m():
     # 3. caminar en ella: suelo con las líneas de luz, sin lagos, sus adornos, la isla en el cielo y la nave nodriza dando vueltas
     a=json.loads(await ev("""JSON.stringify((()=>{ enterSpace('walk',{P:NEON, d:new THREE.Vector3(.3,.8,.5).normalize(), noFade:true}); __run(6); const S=SURF.S;
       const gm=groundMat(S), q=new THREE.Vector3(); let wet=0; for(let i=0;i<60;i++){ q.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(); if(liquidR(S,q)>-1e8) wet++; }
-      let glow=0, props=0; spaceScene.traverse(o=>{ if(o.isMesh && o.material && o.material.userData){ if(o.material.userData.batchShared) props++; if(o.material.userData.glowV) glow++; } });
+      let glow=0, props=0; for(const n of QT.live) props+=(n.ads||[]).length;   /* v316: los adornos nuevos (AD) */
+      spaceScene.traverse(o=>{ if(o.isMesh && o.material && o.material.userData){ if(o.material.userData.batchShared) props++; if(o.material.userData.glowV) glow++; } });
       const p0=NSHIP.g&&NSHIP.g.position.clone(); const dn=Date.now; Date.now=()=>dn.call(Date)+20000; __run(.2); Date.now=dn; const p1=NSHIP.g&&NSHIP.g.position.clone(); const calls=__draw();
       return {neon:S.key==='neon', key:gm.customProgramCacheKey(), wet, glow, props, ship:!!NSHIP.g, moved:p0&&p1?Math.round(p0.distanceTo(p1)):0, alt:NSHIP.g?Math.round(NSHIP.g.position.distanceTo(S.c)-S.R):0,
         home:!!(HOME.mesh&&HOME.mesh.visible), fog:Math.round(spaceScene.fog.far), pix:NEON_U.pix.value>0, t:LQ_T.value>0, calls}; })())"""))

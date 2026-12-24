@@ -45,7 +45,7 @@ async def m():
        'al entrar a la atmósfera: la pantalla se pinta de su cielo, se arma el suelo sin hoyos y se aclara (sin pantalla negra)', {k:a[k] for k in ['key','R','ph','maxK','tIn','tClear','holes','fog','surf']})
     vs=a['vAt']; ok(all(v<=1.25*(0.5*h+300)+50 for h,v in vs[2:]) and vs[1][1]>vs[-1][1] and vs[-1][1]<=320, 'al acercarte al planeta frenas solo (la velocidad depende de qué tan lejos estás)', vs)
     # 4. en la atmósfera: velocidad según la altura, el cohete no se mete al suelo y el horizonte no se ladea
-    a=json.loads(await ev("""JSON.stringify((()=>{ const S=SURF.S, up=()=>SP.pos.clone().sub(S.c).normalize(); const u=up(), fw=new THREE.Vector3(1,0,0).addScaledVector(u,-u.x).normalize();
+    a=json.loads(await ev("""JSON.stringify((()=>{ const S=SURF.S, up=()=>arribaEn(S,SP.pos,new THREE.Vector3()); const u=up(), fw=new THREE.Vector3(1,0,0).addScaledVector(u,-u.x).normalize();
       SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),fw.clone().addScaledVector(u,-3).normalize()); SP.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),2.2)); keys.KeyW=true; let lo=1e9; const vs=[];
       __run(40,i=>{ lo=Math.min(lo,SP.nearD); if(i%40===0) vs.push([Math.round(SP.nearD),Math.round(SP.speed)]); });
       keys.KeyW=false; const cu=new THREE.Vector3(0,0,1).applyQuaternion(SP.q), nose=new THREE.Vector3(0,1,0).applyQuaternion(SP.q), U=up(), w=U.clone().addScaledVector(nose,-U.dot(nose)).normalize();

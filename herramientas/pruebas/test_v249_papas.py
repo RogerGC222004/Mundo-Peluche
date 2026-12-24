@@ -16,7 +16,7 @@ VER=re.search(r"const GAME_VERSION='(\d+)'",SRC).group(1)
 html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+SRC.replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
 OPTS={"quality":"low","qDef":1,"hints":False,"weather":False}
 async def abrir(b, pre):
-  ctx=await b.new_context(viewport={"width":780,"height":360}, has_touch=True, user_agent="Mozilla/5.0 (Linux; Android 10) Chrome/120 Mobile")
+  ctx=await b.new_context(locale='es-MX',viewport={"width":780,"height":360}, has_touch=True, user_agent="Mozilla/5.0 (Linux; Android 10) Chrome/120 Mobile")
   pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
   await pg.add_init_script("localStorage.clear(); localStorage.setItem('mundoPelucheOpciones', JSON.stringify(%s)); localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheNovedades','%s');\n%s"%(json.dumps(OPTS),VER,pre))
   async def route(r):

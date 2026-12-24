@@ -38,7 +38,7 @@ async def m():
     r=await ev(W%("{ const x=FAIR.x+8, z=FAIR.z-FAIR.R-6; player.pos.set(x,groundAt(x,z,99)+.05,z); } player.facing=0; yaw=Math.PI;","__D()"))
     ok(r[0]<=140 and r[1]<120000, 'en la feria: %s dibujos y %s triángulos (antes 144 y 267 mil)'%(r[0],r[1]))
     # 2. de cada grupo de copias, solo las de cerca; al regresar vuelven
-    FIND="""(()=>{ const T=MAP.trees[40]; let hit=null; for(const r of ICULL.L){ const m=r.m; if(m.material!==trunkMat) continue; for(let k=0;k<m.count;k++){ const a=m.instanceMatrix.array; if(Math.abs(a[k*16+12]-T[0])<.01 && Math.abs(a[k*16+14]-T[1])<.01){ hit=[r.N,m.count]; break; } } if(hit) break; } return hit; })()"""
+    FIND="""(()=>{ const T=MAP.trees[40]; let hit=null; for(const r of ICULL.L){ const m=r.m; if(m.material!==ARV.mat) continue; for(let k=0;k<m.count;k++){ const a=m.instanceMatrix.array; if(Math.abs(a[k*16+12]-T[0])<.01 && Math.abs(a[k*16+14]-T[1])<.01){ hit=[r.arv?r.arv.N:r.N,m.count]; break; } } if(hit) break; } return hit; })()"""
     r1=await ev(W%("{ const T=MAP.trees[40], x=T[0]+5, z=T[1]+5; player.pos.set(x,groundAt(x,z,99)+.05,z); }",FIND))
     r2=await ev(W%("{ const T=MAP.trees[40], a=Math.atan2(T[1],T[0])+Math.PI, x=Math.cos(a)*150, z=Math.sin(a)*150; player.pos.set(x,groundAt(x,z,99)+.05,z); }",FIND))
     r3=await ev(W%("{ const T=MAP.trees[40], x=T[0]+5, z=T[1]+5; player.pos.set(x,groundAt(x,z,99)+.05,z); }",FIND))
@@ -46,7 +46,8 @@ async def m():
     # 3. lo que no se dibuja igual se choca (los choques se arman con todas las copias)
     await ev("(async()=>{ for(let k=0;k<30;k++){ __S(2); acTick(); await new Promise(r=>setTimeout(r,60)); } return 1; })()")
     r=await ev("""(()=>{ let n=0, dyn=0, mv=0, full=0, obs=0; for(const R of ICULL.L){ const rec=AC.seen.get(R.m); if(!rec) continue; n++; if(rec.dyn) dyn++; if(rec.mv) mv++; if(rec.obs && rec.obs.length){ obs++; if(rec.obs.length>R.m.count) full++; } } return [n,dyn,mv,obs,full]; })()""")
-    ok(r[0]>5 and r[1]==0 and r[2]==0 and r[3]>0 and r[4]>0, 'choques: los grupos de copias no se toman como "que se mueven" y sus choques se arman con todas las copias, aunque se dibujen menos (revisados, movidos, que se mueven, con choques, con más choques que dibujadas) %s'%r)
+    c=await ev("(()=>{ let n=0; for(const T of MAP.trees) if(obsNear(T[0],T[1]).some(o=>Math.hypot(o.x-T[0],o.z-T[1])<o.r+.6)) n++; return [n,MAP.trees.length]; })()")   # v316: los árboles ya no arman choques automáticos en su copa; cada tronco tiene el suyo, se dibuje o no
+    ok(r[0]>5 and r[1]==0 and r[2]==0 and c[0]>=c[1]*.98, 'choques: los grupos de copias no se toman como "que se mueven" y todos los árboles tienen su tronco sólido aunque no se dibujen (revisados, movidos, que se mueven) %s, con tronco %s'%(r[:3],c))
     # 4. los bombones de los portales: solo si estás cerca del castillo
     r=await ev("""(()=>{ const B=ICULL.L.filter(R=>R.N===580/2); return B.map(R=>[R.N,R.m.count,R.bs.radius<0]); })()""")
     ok(len(r)==2 and all(e[1]==0 and e[2] for e in r), 'lejos del castillo los bombones de los portales no se dibujan %s'%r)
