@@ -5,7 +5,7 @@ REAL=open('threerepo/build/three.min.js').read()
 html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+open(os.environ.get('JUEGO','/home/claude/mundo-peluche.html')).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--js-flags=--expose-gc"]); pg=await b.new_page(viewport={"width":780,"height":360}); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--js-flags=--expose-gc"]); pg=await b.new_page(viewport={"width":780,"height":360}, locale="es-MX"); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.add_init_script("localStorage.clear(); localStorage.getItem('mundoPelucheBarra')||localStorage.setItem('mundoPelucheBarra', JSON.stringify({v:1,bar:['map','bow','flag','book','lamp']}));  localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
     async def route(r):
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
@@ -18,11 +18,11 @@ async def m():
     await ev("window.__run=(sec)=>{ let t=clock.elapsedTime; const n=Math.round(sec/.05); for(let i=0;i<n;i++){ clock.elapsedTime=(t+=.05); update(.05,t); } }; startGame(); 1"); await pg.wait_for_timeout(1200); await ev("__run(1); 1")
     # 10. Meseta Champiñón y Bosque Frondoso más llenos: árboles enormes y más tupidos, más gigantes; más hongos y colosales
     r=json.loads(await ev("""(()=>{ const F=NV.trees.filter(t=>zone3At(t[0],t[1])==='bosque'), sm=F.reduce((a,t)=>a+t[2],0)/Math.max(1,F.length);
-      const NR=ICULL.L.filter(r=>r.NR && r.NR.some(v=>v>0)).length;
+      const NR=[...ARV.K.values()].reduce((n,G)=>n+(G.nm>0&&G.nm<1e4?G.it.length/10:0),0);   /* v316: los hongos chiquitos ya son del sistema nuevo (ARV); se cuentan las plantas que solo salen de cerca */
       return JSON.stringify({bosque:F.length, escala:+sm.toFixed(2), gigantes:FOR.giants.length, hongos:MES.nMid, colosales:MES.colossal.length, chiquitos:MES.nSmall, relleno:NV.fillT.length+NV.fillP.length, gruposCerca:NR}); })()"""))
     ok(r['bosque']>4000 and r['escala']>2.3 and r['gigantes']>=180, 'el Bosque Frondoso tiene más árboles y enormes, y más árboles gigantes %s'%r)
     ok(r['hongos']>5500 and r['colosales']>=40 and r['chiquitos']>40000, 'la Meseta Champiñón tiene más hongos y muchos más colosales %s'%r)
-    ok(r['relleno']>12000 and r['gruposCerca']>20, 'relleno de cerca: más árboles en el bosque que solo se dibujan a tu alrededor (%s árboles, %s grupos)'%(r['relleno'],r['gruposCerca']))
+    ok(r['relleno']>12000 and r['gruposCerca']>20000, 'relleno de cerca: más árboles en el bosque que solo se dibujan a tu alrededor (%s árboles, %s plantas)'%(r['relleno'],r['gruposCerca']))
     # 11. dentro de la casita de Tortu no llueve ni nieva (el muelle creció y el techo ya no se encontraba)
     r=json.loads(await ev("""(()=>{ const P=PIER, [x,z]=pW(0,P.HZ), rt=roofTopAt(x,z); return JSON.stringify({rt:+rt.toFixed(2), Y:P.Y, open:wxOpen(x,z,P.Y+.1), hid:precipHidden(precipCovers(x,P.Y+1,z,20),x,P.Y+1,z)}); })()"""))
     ok(r['rt']>r['Y']+2 and not r['open'] and r['hid'], 'en la casita de Tortu el techo tapa la lluvia y la nieve (ni charcos ni nieve en el piso) %s'%r)

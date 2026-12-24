@@ -600,6 +600,26 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - Código: `matas` → las figuras en `ARB`; `mtFlores`, `mtRocaPon`, `mtRocaTipo`, `mtDetalles`, `mtTocones`, `mtHongo`, `mtAlto`, `mtLibre` (¿se puede poner algo aquí?), `MT_SIN` (las que no dan sombra en Baja). Prueba: test_v316_plantas (18).
 - **Arreglo importante, grupos que desaparecían (desde la v280; en la ronda 4 se notó más):** cuando la lista de copias de un grupo crecía justo después de un cuadro con sombras, three.js no subía la lista nueva y ese grupo dejaba de verse (o salía en franjas blancas) hasta volver a crecer. Ahora `listaNueva()` le avisa; **hay que llamarla siempre que se cambie `instanceMatrix` por una lista nueva** (`icCap`, `splGrow`, `arvElige`).
 
+### Desierto, Meseta, suelo, playa e invierno (ronda 6 de la v316, ideas de Roger; en borrador, 23 dic)
+- **26 formas nuevas** en el mismo taller de los árboles (3 figuras según la distancia). No cambian la forma del terreno, los edificios ni los caminos.
+
+| Zona | Qué hay | Dónde |
+|---|---|---|
+| Desierto | cactus alto, redondito y nopal con tunas (**con su sonrisa**: decisión de Roger, excepción a «sin boca») | los mismos lugares, tamaños y choques; también los 41 que no tenían carita en la meseta y los cañones |
+| Desierto | cactus de dedos (218) y maguey (266) | en grupitos junto a los demás; chocan |
+| Desierto | cactus chiquitos y arbustos secos | en el piso, solo cerca de ti |
+| Agua | tules (157) | orilla del oasis y del Lago de los patitos, por manojos (más de la mitad queda libre) |
+| Meseta Champiñón | 7 hongos (árbol, sombrilla, gordo, botón, campana, mesa y colosal) | en lugar de los de antes: mismas medidas, colores, choques y brillo de noche |
+| Meseta Champiñón | musgo y honguitos | en el piso gris, solo cerca de ti; los honguitos también brillan |
+| Prados y bosque | tierra, hojas caídas (bajo los árboles) y tréboles | en el piso, solo cerca de ti; además el verde del suelo tiene más tonos |
+| Playa | ramas que trajo el mar (44, se suben), plantas de arena y estrella con piedritas | **sin conchitas de adorno**, para no confundirlas con las que se juntan (Roger) |
+| Isla Invierno | rocas con nieve (145), montoncitos de nieve y arbustos con escarcha | laderas y claros; los dos últimos, solo cerca de ti |
+
+- **Adornos del piso** (`ZP`, `zpTick`): como el pasto, en cuadros de 16 m que se preparan de a poquito y salen siempre iguales. Se ven hasta 24 m en Mínima, 34 en Baja, 46 en Media, 62 en Alta y 82 en Máxima; en ultra ligero, no. No chocan. Nunca en caminos, agua, plazas ni feria. `zpQue` decide cuál va en cada punto.
+- **Arreglo:** las rayitas raras (anillos) de la arena cerca del oasis ya no salen: las ondas de viento ahora van derechitas.
+- **Cuánto cuesta (toda la escena, triángulos, contra la ronda 5):** en Baja, la Meseta pesa de 15 a 35 % menos y lo demás casi igual; en Mínima, casi igual; en Alta, la Meseta pesa 15 % más y lo demás entre 3 % menos y 6 % más. Armar la Meseta tarda 218 ms (antes 594) y el juego usa unos 55 MB menos.
+- Código: `zonas` → las figuras en `ARB`; `zoCactus`, `zoCactusViejos`, `zoDesierto`, `zoTules`, `zoRamas` (se ponen al primer cuadro, no al cargar), `zoHongoPon` (`ZO_H`), `ZO_BRI` (los que brillan de noche, con `arMat` y su material `matB`). Prueba: test_v316_zonas (17).
+
 ### Vecindarios (casitas)
 - **3 vecindarios de 4 terrenos.** En una placa cargas tu casita. Ver sección 19.
 - Código: `BARRIOS`, `HS`.
@@ -675,7 +695,7 @@ Coral y Océano (350), Lima (420), Galaxia (500). Se compra una vez; te espera j
 | Poco común | Concha de nácar (10), Caracol rayado (12), Dólar de arena (15) |
 | Rara | Caracol dorado (30), Concha arcoíris (35), Concha con perla (40) |
 | Legendaria (así la llama el juego) | Caracola gigante (100), Concha de cristal (120), Nautilo dorado (150) |
-- Salen en la arena cada 20 minutos (14 a la vez; **26 después de una tormenta**, y más raras). Cada quien junta las suyas. Se venden o se ponen de **adorno en tu casita** («🏠 A mi casita»; esos adornos no se compran).
+- Salen en la arena cada 20 minutos: **60 nuevas** (v316, idea de Roger; antes 14) y **100 después de una tormenta** (antes 26), que además trae más raras. Duran 40 minutos, así que siempre hay dos tandas. **6 de cada tanda (10 con tormenta) salen a menos de 170 m del muelle**, para que se encuentren sin recorrer los 18 km de orilla. Las raras (1 por tanda) y las legendarias (1 cada 7 tandas) siguen siendo las mismas: solo aumentaron las comunes y poco comunes. Cada quien junta las suyas. Se venden o se ponen de **adorno en tu casita** («🏠 A mi casita»; esos adornos no se compran).
 
 ### Botellas con mensaje
 Cada 6–12 minutos llega una botella a la orilla cerca de ti: trae monedas, un regalito o (22 %) un **mapa del tesoro**. Con el mapa en la mano ves hacia dónde ir y sale una X en tu mapa; el **cofre está en lo hondo del mar** y **el primero que lo abre se lo lleva** (en una sala). El mapa del tesoro no se tira ni se guarda en cofres.
@@ -750,7 +770,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 
 ### Desierto Canela
 - **Dunas** suaves en hileras, **arena de verdad** (granitos, brillitos, ondas de viento, granitos que vuelan con ráfagas), **huellas** y te hundes un poco.
-- **~1,000 cactus de peluche** con carita (3 tipos), **oasis** con palmeras, **ruinas**, **pirámide** de 18 escalones con túnel y cuarto: **cofre de 100 monedas al día**.
+- **~1,000 cactus de peluche** con carita **y sonrisa** (3 tipos, rehechos en la v316: alto con brazos, redondito y **nopal con tunas**), cactus de muchos dedos (218), **magueyes** (266), cactus chiquitos y arbustos secos (v316; ver «Desierto, Meseta, suelo, playa e invierno»), **oasis** con palmeras, **ruinas**, **pirámide** de 18 escalones con túnel y cuarto: **cofre de 100 monedas al día**.
 - **Camello** junto al oasis: «Montar el camello», corre hasta 8.5 m/s; no entra al agua ni a la pirámide; se queda donde te bajas (regresa a casa si te alejas más de 90 m).
 - **Remolinos** (1–2, a la misma hora para todos): te levantan girando ~4 m; «Tirarse» para salir; borran las huellas.
 - **Animalitos**: lagartija, fénec, escorpión, tortuguita (casi de tu tamaño, no huye y se choca), serpiente, liebre y halcón volando; aparecen a tu alrededor, hasta **11** a la vez más el halcón (v295; antes 7). (v295: la liebre, la serpiente y el escorpión se rehicieron: orejas de liebre con la puntita oscura pintada, serpiente lisa de una pieza con rombos, escorpión con patas dobladas y cola lisa con anillitos.) Solo huyen si llegas corriendo; algunos curiosos se acercan.
@@ -760,7 +780,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 ### Meseta Champiñón
 - Meseta alta de piedra pastel con bordillo, **3 subidas**: escalera, rampa de 3 tramos con descansos y puente, y **espiral** alrededor de un hongo colosal.
 - **Mirador**: hongo de 31 m con escalera de 13 hongos y 3 trampolines.
-- **Hongos de todos tamaños**: miles de chiquitos, medianos que se pisan (algunos trampolín, algunos «árbol» de 8–11 m), y **58 colosales** con trampolín al pie. Suelo de micelio gris-lila. **Brillan de noche**; esporas de luz.
+- **Hongos de todos tamaños**: miles de chiquitos, medianos que se pisan (algunos trampolín, algunos «árbol» de 8–11 m), y **58 colosales** con trampolín al pie. (v316: rehechos con sombrero suave, laminitas por abajo, falda y manchitas; mismas medidas, colores y choques.) Suelo de micelio gris-lila. **Brillan de noche**; esporas de luz.
 - **Peluchitos hongo** (v296: **75 fijos** repartidos en grupitos por toda la meseta — 38 en Mínima, 30 en ultra ligero —, más hasta 12 que salen a tu alrededor como antes; 8 en Mínima, 6 en ultra ligero; solo se mueven y se dibujan los que tienes cerca): pasean en grupitos, saludan, se esconden si llegas corriendo, te siguen si te quedas quieto (máximo 3) y brillan de noche.
 - Código: `MES`, `MES_GL`, `MF`, `mesGround`, `mesCollide`.
 

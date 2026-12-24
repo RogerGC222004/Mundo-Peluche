@@ -86,11 +86,10 @@ async def m():
       return [mx(near(x,z)), mx(near(0,0)), !!(DES_FLY.pts && DES_FLY.pts.visible), GROUND_MAT.customProgramCacheKey()]; })()""")
     ok(r[0]>.9 and r[1]==0 and r[2], 'el desierto es arena de verdad (granitos, ondas y brillitos), el resto sigue igual, y vuelan granitos %s'%r)
     # 16. caritas de cactus y manchitas de hongo pegadas a su superficie
-    r=await ev("""(()=>{ let worst=0; const F=DES.cactusFace({t:'cyl',R:.45},2.05,1); for(const q of F){ if(q[4]<.03) continue; const d=Math.hypot(q[1],q[3])-.45; worst=Math.max(worst,Math.abs(d)-q[6]*.9); }
-      const E={t:'ell',yc:.62,rx:.78,ry:.66,rz:.78}; for(const q of DES.cactusFace(E,.74,1.05)){ if(q[4]<.03) continue; const k=Math.sqrt((q[1]/E.rx)**2+((q[2]-E.yc)/E.ry)**2+(q[3]/E.rz)**2); worst=Math.max(worst,Math.abs(k-1)*E.rx-q[6]*.9); }
+    r=await ev("""(()=>{ /* v316: los cactus y nopales son otros (ARB); la carita sigue: ojitos negros por fuera, en los tres, de cerca y a media distancia */ const car=['cactusAlto','cactusBola','nopal'].map(k=>{ const g=arGeo(k,0,0), T=Object.keys(g.attributes).filter(q=>g.attributes[q].itemSize>=3&&!/position|normal/.test(q)), P=g.attributes.position; let n=0; for(const q of T){ const A=g.attributes[q], N=A.itemSize, f=A.array instanceof Uint8Array?255:1; let c=0; for(let i=0;i<P.count;i++) if(P.array[i*3+2]>0 && (A.array[i*N]+A.array[i*N+1]+A.array[i*N+2])/f<.5) c++; n=Math.max(n,c); } return n; });
       let sp=0; for(let i=0;i<8;i++){ const a=i*.8, e=.3+i*.08, q=spotOn(MES_G,0,0,0,.5,.12,.5,a,e,.13,'#fff'); const k=Math.sqrt((q[1]/.5)**2+(q[2]/.12)**2+(q[3]/.5)**2); sp=Math.max(sp,Math.abs(k-.992)); }
-      return [+worst.toFixed(3), +sp.toFixed(4)]; })()""")
-    ok(r[0]<.03 and r[1]<.002, 'la carita de los cactus y las manchitas de los hongos van pegaditas %s'%r)
+      return [Math.min(...car), +sp.toFixed(4), car]; })()""")
+    ok(r[0]>15 and r[1]<.002, 'los cactus y nopales tienen su carita y las manchitas de los hongos van pegaditas %s'%r)
     # 17. animalitos tranquilos: caminando te acercas; corriendo huyen poquito y luego te miran; la ardilla solo trepa si corres
     r=await ev("""(()=>{ const face=(x,z)=>{ yaw=Math.atan2(-(x-player.pos.x),-(z-player.pos.z)); }; let x=2300,z=300; for(let i=0;i<40 && !desSandAt(x,z);i++){ x+=7; } arWarp(x,terrainH(x,z)+.1,z,0); __run(1);
       const clr=()=>{ DESA.list.forEach(A=>scene.remove(A.g)); DESA.list.length=0; DESA.t=99; };
