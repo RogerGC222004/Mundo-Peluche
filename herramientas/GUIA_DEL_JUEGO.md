@@ -554,6 +554,30 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - **Estanque de la montaña** (viaje «Montañas»).
 - Código: `RL_DATA`, `RX`, `RL_RIVER_CTRL`, `RL_PLUNGE`, `RL_POND`, `riverLevelAt`.
 
+### Árboles, pinos, palmeras y arbustos (rehechos en la v316, ronda 4, idea de Roger; en borrador, 23 dic)
+- **Antes** todos los árboles eran un tubo con 4 bolas lisas. **Ahora hay 17 formas**, de una pieza, con montoncitos de hojas, hojitas que asoman, troncos con raíces y ramas. Están en los mismos lugares, chocan igual y conservan sus colores (cada uno un poquito distinto).
+- **Dónde va cada una** (siempre la misma en cada lugar, igual para todos; `arvTipo`, `arvPino`):
+
+| Lugar | Qué hay |
+|---|---|
+| Prados, parque y lago | redondo, ancho y alto, por arboledas |
+| Cerros verdes | alto, redondo y en pisos |
+| Rosas (~400) | florido, con flores blancas |
+| Amarillos | redondo o en pisos |
+| Bosque Frondoso | redondo, alto y pinos; los 205 gigantes, con copa de una pieza |
+| Hacia el desierto · oasis | ancho · palmera gordita con dátiles |
+| Montañas | pino frondoso, alto y gordito; arriba, nevados |
+| Playas · Isla Selva | palmera con cocos · gigante con lianas y palmera alta |
+| Isla Invierno | los tres pinos, nevados |
+| Islas flotantes | redondo, ancho, en pisos y florido |
+
+- **Arbustos:** de hojas, con moras y con flores. En el bosque cambiaron los que ya había; en prados y arboledas hay unos 770 nuevos (en Baja; en Mínima menos, en ultra ligero no). Se atraviesan y nunca están en un camino.
+- **Tres figuras por planta** (cerca, media y lejos) y **cada una cambia según su propia distancia** (antes cambiaba un grupo entero). Distancias en `ARV.D` por calidad: Mínima 10/30 m, Baja 17/48, Media 26/72, Alta 38/105, Máxima 52/140; las grandes, desde un poco más lejos.
+- **Cuánto cuesta (toda la escena, con sombras):** en lo más tupido, Baja pasó de 539 a unos 370 mil triángulos y Alta de 1.44 millones a 563 mil; Mínima de 187 a 138 mil. Hay ~1,600 piezas menos en la escena y ~55 MB menos de memoria. Escoger qué se dibuja: menos de 1 ms cada 3 m.
+- **Nieve, viento y telas:** se cubren de nieve, se mecen con el viento (las bolas de antes ya se mecían un poco) y usan la corteza y las hojas de siempre, también con «Peluche mejorado» (sin su relieve).
+- Código: `ARB` (las formas; `A.l` = 0 cerca, 1 media, 2 lejos), `arFronda` (copas), `arTronco`, `arPino`, `arPalma`, `ARV` (la lista de cada forma), `arvPon` (anotar una planta: también sirve para lo que se arma después, como las islas), `arvArma`, `arvElige` (cuáles se dibujan), `arMat`, `arvMatas`. **Para agregar una forma:** su figura en `ARB` y llamar a `arvPon`. Prueba: test_v316_arboles (16).
+- **Choques:** cada tronco tiene el suyo (se dibuje o no). Las copas y los arbustos no chocan: se atraviesan (`noCol`); antes algunas copas muy bajas chocaban por accidente.
+
 ### Vecindarios (casitas)
 - **3 vecindarios de 4 terrenos.** En una placa cargas tu casita. Ver sección 19.
 - Código: `BARRIOS`, `HS`.
@@ -719,7 +743,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Código: `MES`, `MES_GL`, `MF`, `mesGround`, `mesCollide`.
 
 ### Bosque Frondoso
-- **205 árboles gigantes**, piso muy frondoso con helechos y matitas, troncos caídos que se caminan. Con «Peluche mejorado» (v306) los troncos y copas usan la corteza y las hojas de IA (`FOR_BARK_M`/`FOR_LEAF_M`, repetidas según el tamaño de cada pieza); los pinos de toda la isla también (`VEG_GEO.pinePut`: tronco, ramas y nieve en partes).
+- **205 árboles gigantes**, piso muy frondoso con helechos y matitas, troncos caídos que se caminan. Los gigantes son de la v316 (tronco `gTronco` y copa `gCopa`; ver «Árboles, pinos, palmeras y arbustos»).
 - **Casa del árbol**: escalera en espiral, plataforma redonda con barandal de cuerda y red, casita de tablas con techo de dos aguas, puerta, 3 ventanas, mesita y farolito; 3 árboles vecinos con plataformas y **puentes colgantes** que se mecen.
 - **Arroyo** con agua de verdad (se nada): nace en un **manantial**, tiene una **cascadita** y una pocita; piedras para cruzar.
 - **Estanque** con muelle, **4 cañas** y 4 baldes (v295): aquí salen los **12 peces de agua dulce** (sección 14).

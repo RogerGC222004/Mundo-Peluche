@@ -21,7 +21,7 @@ async def m():
   async with async_playwright() as p:
     # A) jugador nuevo (nada guardado): regalo de 100 monedas y guía que avanza al hacer cada paso
     async def nuevo(ev, pg):
-      await ev("startGame(); 1"); await pg.wait_for_timeout(2200); await ev("__run(.5); 1")
+      await ev("startGame(); 1"); await pg.wait_for_function("window.__T.ev('!!GUIA.el')", timeout=30000); await ev("__run(.5); 1")
       r=json.loads(await ev("JSON.stringify({s:GUIA.s, coins, vis:!ui('guia').hidden, txt:document.querySelector('#guia .guia-t').textContent})"))
       ok(r['s']==0 and r['coins']==100 and r['vis'] and 'camina' in r['txt'].lower(), 'jugador nuevo: recibe 100 monedas y sale la guía (paso 1: caminar) %s'%r)
       await ev("__run(4,()=>{ player.pos.x+=.08; }); 1")
@@ -43,14 +43,14 @@ async def m():
     ok(not errs, 'sin errores (jugador nuevo) %s'%errs[:3])
     # B) jugador de antes (ya tenía cosas guardadas): sin regalo ni guía; quien ya jugaba minijuegos no ve la línea
     async def viejo(ev, pg):
-      await ev("startGame(); 1"); await pg.wait_for_timeout(2200); await ev("__run(.5); 1")
+      await ev("startGame(); 1"); await pg.wait_for_timeout(5000); await ev("__run(.5); 1")
       r=json.loads(await ev("JSON.stringify({s:GUIA.s, coins, el:!!GUIA.el, done:MGG.done.size, n:AR_SPOTS.length})"))
       ok(r['s']==-1 and r['coins']==300 and not r['el'] and r['done']==r['n'], 'jugador de antes: no hay regalo ni guía, y la línea no le sale (ya jugaba minijuegos) %s'%r)
     errs=await jugar(p, "localStorage.clear(); localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheMonedas','300'); localStorage.setItem('mundoPelucheLogros', JSON.stringify({s:{arena:3}})); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));", viejo)
     ok(not errs, 'sin errores (jugador de antes) %s'%errs[:3])
     # C) la línea guía, la placa, la papa, el mapa y los logros
     async def resto(ev, pg):
-      await ev("startGame(); 1"); await pg.wait_for_timeout(2200); await ev("__run(.5); 1")
+      await ev("startGame(); 1"); await pg.wait_for_timeout(5000); await ev("__run(.5); 1")
       await ev("GUIA.s=5; MGG.done.clear(); const A=AR_SPOTS[1]; arWarp(A.plate[0]+7, terrainH(A.plate[0]+7,A.plate[1]-4)+.05, A.plate[1]-4, 0); 1")
       await ev("__run(4); 1"); r0=json.loads(await ev("JSON.stringify({ring:!!(MGG.ring&&MGG.ring.visible), line:!!(MGG.line&&MGG.line.visible)})"))
       await ev("__run(3); 1"); r1=json.loads(await ev("JSON.stringify({ring:MGG.ring.visible, line:MGG.line.visible})"))

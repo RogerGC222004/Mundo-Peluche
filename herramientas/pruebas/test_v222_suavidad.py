@@ -50,7 +50,7 @@ async def m():
     ok(r and r[1] and r[2] and r[3] and r[4], 'grupos vacíos: %s en la lista (sin repetidos); uno vacío no se dibuja y al tener copias vuelve en 4 cuadros %s'%(r and r[0], r))
     # 7. al caminar los árboles se acomodan de a poco, pero todos
     r=await ev("""(async()=>{ const T=MAP.trees[40]; { const x=T[0]+5, z=T[1]+5; player.pos.set(x,groundAt(x,z,99)+.05,z); } let n=0, part=0; for(let i=0;i<80 && (n<12 || ICULL.q<ICULL.L.length);i++){ __S(1); n++; if(ICULL.q<ICULL.L.length) part++; }
-      let hit=false; for(const R of ICULL.L){ const m=R.m; if(m.material!==trunkMat) continue; for(let k=0;k<m.count;k++){ const a=m.instanceMatrix.array; if(Math.abs(a[k*16+12]-T[0])<.01 && Math.abs(a[k*16+14]-T[1])<.01) hit=true; } } return [n, ICULL.q===ICULL.L.length, hit, part]; })()""")
+      let hit=false; for(const R of ICULL.L){ const m=R.m; if(m.material!==ARV.mat) continue; for(let k=0;k<m.count;k++){ const a=m.instanceMatrix.array; if(Math.abs(a[k*16+12]-T[0])<.01 && Math.abs(a[k*16+14]-T[1])<.01) hit=true; } } return [n, ICULL.q===ICULL.L.length, hit, part]; })()""")
     ok(r[1] and r[2], 'al llegar caminando, todos los grupos quedan acomodados (%s cuadros a medias de %s) y el árbol de junto se dibuja %s'%(r[3],r[0],r))
     # 7b. las piezas sueltas no rearman su clave en cada vuelta de juntar
     r=await ev("""(async()=>{ let on=false, n=0, passes=0; const ob=batchSig, og=batchGroupStep; batchSig=function(o){ if(on) n++; return ob(o); }; batchGroupStep=function(){ on=true; try{ return og(); } finally { on=false; if(!BATCH.grp) passes++; } };
