@@ -7,7 +7,7 @@ html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}
 async def m():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-    ctx=await b.new_context(viewport={"width":844,"height":390}, has_touch=True, is_mobile=True); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    ctx=await b.new_context(locale='es-MX',viewport={"width":844,"height":390}, has_touch=True, is_mobile=True); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.add_init_script("if(!sessionStorage.getItem('t216')){ sessionStorage.setItem('t216','1'); localStorage.clear(); } localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:true})); localStorage.setItem('mundoPelucheEcon124','1');")
     async def route(r):
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")

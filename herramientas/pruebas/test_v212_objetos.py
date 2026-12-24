@@ -7,7 +7,7 @@ html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}
 async def m():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"])
-    ctx=await b.new_context(viewport={"width":844,"height":390}, has_touch=True, is_mobile=True, device_scale_factor=1); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    ctx=await b.new_context(locale='es-MX',viewport={"width":844,"height":390}, has_touch=True, is_mobile=True, device_scale_factor=1); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     await pg.add_init_script("if(!sessionStorage.getItem('t212')){ sessionStorage.setItem('t212','1'); localStorage.clear(); localStorage.getItem('mundoPelucheBarra')||localStorage.setItem('mundoPelucheBarra', JSON.stringify({v:1,bar:['map','bow','flag','book','lamp']}));  } localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false})); localStorage.setItem('mundoPelucheEcon124','1');")
     async def route(r):
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")

@@ -126,7 +126,7 @@ Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
 | Pausa | Pausa, misiones del día, opciones, salir de la sala, menú |
 
 - En coche: Acelerar, Frenar, Luces (la palanca gira). En avión o helicóptero: más potencia/subir y menos potencia/bajar.
-- Todos los botones se mueven y cambian de tamaño en **Opciones → Botones en pantalla** (21 elementos: palanca, Gestos, Saludar, Tirarse, Saltar, Luces, Frenar, Acelerar, botones del vehículo, barra de objetos, Acción 1 a 5, Pausa y Cambiar cámara). «Restablecer» regresa al acomodo de fábrica (el de v277).
+- Todos los botones se mueven y cambian de tamaño en **Opciones → Botones en pantalla** (21 elementos: palanca, Gestos, Saludar, Tirarse, Saltar, Luces, Frenar, Acelerar, botones del vehículo, barra de objetos, Acción 1 a 5, Pausa y Cambiar cámara). «Restablecer» regresa al acomodo de fábrica (el de v277). Desde la v316 ahí mismo se escogen los **colores** (ver «Controles de costura»); «Colores de fábrica» los regresa sin mover nada.
 - Hay teclas de computadora (WASD, Shift, Espacio, E/R, 1–5, M, V, P/Esc), pero **Roger decidió que el juego es solo para teléfono**: no se agregan controles de computadora nuevos salvo que él lo pida.
 
 ### Al abrir el juego
@@ -140,7 +140,29 @@ Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
 - 6 climas: Despejado, Nublado, Lluvia, Tormenta eléctrica, Nieve y Niebla (`WEATHERS`). Se pueden apagar en Opciones («Clima»).
 - La lluvia y la nieve mojan y cubren el piso; bajo techo no (mapa de techos `ROOF`). En la isla, el clima de las últimas 3 horas decide cuánta nieve o agua hay (`WX`, `wxDet`). Con nieve se hacen bolas y muñecos (máximo 3 muñecos; el siguiente reemplaza al más viejo; todos en la sala los ven). Con tormenta sube la marea en la playa (`TIDE`), pero las entradas de los minijuegos, el muelle y el cohete quedan secos.
 
-Código: `state`, `startPlay`, `scanActions`, `pactSlots`, `toolActions`, `LAYOUT_ITEMS`, `DAY_LEN`, `WEATHERS`, `WX`, `ROOF`, `TIDE`.
+### Controles de costura (v316, idea de Roger)
+Todo lo que se toca y se lee durante la partida parece cosido. Las ventanas (pausa, opciones, tiendas, logros, mapa), el menú principal y el marcador del Modo fiesta siguen como antes.
+
+| Parte | Cómo es |
+|---|---|
+| Palanca | Círculo de tela con un botón dorado e hilo rojo en cruz. **Manda exactamente lo mismo que antes y se detiene en cuanto la sueltas**; lo demás es solo dibujo: el botón cae, se asienta abajo y el hilo lo jala al centro (`COS.mueve`, `COS.suelta`; el hilo es una cuerdita de 8 puntos, `COS.HI`; el giro nunca cambia de golpe) |
+| Botones redondos | Bolita de estambre con una **etiqueta recta** que le da la vuelta. La letra se achica hasta caber en la faja (`COS.cabe`) y se pone negra o blanca, lo que se lea mejor. El brillo es del color de la etiqueta, más claro o más oscuro, nunca blanco |
+| Acciones con icono | Igual; el color de la etiqueta se escoge solo para que contraste con el dibujo (`COS.papel`) |
+| Barra de objetos, inventario y cofre | Bolsillitos de tela con el objeto asomado. La mochila es un bolsillo con solapa; abierta enseña el forro y su botón no se ve. El cofre va en tela café. La ✕ es un botón rojo con un resplandor que late |
+| Ocultar, Pausa, Mapa y cámara | Etiquetas de cartón colgadas de un hilo |
+| Monedas y letreros | Parche de la misma tela que los bolsillos. **La moneda de peluche** sale en todos lados (`EMI_SVG.moneda`): barrita, tiendas, premios y avisos |
+| Avisos de la izquierda | Cuelgan de un hilo. El que llega sale de atrás del último y cuelga de él (hasta 3; nunca llegan a la palanca; si no caben, se va el más viejo). Al quitar uno, **tres globitos** suben al de abajo. Duran lo mismo: 10 s (se quitan con un toque) o 30 s los de «¿El doble?» (solo con su ✕). Con el inventario abierto quedan atrás, y al acomodar botones se esconden. En vertical, en el tutorial de la casita, en el Modo fiesta y en el mapa del globo se acomodan como antes (`COS.colgar`) |
+| Rueda de gestos y pinturas | Tela con gajos cosidos; en medio, el botón rojo cierra y el dorado con la flecha cosida regresa (`COS.rueda`). Desde la v316 los nombres salen también en inglés |
+| Medidores | Canasta y Lanzamiento: cinta métrica con la zona buena de tela verde (misma velocidad y misma zona). Resistencia y combustible de la mochila cohete: carrete de hilo que se acaba (verde, naranja, rojo) |
+| Otros | Tarjeta de resultados de los minijuegos, letrero al entrar a una zona, notitas de estrella fugaz, tesoro y sala, ayuda del jugador nuevo y barra de acomodar botones |
+
+- **Colores (cada quien los suyos):** en Opciones → Botones en pantalla se toca una parte y se escoge entre 17 colores. Palanca: tela, botón e hilo. Cada botón: estambre y etiqueta. Barra de objetos: bolsillos («Igual que la palanca» de fábrica). Pausa: etiquetas de arriba. Monedas: «Monedas y letreros» («Igual que los bolsillos»). De fábrica: mezclilla con botón dorado y cada botón con su color.
+- **Se guarda** en las opciones, `settings.cos={tela,boton,hilo,bolsa,parche,tags,b:{id:[estambre,etiqueta]}}`, solo lo que no es de fábrica; viaja en el código de progreso. Un color dañado se ignora.
+- **Cómo está hecho:** 34 imágenes en grises (419 KB, `COS_IMG`; el programa que las dibuja y las imágenes están en `herramientas/costura`) que se pintan del color escogido y se juntan (`COS.pinta`). Las direcciones quedan en variables `--k-…` (`<style id="cosVar">`) y los estilos en `COS_CSS`, todos bajo `body.cos`. **Si una pieza no carga, `COS.on` queda apagado y salen los controles de siempre.**
+- **Lo que cuesta (medido en esta computadora):** al abrir, 227 ms repartidos en 39 pedacitos (el más largo, 13 ms); cambiar todos los colores, 69 ms; mover la palanca, 0.02 ms por cuadro; los avisos, 0.05 ms y solo mientras se mueven. No toca nada del mundo 3D.
+- **Cuidados:** `toBlob` espera a que el teléfono esté desocupado y con el juego corriendo tardaba muchísimo: se usa `toDataURL`. Un botón nuevo con texto debe pasar por `centerText`; uno nuevo con color propio va en `COS_B`. Prueba: test_v316_costura.
+
+Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `startPlay`, `scanActions`, `pactSlots`, `toolActions`, `LAYOUT_ITEMS`, `DAY_LEN`, `WEATHERS`, `WX`, `ROOF`, `TIDE`.
 
 ---
 
@@ -461,6 +483,7 @@ Código: `PETS`, `PET_BY` (aquí se ajustan los precios ×0.6 de la lista origin
 - **25 espacios:** 5 en la barra de abajo + 20 adentro (la mochila de la barra lo abre). Montones de hasta **99**; herramientas y objetos creados, 1 por espacio.
 - Lo que va al inventario: herramientas (mapa, arco, bandera, linterna, libro de planetas), objetos especiales, objetos que creaste (`o:`), peces (`pz:`), minerales (`mi:`), semillas (`se:`), cosechas (`co:`), frutas (`fr:`), dulces (`du:`), conchas (`cc:`), estrellas fugaces, polvo de estrella, cristal lunar, piedras de volcán, fragmentos de meteorito, geodas, gemas de la cueva, cristales mágicos y el mapa del tesoro.
 - Tocar algo y luego otro espacio lo mueve. El espacio 1 de la barra es el mapa.
+- Desde la v316 se ve como un organizador de tela con bolsillitos (sección 2, «Controles de costura»); funciona igual.
 - Los dulces escondidos de la Isla Dulce son una colección «N/10» arriba del inventario (no ocupan espacio).
 
 ### Cosas en el piso (regalar)
