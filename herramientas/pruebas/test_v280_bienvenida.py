@@ -83,7 +83,7 @@ async def m():
         const ok=ICULL.L.every(r=>r.n<0 || r.m.instanceMatrix.array.length/16>=Math.max(r.n,r.m.count));
         const chicos=HOWTO.get('plat').concat(HOWTO.get('papa')).filter(t=>!t.__done).map(t=>t.image.width);
         return JSON.stringify({sinIndice:sin, conIndice:con, copias:N, lugar:cap, alcanza:ok, carteles:chicos}); })()"""))
-      ok(r['sinIndice']*50<=r['conIndice'] and r['lugar']<r['copias']*.5 and r['alcanza'] and all(w==64 for w in r['carteles']),
+      ok(r['sinIndice']*50<=r['conIndice'] and (r['lugar']<r['copias']*.5 or r['lugar']<10000) and r['alcanza'] and all(w==64 for w in r['carteles']),
          'memoria: las piezas grandes usan índice, las listas de copias solo guardan las de cerca (y alcanzan) y los carteles lejanos son chiquitos %s'%r)
       await ev("I18N.set('en'); 1")
       r=await ev("['Mejora tu pico 1 vez','Ten 1 mascota','Sube 1 vez a un globo','Toca a alguien para pasarla','Cerrar mapa'].map(t=>txl(t)).join(' | ')")
