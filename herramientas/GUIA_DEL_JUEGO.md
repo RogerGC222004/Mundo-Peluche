@@ -369,7 +369,7 @@ Código: `GESTS`, `GEST_DEF`, `PAINTS`, `PBALL`, `LC_BG`, `PL_DEF`, `PLATE`, `pl
 ## 7. Objetos especiales, traje de astronauta y cohetes de colores
 
 ### Objetos especiales (18; Personalizar → ✨ Objetos especiales)
-Se compran una vez, **van al inventario** y se usan **con el objeto en la mano** (botoncito redondo). No funcionan en minijuegos grandes, fútbol, béisbol, coche, nadando ni en el espacio; sí en el Modo libre (no al probar un minijuego).
+Se compran una vez, **van al inventario** y se usan **con el objeto en la mano** (botoncito redondo). Las botas, el jetpack y los goggles también se pueden traer **puestos** (v316, sección 9). No funcionan en minijuegos grandes, fútbol, béisbol, coche, nadando ni en el espacio; sí en el Modo libre (no al probar un minijuego).
 
 | Objeto | Precio | Qué hace |
 |---|---|---|
@@ -388,7 +388,7 @@ Se compran una vez, **van al inventario** y se usan **con el objeto en la mano**
 | Trompetita | 250 | Toca 8 notas |
 | Botas saltarinas | 300 | Modo saltarín: tus saltos son súper saltos (~4.5 m) |
 | Botas veloces | 300 | Turbo prendido o apagado, sin límite |
-| Goggles de buzo | 300 | (v316) No van al inventario ni a la mano: con tenerlos basta. Se ponen solitos al sumergirte (mar de la isla y cualquier líquido de los planetas) y se ve mucho más lejos y menos oscuro; tus amigos te los ven puestos |
+| Goggles de buzo | 300 | (v316) Al comprarlos ya los traes puestos en la cabeza (sección 9). Se bajan solitos al sumergirte (mar de la isla y cualquier líquido de los planetas) y se ve mucho más lejos y menos oscuro; tus amigos te los ven puestos |
 | Botas de gecko | 400 | Caminas por paredes y techos (patitas de gecko) |
 | Jetpack | 60 estrellas fugaces (con el Michi galáctico) | Mantén «Saltar» en el aire para subir; 3.2 s de combustible que se recarga en el piso; hasta 13 m sobre el piso |
 
@@ -483,7 +483,25 @@ Código: `PETS`, `PET_BY` (aquí se ajustan los precios ×0.6 de la lista origin
 - **25 espacios:** 5 en la barra de abajo + 20 adentro (la mochila de la barra lo abre). Montones de hasta **99**; herramientas y objetos creados, 1 por espacio.
 - Lo que va al inventario: herramientas (mapa, arco, bandera, linterna, libro de planetas), objetos especiales, objetos que creaste (`o:`), peces (`pz:`), minerales (`mi:`), semillas (`se:`), cosechas (`co:`), frutas (`fr:`), dulces (`du:`), conchas (`cc:`), estrellas fugaces, polvo de estrella, cristal lunar, piedras de volcán, fragmentos de meteorito, geodas, gemas de la cueva, cristales mágicos y el mapa del tesoro.
 - Tocar algo y luego otro espacio lo mueve. El espacio 1 de la barra es el mapa.
-- Desde la v316 se ve como un organizador de tela con bolsillitos (sección 2, «Controles de costura»); funciona igual.
+- Desde la v316 se ve como un organizador de tela con bolsillitos (sección 2, «Controles de costura»).
+
+### Tu avatar y lo que traes puesto (v316, idea de Roger)
+Al abrir el inventario, a la izquierda sale **tu avatar de cuerpo completo** (una foto; se toma otra vez solo si algo cambió; tocarlo lo voltea) con **3 lugares**. Roger pidió primero 5 (con las dos manos) y se decidieron 3 para que los niños chiquitos lo entiendan: la mano ya es la barra.
+
+| Lugar | Qué va | Cómo se usa puesto |
+|---|---|---|
+| Cabeza (`PU.c`) | Goggles de buzo | Se bajan solitos al sumergirte. Si te los quitas, no sirven |
+| Pecho (`PU.p`) | Jetpack | «Saltar» sostenido en el aire. Puesto, solo caes suave si ya volaste (así tus brincos son normales) y su medidor se esconde en el piso cuando está lleno |
+| Pies (`PU.z`) | Botas saltarinas, veloces o de gecko (un par) | Su botón sale junto al de lo que traes en la mano (máximo dos botones) |
+
+- **Ponérselo:** tocas el objeto y «Ponérmelo» (o tocas su lugar, que se marca en amarillo). **Quitárselo:** tocas el lugar y «Quitármelo» (o un espacio vacío). Otras botas se cambian solas. Con el inventario lleno se quedan puestas y te avisa ahí mismo.
+- **Lo puesto no ocupa espacio** en el inventario y funciona con otra cosa en la mano. Trepando con el gecko no se usa lo de la mano.
+- **Desde la barra siguen sirviendo** las botas y el jetpack, como siempre. Si traes unas botas en la mano y otras puestas, mandan las de la mano.
+- Donde no funcionan los objetos especiales (minijuegos, partidos, coche, nadando) tampoco funcionan puestos.
+- **Se guarda** con el inventario (`mundoPelucheInv`, `p:[goggles,pecho,pies]`) y viaja en el código de progreso. Un guardado de antes: goggles puestos y lo demás donde estaba. **Tus amigos lo ven** (presencia `pto`: [botas 0–3, jetpack 0/1]; los goggles siguen en `bz`).
+
+Código: `PU`, `espPie` y `espJet` (lo que de verdad funciona: mano o puesto), `espActPie`, `puPon`, `puQuita`, `puToca`, `puFoto`, `puRender`, `puPres`, `puParse`. Prueba: test_v316_avatar.
+
 - Los dulces escondidos de la Isla Dulce son una colección «N/10» arriba del inventario (no ocupan espacio).
 
 ### Cosas en el piso (regalar)
@@ -1584,7 +1602,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 | Quién | Claves |
 |---|---|
-| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo bz mn pq ps pf fsl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu ep cu sh dk pz tz pt sn sx bl bs ai |
+| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo pto bz mn pq ps pf fsl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu ep cu sh dk pz tz pt sn sx bl bs ai |
 | `pfPresence` (Modo fiesta) | fy |
 | `obPresence` (objetos creados) | oa ob ol |
 | `fnPresence` (Modo libre en sala) | fa fb fd fe fg fh fk fm fo fq fs fw fy fz pi |
