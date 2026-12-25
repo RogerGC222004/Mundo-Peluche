@@ -31,10 +31,10 @@ async def m():
     a=json.loads(await ev("JSON.stringify([QPR.min,QPR.low,QPR.mid,QPR.high,QPR.max, settings.quality, settings.vstyle])"))
     ok(a[:5]==[.5,.75,1.25,1.5,2.25] and a[5]=='high' and a[6]=='mejor', 'nitidez: Mínima, Baja y Media igual; Alta 1.5 (antes 2) y Máxima 2.25 (antes 3)', a)
     # 2. resolución automática: el cambio se guarda y se aplica justo antes de dibujar (antes se cambiaba después de dibujar: pantalla negra un instante)
-    a=json.loads(await ev("""JSON.stringify((()=>{ settings.autoRes=true; resScale=1; resLast=0; resWin=[]; for(let i=0;i<45;i++) autoResolution(.045); const w0=renderer.domElement.width, pend=resPend, sc=+resScale.toFixed(2);
+    a=json.loads(await ev("""JSON.stringify((()=>{ settings.autoRes=true; resScale=1; nitListo(); NIT.no=false; NIT.fase=0; NIT.t=0; resLast=0; resWin=[]; for(let i=0;i<45;i++) autoResolution(.045); const w0=renderer.domElement.width, pend=resPend, sc=+resScale.toFixed(2);
       let atDraw=null; const R=renderer.render; renderer.render=function(...x){ if(atDraw===null) atDraw=renderer.domElement.width; return R.apply(this,x); }; try{ frame(); }finally{ renderer.render=R; }
       const o={w0, pend, sc, atDraw, after:resPend}; settings.autoRes=false; resScale=1; applySettings(); resize(); return o; })())"""))
-    ok(a['pend'] and a['sc']==.9 and a['atDraw'] is not None and a['atDraw']<a['w0'] and not a['after'], 'resolución automática: baja un pasito (90 %%) y el tamaño cambia antes de dibujar el cuadro, no después %s'%a)
+    ok(a['pend'] and a['sc']==.75 and a['atDraw'] is not None and a['atDraw']<a['w0'] and not a['after'], 'resolución automática: prueba con menos nitidez (75 %%, v317) y el tamaño cambia antes de dibujar el cuadro, no después %s'%a)
     # 3. esperar a que lleguen las imágenes de IA y sus relieves (se preparan y se suben poco a poco)
     await pg.wait_for_timeout(45000)
     a=json.loads(await ev("""JSON.stringify({on:TEX_IA_ON, nm:TEX_IA_NM_ON, prec:TEX_IA_PREC.size, up:TEX_UPQ.size, nmSet:TEX_IA_NM_SET.size})"""))
