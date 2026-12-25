@@ -51,7 +51,7 @@
 | Cosa | Cuántas | Notas |
 |---|---|---|
 | Avatares (tipos de cuerpo) | 4 | Frijolito, Chibi, Amigurumi, Cubito (gratis) |
-| Artículos en la tienda (en total) | 3,973 | Contando los de los 4 avatares, gestos, pinturas, pantallas de carga, perfil, objetos especiales, trajes, cohetes y naves (no cuenta las 24 mascotas) |
+| Artículos en la tienda (en total) | 3,981 | Contando los de los 4 avatares, gestos, pinturas, pantallas de carga, perfil, objetos especiales, trajes, cohetes y naves (no cuenta las 24 mascotas) |
 | Mascotas | 24 | 22 con monedas (240 a 720) y 2 con estrellas fugaces |
 | Objetos especiales | 18 | Arco, bandera, linterna, jetpack, goggles de buzo y 13 más |
 | Gestos | 13 | 2 gratis |
@@ -70,12 +70,13 @@
 | Naves espaciales | 8 | Además del cohete y sus 4 colores |
 | Juegos de la feria | 7 | Canasta, Bateo, Baile, Topos, Hockey, Rueda de la fortuna, Carrusel |
 | Máquinas del arcade (Mundo Peluche) | 10 clases, 14 máquinas y 30 asientos | Torre, Nave, Estambres, Burbujas, Carreritas, Ratoncito, Pastelería, Rompecojines, Canica y Pollito (v318, en borrador) |
+| Boliche, garra y premios (Mundo Peluche) | 8 pistas, 4 garras con 12 peluches y 12 premios | Más 8 mesas (32 asientos) para comer pizza y malteada (v318, en borrador) |
 | Estadios | 2 | Fútbol (11 contra 11) y béisbol (14 por equipo) |
 | Lugares de viaje rápido | 44 | En el mapa |
 | Islas flotantes | 6 | Jardín, Granja, Gran Árbol, Hongos, Nubes, Tesoro |
 | Islas lejanas | 3 | Invierno, Selva Aventura, Dulce |
 | Vecindarios (casitas) | 3 | Hasta 3 casitas tuyas |
-| Piezas de la casita | 779 | Jardín 333, Casa 296, Construir 150 |
+| Piezas de la casita | 801 | Jardín 333, Casa 318 (22 solo salen en la garra y el mostrador de Mundo Peluche, v318), Construir 150 |
 | Piezas de vehículos (taller) | 364 | En 10 grupos; hasta 3 vehículos tuyos |
 | Cuerpos de las criaturas de los planetas | 31 | 14 terrestres, 9 aéreos y 8 marinos (la medusa vuela y también nada; v316); de 1 a 10 especies por planeta |
 | Biomas de planetas | 28 | + el planeta Isla Peluche y la Luna Neón (v296, bioma propio) |
@@ -303,7 +304,7 @@ Detalles de los avatares:
 | Arriba | Sudaderas 61 · Camisas 64 · Suéteres 64 | 100 (4 gratis) | 100 (4 gratis) | 140 (44 gratis) |
 | Abajo | — | 100 (4 gratis) | 100 (4 gratis) | 140 (44 gratis) |
 | Zapatos | Zapatos 62 · Calcetines 58 | 100 (4 gratis) | 100 (4 gratis) | 120 (24 gratis) |
-| Gorros | Gorras 87 (2 solo se ganan) | 111 (4 gratis y 1 que solo se gana) | 111 (igual) | 111 (igual) |
+| Gorros | Gorras 89 (4 solo se ganan) | 113 (4 gratis y 3 que solo se ganan) | 113 (igual) | 113 (igual) |
 | Accesorios | Gafas 56 · Guantes 59 | 110 (4 gratis) | 110 (4 gratis) | 110 (4 gratis) |
 | Especial | Colores especiales 48 · Texturas 49 | — | — | Estilo (2) |
 
@@ -314,7 +315,7 @@ Detalles de los avatares:
 | Sudaderas (Frijolito) | 50–100 |
 | Camisas | 30–80 |
 | Suéteres | 55–100 |
-| Gorras | 35–150 (las 2 de 0 no se venden: solo se ganan) |
+| Gorras | 35–150 (las 4 de 0 no se venden: solo se ganan) |
 | Guantes | 20–75 |
 | Calcetines | 15–40 |
 | Zapatos | 25–90 |
@@ -322,7 +323,7 @@ Detalles de los avatares:
 | Colores especiales (neón, etc.) | 75–200 |
 | Texturas (metálico, oro, brillantina, galaxia…) | 100–190 |
 
-- Piezas que **solo se ganan** (no se compran): el **Gorro de hongo brillante** (uno por avatar; premio raro de los cofres de las cuevas de los planetas; en el Frijolito tiene su propio tipo `mushglow`, aparte de los gorros de hongo de siempre `mushroom`) y la **Corona de caramelo dorada** (los 10 dulces escondidos de la Isla Dulce).
+- Piezas que **solo se ganan** (no se compran): la **Gorra del arcade** (120 boletos) y la **Corona de Mundo Peluche** (220 boletos), del Mostrador de premios (v318; con una compra sirven para los 4 avatares); el **Gorro de hongo brillante** (uno por avatar; premio raro de los cofres de las cuevas de los planetas; en el Frijolito tiene su propio tipo `mushglow`, aparte de los gorros de hongo de siempre `mushroom`) y la **Corona de caramelo dorada** (los 10 dulces escondidos de la Isla Dulce).
 - Hay 18 piezas «de dulce» (marcadas `dulce`): ropa con tema de la Isla Dulce.
 - En la tienda: «✨ Nuevo», «Lo mío», «Me alcanza», tocar para probarse, fotos 3D sin fondo de cada prenda, y botones ▶ para conseguirla con anuncios.
 
@@ -818,7 +819,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Edificio cerrado de **300 × 300 m, de tamaño real** (lo de adentro mide lo mismo que por fuera), 22 m de alto y sin ventanas, detrás de la plaza del Valle (lugar «A» que escogió Roger). Camino blanco propio desde la plaza y punto para viajar en el mapa.
 - **Por fuera:** colcha de cuadritos con costuras, carretes de hilo en las esquinas, un botón enorme en el techo (se puede aterrizar y caminar ahí) y un **osito gigante** que abraza el letrero, con sus patitas a los lados de la puerta. De noche brilla un poquito.
 - **La entrada:** dos puertas que se abren solas y **nunca están abiertas a la vez**; en medio, la pared «¡Bienvenid@!» (atrás dice «¡Vuelve pronto!») que se rodea por los lados. Mientras cruzas se apaga la isla y se prende el salón (idea de Roger: como es cerrado, solo existe un lado). Los postes de dulce no dejan pasar coches; en patineta o vehículo te bajas solo.
-- **Plaza central:** peluche gigante sentado con su móvil de estrellas, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), pufs, paletas gigantes, regalos y globos. 8 puertas de salones: abiertas Trampolines, Pelotas, Arcade y Laberinto (v318); **«Próximamente»:** Boliche, Descanso y 2 sorpresas.
+- **Plaza central:** peluche gigante sentado con su móvil de estrellas, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), pufs, paletas gigantes, regalos y globos. 8 puertas de salones: abiertas Trampolines, Pelotas, Arcade, Laberinto, Boliche y Descanso (v318); **«Próximamente»:** 2 sorpresas.
 - **Trampolines** (izquierda): 20 camas, 3 pistas largas, 6 súper (las de estrella: hasta ~11 m), paredes moradas y azules que rebotan, 3 torres (5, 9 y 13 m; la de en medio trae otra súper arriba) y la **campana** en la más alta. Mantener Saltar = más alto. Cuentan para el logro Saltarín.
 - **Canastas** (al fondo de Trampolines): 6 aros a distinta altura. «Agarrar balón» y «Lanzar balón»: apunta solo a la canasta que miras; brincando se falla menos. 2 puntos, o 3 desde más de 9 m. Los puntos se borran al salir del salón. **v318:** cada canasta da **1 boleto** y tocar la campana **5**, en su propio dispensador (un muñequito con ojos, uno junto a las canastas y otro cerca de la campana).
 - **Pelotas** (derecha): alberca de 56 × 72 m con playita para entrar y salir caminando, 6 donas para brincar, fuente de pelotas y **6 resbaladillas** (3 rectas, 2 de caracol y la ancha de 10 m de alto) desde dos terrazas; se suben por rampas y bajas **solo con el botón** «Bajar por la resbaladilla» (v318, idea de Roger; antes arrancaban solas; un tope invisible evita que te caigas por la orilla). Adentro se camina más despacio, las pelotas se hacen a un lado y salpican al caer. «Agarrar pelotita» y «Lanzar pelotita».
@@ -839,7 +840,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
   | Pollito cruzacaminos (2) | 1 | Banquito de huevo | Tocar = brincar; la palanca, a los lados y atrás. Calles, ríos con donas y troncos, botones de +2; la vista avanza poquito a poco | 1 cada 8 pasos |
   - **Marcador en vivo (idea de Roger):** con amigos, a la derecha y **fuera de la pantalla del juego**: color, nombre y puntos de cada quien; el que va mejor sube al primer lugar con coronita y tu renglón va resaltado. En Carreritas dice la vuelta (o el tiempo al llegar) y en Burbujas qué tan lleno va cada quien. En las de equipo, arriba va el total. Jugando solo no sale (`arcMarca`, `G.marca`).
   - **Con amigos (sin bots):** si hay alguien más en Mundo Peluche, el primero espera **15 s** (o toca «¡Ya!») y los demás se sientan para unirse; todos empiezan juntos y ven a los demás y sus puntos. Si no hay nadie, empieza de una vez. Tus amigos te ven sentado jugando.
-  - **Boletos:** solo se ganan jugando (ni monedas ni dinero). De 1 a 15 por partida, **máximo 150 al día**. Al terminar, la vista baja a la ranura y sale la tira boleto por boleto, se dobla en el piso y la tomas con «Tomar boletos». Son **tuyos desde que termina la partida**: los demás ven tu tira apagadita con tu nombre y sin botón. Si te vas o cierras el juego, se suman solos. Tu total sale arriba, solo adentro de Mundo Peluche. Se usarán en la ronda 4 (garra y mostrador).
+  - **Boletos:** solo se ganan jugando (ni monedas ni dinero). De 1 a 15 por partida, **máximo 150 al día**. Al terminar, la vista baja a la ranura y sale la tira boleto por boleto, se dobla en el piso y la tomas con «Tomar boletos». Son **tuyos desde que termina la partida**: los demás ven tu tira apagadita con tu nombre y sin botón. Si te vas o cierras el juego, se suman solos. Tu total sale arriba, solo adentro de Mundo Peluche. Se usan en la garra y en el Mostrador de premios (Descanso).
   - **Récord** por máquina (en Carreritas, uno por pista), guardado con tus boletos.
   - **Rendimiento:** el minijuego se dibuja en un lienzo de 720 × 480 encima de la pantalla; en calidad Mínima y ultra ligero lo de atrás se queda quieto mientras juegas (**0 dibujos de 3D**). El salón completo: 22 a 27 dibujos (las máquinas van en 3 grupos para no dibujar las de atrás de ti).
   - Código: `AJ` (los minijuegos, sin nada de 3D: `nuevo`, `paso`, `dibuja`, `red`, `oye`), `ARC_M` (máquinas; **el orden no se cambia, va en línea**), `ARC_L` (asientos), `ARC_S` (postura y ranura), `ARC_H` (figuras), `BOL`, `bolAparta`, `bolToma`, `arcTira`, `ARC.def` (la partida), `arcSienta`, `arcQuieto`. Prueba: test_v318_arcade.
@@ -856,7 +857,34 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
   - **10 estrellas escondidas** (4, 3, 2 y 1 por piso), guardadas; las que ya tienes se ven grises. Al juntar las 10: **50 boletos, una sola vez** (no cuentan para el tope del día). El contador sale arriba.
   - Lo que se mueve va con la hora, así tus amigos y tú lo ven casi igual. Rendimiento: 39 a 45 dibujos con sombras y 71 mil triángulos en todo el salón.
   - Código: `LAB`, `LAB_D` (lo guardado), `LAB_RES`, `labPiso`, `labChoca`, `labMueve`, `labTrepa`, `labTick`, `labAcciones`, `labHaz`. Prueba: test_v318_laberinto.
-- **Sigue:** ronda 4 (Boliche, Descanso, garra y mostrador de premios) y ronda 5 (hielo y baile).
+- **Boliche** (v318, izquierda al frente; salón de 78 × 63 m): **8 pistas** de 20 m con canales, pinos y bolas. Te acercas a una pista y sale «🎳 Jugar boliche».
+  - **Cómo se juega:** con la palanca te mueves a los lados, un toque (o «¡Listo!») elige la dirección de la flecha que va y viene, y otro toque la fuerza (la flecha crece y se pone verde en la zona buena, de 50 a 93%; con más de 93% la bola se va chueca, y muy despacio los pinos no se tiran entre sí). La cámara sigue la bola hasta los pinos.
+  - **Partida:** 10 cuadros con las reglas de verdad (chuza, media chuza y hasta 3 tiros en el cuadro 10; lo más alto es 300). La tabla de arriba muestra cada cuadro y el total. «Bandas» levanta los bordes para que la bola no se vaya al canal.
+  - **Con amigos:** hasta 4 en la misma pista por turnos; te unes mientras nadie pase del segundo cuadro («Partida en curso» después). Cada quien calcula el mismo tiro en su teléfono, así todos ven rodar la misma bola y caer los mismos pinos.
+  - **Boletos:** 1 + 1 por cada 15 puntos (máximo 15) y 2 más si ganas a tus amigos; salen en la maquinita de cada pista. Si te sales con 4 tiros o más, también te tocan. Guarda tu **récord**.
+  - Código: `BOC` (medidas), `BP` (pistas), `boTiro` (la física, siempre igual con la misma semilla), `boVa`, `boCuadros`, `boTotal`, `BOC.def` (la partida), `boTurno`, `boFase`, `boTabla`, `boTick`, `jugTarjeta` (tarjeta de resultados). Prueba: test_v318_boliche.
+- **Descanso** (v318, derecha al frente; salón de 78 × 63 m): **8 mesas con sombrilla y 4 bancos cada una (32 asientos)**. Te sientas y comes **pizza y malteada gratis**: cada toque es una mordida o un sorbo; la rebanada se va haciendo chica y a las 4 mordidas sale otra. Todos ven lo que comes. No da ni quita nada. Atrás está la cocina con su osito chef.
+  - **Garra de peluches** (4 máquinas, una persona a la vez en cada una): **20 boletos**. Mueves la garra con la palanca (25 s) y tocas «¡Bajar!»; si el círculo está **verde, siempre lo agarra** (nada de suerte). Hay **12 peluches**: osito, conejito, gatito, elefantito, pingüinito, pollito, ranita, zorrito, dragoncito, pulpito, ratoncito y unicornio. La primera vez queda en tu casita (Editar mi casita → Casa); si ya lo tenías, te regresa **10 boletos**. Cada máquina tiene 11 de los 12.
+  - **Mostrador de premios** (lo atiende una conejita que te voltea a ver y brinca cuando canjeas). «🎁 Ver premios» abre la ventana con los 12 premios, tu colección de la garra y tus boletos. Solo se consiguen aquí:
+  | Premio | Boletos | Dónde se usa |
+  |---|---|---|
+  | Globo de estrella | 40 | Casita |
+  | Banderines de fiesta | 50 | Casita |
+  | Tapete de arcoíris | 60 | Casita |
+  | Puf de botón | 70 | Casita (te sientas) |
+  | Lámpara de estrella | 90 | Casita (se prende) |
+  | Reloj de osito | 100 | Casita |
+  | Gorra del arcade | 120 | Ropa, los 4 avatares, una vez |
+  | Sillón de peluche | 150 | Casita (te sientas) |
+  | Pino de boliche gigante | 180 | Casita |
+  | Corona de Mundo Peluche | 220 | Ropa, los 4 avatares, una vez |
+  | Máquina de arcade mini | 300 | Casita (se prende) |
+  | Osito gigante | 400 | Casita |
+
+  - Los premios de la casita se pueden canjear las veces que quieras. Son piezas con `shell` (`pm0` a `pm11` de la garra y `mo_…` del mostrador): el editor solo las enseña si las tienes y no salen en la tienda.
+  - Código: `PREM_P`, `PREM_M`, `PREM_I0`, `premCj` (los hace en 3D para el salón), `premDibujo` (su dibujito), `MOS`, `MOS.def` (la mesa), `GAR`, `GAR.def`, `garAnda`, `garPremio`, `mosAbre`, `mosCanjea`, `mosTick`. Prueba: test_v318_boliche.
+  - Rendimiento (Baja): Boliche 39 dibujos y 140 mil triángulos; Descanso 52 y 172 mil, contando sombras.
+- **Sigue:** ronda 5 (hielo y baile).
 - Código: `CDJ` (coordenadas propias u, v con `cdjU`, `cdjV`, `cdjX`, `cdjZ`), `CDJ_LUG` (los lugares: se corren sin figura para los choques y con figura al armarse), `cdjArma`, `cdjPide`, `cdjTick`, `cdjGround`, `cdjCollide`, `cdjClampCam`, `cdjSoloRender`, `cdjSky`, `cdjRebota`, `CDJ_RES`, `cdjReserva` (los adornos del Valle que ya no van ahí). Prueba: test_v317_juegos.
 
 ### Desierto Canela
@@ -1374,7 +1402,7 @@ Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `NB`, `STY`, `
 - **3 vecindarios × 4 terrenos.** En la placa de un terreno libre cargas tu casita; si alguien ya cargó la suya ahí, buscas otro. Todos ven las casas de la sala.
 - **Casita inicial gratis** (6 × 5 cuadros, puerta, ventanas y techo de dos aguas).
 - **Editor** (vista desde arriba): pisos, muros, puertas, ventanas, techos, remates, escaleras y pisos de arriba. Herramientas: deshacer/rehacer (30 pasos), arrastrar para poner varias, **rellenar** un cuarto cerrado con piso, **pintar** (300 materiales: 100 de muros, 100 de pisos y 100 de techos), mover, esconder el techo, caminar adentro y fantasmas de ayuda (dónde cabe cada pieza).
-- **779 piezas** en 3 pestañas: **Construir** (150; 15 a 75 monedas), **Casa** (296; muebles, cocina y baño, diversión, decoración, cositas para las mesas, adornos para la ventana, cofres) y **Jardín** (333; cercas, suelos, plantas y árboles, luces, patio). Precios de 0 a 100 por pieza.
+- **801 piezas** en 3 pestañas: **Construir** (150; 15 a 75 monedas), **Casa** (318, 22 de ellas solo con boletos en Mundo Peluche, v318; muebles, cocina y baño, diversión, decoración, cositas para las mesas, adornos para la ventana, cofres) y **Jardín** (333; cercas, suelos, plantas y árboles, luces, patio). Precios de 0 a 100 por pieza.
 - **Casas listas** para comprar (se arman con piezas normales; **sin anuncios**). **3 diseños** guardados por jugador.
 - **Usar tu casa:** sentarte, acostarte, bañarte, leer; prender tele, lámpara y cocina; abrir refri, ventanas y puertas.
 - **Timbre** (al dueño le suena), **candado** (solo tú abres las puertas), **me gusta** (+5 monedas al dueño, 1 por persona al día), **la casa más querida** de cada vecindario en el letrero del cruce, **ocultar casas** (solo tú dejas de verlas), lista de casas en el mapa.
@@ -1639,7 +1667,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
   | Récords de Tú solo (`SoloRec`) | el mejor: en carrera y laberinto el tiempo más corto; en los demás, el más alto |
   | Récord de ¡Al número! (`NumRec`) | el más alto |
   | Conchas (`Conchas`) | lo mayor de cada concha; las que ya recogiste hoy, las de este teléfono |
-  | Boletos del arcade (`Boletos`) | el total más alto, lo ganado hoy más alto y el mejor récord de cada máquina |
+  | Boletos de Mundo Peluche (`Boletos`) | el total más alto, lo ganado hoy más alto, el mejor récord de cada juego (con el boliche) y los peluches de la garra de los dos |
   | El Laberinto (`Lab`) | las estrellas de los dos y el tiempo más corto |
   | De la ropa (`Ropa`) | todo lo comprado de los dos; perfil (marco, letra, franja), foto, stickers pegados y cohete de colores del teléfono que ya tenía ropa; stickers comprados: lo mayor de cada uno |
 - Un código viejo (sin esas cosas) sigue funcionando: lo que no trae, no se borra.
@@ -1669,6 +1697,8 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `numPresence` (¡Al número!) | nbh nbt |
 | `cdjPresence` (Mundo Peluche: lo que traes en la mano y tu último tiro) | cjh cjt |
 | `arcPresence` (el arcade: tu máquina, asiento y partida, y tus boletos sin recoger) | cja cjb |
+| `boPresence` (el boliche: tu pista, tu tiro y tus puntos) | cjl |
+| `mosPresence` (el Descanso: tu asiento y lo que comes, y la garra que mueves) | cjs cjg |
 | `drPresence` (cosas en el piso) | dr pk dg |
 | `seaPresence` (mar) | js tq tqc tqg |
 | `fbPresence` (fútbol) | fbm fbp ffb |
