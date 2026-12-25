@@ -881,7 +881,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
   | Máquina de arcade mini | 300 | Casita (se prende) |
   | Osito gigante | 400 | Casita |
 
-  - Los premios de la casita se pueden canjear las veces que quieras. Son piezas con `shell` (`pm0` a `pm11` de la garra y `mo_…` del mostrador): el editor solo las enseña si las tienes y no salen en la tienda.
+  - Los premios de la casita se pueden canjear las veces que quieras. Son piezas con `shell` (empieza con «pm» en las de la garra y con «mo_» en las del mostrador): el editor solo las enseña si las tienes y no salen en la tienda.
   - Código: `PREM_P`, `PREM_M`, `PREM_I0`, `premCj` (los hace en 3D para el salón), `premDibujo` (su dibujito), `MOS`, `MOS.def` (la mesa), `GAR`, `GAR.def`, `garAnda`, `garPremio`, `mosAbre`, `mosCanjea`, `mosTick`. Prueba: test_v318_boliche.
   - Rendimiento (Baja): Boliche 39 dibujos y 140 mil triángulos; Descanso 52 y 172 mil, contando sombras.
 - **Sigue:** ronda 5 (hielo y baile).
