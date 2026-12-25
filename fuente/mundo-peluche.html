@@ -18654,7 +18654,7 @@ function applyHeld(){
   const open = VIEW.map && state==='play';
   if(open===mapWrap.hidden){
     mapWrap.hidden=!open; hotbarEl.classList.toggle('map-open', open);
-    if(open){ if(document.pointerLockElement) document.exitPointerLock(); audio.paper(); freeMapUI(); mapFit(); ui('mapPanel').hidden=true; ui('mapMore').setAttribute('aria-expanded','false');
+    if(open){ if(document.pointerLockElement) document.exitPointerLock(); audio.paper(); freeMapUI(); mapFit(); ui('mapPanel').hidden=true; ui('mapMore').setAttribute('aria-expanded','false'); if(!mapFree()) pocoPide('globo',globoG);   /* v317 */
       mapView.z=MAP_E/MAP_W; mapView.cx=mapView.cy=MAP_PX/2; if(mapFree()){ const [mx,my]=toFree(player.pos.x,player.pos.z); mapView.z=2.4; mapView.cx=mx; mapView.cy=my; } clampView(); drawMap(true); try{ const el=ui('mapHouses'); if(el) el.dataset.k='~'; mapHousesFill(); }catch(e){}   // v146: abre mostrando todas las islas
       const tip=ui('mapTip'); tip.hidden=false; clearTimeout(applyHeld.tipT); applyHeld.tipT=setTimeout(()=>{tip.hidden=true;},8000); }   /* v280: más rato (dice cómo viajar) */
     else audio.paper();
@@ -18763,15 +18763,17 @@ const mapTrackPts=TRACK.pts.map(([x,z])=>toMap(x,z));
 const mapPathPts=pathLines.map(line=>line.map(([x,z])=>toMap(x,z)));
 const mapTrees=MAP.trees.map(([x,z,s,c])=>[...toMap(x,z),s,c]);
 const mapRocks=MAP.rocks.map(([x,z])=>toMap(x,z)), mapPalms=MAP.palms.map(([x,z])=>toMap(x,z));
-function drawMapDetails(g,z){
+function drawMapDetails(g,z){ deUna(mapDetallesG(g,z,null)); }
+function* mapDetallesG(g,z,vis){   // (vis = lo que se alcanza a ver: los árboles y rocas de afuera no se pintan)
   // z = zoom actual; los trazos se hacen un poco más finos al acercar para no verse gruesos
   g.lineCap='round'; g.lineJoin='round';
   mapPathPts.forEach(line=>{ g.beginPath(); line.forEach(([px,py],i)=> i?g.lineTo(px,py):g.moveTo(px,py));
     g.strokeStyle='#8a6a3e'; g.lineWidth=Math.max(1.2,5/Math.sqrt(z)); g.stroke(); g.strokeStyle='#efdfb9'; g.lineWidth=Math.max(.8,3/Math.sqrt(z)); g.stroke(); });
+  yield;
   g.fillStyle='#b4afc4'; mapRocks.forEach(([px,py])=>{ g.beginPath(); g.arc(px,py,1.6,0,7); g.fill(); });
   g.fillStyle='#3f8f36'; mapPalms.forEach(([px,py])=>{ g.beginPath(); g.arc(px,py,2.6,0,7); g.fill(); });
   g.strokeStyle='rgba(40,60,20,.55)'; g.lineWidth=1/Math.sqrt(z);
-  mapTrees.forEach(([px,py,s,c])=>{ g.fillStyle=MAP_LEAF[c]; g.beginPath(); g.arc(px,py,2.2+s,0,7); g.fill(); g.stroke(); });
+  yield; { let n=0; for(const [px,py,s,c] of mapTrees){ if(vis && (px<vis[0]-9 || py<vis[1]-9 || px>vis[2]+9 || py>vis[3]+9)) continue; g.fillStyle=MAP_LEAF[c]; g.beginPath(); g.arc(px,py,2.2+s,0,7); g.fill(); g.stroke(); if(++n%60===0) yield; } } yield;
   const k=HILLS[2], [hx,hy]=toMap(k.x,k.z); g.fillStyle='#f5a9c0'; g.strokeStyle='#7a3b52'; g.lineWidth=1.5/Math.sqrt(z); g.beginPath(); g.arc(hx,hy,4.5,0,7); g.fill(); g.stroke();
   { const [cx,cy]=toMap(0,0), sc0=MAP_PX/(2*MAP_E);   // plaza y castillo de pastel
     g.fillStyle='#b9794a'; g.beginPath(); g.arc(cx,cy,CAKE.R*sc0,0,7); g.fill();
@@ -18783,6 +18785,7 @@ function drawMapDetails(g,z){
   { const [px,py]=toMap(FAIR.x,FAIR.z), sc0=MAP_PX/(2*MAP_E); g.fillStyle='#f3d7b0'; g.strokeStyle='#e5534b'; g.lineWidth=Math.max(1,1.2/Math.sqrt(z)); g.beginPath(); g.arc(px,py,FAIR.R*sc0,0,7); g.fill(); g.stroke();   // feria
     g.strokeStyle='#4f86c6'; g.lineWidth=Math.max(1,2.4*sc0); const [wx,wy]=toMap(FAIR.x+30*Math.sin(FAIR.yaw), FAIR.z+30*Math.cos(FAIR.yaw)); g.beginPath(); g.arc(wx,wy,Math.max(2,10*sc0),0,7); g.stroke(); }
   const [sx,sy]=toMap(START.x,START.z); g.fillStyle='#ffd36b'; g.beginPath(); g.arc(sx,sy,START.r/(2*MAP_E)*MAP_PX,0,7); g.fill();
+  yield;
   // aeropuerto: plataforma, pista y terminal
   { const quad=(u0,u1,v0,v1,col)=>{ g.fillStyle=col; g.beginPath(); [[u0,v0],[u1,v0],[u1,v1],[u0,v1]].forEach(([u,v],i)=>{ const [px,py]=toMap(...airportXZ(u,v)); i?g.lineTo(px,py):g.moveTo(px,py); }); g.closePath(); g.fill(); };
     quad(20,195,-95,-12,'#f1d9ea'); quad(5,245,-12,12,'#b58cff'); quad(30,120,-126,-110,'#ffb35c'); quad(149,155,-121,-115,'#ff7ac6'); }   // v272: con los colores del valle
@@ -18790,15 +18793,18 @@ function drawMapDetails(g,z){
     poly(S.OX,S.OZ,'#f3ead9'); poly(S.IX+S.WALL,S.IZ+S.WALL,'#ffb3c4'); poly(S.IX,S.IZ,'#4f9a45'); poly(S.PX,S.PZ,'#6cc04f'); const [ax,ay]=toMap(S.x,S.z-S.PZ), [bx,by]=toMap(S.x,S.z+S.PZ); g.strokeStyle='#ffffff'; g.lineWidth=Math.max(.8,1.2/Math.sqrt(z)); g.beginPath(); g.moveTo(ax,ay); g.lineTo(bx,by); g.stroke(); }
   if(BBS.ready){ const S=BBS, pl=(pts,col)=>{ g.fillStyle=col; g.beginPath(); pts.forEach(([a,b],i)=>{ const [px,py]=toMap(S.x+a,S.z+b); i?g.lineTo(px,py):g.moveTo(px,py); }); g.closePath(); g.fill(); }, B=S.BASE*BB_S2;   // v283: el campo de béisbol
     pl(S.mapOut,'#f3ead9'); pl(S.mapIn,'#4f9a45'); pl([[0,3],[B+3,-B],[0,-2*B-3],[-B-3,-B]],'#c98f56'); pl([[0,-2.6],[B-2.6,-B],[0,-2*B+2.6],[-B+2.6,-B]],'#6cc04f'); }
+  yield;
   { const P=DES.pyr, sc0=MAP_PX/(2*MAP_E); ['#c99258','#d6a266','#ecc58f'].forEach((c,i)=>{ const q=P.B*(1-i*.3), [x0,y0]=toMap(P.x+q,P.z+q); g.fillStyle=c; g.fillRect(x0,y0,2*q*sc0,2*q*sc0); }); }   // v273: la pirámide del desierto
   { const M=MES, sc0=MAP_PX/(2*MAP_E); g.beginPath(); for(let i=0;i<=72;i++){ const f=i/72*Math.PI*2, R=mesRim(f)+M.S*.6, [x,y]=toMap(M.x+Math.cos(f)*R,M.z+Math.sin(f)*R); i?g.lineTo(x,y):g.moveTo(x,y); } g.fillStyle='#d9c2e6'; g.fill();
     g.beginPath(); for(let i=0;i<=72;i++){ const f=i/72*Math.PI*2, R=mesRim(f), [x,y]=toMap(M.x+Math.cos(f)*R,M.z+Math.sin(f)*R); i?g.lineTo(x,y):g.moveTo(x,y); } g.fillStyle='#e4dee8'; g.fill();
     for(const [c,q,cl] of [[M.mir,M.mir.r,'#b58cff'],[M.spiral,13,'#ffa64d']]){ const [x,y]=toMap(c.x,c.z); g.beginPath(); g.arc(x,y,Math.max(2,q*sc0),0,Math.PI*2); g.fillStyle=cl; g.fill(); }
     for(const [x0,z0] of (M.colossal||[])){ const [x,y]=toMap(x0,z0); g.beginPath(); g.arc(x,y,Math.max(1.5,6*sc0),0,Math.PI*2); g.fillStyle='#ff6b6b'; g.fill(); } }   // v274: la Meseta Champiñón (y sus hongos colosales)
+  yield;
   { const F=FOR, sc0=MAP_PX/(2*MAP_E); g.strokeStyle='#5fb4dc'; g.lineWidth=Math.max(2,7*sc0); g.lineCap='round'; g.lineJoin='round'; g.beginPath(); F.stream.pts.forEach(([x0,z0],i)=>{ const [x,y]=toMap(x0,z0); i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke();   // v275: el arroyo, la casa del árbol y la fogata
     for(const G2 of F.giants){ const [x,y]=toMap(G2.x,G2.z); g.beginPath(); g.arc(x,y,Math.max(1.8,9*sc0),0,Math.PI*2); g.fillStyle='#3f7a2e'; g.fill(); }
     { const [x,y]=toMap(F.th.x,F.th.z); g.fillStyle='#c08a55'; g.fillRect(x-4,y-4,8,8); g.fillStyle='#e0605a'; g.beginPath(); g.moveTo(x-5,y-4); g.lineTo(x,y-9); g.lineTo(x+5,y-4); g.fill(); }
     { const [x,y]=toMap(F.fire.x,F.fire.z); g.beginPath(); g.arc(x,y,3.5,0,Math.PI*2); g.fillStyle='#ff9a2e'; g.fill(); } }
+  yield;
   // v138: el muelle de Tortu y su plataforma (donde espera el barco)
   try{ const P=PIER, q=(x0,x1,z0,z1,col)=>{ g.fillStyle=col; g.beginPath(); [[x0,z0],[x1,z0],[x1,z1],[x0,z1]].forEach(([u,v],i)=>{ const [px,py]=toMap(...pW(u,v)); i?g.lineTo(px,py):g.moveTo(px,py); }); g.closePath(); g.fill(); };
     q(-P.W-.5,P.W+.5,P.Z0,P.PZ0+.5,'#7a5634'); q(-P.PW-.5,P.PW+.5,P.PZ0-.5,P.PZ1+.5,'#7a5634'); q(-P.W,P.W,P.Z0+.5,P.PZ0+.5,'#c99a62'); q(-P.PW,P.PW,P.PZ0,P.PZ1,'#c99a62'); q(-P.HW,P.HW,P.HZ-P.HW,P.HZ+P.HW,'#e3bf63'); }catch(e){}   // (al cargar, el muelle todavía no existe)
@@ -18806,7 +18812,9 @@ function drawMapDetails(g,z){
   const sc=MAP_PX/(2*MAP_E);
   g.beginPath(); mapTrackPts.forEach(([px,py],i)=> i?g.lineTo(px,py):g.moveTo(px,py)); g.closePath();
   g.strokeStyle='#e5534b'; g.lineWidth=(TRACK_W+2.6)*sc; g.stroke();
+  yield;
   g.strokeStyle='#6d7080'; g.lineWidth=TRACK_W*sc; g.stroke();
+  yield;
   if(z>1.8){ g.setLineDash([6/z,5/z]); g.strokeStyle='#f4f1e6'; g.lineWidth=.6/Math.sqrt(z); g.stroke(); g.setLineDash([]); }
   [[PARK.x,PARK.z,PARK.hx,PARK.hz],[DRIVEWAY.x,DRIVEWAY.z,DRIVEWAY.hx,DRIVEWAY.hz]].forEach(([x,z,hx,hz])=>{ const [ax,ay]=toMap(x+hx,z+hz), [bx,by]=toMap(x-hx,z-hz); g.fillStyle='#7d8090'; g.fillRect(ax,ay,bx-ax,by-ay); });
   { const [fx,fy]=mapTrackPts[0]; g.fillStyle='#f6f2e6'; g.beginPath(); g.arc(fx,fy,Math.max(2,8*sc),0,7); g.fill(); g.strokeStyle='#2c2c34'; g.lineWidth=1/Math.sqrt(z); g.stroke(); }
@@ -18934,7 +18942,7 @@ function mapTopFit(){ const T=ui('mapTop'), tip=ui('mapTip'); if(!T || mapWrap.h
 function mapFit(){ mapTopFit(); const w=mapCv.clientWidth||MAP_PX, h=mapCv.clientHeight||MAP_PX, q=Math.min(1.5, Math.max(.5,window.devicePixelRatio||1), 1700/Math.max(w,h));
   const W=Math.max(64,Math.round(w*q)), H=Math.max(64,Math.round(h*q)); if(W===MAPW && H===MAPH && mapCv.width===W) return false;
   MAPW=W; MAPH=H; mapCv.width=W; mapCv.height=H; MAPK=Math.min(W,H)/MAP_PX; mapRect=null; mcView.z=0;
-  const cw=Math.ceil(W*1.5), ch=Math.ceil(H*1.5); if(mapCache.width!==cw || mapCache.height!==ch){ mapCache.width=cw; mapCache.height=ch; } return true; }
+  const cw=Math.ceil(W*1.5), ch=Math.ceil(H*1.5); MCJ.it=null; if(mapCache.width!==cw || mapCache.height!==ch){ mapCache.width=mapCache2.width=cw; mapCache.height=mapCache2.height=ch; } return true; }
 function clampView(){
   const hx=MAPW/2/mZ(), hy=MAPH/2/mZ(), ex=mapFree()?0:(MAP_W-MAP_E)/(2*MAP_E)*MAP_PX;   // v138: también el mar de alrededor (v219: en la planicie no)
   mapView.cx=MAP_PX+2*ex<=2*hx ? MAP_PX/2 : Math.min(MAP_PX+ex-hx, Math.max(hx-ex, mapView.cx));   // (si cabe todo, queda al centro)
@@ -18957,16 +18965,32 @@ let mapHover=null, mapLast=0;
 // Lo fijo del mapa (relieve, caminos, árboles) se pinta en una imagen guardada un poco más grande que la vista.
 // Mientras arrastras o pellizcas solo se mueve/estira esa imagen (rapidísimo); al soltar se vuelve a pintar nítida.
 // Y se dibuja como mucho una vez por cuadro, aunque el dedo mande muchos movimientos.
-const mapCache=document.createElement('canvas'); mapCache.width=mapCache.height=Math.round(MAP_PX*1.5);
-const mcc=mapCache.getContext('2d'), mcView={z:0, cx:0, cy:0};
+// v317: la imagen guardada del mapa ya no se vuelve a pintar completa a medio pellizco (eran 10 veces en un ir y venir, y cada una frenaba el juego).
+// Mientras mueves los dedos se estira la que hay (y si se acaba, abajo se ve el mapa completo, menos nítido); la nítida se pinta por partes en otra
+// imagen, un ratito por cuadro, y cuando está lista se cambian.
+let mapCache=document.createElement('canvas'), mapCache2=document.createElement('canvas'); mapCache.width=mapCache.height=mapCache2.width=mapCache2.height=Math.round(MAP_PX*1.5);
+let mcc=mapCache.getContext('2d'), mcc2=mapCache2.getContext('2d'); const mcView={z:0, cx:0, cy:0}, MCJ={it:null, z:0, cx:0, cy:0};
 let mapRaf=0, mapWheelT=0, mapSharpT=0;
 function requestMapDraw(){ if(!mapRaf) mapRaf=requestAnimationFrame(()=>{ mapRaf=0; drawMap(true); }); }
 function mapGesturing(){ return mapPtrs.size>0 || performance.now()-mapWheelT<180; }
-function renderMapCache(){ const z=mapView.z, zk=z*MAPK, CW=mapCache.width, CH=mapCache.height;
-  mcc.setTransform(1,0,0,1,0,0); mcc.fillStyle=MAP_SEA; mcc.fillRect(0,0,CW,CH);
-  mcc.setTransform(zk,0,0,zk, CW/2-mapView.cx*zk, CH/2-mapView.cy*zk);
-  mcc.imageSmoothingEnabled=true; mapDrawTerrain(mcc); try{ wiMapDraw(mcc); jiMapDraw(mcc); diMapDraw(mcc); }catch(e){ console.warn(e); } drawMapDetails(mcc,z); mcc.setTransform(1,0,0,1,0,0);
-  mcView.z=z; mcView.cx=mapView.cx; mcView.cy=mapView.cy; }
+function* mapCacheG(V){ const g=mcc2, z=V.z, zk=z*MAPK, CW=mapCache2.width, CH=mapCache2.height, vis=[V.cx-CW/2/zk, V.cy-CH/2/zk, V.cx+CW/2/zk, V.cy+CH/2/zk];
+  g.setTransform(1,0,0,1,0,0); g.fillStyle=MAP_SEA; g.fillRect(0,0,CW,CH);
+  g.setTransform(zk,0,0,zk, CW/2-V.cx*zk, CH/2-V.cy*zk); g.imageSmoothingEnabled=true; mapDrawTerrain(g); yield;
+  for(const f of [wiMapDraw,jiMapDraw,diMapDraw]){ try{ f(g); }catch(e){ console.warn(e); } yield; }
+  yield* mapDetallesG(g,z,vis); g.setTransform(1,0,0,1,0,0);
+  [mapCache,mapCache2]=[mapCache2,mapCache]; [mcc,mcc2]=[mcc2,mcc]; mcView.z=z; mcView.cx=V.cx; mcView.cy=V.cy; }
+function renderMapCache(){ MCJ.it=null; deUna(mapCacheG({z:mapView.z, cx:mapView.cx, cy:mapView.cy})); }
+function mapNitido(){ if(!MCJ.it || MCJ.z!==mapView.z || MCJ.cx!==mapView.cx || MCJ.cy!==mapView.cy){ const va=!!MCJ.it; MCJ.z=mapView.z; MCJ.cx=mapView.cx; MCJ.cy=mapView.cy; MCJ.it=mapCacheG({z:MCJ.z, cx:MCJ.cx, cy:MCJ.cy}); if(!va) requestAnimationFrame(mapNitidoTick); } }
+function mapNitidoTick(){ if(!MCJ.it) return; if(mapWrap.hidden || VIEW.space || mapFree()){ MCJ.it=null; return; }
+  // (también se cuentan las partes: el navegador a veces solo apunta lo que hay que pintar y lo pinta todo junto después)
+  const t0=performance.now(), ms=mapGesturing()?4:pocoMs(true); let fin=false, n=mapGesturing()?2:4; try{ do fin=MCJ.it.next().done; while(!fin && --n>0 && performance.now()-t0<ms); }catch(e){ fin=true; console.warn('mapa',e); }
+  if(fin){ MCJ.it=null; drawMap(true); } else requestAnimationFrame(mapNitidoTick); }
+// el mapa completo, para lo que la imagen guardada no alcanza a cubrir
+function mapFondo(){ const e=(MAP_W-MAP_E)/(2*MAP_E)*MAP_PX, k=mZ(); mctx.imageSmoothingEnabled=true;
+  if(homeIslTex){ const [x,y]=toScreen(-e,-e), s=(MAP_PX+2*e)*k; mctx.drawImage(homeIslTex.image,x,y,s,s); } else { const [x,y]=toScreen(12,12), s=(MAP_PX-24)*k; mctx.drawImage(mapBase,12,12,MAP_PX-24,MAP_PX-24,x,y,s,s); } }
+// el planeta en 3D que sale al alejar del todo: listo desde que abres el mapa
+function* globoG(){ yield* porPartes('isla',homeIslandTexG); planetTex(HOME); yield; if(!GLB.hm && !HOME.mesh) GLB.hm=homeMat(); surfPrep(HOME); if(!GLB.gh) GLB.gh=yield* planetGeoG(HOME,96,72); yield;
+  if(!GLB.scene) glbScene(HOME); yield* prepDibujo([GLB.scene],GLB.scene,GLB.cam); prepTex(homeIslTex); }
 function mapCacheOK(sharp){ if(!mcView.z) return false; const r=mapView.z/mcView.z;
   if(sharp ? Math.abs(r-1)>1e-4 : (r<.67 || r>2.2)) return false;
   const hx=MAPW/2/mZ(), hy=MAPH/2/mZ(), cx=mapCache.width/2/(mcView.z*MAPK), cy=mapCache.height/2/(mcView.z*MAPK);
@@ -18993,14 +19017,15 @@ function drawMap(force){
   const z=mapView.z;
   // capa del mundo: la imagen guardada, movida y estirada a la vista actual
   const gest=mapGesturing();
-  if(!mapCacheOK(!gest)) renderMapCache();
+  if(gest?!MCJ.it && !mapCacheOK(false):!mapCacheOK(true)) mapNitido();   // v317: por partes, sin frenar
   if(gest){ clearTimeout(mapSharpT); mapSharpT=setTimeout(requestMapDraw,200); }   // al terminar el gesto, una pasada nítida
-  const k=z/mcView.z;
+  const k=mcView.z?z/mcView.z:1;
   mctx.setTransform(1,0,0,1,0,0); mctx.fillStyle=MAP_SEA; mctx.fillRect(0,0,MAPW,MAPH);
   mctx.imageSmoothingEnabled=true;
   let ox=MAPW/2+(mcView.cx-mapView.cx)*z*MAPK-mapCache.width/2*k, oy=MAPH/2+(mcView.cy-mapView.cy)*z*MAPK-mapCache.height/2*k;
   if(k===1){ ox=Math.round(ox); oy=Math.round(oy); }   // sin estirar: copia exacta, píxel por píxel (lo más rápido)
-  mctx.setTransform(k,0,0,k,ox,oy); mctx.drawImage(mapCache,0,0);
+  if(!mcView.z || ox>.5 || oy>.5 || ox+mapCache.width*k<MAPW-.5 || oy+mapCache.height*k<MAPH-.5) mapFondo();
+  if(mcView.z){ mctx.setTransform(k,0,0,k,ox,oy); mctx.drawImage(mapCache,0,0); }
   mctx.setTransform(1,0,0,1,0,0);
   // peces (se mueven, así que van aparte; solo los que se ven)
   mctx.fillStyle='rgba(255,170,80,.9)'; const fr=Math.min(6,1.8*z*MAPK*.5)*mk;
@@ -36732,11 +36757,40 @@ function planetMat(P){ const key=P.type+(P.home?'h':''); if(ptMats[key]) return 
   const m=new THREE.MeshStandardMaterial({map:planetTexIA(P), vertexColors:true, color:P.home?'#ffffff':gAvgOf(P.type), roughness:sh?.3:.92, metalness:P.type==='metal'?.7:0, envMap:sh?toyEnv:null, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:P.type==='lava'?.35:0});
   if(P.type==='neon'){ m.emissive.set('#ffffff'); m.emissiveMap=neonFarTex(); m.emissiveIntensity=1.2; m.envMapIntensity=.25; m.roughness=.45; }   // v296: la Luna Neón brilla con sus rayitas
   wxNo(m); return ptMats[key]=m; }   // (v316: sin nieve ni lluvia de la isla en el mapa 3D)
+// ---------- v317: poquito a poco (para que no haya tirones) ----------
+// Lo pesado (planetas, la estación, el mapa) está escrito como funciones por partes: cada «yield» es un buen lugar para detenerse y seguir en el
+// siguiente cuadro. Se adelanta un ratito por cuadro mientras todavía no hace falta; si hace falta antes, se termina de una vez desde donde iba.
+const POCO={q:[], k:new Set()}, PARTES=new Map();
+function deUna(g){ let r; do r=g.next(); while(!r.done); return r.value; }
+function parteDe(k,G){ let it=PARTES.get(k); if(!it) PARTES.set(k,it=G()); return it; }
+function* porPartes(k,G){ const it=parteDe(k,G); for(;;){ const r=it.next(); if(r.done){ PARTES.delete(k); return r.value; } yield; } }
+function acabaParte(k,G){ const r=deUna(parteDe(k,G)); PARTES.delete(k); return r; }
+// pide un trabajo (una sola vez por clave)
+function pocoPide(k,G){ if(POCO.k.has(k)) return; POCO.k.add(k); POCO.q.push([k,G,null]); }
+function pocoTick(ms){ const t0=performance.now(); while(POCO.q.length && performance.now()-t0<ms){ const e=POCO.q[0]; try{ if(!e[2]) e[2]=e[1](); if(e[2].next().done) POCO.q.shift(); }catch(x){ POCO.q.shift(); console.warn('poco a poco',e[0],x); } } }
+// cuánto tiempo se puede usar en este cuadro: poco si estás jugando, más si casi no hay nada que dibujar (el salto) o ya casi hace falta
+function pocoMs(mucho){ const iv=(frame.ema||.016)*1000; return mucho?Math.min(12,Math.max(4,iv*.4)):Math.min(4,Math.max(2,iv*.12)); }
+// deja listos los dibujos y las texturas de unas piezas antes de que salgan (esc = la escena donde van a salir)
+function* prepDibujo(raices,esc,cam){ const L=[], mats=new Set(), luces=[], texs=new Set(); esc.traverseVisible(o=>{ if(o.isLight) luces.push(o); });
+  const E=Object.create(esc,{traverseVisible:{value:f=>luces.forEach(f)}});   // (la misma escena, pero sin recorrer sus miles de piezas para buscar las luces)
+  for(const r of raices) if(r) r.traverse(o=>{ if(!o.material) return; const c=o.geometry && o.geometry.attributes.color; for(const m of Array.isArray(o.material)?o.material:[o.material]){ const k=m.uuid+(o.isInstancedMesh?'i':o.isSkinnedMesh?'s':'')+(c?c.itemSize:''); if(!mats.has(k)){ mats.add(k); L.push(o); } for(const q of [m.map,m.emissiveMap,m.alphaMap]) if(q) texs.add(q); } });
+  yield; for(const o of new Set(L)){ renderer.compile({traverse:f=>f(o), traverseVisible(){}},cam||camera,E); yield; }
+  for(const t of texs){ prepTex(t); yield; }
+  for(const o of new Set(L)){ prepPrimer(o,esc,luces,cam||camera); yield; } }
+// el primer dibujo de una pieza es el más lento: se hace antes, en un puntito de la orilla (enseguida el cuadro de verdad lo tapa)
+const _ppV=new THREE.Vector4(), _ppS=new THREE.Vector4();
+function prepPrimer(o,esc,luces,cam){ if(!o.geometry || o.material.visible===false || renderer.getRenderTarget()) return; const nada=()=>{}, V=v=>({value:v, writable:true}), R=renderer, ac=R.autoClear, sa=R.shadowMap.autoUpdate, sn=R.shadowMap.needsUpdate, st=R.getScissorTest();
+  const c=Object.create(o,{children:V([]), parent:V(null), visible:V(true), frustumCulled:V(false), castShadow:V(false), layers:V(cam.layers), onBeforeRender:V(nada), onAfterRender:V(nada)});
+  const E=Object.create(esc,{children:V([...luces,c]), background:V(null), matrixWorldAutoUpdate:V(false), onBeforeRender:V(nada), onAfterRender:V(nada), overrideMaterial:V(null)});
+  R.getViewport(_ppV); R.getScissor(_ppS); R.autoClear=false; R.shadowMap.autoUpdate=false; R.shadowMap.needsUpdate=false; R.setViewport(0,0,1,1); R.setScissor(0,0,1,1); R.setScissorTest(true);
+  try{ R.render(E,cam); } finally{ R.autoClear=ac; R.shadowMap.autoUpdate=sa; R.shadowMap.needsUpdate=sn; R.setViewport(_ppV); R.setScissor(_ppS); R.setScissorTest(st); } }
+function prepTex(t){ const im=t && t.image; if(!im || im.complete===false || !(im.width>0) || t.isRenderTargetTexture) return; try{ renderer.initTexture(t); }catch(e){} }
 const _pgC=new THREE.Color(), _pgN=new THREE.Vector3();
-function planetGeo(P,w,h){ const g=new THREE.SphereGeometry(1,w,h), pos=g.attributes.position, n=pos.count, d=new THREE.Vector3(), col=new Float32Array(n*3), H=new Float32Array(n);
-  const HB=new Float32Array(n); for(let i=0;i<n;i++){ d.fromBufferAttribute(pos,i).normalize(); let r=surfBase(P,d); H[i]=r; HB[i]=SB_H; if(P.rf && P.rf.mar) r=Math.max(r,liquidR(P,d)); pos.setXYZ(i,d.x*r,d.y*r,d.z*r); }
-  g.computeVertexNormals(); const nr=g.attributes.normal, sp=Math.PI*2*P.R/w;
-  for(let i=0;i<n;i++){ d.fromBufferAttribute(pos,i).normalize(); _pgN.fromBufferAttribute(nr,i);
+function planetGeo(P,w,h){ return deUna(planetGeoG(P,w,h)); }
+function* planetGeoG(P,w,h){ const g=new THREE.SphereGeometry(1,w,h), pos=g.attributes.position, n=pos.count, d=new THREE.Vector3(), col=new Float32Array(n*3), H=new Float32Array(n);
+  const HB=new Float32Array(n); for(let i=0;i<n;i++){ if((i&127)===127) yield; d.fromBufferAttribute(pos,i).normalize(); let r=surfBase(P,d); H[i]=r; HB[i]=SB_H; if(P.rf && P.rf.mar) r=Math.max(r,liquidR(P,d)); pos.setXYZ(i,d.x*r,d.y*r,d.z*r); }
+  yield; g.computeVertexNormals(); const nr=g.attributes.normal, sp=Math.PI*2*P.R/w;
+  for(let i=0;i<n;i++){ if((i&127)===127) yield; d.fromBufferAttribute(pos,i).normalize(); _pgN.fromBufferAttribute(nr,i);
     if(P.home) _pgC.setRGB(1,1,1);
     else { const sl=THREE.MathUtils.clamp((1-_pgN.dot(d))*2.4,0,1), mz=surfMid(P,d.x*P.R,d.y*P.R,d.z*P.R,sp*.5); groundColor(P,d,H[i]+mz,liquidR(P,d),sl,mz/(P.A+P.M),_pgC,sp,true,zoneAt(P,d.x*P.R,d.y*P.R,d.z*P.R,sp*.5),peakAt(P,HB[i]+mz*.5)); }
     col[i*3]=_pgC.r; col[i*3+1]=_pgC.g; col[i*3+2]=_pgC.b; }
@@ -36748,7 +36802,25 @@ function atmMat(col){ return atmMats[col]||(atmMats[col]=new THREE.ShaderMateria
   vertexShader:'varying vec3 vN; varying vec3 vP; void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vP=mv.xyz; gl_Position=projectionMatrix*mv; gl_Position.z=gl_Position.w; }',   // v316: el halo se dibuja hasta el fondo (de lejos se peleaba con el planeta y salía como estática)
   fragmentShader:'uniform vec3 c; varying vec3 vN; varying vec3 vP; void main(){ float k=pow(clamp(-dot(vN,normalize(-vP))/.6,0.,1.),2.); gl_FragColor=vec4(c*k*.9,k); }'})); }
 const atmTop=P=>surfPrep(P).R+P.atmH*1.5;   // (el halo se ve un poco más alto que donde empieza la atmósfera)
-function planetMesh(P){ if(P.mesh) return P.mesh; surfPrep(P); const m=new THREE.Mesh(planetGeo(P,40,28),P.home?homeMat():P.cmMat||planetMat(P)); m.position.copy(P.c); m.castShadow=false; m.receiveShadow=false; spaceScene.add(m); P.mesh=m;
+// ---- v317: los planetas se arman poquito a poco ----
+// Antes, al terminar un salto o al salir de la estación se armaban de golpe todos los de alrededor (hasta 27). Ahora se van armando durante el salto
+// (o mientras estás en la estación); mientras uno no está listo se ve su puntito de color.
+const PLQ={it:null, P:null, L:[], J:[], hi:[], mal:new Set()};
+function planetasEn(p,dm){ const a=P=>P.R/Math.max(1,P.c.distanceTo(p)); return nearbyPlanets(p,2).filter(P=>!P.mesh && (P.home || a(P)>(dm||.017))).sort((x,y)=>a(y)-a(x)); }
+function* planetMeshG(P){ surfPrep(P); yield;
+  if(P.home) yield* porPartes('isla',homeIslandTexG); if(P.type==='neon') neonFarTex(); planetTex(P); yield; if(!P.home){ gAvgOf(P.type); yield; } let m=P.home?null:planetMat(P); yield;
+  const g=yield* planetGeoG(P,40,28); if(P.mesh){ g.dispose(); return; }
+  m=planetMeshPon(P,g); m.visible=false; if(P.ringMesh) P.ringMesh.visible=false; if(P.atmMesh) P.atmMesh.visible=false; yield;
+  if(!m.material.userData.prep){ m.material.userData.prep=true; yield* prepDibujo([m,P.ringMesh,P.atmMesh],spaceScene); } if(P.home) prepTex(homeIslTex); }
+// la esfera con más caras (de cerca)
+function* planetHiG(P){ const [w,h]=HI_SEG[settings.quality]||HI_SEG.low, g=yield* planetGeoG(P,w,h); if(!P.hi || P.geoL){ g.dispose(); return; } P.geoL=P.mesh.geometry; P.mesh.geometry=g; }
+function plTick(ms){ const t0=performance.now(); do{
+    if(!PLQ.it){ let P=null, H=false; const ok=Q=>!Q.mesh && !PLQ.mal.has(Q); while(PLQ.hi.length && !P){ const Q=PLQ.hi.shift(); if(Q.hi && Q.mesh && !Q.geoL){ P=Q; H=true; } }
+      if(!P) P=PLQ.J.find(ok)||PLQ.L.find(ok); if(!P){ PLQ.J.length=PLQ.L.length=0; return; } PLQ.P=P; PLQ.it=H?planetHiG(P):planetMeshG(P); }
+    try{ if(PLQ.it.next().done) PLQ.it=PLQ.P=null; }catch(e){ PLQ.mal.add(PLQ.P); PLQ.it=PLQ.P=null; console.warn('planeta por partes',e); }
+  } while(performance.now()-t0<ms); }
+function planetMesh(P){ if(P.mesh) return P.mesh; surfPrep(P); return planetMeshPon(P,planetGeo(P,40,28)); }
+function planetMeshPon(P,geo){ const m=new THREE.Mesh(geo,P.home?homeMat():P.cmMat||planetMat(P)); m.position.copy(P.c); m.castShadow=false; m.receiveShadow=false; spaceScene.add(m); P.mesh=m;
   if(P.ring){ const r=new THREE.Mesh(new THREE.RingGeometry(P.R*1.5,P.R*2.2,64),new THREE.MeshStandardMaterial({color:P.critPal[(P.seed%6)], transparent:true, opacity:.55, side:THREE.DoubleSide, roughness:.6})); r.position.copy(P.c); r.lookAt(P.c.clone().add(P.ax)); spaceScene.add(r); P.ringMesh=r; }
   if(P.t.atm){ const a=new THREE.Mesh(atmGeo,atmMat(P.t.atm)); a.scale.setScalar(atmTop(P)); a.position.copy(P.c); spaceScene.add(a); P.atmMesh=a; }
   return m; }
@@ -36756,9 +36828,10 @@ function planetMesh(P){ if(P.mesh) return P.mesh; surfPrep(P); const m=new THREE
 // La isla queda en lo alto del planeta (+y) sin estirarse: cada metro de la isla es un metro del planeta.
 function homeDir(x,z,out){ const r=Math.hypot(x,z), t=r/HOME.R; return r<1e-6?out.set(0,1,0):out.set(x/r*Math.sin(t),Math.cos(t),z/r*Math.sin(t)); }
 let homeIslTex=null;
-function homeIslandTex(){ if(homeIslTex) return homeIslTex; const q=settings.quality, C=q==='min'?512:q==='high'||q==='max'?2048:1024, c=document.createElement('canvas'); c.width=c.height=C; const g=c.getContext('2d');
+function homeIslandTex(){ return homeIslTex||acabaParte('isla',homeIslandTexG); }
+function* homeIslandTexG(){ if(homeIslTex) return homeIslTex; const q=settings.quality, C=q==='min'?512:q==='high'||q==='max'?2048:1024, c=document.createElement('canvas'); c.width=c.height=C; const g=c.getContext('2d');
   g.fillStyle=MAP_SEA; g.fillRect(0,0,C,C); const s=(MAP_E/MAP_PX)*(C/MAP_W), o=(MAP_W-MAP_E)/(2*MAP_W)*C; g.setTransform(s,0,0,s,o,o); g.imageSmoothingEnabled=true;
-  try{ mapDrawTerrain(g); wiMapDraw(g); jiMapDraw(g); diMapDraw(g); drawMapDetails(g,1.5); }catch(e){ console.warn('isla planeta',e); }
+  try{ mapDrawTerrain(g); yield; wiMapDraw(g); yield; jiMapDraw(g); yield; diMapDraw(g); yield; yield* mapDetallesG(g,1.5,null); }catch(e){ console.warn('isla planeta',e); }
   g.setTransform(1,0,0,1,0,0); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return homeIslTex=t; }
 function homeMat(){ const isl=homeIslandTex(), m=new THREE.MeshStandardMaterial({map:planetTex(HOME), roughness:.7});
   m.onBeforeCompile=s=>{ s.uniforms.islMap={value:isl}; s.uniforms.hRW={value:new THREE.Vector2(HOME.R,MAP_W)};
@@ -36767,8 +36840,8 @@ function homeMat(){ const isl=homeIslandTex(), m=new THREE.MeshStandardMaterial(
   m.customProgramCacheKey=()=>'homePlanet'; wxNo(m); return m; }
 // de cerca, la esfera con más caras (la orilla del planeta se ve redondita)
 const HI_SEG={min:[96,64], low:[128,90], mid:[176,120], high:[200,140], max:[240,170]};
-function planetHi(P,on){ if(!P.mesh) return; if(on===P.hi) return; P.hi=on; const old=P.mesh.geometry;
-  const [w,h]=on?(HI_SEG[settings.quality]||HI_SEG.low):[40,28]; P.mesh.geometry=planetGeo(P,w,h); old.dispose(); if(!P.home) showFlags(P,on); }
+function planetHi(P,on){ if(!P.mesh) return; if(on===P.hi) return; P.hi=on; if(on) PLQ.hi.push(P); else if(P.geoL){ const g=P.mesh.geometry; P.mesh.geometry=P.geoL; P.geoL=null; g.dispose(); }   // v317: la esfera fina se arma por partes; la sencilla se guarda para cuando te alejes
+  if(!P.home) showFlags(P,on); }
 // ---- v290: el mapa de colores de cada planeta. Al acercarte se pinta (poco a poco) con lo mismo que tiene su suelo de verdad:
 // líquidos, orillas, manchas, laderas, cimas y zonas de adornos. Así lo que ves desde el espacio es lo que encuentras al bajar.
 const CM={job:null, P:null, W:512, keep:[]}, CM_W={min:256, low:512, mid:512, high:1024, max:1024};
@@ -41146,7 +41219,7 @@ function glbScene(P){ if(GLB.scene && GLB.P===P) return GLB.scene; const S=GLB.s
     const pos=[], R=rngOf(4242); for(let i=0;i<700;i++){ const v=rdirOf(R).multiplyScalar(40); pos.push(v.x,v.y,v.z); } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
     S.add(new THREE.Points(g,new THREE.PointsMaterial({color:'#ffffff', size:1.6, sizeAttenuation:false, transparent:true, opacity:.8}))); }
   if(P.star){ const m=galGlobe(); S.add(m); GLB.mesh=m; GLB.P=P; return S; }
-  const mat=P.mesh ? P.mesh.material : P.home ? (GLB.hm||(GLB.hm=homeMat())) : (P.cmMat||planetMat(P)), m=new THREE.Mesh(planetGeo(P,P.home?96:64,P.home?72:48),mat); m.scale.setScalar(1/P.R); S.add(m); GLB.mesh=m; GLB.P=P; return S; }
+  const mat=P.mesh ? P.mesh.material : P.home ? (GLB.hm||(GLB.hm=homeMat())) : (P.cmMat||planetMat(P)), m=new THREE.Mesh(P.home?GLB.gh||(GLB.gh=planetGeo(P,96,72)):planetGeo(P,64,48),mat); m.scale.setScalar(1/P.R); S.add(m); GLB.mesh=m; GLB.P=P; return S; }
 // mirar un punto de la luna (dirección d), con el norte de la luna hacia arriba
 function glbLook(d,inst,upH){ const z=d.clone().normalize(), up=upH?upH.clone():Math.abs(z.y)>.95?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0), x=new THREE.Vector3().crossVectors(up,z).normalize(), y=new THREE.Vector3().crossVectors(z,x);
   const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z)); if(inst){ GLB.q.copy(q); GLB.tw=null; } else GLB.tw={a:GLB.q.clone(), b:q, t0:performance.now()}; GLB.vx=GLB.vy=0; }
@@ -41243,7 +41316,8 @@ function stnTunnel(){ const M=stnMats(), G=new THREE.Group(), add=(geo,mat,x,y,z
   for(let z=Z1+14;z<TZ1-4;z+=16) for(const s of [-1,1]){ const m=new THREE.Mesh(bx,M.blink); m.position.set(s*4,TY0+.15,z); m.scale.set(9,.3,1.2); m.rotation.y=-s*.62; lg.add(m); }
   mergeStatic(lg); G.add(lg); G.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; o.userData.noBatch=true; o.userData.noCol=true; } }); return G; }
 // la estación por fuera: inside=true es la copia que se ve desde adentro (sin las paredes del hangar ni el centro, que te taparían las ventanas)
-function stnExterior(inside){ const M=stnMats(), G=new THREE.Group(), st=new THREE.Group(), add=(par,geo,mat,x,y,z,rx,ry,rz)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(rx||ry||rz) m.rotation.set(rx||0,ry||0,rz||0); par.add(m); return m; };
+function stnExterior(inside){ return deUna(stnExteriorG(inside)); }
+function* stnExteriorG(inside){ const M=stnMats(), G=new THREE.Group(), st=new THREE.Group(), add=(par,geo,mat,x,y,z,rx,ry,rz)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(rx||ry||rz) m.rotation.set(rx||0,ry||0,rz||0); par.add(m); return m; };
   const box=(par,mat,x0,x1,y0,y1,z0,z1)=>add(par,new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
   const {TW,TY0,TY1,TZ1}=HG;
   if(!inside){ // el centro (con domos) y el hangar con su boca
@@ -41255,25 +41329,30 @@ function stnExterior(inside){ const M=stnMats(), G=new THREE.Group(), st=new THR
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(60,15),new THREE.MeshBasicMaterial({map:stnSignTex('🚀 Hangar','#3d6fc4'), transparent:true})); sg.position.set(0,TY1+28,TZ1+3.2); G.add(sg); }
   if(inside){ // v291: desde adentro (sin el centro) el mástil baja hasta el techo del hangar y se sujeta con una base: así no flota
     add(st,new THREE.CylinderGeometry(8,8,56,14),M.white,0,79,0); add(st,new THREE.CylinderGeometry(18,22,5,20),M.gold,0,53.5,0); add(st,new THREE.CylinderGeometry(11,11,3,16),M.white,0,57.5,0); }
+  yield;
   // mástil, antena, paneles solares
   add(st,new THREE.CylinderGeometry(8,8,230,14),M.white,0,220,0); add(st,new THREE.SphereGeometry(12,16,10),M.gold,0,336,0);
   const dish=add(st,new THREE.SphereGeometry(55,24,8,0,Math.PI*2,Math.PI*.62,Math.PI*.38),M.white,0,-45,0); add(st,new THREE.CylinderGeometry(4,4,70,8),M.dark,0,-150,0);
   for(const y of [262,322]){ add(st,new THREE.CylinderGeometry(3,3,960,8),M.dark,0,y,0,0,0,Math.PI/2); for(const s of [-1,1]) box(st,M.panel,Math.min(s*20,s*480),Math.max(s*20,s*480),y-1.5,y+1.5,-55,55); }
   mergeStatic(st); G.add(st);
+  yield;
   // el anillo que gira (con sus rayos)
   const sp=new THREE.Group(); sp.position.y=170; add(sp,new THREE.TorusGeometry(430,30,14,120),M.ring,0,0,0,Math.PI/2);
   for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+Math.PI/4; add(sp,new THREE.CylinderGeometry(6,6,430,8),M.white,Math.cos(a)*215,0,Math.sin(a)*215,0,-a,Math.PI/2); }
   mergeStatic(sp); G.add(sp);
+  yield;
   // luces que parpadean (y la guía de la boca)
   const bl=new THREE.Group(), sph=new THREE.SphereGeometry(1,10,8), dot=(x,y,z,r,m)=>{ const q=add(bl,sph,m||M.blink,x,y,z); q.scale.setScalar(r); };
   dot(0,350,0,9); for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; dot(Math.cos(a)*430,202,Math.sin(a)*430,7); } for(const s of [-1,1]) for(const y of [262,322]) dot(s*484,y,0,6);
   if(!inside) for(let i=0;i<10;i++){ const t=i/9; for(const s of [-1,1]){ dot(s*(TW+4),TY0+(TY1-TY0)*t,TZ1+4.2,2.2,M.guide); } dot(-TW+2*TW*t,TY1+4,TZ1+4.2,2.2,M.guide); }
   mergeStatic(bl); G.add(bl);
+  yield;
   G.add(stnTunnel());
   G.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; o.userData.noBatch=true; o.userData.noCol=true; } });
   return {g:G, spin:sp}; }
 // la del espacio
-function stnBuildSpace(){ if(STN.g) return STN.g; const E=stnExterior(false); E.g.position.copy(STN.c); E.g.quaternion.copy(STN_B.q); E.g.visible=false; spaceScene.add(E.g); STN.g=E.g; STN.spin=E.spin; return E.g; }
+function stnBuildSpace(){ return STN.g||acabaParte('estEsp',stnBuildSpaceG); }
+function* stnBuildSpaceG(){ if(STN.g) return STN.g; const E=yield* stnExteriorG(false); E.g.position.copy(STN.c); E.g.quaternion.copy(STN_B.q); E.g.visible=false; spaceScene.add(E.g); STN.g=E.g; STN.spin=E.spin; return E.g; }
 // la boca del hangar (en el espacio) y qué tan lejos está
 const STN_MOUTH=new THREE.Vector3(0,(HG.TY0+HG.TY1)/2,HG.TZ1), _stl=new THREE.Vector3(), _stl2=new THREE.Vector3();
 function stnMouthDist(p){ return stnToLocal(p,_stl).distanceTo(STN_MOUTH); }
@@ -41292,7 +41371,7 @@ function stnSolid(L,r){ const {TW,TY0,TY1,TZ1}=HG, rho=Math.hypot(L.x,L.z);
 // en el espacio, cada cuadro: gira el anillo, parpadean las luces, no la atraviesas, te ayuda a entrar por la boca y, a la mitad del túnel, pasas adentro
 function stnSpaceTick(dt,t){ if(!SP.on){ if(STN.g) STN.g.visible=false; return; } stnBuildSpace(); STN.g.visible=!SURF.on;
   if(SURF.on) return; STN.spin.rotation.y=t*.02; STN.blinkM.color.setScalar(.55+.45*Math.max(0,Math.sin(t*3))).multiply(_stc.set('#ffe066'));
-  const D=SP.pos.distanceTo(STN.c);
+  const D=SP.pos.distanceTo(STN.c); if(D<STN.R+12000){ pocoPide('espacio',espacioG); pocoPide('hangar',hangarG); }   // v317
   if(D<STN.R+2600){ if(STN.near!=='y'){ STN.near='y'; bigText('Estación espacial',2200,'Llegando a'); flashNote('Estación espacial: entra volando por la boca del hangar (las luces azules) o toca «🛰️ Entrar al hangar»'); } }
   else if(D>STN.R+9000) STN.near='';
   if(SP.mode!=='fly' || SP.anim || D>STN.R+200) return;
@@ -41324,7 +41403,8 @@ function stnDockAnim(a,dt){ const k=Math.min(1,a.t/a.dur), u=k<.5?2*k*k:1-Math.p
 // --- el cuarto de adentro (en la escena de la isla) ---
 function stnTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return t; }
 function stnStars(g,w,y0,y1,n,seed){ const R=rngOf(seed); for(let i=0;i<n;i++){ const x=R()*w, y=y0+R()*(y1-y0), r=R()<.1?1.8:.7+R()*.7; g.fillStyle='rgba(255,255,255,'+(.45+R()*.55).toFixed(2)+')'; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); } }
-function stnBuildRoom(){ if(STN.room) return STN.room; const G=new THREE.Group(); G.position.set(STN.X,STN_Y,STN.Z); const RR=STN.RR;
+function stnBuildRoom(){ return STN.room||acabaParte('estCuarto',stnBuildRoomG); }
+function* stnBuildRoomG(){ if(STN.room) return STN.room; const G=new THREE.Group(); G.position.set(STN.X,STN_Y,STN.Z); const RR=STN.RR;
   const st=new THREE.Group(), add=(par,geo,mat,x,y,z,rx,ry,rz)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(rx||ry||rz) m.rotation.set(rx||0,ry||0,rz||0); par.add(m); return m; };
   // piso: fieltro lila con estrellitas cosidas
   const fT=stnTex(256,256,(g,w,h)=>{ g.fillStyle='#c9b8ef'; g.fillRect(0,0,w,h); g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=3; for(let r=24;r<190;r+=34){ g.beginPath(); g.arc(128,128,r,0,7); g.stroke(); }
@@ -41332,43 +41412,54 @@ function stnBuildRoom(){ if(STN.room) return STN.room; const G=new THREE.Group()
   texIAReg(fT,'sp_estacion_piso',texIARaw('sp_estacion_piso',1024,1024)); fT.wrapS=fT.wrapT=THREE.RepeatWrapping; { const f=on=>fT.repeat.setScalar(on?2:1); TEX_IA_HOOK.push(f); f(TEX_IA_ON); }   // v304: el piso acolchado de IA de Roger (cuadros de ~2.5 m)
   const floorM=new THREE.MeshStandardMaterial({map:fT, roughness:.95});
   const fl=add(G,new THREE.CylinderGeometry(RR+.5,RR+.5,.4,48),floorM,0,-.2,0); fl.receiveShadow=true;
+  yield;
   // pared: abajo rosa, una banda de ventanas con estrellas (brillan) y arriba blanco
   const wT=stnTex(1024,128,(g,w,h)=>{ g.fillStyle='#f7b6cd'; g.fillRect(0,0,w,h); g.fillStyle='#fbf3e6'; g.fillRect(0,0,w,h*.2);
     g.fillStyle='#160f38'; g.fillRect(0,h*.28,w,h*.42); stnStars(g,w,h*.29,h*.69,220,17);
     g.fillStyle='#ffd36b'; for(let x=0;x<w;x+=w/16) g.fillRect(x,h*.26,7,h*.46); g.fillRect(0,h*.25,w,5); g.fillRect(0,h*.69,w,5);
     g.fillStyle='rgba(255,255,255,.5)'; for(let x=20;x<w;x+=40) g.fillRect(x,h*.86,14,3); });
   wT.wrapS=THREE.RepeatWrapping; wT.repeat.set(2,1);
+  yield;
   const wallM=new THREE.MeshStandardMaterial({map:wT, emissiveMap:wT, emissive:'#ffffff', emissiveIntensity:.22, roughness:.9, side:THREE.BackSide});
   { const gap=3/(RR+.5); add(G,new THREE.CylinderGeometry(RR+.5,RR+.5,4.6,48,1,true,gap/2,Math.PI*2-gap),wallM,0,2.3,0); }   // (v290: con la puerta abierta hacia el hangar)
   const dT=stnTex(512,256,(g,w,h)=>{ g.fillStyle='#1b1350'; g.fillRect(0,0,w,h); stnStars(g,w,0,h*.8,260,23); g.fillStyle='#fbf3e6'; g.fillRect(0,h*.86,w,h*.14); });
+  yield;
   const domeM=new THREE.MeshStandardMaterial({map:dT, emissiveMap:dT, emissive:'#ffffff', emissiveIntensity:.35, roughness:.9, side:THREE.BackSide});
   const dome=add(G,new THREE.SphereGeometry(RR+.5,40,12,0,Math.PI*2,0,Math.PI/2),domeM,0,4.6,0); dome.scale.y=.42;
+  yield;
   { const gt=stnGlassTex(), gt2=stnGlassTex(true); gt.wrapS=gt2.wrapS=gt2.wrapT=THREE.RepeatWrapping; gt.repeat.set(16,1); gt2.repeat.set(6,1);   // v292: cristal (con reflejos) en las ventanas y en la cúpula del cuarto, como en el hangar
     const gm=o=>new THREE.MeshBasicMaterial({map:o, transparent:true, opacity:.75, depthWrite:false, side:THREE.BackSide}), gap=3/(RR+.5);
     add(G,new THREE.CylinderGeometry(RR+.42,RR+.42,1.95,48,1,true,gap/2,Math.PI*2-gap),gm(gt),0,2.35,0);
     const dg=add(G,new THREE.SphereGeometry(RR+.42,40,12,0,Math.PI*2,0,Math.PI/2),gm(gt2),0,4.62,0); dg.scale.y=.42; dg.material.opacity=.5; }
   const glow=new THREE.MeshBasicMaterial({color:'#ffe9a0'}); add(st,new THREE.TorusGeometry(RR+.3,.09,6,64),glow,0,4.55,0,Math.PI/2); add(st,new THREE.TorusGeometry(RR+.3,.07,6,64),glow,0,.05,0,Math.PI/2);
+  yield;
   // la ventana redonda: se ve la Isla Peluche allá abajo
   { const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='#120c34'; g.fillRect(0,0,256,256); stnStars(g,256,0,256,90,5); const pc=document.createElement('canvas'); pc.width=pc.height=256; try{ drawPlanetThumb(pc,HOME,false); }catch(e){} g.drawImage(pc,0,0);
     const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; const win=new THREE.Mesh(new THREE.CircleGeometry(1.5,32),new THREE.MeshBasicMaterial({map:t}));
     const a=Math.PI*.5; win.position.set(Math.sin(a)*(RR+.3),2.5,Math.cos(a)*(RR+.3)); win.lookAt(0,2.5,0); G.add(win); const fr=new THREE.Mesh(new THREE.TorusGeometry(1.55,.18,8,28),stnF('#ffd36b')); fr.position.copy(win.position); fr.quaternion.copy(win.quaternion); st.add(fr); }
+  yield;
   // la puerta al pasillo del hangar (v290: antes era la escotilla al cohete)
   { const H=STN_HATCH; for(const s of [-1,1]) add(st,new THREE.BoxGeometry(.3,4.6,.5),stnF('#ffd36b'),H.x+s*1.55,2.3,RR+.3); add(st,new THREE.BoxGeometry(3.4,.3,.5),stnF('#ffd36b'),H.x,4.45,RR+.3);
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.55),new THREE.MeshBasicMaterial({map:stnSignTex('🚀 Al hangar','#3d6fc4'), transparent:true})); sg.position.set(H.x,3.6,RR+.05); sg.rotation.y=Math.PI; G.add(sg); STN.sgHatch=sg; }
+  yield;
   // el puesto de canje: mostrador rosa con cubierta blanca, letrero y Cometín atrás
   { const D=STN_DESK; add(st,new THREE.BoxGeometry(4.2,1.05,1),stnF('#f28bb0'),D.x,.52,D.z); add(st,new THREE.BoxGeometry(4.5,.14,1.3),stnF('#fbf6ee'),D.x,1.1,D.z);
     for(const x of [-1.4,0,1.4]) add(st,new THREE.SphereGeometry(.11,8,6),glow,D.x+x,.55,D.z+.52);
     const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:stnSignTex('⭐ Canje de estrellas','#c94f8a'), transparent:true})); sg.position.set(D.x,3.25,D.z-1.1); G.add(sg); STN.sgDesk=sg;
     { const r=Math.hypot(D.x,D.z-1.1), top=4.6+.42*(RR+.5)*Math.sqrt(Math.max(0,1-(r/(RR+.5))**2)), L=top-3.67, cm=new THREE.MeshStandardMaterial({color:'#ffd36b', roughness:.5}); for(const x of [-1.3,1.3]) add(G,new THREE.CylinderGeometry(.025,.025,L,6),cm,D.x+x,3.67+L/2,D.z-1.1); }   // v292: el letrero cuelga del techo
     const mini=new THREE.Mesh(espGeo('star'),new THREE.MeshStandardMaterial({color:'#ffd84d', emissive:'#ffb000', emissiveIntensity:.4, roughness:.6})); mini.scale.setScalar(.22); mini.position.set(D.x-1.4,1.42,D.z); G.add(mini); STN.mini=mini; }
+  yield;
   // plantitas espaciales en macetas
   for(const a of [2.2,-2.2]){ const x=Math.sin(a)*(RR-1.1), z=Math.cos(a)*(RR-1.1); add(st,new THREE.CylinderGeometry(.42,.32,.6,12),stnF('#9a6a3e'),x,.3,z); for(let k=0;k<5;k++){ const b=k/5*Math.PI*2; add(st,new THREE.SphereGeometry(.26,10,8),stnF(k%2?'#7ed957':'#4fc3a8'),x+Math.cos(b)*.22,.85+k*.08,z+Math.sin(b)*.22); } add(st,new THREE.SphereGeometry(.16,8,6),glow,x,1.4,z); }
+  yield;
   // un móvil de planetitas colgando del techo
   { const mob=new THREE.Group(); mob.position.set(0,8.3,0); add(mob,new THREE.CylinderGeometry(.02,.02,1.2,4),stnF('#ffffff'),0,-.6,0); add(mob,new THREE.CylinderGeometry(.02,.02,2.4,4),stnF('#ffffff'),0,-1.2,0,0,0,Math.PI/2);   // (arriba, en el domo: la cámara no choca con él)
     [['#ff9ec0',-1.2],['#8fd0ff',1.2],['#ffe14d',0]].forEach(([c,x],i)=>add(mob,new THREE.SphereGeometry(i===2?.32:.24,12,8),stnF(c),x,i===2?-1.7:-1.55,0)); mergeStatic(mob); G.add(mob); STN.mob=mob; }
   mergeStatic(st); G.add(st);
   add(st,new THREE.CylinderGeometry(.75,.8,.28,24),stnF('#f28bb0'),STN_DESK.x+.6,.14,STN_DESK.z-1.2);   // v291: su escaloncito
+  yield;
   STN.npc=stnBuildNpc(); STN.npc.position.set(STN_DESK.x+.6,.28,STN_DESK.z-1.2); G.add(STN.npc);
+  yield;
   G.traverse(o=>{ if(o.isMesh){ o.castShadow=o.parent===STN.npc||o.parent===STN.npc.userData.body; o.userData.noBatch=true; o.userData.noCol=true; o.userData.caveKeep=true; } }); fl.receiveShadow=true;   // (sus choques son los de abajo)
   // paredes y muebles (no los atraviesas); solo estorban allá arriba
   const ob=(x,z,r)=>obstacles.push({x:STN.X+x, z:STN.Z+z, r, top:STN_Y+6, bot:STN_Y-1.5, walk:false});
@@ -41493,11 +41584,13 @@ function hgPadTex(){ const c=document.createElement('canvas'); c.width=c.height=
 function stnGlassTex(nf){ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='rgba(190,228,255,.2)'; g.fillRect(0,0,256,256);
   g.lineCap='round'; for(const [x,w,a] of [[40,26,.3],[82,8,.4],[150,40,.16],[205,10,.32]]){ g.strokeStyle='rgba(255,255,255,'+a+')'; g.lineWidth=w; g.beginPath(); g.moveTo(x-120,256+20); g.lineTo(x+120,-20); g.stroke(); }
   if(!nf){ g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=6; g.strokeRect(3,3,250,250); } const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; }   // (nf: sin orilla, para la cúpula)
-function hgBuild(){ if(STN.hang) return STN.hang; stnBuildRoom(); const M=stnMats(), {W,H,Z0,Z1,TW,TY0,TY1}=HG, RR=STN.RR, G=new THREE.Group(); G.position.set(STN.X,STN_Y,STN.Z);
+function hgBuild(){ return STN.hang||acabaParte('estHangar',hgBuildG); }
+function* hgBuildG(){ if(STN.hang) return STN.hang; if(!STN.room) yield* porPartes('estCuarto',stnBuildRoomG); const M=stnMats(), {W,H,Z0,Z1,TW,TY0,TY1}=HG, RR=STN.RR, G=new THREE.Group(); G.position.set(STN.X,STN_Y,STN.Z);
   const pl=hgPlates(); pl.repeat.set(16,16); const floorM=new THREE.MeshStandardMaterial({map:pl, roughness:.75}), wallM=new THREE.MeshStandardMaterial({color:'#fbf7ff', roughness:.85, emissive:'#ffffff', emissiveIntensity:.14}), trimM=stnF('#f7a8c4'),
     glassM=new THREE.MeshBasicMaterial({map:stnGlassTex(), transparent:true, depthWrite:false, side:THREE.DoubleSide}), lampM=new THREE.MeshBasicMaterial({color:'#fff3c8'});
   const st=new THREE.Group(), gl=new THREE.Group(), add=(par,geo,mat,x,y,z,rx,ry,rz)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(rx||ry||rz) m.rotation.set(rx||0,ry||0,rz||0); par.add(m); return m; };
   const box=(mat,x0,x1,y0,y1,z0,z1,par)=>add(par||st,new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+  yield;
   // piso (con su hueco de vidrio) y el del pasillo
   box(floorM,-W,W,-.4,0,Z0,24); box(floorM,-W,W,-.4,0,36,Z1); box(floorM,-W,-9,-.4,0,24,36); box(floorM,9,W,-.4,0,24,36); box(floorM,-2.6,2.6,-.4,0,RR-.4,Z0+.1);
   add(gl,new THREE.PlaneGeometry(18,12),glassM,0,-.05,30,-Math.PI/2); box(trimM,-9.4,9.4,0,.12,23.6,24); box(trimM,-9.4,9.4,0,.12,36,36.4); box(trimM,-9.4,-9,0,.12,24,36); box(trimM,9,9.4,0,.12,24,36);
@@ -41508,30 +41601,35 @@ function hgBuild(){ if(STN.hang) return STN.hang; stnBuildRoom(); const M=stnMat
   const WZ=[[28,44],[56,72],[82,96]];
   for(const s of [-1,1]){ const x0=s>0?W:-W-1, x1=x0+1; box(wallM,x0,x1,0,6,Z0,Z1); box(wallM,x0,x1,30,H,Z0,Z1); let z=Z0; for(const [a,b] of WZ){ box(wallM,x0,x1,6,30,z,a); z=b; } box(wallM,x0,x1,6,30,z,Z1);
     for(const [a,b] of WZ){ add(gl,new THREE.PlaneGeometry(b-a,24),glassM,s*(W+.5),18,(a+b)/2,0,Math.PI/2); box(trimM,x0-.2,x1+.2,5.6,6,a,b); box(trimM,x0-.2,x1+.2,30,30.4,a,b); } }
+  yield;
   // el frente con la boca del túnel
   box(wallM,-W,-TW,0,H,Z1,Z1+1); box(wallM,TW,W,0,H,Z1,Z1+1); box(wallM,-TW,TW,TY1,H,Z1,Z1+1); box(wallM,-TW,TW,0,TY0,Z1,Z1+1);
   for(const s of [-1,1]) box(M.gold,s*TW-.8,s*TW+.8,TY0,TY1+.8,Z1-.4,Z1+.4); box(M.gold,-TW-.8,TW+.8,TY1,TY1+.8,Z1-.4,Z1+.4);
   // el techo con su tragaluz
   box(wallM,-W,W,H,H+1,Z0,35); box(wallM,-W,W,H,H+1,85,Z1); box(wallM,-W,-25,H,H+1,35,85); box(wallM,25,W,H,H+1,35,85); add(gl,new THREE.PlaneGeometry(50,50),glassM,0,H+.5,60,Math.PI/2);
   for(const s of [-1,1]){ box(lampM,s*(W-.6),s*(W-.4),H-1.2,H-.8,Z0+2,Z1-2); box(trimM,s>0?W-.3:-W,s>0?W:-W+.3,5.2,5.6,Z0,Z1); box(trimM,s>0?W-.3:-W,s>0?W:-W+.3,30.4,30.8,Z0,Z1); } box(lampM,-W+2,W-2,H-1.2,H-.8,Z0+.4,Z0+.6); box(trimM,-W,W,5.2,5.6,Z0,Z0+.3);
+  yield;
   // las 4 plataformas (con lucecitas alrededor)
   const pt=hgPadTex(), padM=new THREE.MeshStandardMaterial({map:pt, roughness:.8});
   HG.PADS.forEach(([x,z])=>{ add(st,new THREE.CylinderGeometry(7,7.3,.3,40),padM,x,.15,z); for(let k=0;k<10;k++){ const a=k/10*Math.PI*2; add(st,new THREE.SphereGeometry(.22,8,6),M.guide,x+Math.cos(a)*7.4,.3,z+Math.sin(a)*7.4); } });
+  yield;
   // letreros: Cometín (sobre la puerta) y la salida (sobre el túnel)
   const s1=add(G,new THREE.PlaneGeometry(9,2.25),new THREE.MeshBasicMaterial({map:stnSignTex('⭐ Michi galáctico','#c94f8a'), transparent:true}),0,7,Z0+.15); STN.sgCom=s1;
   const s2=add(G,new THREE.PlaneGeometry(16,4),new THREE.MeshBasicMaterial({map:stnSignTex('🚀 Al espacio','#3d6fc4'), transparent:true}),0,TY1+5,Z1-.2,0,Math.PI,0); STN.sgOut=s2;
   mergeStatic(st); G.add(st); G.add(gl);
+  yield;
   // el campo de fuerza del túnel (deja pasar cohetes, no peluches)
   const ff=add(G,new THREE.PlaneGeometry(TW*2,TY1-TY0),new THREE.MeshBasicMaterial({color:'#7fe3ff', transparent:true, opacity:.16, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending}),0,(TY0+TY1)/2,Z1-.3); STN.ff=ff;
   G.add(stnTunnel());
-  const E=stnExterior(true); G.add(E.g); STN.ispin=E.spin;
+  yield; const E=yield* stnExteriorG(true); G.add(E.g); STN.ispin=E.spin;
   G.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; o.userData.noBatch=true; o.userData.noCol=true; o.userData.caveKeep=true; } });
   G.userData.stnKeep=true; G.updateMatrixWorld(true); G.visible=false; scene.add(G); STN.hang=G; return G; }
 // el espacio que se ve por las ventanas: estrellas, el sol, la Isla Peluche abajo y la luna (como un fondo que va contigo)
-function stnSkyBuild(){ if(STN.skyG) return STN.skyG; const G=new THREE.Group(); G.quaternion.copy(STN_B.qi);
+function stnSkyBuild(){ return STN.skyG||acabaParte('estCielo',stnSkyBuildG); }
+function* stnSkyBuildG(){ if(STN.skyG) return STN.skyG; yield* porPartes('isla',homeIslandTexG); const G=new THREE.Group(); G.quaternion.copy(STN_B.qi);
   const stars=new THREE.Points(spStars.geometry,new THREE.PointsMaterial({size:2.2, sizeAttenuation:false, vertexColors:true, depthWrite:false, fog:false})); stars.scale.setScalar(2400); stars.frustumCulled=false; G.add(stars);
-  const put=(P,D,mat)=>{ surfPrep(P); const m=new THREE.Mesh(planetGeo(P,72,48),mat), dir=P.c.clone().sub(STN.c), dist=dir.length(); dir.normalize(); m.position.copy(dir).multiplyScalar(D); m.scale.setScalar(D/dist); G.add(m); return m; };
-  const hm=homeMat(); hm.fog=false; put(HOME,1800,hm); const mm=planetMat(MOON).clone(); mm.fog=false; put(MOON,2200,mm); const nm=planetMat(NEON).clone(); nm.fog=false; put(NEON,2300,nm);
+  const put=function*(P,D,mat){ surfPrep(P); const m=new THREE.Mesh(yield* planetGeoG(P,72,48),mat), dir=P.c.clone().sub(STN.c), dist=dir.length(); dir.normalize(); m.position.copy(dir).multiplyScalar(D); m.scale.setScalar(D/dist); G.add(m); return m; };
+  const hm=homeMat(); hm.fog=false; yield; yield* put(HOME,1800,hm); const mm=planetMat(MOON).clone(); mm.fog=false; yield; yield* put(MOON,2200,mm); const nm=planetMat(NEON).clone(); nm.fog=false; yield; yield* put(NEON,2300,nm);
   const sun=new THREE.Sprite(spSunSprite.material.clone()); sun.material.fog=false; sun.position.set(.5,.8,.3).normalize().multiplyScalar(2300); sun.scale.setScalar(2300*.125); G.add(sun);
   G.traverse(o=>{ o.userData.noBatch=true; o.userData.noCol=true; if(o.isMesh) o.castShadow=o.receiveShadow=false; }); G.userData.stnKeep=true; G.visible=false; scene.add(G); STN.skyG=G; return G; }
 // tu cohete en el hangar
@@ -41548,6 +41646,10 @@ function stnDock(){ const Lr=stnToLocal(myRocket.g.position,new THREE.Vector3())
   player.rk={ph:'hland', t:0, pad, from:R.g.position.clone(), fq:R.g.quaternion.clone(), v, nose:new THREE.Vector3(0,1,0).applyQuaternion(qr)};
   stnLocToIsl(Lc,camera.position); camera.quaternion.copy(qc); camera.up.copy(uc); stnShow(true); try{ audio.land(0); }catch(e){} try{ sendPresence(true); }catch(e){} }
 // salir volando: a la mitad del túnel ya estás en el espacio, con todo igual
+// v317: antes de salir por el túnel ya está listo el espacio (la estación por fuera, sus planetas y sus dibujos), y antes de entrar volando, el hangar
+function* espacioG(){ yield* porPartes('estEsp',stnBuildSpaceG); if(!BLT.mesh) beltBuild(); beltCount(); yield; if(!SHS.pool.length){ const G=shMakeStar(spaceScene,22); G.visible=false; SHS.pool.push(G); } yield; evGoldP(); yield; for(const P of nearbyPlanets(stnToSpace(STN_MOUTH,new THREE.Vector3()),2)){ surfPrep(P); evVolOk(P); evAurOk(P); evMetOk(P); yield; } yield* prepDibujo([spaceScene],spaceScene); }
+function* hangarG(){ yield* porPartes('estCuarto',stnBuildRoomG); yield* porPartes('estHangar',hgBuildG); yield* porPartes('estCielo',stnSkyBuildG); const R=hgRocket(); yield; yield* prepDibujo([STN.room,STN.hang,STN.skyG,R.g],scene); }
+function stnAdelanta(){ if(STN.solo && !SP.on){ if(!POCO.k.has('espacio')){ pocoPide('espacio',espacioG); pocoPide('hangar',hangarG); PLQ.J=planetasEn(stnToSpace(STN_MOUTH,new THREE.Vector3())); } plTick(pocoMs(!!player.rk)); } }
 function stnUndock(){ const R=STN.hr, Lr=stnIslToLoc(R.g.position,new THREE.Vector3()), qr=STN_B.q.clone().multiply(R.g.quaternion), Lc=stnIslToLoc(camera.position,new THREE.Vector3()), qc=STN_B.q.clone().multiply(camera.quaternion), uc=camera.up.clone().applyQuaternion(STN_B.q);
   player.rk=null; R.g.visible=false; STN.hgPad=-1; stnShow(false);
   const base=stnToSpace(Lr,new THREE.Vector3()), nose=new THREE.Vector3(0,1,0).applyQuaternion(qr);
@@ -42418,13 +42520,14 @@ function spaceUpdate(dt,t){
     spCheckT-=dt; const chk=spCheckT<=0; if(chk){ spCheckT=.5; const was=spVisible; spVisible=SP.jump && SP.jump.t>0 ? (SP.jump.P.star?[]:[SP.jump.P]) : nearbyPlanets(SP.pos,2); for(const P of was) if(P.mesh && !spVisible.includes(P)){ P.mesh.visible=false; if(P.ringMesh) P.ringMesh.visible=false; if(P.atmMesh) P.atmMesh.visible=false; } }
     for(const P of spVisible){ const d=P.c.distanceTo(SP.pos)-P.R; if(d<bd){ bd=d; best=P; } }
     if(best && bd<best.R) bd=altOf(best,SP.pos);   // (cerca: la altura de verdad, con su forma: aplastado, de huevo, con picos…)
-    // cerca se ve el planeta completo; lejos, solo un puntito de su color (se arman pocos por cuadro: así no se traba al salir al espacio)
-    let made=0, dots=chk; const cp=camera.position;
+    // cerca se ve el planeta completo; lejos, solo un puntito de su color (se arman poquito a poco: ver plTick)
+    let dots=chk; const cp=camera.position;
     for(const P of spVisible){ const D=Math.max(1,P.c.distanceTo(cp)), big=P===best || P.home || P.R/D>.018;
-      if(big && !P.mesh && made<2){ planetMesh(P); made++; }
+      if(big && !P.mesh){ if(P===best && P.R/D>.2) planetMesh(P); else if(!PLQ.L.includes(P)) PLQ.L.push(P); }   // v317: solo si ya lo tienes enfrente se arma de una vez
       const on=big && !!P.mesh; if(P.dotOn!==!on){ P.dotOn=!on; dots=true; }
       if(P.mesh){ P.mesh.visible=on; if(P.ringMesh) P.ringMesh.visible=on; if(on){ const ds=D-P.R; if(ds<P.R*3) planetHi(P,true); else if(ds>P.R*4 && P.hi) planetHi(P,false); } } }
     if(dots) spDotsUpdate();
+    plTick(pocoMs(!!SP.jump));
     try{ cmTick(best); }catch(e){ CM.job=null; if(!window.__cmE){ window.__cmE=1; console.warn('mapa de colores',e); } } }
   SP.near=best; SP.nearD=bd;
   if(SURF.on) surfUpdate(dt,t);
@@ -42536,7 +42639,7 @@ function spJumpAct(){ if(SURF.on || SP.jump || SP.mode!=='fly' || stnNearShip())
 function spJumpNow(){ SPJ.tgt=spAimFind(); const P=SPJ.tgt; if(!P || SP.pos.distanceTo(P.c)-P.R<=SPJ_MIN){ flashNote('Apunta a un planeta, una luna o a Galeia para saltar'); return; } spJumpGo(P); }
 function spJumpGo(P){ if(SP.jump || !P) return; const to=spJumpDest(P,new THREE.Vector3()), L=SP.pos.distanceTo(to);
   const nose=_aimF.set(0,1,0).applyQuaternion(SP.q), dir=_aimV.copy(to).sub(SP.pos).normalize();
-  SP.jump={P, from:SP.pos.clone(), to, L, t:-.9, dur:spJumpDur(L), q0:SP.q.clone(), q1:_jq.setFromUnitVectors(nose,dir).clone().multiply(SP.q)};
+  SP.jump={P, from:SP.pos.clone(), to, L, t:-.9, dur:spJumpDur(L), q0:SP.q.clone(), q1:_jq.setFromUnitVectors(nose,dir).clone().multiply(SP.q)}; PLQ.J=planetasEn(to);   // v317: durante el salto se arman los planetas de donde vas a llegar
   flashNote('🌀 Salto a '+(P.star?'Galeia':P.home?'Isla Peluche':P.name)+' · '+Math.round(SP.jump.dur)+' s'); try{ atmWhoosh(); }catch(e){} spAimHide(); try{ sendPresence(true); }catch(e){} }
 function spJumpTick(dt){ const J=SP.jump; if(J.t<0 && J.t+dt>=0) spCheckT=0; J.t+=dt;
   if(J.t<0){ if(keys.KeyS || keys.KeyQ || touchHold.down){ SP.jump=null; flashNote('Salto cancelado'); return; }
@@ -54875,6 +54978,7 @@ function frame(){
   try{ wlUpdate(); }catch(e){}
   try{ acTick(); }catch(e){}
   if(resPend){ resPend=false; const pr=QPR[settings.quality]||.75; renderer.setPixelRatio(Math.min(devicePixelRatio,pr)*resScale); resize(); }   // v306: el cambio de resolución, justo antes de dibujar (así no se ve negro)
+  if(state==='play'){ stnAdelanta(); if(POCO.q.length) pocoTick(pocoMs(VIEW.map || !!SP.jump || !!player.rk || (SP.on && (!!SP.anim || STN.near==='y')))); }   // v317: lo pesado, poquito a poco
   renderer.info.reset();
   try{ stadSoloTick(); }catch(e){ STAD.solo=false; BBS.solo=false; }   // v281: con la cámara dentro del estadio se dibuja solo el estadio
   if(glbSync()) glbRender(dt); else if(HAD.on) hadRender(dt); else if(VE.ed) vehRender(dt); else if(shopOpen() || CR.open) renderStudio(dt); else { const S=SP.on&&state!=='menu'?spaceScene:scene, R=()=>{ if(vsOn()) vsRender(S,camera); else if(FX.on) fxRender(S,camera); else renderer.render(S,camera); }; if(S===scene && STAD.solo) stadSoloRender(R); else if(S===scene && STN.solo) stnSoloRender(R); else if(S===spaceScene && PCV.in) pcvSoloRender(R); else R(); }   // v262: estilos visuales
