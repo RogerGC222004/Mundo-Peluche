@@ -401,8 +401,8 @@ body.in-mg #hint{display:none!important;}
 #spAim[hidden]{display:none;}
 #spCross{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 4px rgba(0,0,0,.6);pointer-events:none;z-index:5;}
 #spCross[hidden]{display:none;}
-#spAim .spa-ring{position:absolute;overflow:visible;width:1px;height:1px;} #spAim .spa-ring path{fill:none;stroke:rgba(165,215,255,.95);stroke-width:2;stroke-linejoin:round;} #spAim .spa-ring path:first-child{stroke:rgba(120,190,255,.3);stroke-width:7;}
-#spAim .spa-card{position:absolute;transform:translateY(-50%);background:rgba(18,22,58,.74);color:#eaf4ff;border:1px solid rgba(165,215,255,.6);border-radius:10px;padding:5px 9px;font-size:12px;line-height:1.3;white-space:nowrap;}
+#spAim .spa-ring{position:absolute;left:0;top:0;transform-origin:0 0;overflow:visible;width:1px;height:1px;} #spAim .spa-ring path{vector-effect:non-scaling-stroke;fill:none;stroke:rgba(165,215,255,.95);stroke-width:2;stroke-linejoin:round;} #spAim .spa-ring path:first-child{stroke:rgba(120,190,255,.3);stroke-width:7;}
+#spAim .spa-card{position:absolute;left:0;top:0;will-change:transform;background:rgba(18,22,58,.74);color:#eaf4ff;border:1px solid rgba(165,215,255,.6);border-radius:10px;padding:5px 9px;font-size:12px;line-height:1.3;white-space:nowrap;}
 #spAim b{display:block;font-size:14px;}
 #spAim span,#spAim small{display:block;}
 #spAim small{color:#bfe0ff;}
@@ -18932,13 +18932,14 @@ function drawMapDetails(g,z){ deUna(mapDetallesG(g,z,null)); }
 function* mapDetallesG(g,z,vis){   // (vis = lo que se alcanza a ver: los árboles y rocas de afuera no se pintan)
   // z = zoom actual; los trazos se hacen un poco más finos al acercar para no verse gruesos
   g.lineCap='round'; g.lineJoin='round';
-  mapPathPts.forEach(line=>{ g.beginPath(); line.forEach(([px,py],i)=> i?g.lineTo(px,py):g.moveTo(px,py));
+  const fuera=(x,y,m)=>vis && (x<vis[0]-m || y<vis[1]-m || x>vis[2]+m || y>vis[3]+m);
+  mapPathPts.forEach(line=>{ g.beginPath(); if(vis){ let hay=false, va=false; for(let i=1;i<line.length;i++){ const [x0,y0]=line[i-1], [x1,y1]=line[i]; if(Math.max(x0,x1)<vis[0]-6 || Math.max(y0,y1)<vis[1]-6 || Math.min(x0,x1)>vis[2]+6 || Math.min(y0,y1)>vis[3]+6){ va=false; continue; } if(!va) g.moveTo(x0,y0); g.lineTo(x1,y1); va=hay=true; } if(!hay) return; } else line.forEach(([px,py],i)=> i?g.lineTo(px,py):g.moveTo(px,py));
     g.strokeStyle='#8a6a3e'; g.lineWidth=Math.max(1.2,5/Math.sqrt(z)); g.stroke(); g.strokeStyle='#efdfb9'; g.lineWidth=Math.max(.8,3/Math.sqrt(z)); g.stroke(); });
   yield;
-  g.fillStyle='#b4afc4'; mapRocks.forEach(([px,py])=>{ g.beginPath(); g.arc(px,py,1.6,0,7); g.fill(); });
-  g.fillStyle='#3f8f36'; mapPalms.forEach(([px,py])=>{ g.beginPath(); g.arc(px,py,2.6,0,7); g.fill(); });
+  g.fillStyle='#b4afc4'; mapRocks.forEach(([px,py])=>{ if(fuera(px,py,3)) return; g.beginPath(); g.arc(px,py,1.6,0,7); g.fill(); });
+  g.fillStyle='#3f8f36'; mapPalms.forEach(([px,py])=>{ if(fuera(px,py,4)) return; g.beginPath(); g.arc(px,py,2.6,0,7); g.fill(); });
   g.strokeStyle='rgba(40,60,20,.55)'; g.lineWidth=1/Math.sqrt(z);
-  yield; { let n=0; for(const [px,py,s,c] of mapTrees){ if(vis && (px<vis[0]-9 || py<vis[1]-9 || px>vis[2]+9 || py>vis[3]+9)) continue; g.fillStyle=MAP_LEAF[c]; g.beginPath(); g.arc(px,py,2.2+s,0,7); g.fill(); g.stroke(); if(++n%60===0) yield; } } yield;
+  yield; if(vis) mapArbolitos(g,z,vis); else { let n=0; for(const [px,py,s,c] of mapTrees){ if(vis && (px<vis[0]-9 || py<vis[1]-9 || px>vis[2]+9 || py>vis[3]+9)) continue; g.fillStyle=MAP_LEAF[c]; g.beginPath(); g.arc(px,py,2.2+s,0,7); g.fill(); g.stroke(); if(++n%60===0) yield; } } yield;
   const k=HILLS[2], [hx,hy]=toMap(k.x,k.z); g.fillStyle='#f5a9c0'; g.strokeStyle='#7a3b52'; g.lineWidth=1.5/Math.sqrt(z); g.beginPath(); g.arc(hx,hy,4.5,0,7); g.fill(); g.stroke();
   { const [cx,cy]=toMap(0,0), sc0=MAP_PX/(2*MAP_E);   // plaza y castillo de pastel
     g.fillStyle='#b9794a'; g.beginPath(); g.arc(cx,cy,CAKE.R*sc0,0,7); g.fill();
@@ -18975,12 +18976,15 @@ function* mapDetallesG(g,z,vis){   // (vis = lo que se alcanza a ver: los árbol
     q(-P.W-.5,P.W+.5,P.Z0,P.PZ0+.5,'#7a5634'); q(-P.PW-.5,P.PW+.5,P.PZ0-.5,P.PZ1+.5,'#7a5634'); q(-P.W,P.W,P.Z0+.5,P.PZ0+.5,'#c99a62'); q(-P.PW,P.PW,P.PZ0,P.PZ1,'#c99a62'); q(-P.HW,P.HW,P.HZ-P.HW,P.HZ+P.HW,'#e3bf63'); }catch(e){}   // (al cargar, el muelle todavía no existe)
   // pista de carreras y estacionamiento
   const sc=MAP_PX/(2*MAP_E);
+  const pista=!vis || mapTrackPts.some(([x1,y1],i)=>{ const [x0,y0]=mapTrackPts[(i||mapTrackPts.length)-1], m=TRACK_W*sc+2; return Math.max(x0,x1)>vis[0]-m && Math.max(y0,y1)>vis[1]-m && Math.min(x0,x1)<vis[2]+m && Math.min(y0,y1)<vis[3]+m; });
+  if(pista){
   g.beginPath(); mapTrackPts.forEach(([px,py],i)=> i?g.lineTo(px,py):g.moveTo(px,py)); g.closePath();
   g.strokeStyle='#e5534b'; g.lineWidth=(TRACK_W+2.6)*sc; g.stroke();
   yield;
   g.strokeStyle='#6d7080'; g.lineWidth=TRACK_W*sc; g.stroke();
   yield;
   if(z>1.8){ g.setLineDash([6/z,5/z]); g.strokeStyle='#f4f1e6'; g.lineWidth=.6/Math.sqrt(z); g.stroke(); g.setLineDash([]); }
+  }
   [[PARK.x,PARK.z,PARK.hx,PARK.hz],[DRIVEWAY.x,DRIVEWAY.z,DRIVEWAY.hx,DRIVEWAY.hz]].forEach(([x,z,hx,hz])=>{ const [ax,ay]=toMap(x+hx,z+hz), [bx,by]=toMap(x-hx,z-hz); g.fillStyle='#7d8090'; g.fillRect(ax,ay,bx-ax,by-ay); });
   { const [fx,fy]=mapTrackPts[0]; g.fillStyle='#f6f2e6'; g.beginPath(); g.arc(fx,fy,Math.max(2,8*sc),0,7); g.fill(); g.strokeStyle='#2c2c34'; g.lineWidth=1/Math.sqrt(z); g.stroke(); }
 }
@@ -19106,8 +19110,7 @@ function mapTopFit(){ const T=ui('mapTop'), tip=ui('mapTip'); if(!T || mapWrap.h
   if(tip){ if(VIEW.space){ const r=T.getBoundingClientRect(), L=tip.getBoundingClientRect().left; tip.style.maxWidth=Math.max(120,r.left-L-32)+'px'; if(!tip.hidden) document.body.style.setProperty('--tip-b',Math.round(tip.getBoundingClientRect().bottom)+'px'); } else tip.style.maxWidth=''; } }
 function mapFit(){ mapTopFit(); const w=mapCv.clientWidth||MAP_PX, h=mapCv.clientHeight||MAP_PX, q=Math.min(1.5, Math.max(.5,window.devicePixelRatio||1), 1700/Math.max(w,h));
   const W=Math.max(64,Math.round(w*q)), H=Math.max(64,Math.round(h*q)); if(W===MAPW && H===MAPH && mapCv.width===W) return false;
-  MAPW=W; MAPH=H; mapCv.width=W; mapCv.height=H; MAPK=Math.min(W,H)/MAP_PX; mapRect=null; mcView.z=0;
-  const cw=Math.ceil(W*1.5), ch=Math.ceil(H*1.5); MCJ.it=null; if(mapCache.width!==cw || mapCache.height!==ch){ mapCache.width=mapCache2.width=cw; mapCache.height=mapCache2.height=ch; } return true; }
+  MAPW=W; MAPH=H; mapCv.width=W; mapCv.height=H; MAPK=Math.min(W,H)/MAP_PX; mapRect=null; mapCapasFuera(); return true; }
 function clampView(){
   const hx=MAPW/2/mZ(), hy=MAPH/2/mZ(), ex=mapFree()?0:(MAP_W-MAP_E)/(2*MAP_E)*MAP_PX;   // v138: también el mar de alrededor (v219: en la planicie no)
   mapView.cx=MAP_PX+2*ex<=2*hx ? MAP_PX/2 : Math.min(MAP_PX+ex-hx, Math.max(hx-ex, mapView.cx));   // (si cabe todo, queda al centro)
@@ -19130,36 +19133,50 @@ let mapHover=null, mapLast=0;
 // Lo fijo del mapa (relieve, caminos, árboles) se pinta en una imagen guardada un poco más grande que la vista.
 // Mientras arrastras o pellizcas solo se mueve/estira esa imagen (rapidísimo); al soltar se vuelve a pintar nítida.
 // Y se dibuja como mucho una vez por cuadro, aunque el dedo mande muchos movimientos.
-// v317: la imagen guardada del mapa ya no se vuelve a pintar completa a medio pellizco (eran 10 veces en un ir y venir, y cada una frenaba el juego).
-// Mientras mueves los dedos se estira la que hay (y si se acaba, abajo se ve el mapa completo, menos nítido); la nítida se pinta por partes en otra
-// imagen, un ratito por cuadro, y cuando está lista se cambian.
-let mapCache=document.createElement('canvas'), mapCache2=document.createElement('canvas'); mapCache.width=mapCache.height=mapCache2.width=mapCache2.height=Math.round(MAP_PX*1.5);
-let mcc=mapCache.getContext('2d'), mcc2=mapCache2.getContext('2d'); const mcView={z:0, cx:0, cy:0}, MCJ={it:null, z:0, cx:0, cy:0};
+// v317: lo fijo del mapa se guarda en cuadritos (MCT píxeles), agrupados en capas; cada capa es una vista (z, cx, cy) y es media pantalla más grande.
+// Mientras mueves los dedos solo se estiran las capas que hay (y donde no alcanzan se ve el mapa completo, menos nítido). Al soltar se pinta la capa
+// nítida por cuadritos (uno o los que quepan en 5 ms por cuadro del juego), del centro a las orillas, y cada uno sale en cuanto está. (Con una sola imagen grande el teléfono
+// guardaba todo lo pintado y lo hacía junto al mostrarla: ahí daba el tirón que vio Roger al pasar de borroso a nítido.)
+const MCT=128, MCB=2, MCL={L:[], pool:[], on:false, par:0};
+const mapUno=(()=>{ const c=document.createElement('canvas'); c.width=c.height=1; return c.getContext('2d'); })();
 let mapRaf=0, mapWheelT=0, mapSharpT=0;
 function requestMapDraw(){ if(!mapRaf) mapRaf=requestAnimationFrame(()=>{ mapRaf=0; drawMap(true); }); }
 function mapGesturing(){ return mapPtrs.size>0 || performance.now()-mapWheelT<180; }
-function* mapCacheG(V){ const g=mcc2, z=V.z, zk=z*MAPK, CW=mapCache2.width, CH=mapCache2.height, vis=[V.cx-CW/2/zk, V.cy-CH/2/zk, V.cx+CW/2/zk, V.cy+CH/2/zk];
-  g.setTransform(1,0,0,1,0,0); g.fillStyle=MAP_SEA; g.fillRect(0,0,CW,CH);
-  g.setTransform(zk,0,0,zk, CW/2-V.cx*zk, CH/2-V.cy*zk); g.imageSmoothingEnabled=true; mapDrawTerrain(g); yield;
-  for(const f of [wiMapDraw,jiMapDraw,diMapDraw]){ try{ f(g); }catch(e){ console.warn(e); } yield; }
-  yield* mapDetallesG(g,z,vis); g.setTransform(1,0,0,1,0,0);
-  [mapCache,mapCache2]=[mapCache2,mapCache]; [mcc,mcc2]=[mcc2,mcc]; mcView.z=z; mcView.cx=V.cx; mcView.cy=V.cy; }
-function renderMapCache(){ MCJ.it=null; deUna(mapCacheG({z:mapView.z, cx:mapView.cx, cy:mapView.cy})); }
-function mapNitido(){ if(!MCJ.it || MCJ.z!==mapView.z || MCJ.cx!==mapView.cx || MCJ.cy!==mapView.cy){ const va=!!MCJ.it; MCJ.z=mapView.z; MCJ.cx=mapView.cx; MCJ.cy=mapView.cy; MCJ.it=mapCacheG({z:MCJ.z, cx:MCJ.cx, cy:MCJ.cy}); if(!va) requestAnimationFrame(mapNitidoTick); } }
-function mapNitidoTick(){ if(!MCJ.it) return; if(mapWrap.hidden || VIEW.space || mapFree()){ MCJ.it=null; return; }
-  // (también se cuentan las partes: el navegador a veces solo apunta lo que hay que pintar y lo pinta todo junto después)
-  const t0=performance.now(), ms=mapGesturing()?4:pocoMs(true); let fin=false, n=mapGesturing()?2:4; try{ do fin=MCJ.it.next().done; while(!fin && --n>0 && performance.now()-t0<ms); }catch(e){ fin=true; console.warn('mapa',e); }
-  if(fin){ MCJ.it=null; drawMap(true); } else requestAnimationFrame(mapNitidoTick); }
-// el mapa completo, para lo que la imagen guardada no alcanza a cubrir
+function mapCapaFuera(l){ for(const t of l.T) MCL.pool.push(t.c); l.T.length=l.falta.length=0; }
+function mapCapasFuera(){ MCL.L.forEach(mapCapaFuera); MCL.L.length=0; }
+function mapCapaNueva(){ const l={z:mapView.z, cx:mapView.cx, cy:mapView.cy, W:Math.ceil(MAPW*1.5), H:Math.ceil(MAPH*1.5), T:[], falta:[]}, nx=Math.ceil(l.W/MCT), ny=Math.ceil(l.H/MCT);
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) l.falta.push([i,j,Math.hypot(Math.max(0,Math.abs((i+.5)*MCT-l.W/2)-MAPW/2+MCT/2)*9+Math.abs((i+.5)*MCT-l.W/2),Math.max(0,Math.abs((j+.5)*MCT-l.H/2)-MAPH/2+MCT/2)*9+Math.abs((j+.5)*MCT-l.H/2))]);   // (primero lo que se ve, del centro a la orilla)
+  l.falta.sort((a,b)=>a[2]-b[2]); return l; }
+// ¿esta capa cubre toda la pantalla? (nítida: además con el mismo acercamiento)
+function mapCapaOK(l,sharp){ const r=mapView.z/l.z; if(sharp ? Math.abs(r-1)>1e-4 : (r<.67 || r>2.2)) return false; return mapCapaCubre(l); }
+function mapCapaCubre(l){ const zk=l.z*MAPK; return Math.abs(mapView.cx-l.cx)+MAPW/2/mZ()<=l.W/2/zk+.5 && Math.abs(mapView.cy-l.cy)+MAPH/2/mZ()<=l.H/2/zk+.5; }
+function mapPintaTrozo(g,l,x0,y0,w,h){ const zk=l.z*MAPK, ox=l.W/2-l.cx*zk-x0, oy=l.H/2-l.cy*zk-y0; g.setTransform(1,0,0,1,0,0); g.fillStyle=MAP_SEA; g.fillRect(0,0,w,h);
+  g.setTransform(zk,0,0,zk,ox,oy); g.imageSmoothingEnabled=true; mapDrawTerrain(g); try{ wiMapDraw(g); jiMapDraw(g); diMapDraw(g); }catch(e){ console.warn(e); }
+  deUna(mapDetallesG(g,l.z,[-ox/zk,-oy/zk,(w-ox)/zk,(h-oy)/zk])); g.setTransform(1,0,0,1,0,0); }
+// los arbolitos son miles de círculos con orilla (casi todo lo que cuesta un cuadrito): cada color y tamaño se pinta una vez y luego se estampa
+const MAR={k:0, m:new Map()};
+function mapArbolitos(g,z,vis){ const T=g.getTransform(), zk=T.a, lw=zk/Math.sqrt(z); if(MAR.k!==zk){ MAR.k=zk; MAR.m.clear(); } g.setTransform(1,0,0,1,0,0);
+  for(const [px,py,s,c] of mapTrees){ if(px<vis[0]-9 || py<vis[1]-9 || px>vis[2]+9 || py>vis[3]+9) continue; const r=Math.max(1,Math.round((2.2+s)*zk*2)), id=r*4+c; let q=MAR.m.get(id);
+    if(!q){ q=document.createElement('canvas'); const R=r/2, h=Math.ceil(R+lw/2)+1; q.width=q.height=h*2; q.h=h; const a=q.getContext('2d'); a.fillStyle=MAP_LEAF[c]; a.strokeStyle='rgba(40,60,20,.55)'; a.lineWidth=lw; a.beginPath(); a.arc(h,h,R,0,7); a.fill(); a.stroke(); MAR.m.set(id,q); }
+    g.drawImage(q,Math.round(px*zk+T.e)-q.h,Math.round(py*zk+T.f)-q.h); }
+  g.setTransform(T); }
+function mapCuadrito(l){ const [i,j]=l.falta.shift(), c=MCL.pool.pop()||document.createElement('canvas'), S=MCT+2*MCB; if(c.width!==S){ c.width=c.height=S; }
+  mapPintaTrozo(c.getContext('2d'),l,i*MCT-MCB,j*MCT-MCB,S,S); l.T.push({i,j,c}); mapUno.drawImage(c,0,0,1,1); }   // (usarlo enseguida hace que se pinte de verdad en este cuadro)
+function mapNitido(){ const a=MCL.L[MCL.L.length-1]; if(!a || !mapCapaOK(a,!mapGesturing())){ if(a && a.falta.length){ a.falta.length=0; if(!a.T.length) MCL.L.pop(); else a.media=true; } MCL.L.push(mapCapaNueva()); while(MCL.L.length>(MIN_Q?2:3)) mapCapaFuera(MCL.L.shift()); }
+  if(!MCL.on && MCL.L[MCL.L.length-1].falta.length){ MCL.on=true; requestAnimationFrame(mapNitidoTick); } }
+function mapNitidoTick(){ const l=MCL.L[MCL.L.length-1]; if(!l || !l.falta.length || mapWrap.hidden || VIEW.space || mapFree()){ MCL.on=false; return; }
+  const ge=mapGesturing(), t0=performance.now(); if(!ge || (++MCL.par&1)) try{ do mapCuadrito(l); while(!ge && l.falta.length && performance.now()-t0<5); if(!ge && (!l.falta.length || performance.now()-mapLast>90)) drawMap(true); }catch(e){ l.falta.length=0; console.warn('mapa',e); }
+  requestAnimationFrame(mapNitidoTick); }
+function mapCapasDibuja(){ const z=mapView.z, L=MCL.L; let n=L.length-1; while(n>=0 && (L[n].falta.length || L[n].media || !mapCapaCubre(L[n]))) n--; if(n<0){ mapFondo(); n=0; }
+  for(;n<L.length;n++){ const l=L[n], k=z/l.z, s=MCT*k; let ox=MAPW/2+(l.cx-mapView.cx)*z*MAPK-l.W/2*k, oy=MAPH/2+(l.cy-mapView.cy)*z*MAPK-l.H/2*k; if(k===1){ ox=Math.round(ox); oy=Math.round(oy); }   // sin estirar: copia exacta
+    for(const t of l.T){ const x=ox+t.i*s, y=oy+t.j*s; if(x>MAPW || y>MAPH || x+s<0 || y+s<0) continue; mctx.setTransform(k,0,0,k,x,y); mctx.drawImage(t.c,-MCB,-MCB); } }
+  mctx.setTransform(1,0,0,1,0,0); }
+// el mapa completo, para lo que las capas no alcanzan a cubrir
 function mapFondo(){ const e=(MAP_W-MAP_E)/(2*MAP_E)*MAP_PX, k=mZ(); mctx.imageSmoothingEnabled=true;
   if(homeIslTex){ const [x,y]=toScreen(-e,-e), s=(MAP_PX+2*e)*k; mctx.drawImage(homeIslTex.image,x,y,s,s); } else { const [x,y]=toScreen(12,12), s=(MAP_PX-24)*k; mctx.drawImage(mapBase,12,12,MAP_PX-24,MAP_PX-24,x,y,s,s); } }
 // el planeta en 3D que sale al alejar del todo: listo desde que abres el mapa
 function* globoG(){ yield* porPartes('isla',homeIslandTexG); planetTex(HOME); yield; if(!GLB.hm && !HOME.mesh) GLB.hm=homeMat(); surfPrep(HOME); if(!GLB.gh) GLB.gh=yield* planetGeoG(HOME,96,72); yield;
   if(!GLB.scene) glbScene(HOME); yield* prepDibujo([GLB.scene],GLB.scene,GLB.cam); prepTex(homeIslTex); }
-function mapCacheOK(sharp){ if(!mcView.z) return false; const r=mapView.z/mcView.z;
-  if(sharp ? Math.abs(r-1)>1e-4 : (r<.67 || r>2.2)) return false;
-  const hx=MAPW/2/mZ(), hy=MAPH/2/mZ(), cx=mapCache.width/2/(mcView.z*MAPK), cy=mapCache.height/2/(mcView.z*MAPK);
-  return Math.abs(mapView.cx-mcView.cx)+hx<=cx+.5 && Math.abs(mapView.cy-mcView.cy)+hy<=cy+.5; }
 let mk=1;   // tamaño de íconos y letras: más grandes si el mapa se ve chico en pantalla
 function pill(text,x,y,bg,fg){
   mctx.font=`800 ${Math.round(15*mk)}px Nunito, sans-serif`; const w=mctx.measureText(text).width+14*mk, hh=20*mk;
@@ -19182,16 +19199,9 @@ function drawMap(force){
   const z=mapView.z;
   // capa del mundo: la imagen guardada, movida y estirada a la vista actual
   const gest=mapGesturing();
-  if(gest?!MCJ.it && !mapCacheOK(false):!mapCacheOK(true)) mapNitido();   // v317: por partes, sin frenar
+  mapNitido();   // v317: por cuadritos, sin frenar
   if(gest){ clearTimeout(mapSharpT); mapSharpT=setTimeout(requestMapDraw,200); }   // al terminar el gesto, una pasada nítida
-  const k=mcView.z?z/mcView.z:1;
-  mctx.setTransform(1,0,0,1,0,0); mctx.fillStyle=MAP_SEA; mctx.fillRect(0,0,MAPW,MAPH);
-  mctx.imageSmoothingEnabled=true;
-  let ox=MAPW/2+(mcView.cx-mapView.cx)*z*MAPK-mapCache.width/2*k, oy=MAPH/2+(mcView.cy-mapView.cy)*z*MAPK-mapCache.height/2*k;
-  if(k===1){ ox=Math.round(ox); oy=Math.round(oy); }   // sin estirar: copia exacta, píxel por píxel (lo más rápido)
-  if(!mcView.z || ox>.5 || oy>.5 || ox+mapCache.width*k<MAPW-.5 || oy+mapCache.height*k<MAPH-.5) mapFondo();
-  if(mcView.z){ mctx.setTransform(k,0,0,k,ox,oy); mctx.drawImage(mapCache,0,0); }
-  mctx.setTransform(1,0,0,1,0,0);
+  mctx.setTransform(1,0,0,1,0,0); mctx.fillStyle=MAP_SEA; mctx.fillRect(0,0,MAPW,MAPH); mctx.imageSmoothingEnabled=true; mapCapasDibuja();
   // peces (se mueven, así que van aparte; solo los que se ven)
   mctx.fillStyle='rgba(255,170,80,.9)'; const fr=Math.min(6,1.8*z*MAPK*.5)*mk;
   schools.forEach(s=>s.list.forEach((q,i)=>{ if(i%2) return; const [px,py]=toScreen(...toMap(q.x,q.z)); if(px<-fr||py<-fr||px>MAPW+fr||py>MAPH+fr) return; mctx.beginPath(); mctx.arc(px,py,fr,0,7); mctx.fill(); }));
@@ -42782,22 +42792,28 @@ function spAimHide(){ SPJ.tgt=null; if(SPJ.el && !SPJ.el.hidden) SPJ.el.hidden=t
 // la mira del centro en tercera persona (en primera ya está el puntero central)
 function spCrossSet(on){ let e=SPJ.x; if(!e){ if(!on) return; e=SPJ.x=document.createElement('i'); e.id='spCross'; document.body.appendChild(e); } if(e.hidden===!on) return; e.hidden=!on; }
 // v316 (idea de Roger): el contorno sigue la silueta de verdad (cubo, huevo, con picos…): los puntos del planeta en la pantalla, el más lejano del centro en cada dirección
+// v317: se calcula pocas veces por segundo (con la esfera sencilla); entre una y otra solo se mueve y se estira. Lo que se sale de la pantalla se recorta
+// (de cerca, el aro llegaba a medir cientos de miles de píxeles).
 const SPA_N=72, _spaR=new Float32Array(SPA_N), _spaM=new THREE.Matrix4(), _spaV=new THREE.Vector3();
-function spAimSil(P,x,y,rp,W,H){ const M=P.mesh, R=_spaR; R.fill(0); let mx=0; if(M && !P.star){ const a=M.geometry.attributes.position, st=Math.max(1,Math.floor(a.count/2600)); M.updateMatrixWorld(); _spaM.multiplyMatrices(camera.matrixWorldInverse,M.matrixWorld);
+function spAimSil(P,x,y,rp,W,H){ const M=P.mesh, R=_spaR; R.fill(0); let mx=0; if(M && !P.star){ const a=(P.geoL||M.geometry).attributes.position, st=Math.max(1,Math.floor(a.count/1300)); M.updateMatrixWorld(); _spaM.multiplyMatrices(camera.matrixWorldInverse,M.matrixWorld);
     for(let i=0;i<a.count;i+=st){ const v=_spaV.fromBufferAttribute(a,i).applyMatrix4(_spaM); if(v.z>-1) continue; v.applyMatrix4(camera.projectionMatrix); const dx=(v.x+1)/2*W-x, dy=(1-v.y)/2*H-y, r=Math.hypot(dx,dy), k=Math.floor((Math.atan2(dy,dx)/6.28319+1)*SPA_N)%SPA_N; if(r>R[k]) R[k]=r; if(r>mx) mx=r; } }
   if(mx<=0){ R.fill(rp); mx=rp; } for(let q=0;q<SPA_N;q++) if(!R[q]){ let a=1; while(!R[(q-a+SPA_N)%SPA_N]) a++; let b=1; while(!R[(q+b)%SPA_N]) b++; R[q]=(R[(q-a+SPA_N)%SPA_N]*b+R[(q+b)%SPA_N]*a)/(a+b); }
-  const e=Math.max(1,14/mx); let d=''; for(let q=0;q<SPA_N;q++){ const r=R[q]*e+3, t=(q+.5)/SPA_N*6.28319; d+=(q?'L':'M')+(Math.cos(t)*r).toFixed(1)+' '+(Math.sin(t)*r).toFixed(1); } return [d+'Z',mx*e+3]; }
+  const e=Math.max(1,14/mx), m=140, dentro=x>-m && x<W+m && y>-m && y<H+m, tope=Math.hypot(W,H)*2+Math.hypot(x-W/2,y-H/2); let d='';
+  for(let q=0;q<SPA_N;q++){ const t=(q+.5)/SPA_N*6.28319, c=Math.cos(t), s=Math.sin(t); let r=R[q]*e+3; r=Math.min(r,dentro?Math.min(c>0?(W+m-x)/c:c<0?(-m-x)/c:1e9, s>0?(H+m-y)/s:s<0?(-m-y)/s:1e9):tope); d+=(q?'L':'M')+(c*r).toFixed(1)+' '+(s*r).toFixed(1); }
+  return [d+'Z',mx*e+3]; }
+function spAimPon(e,P,x,y,rp,W,H,dt){ const ring=e.firstChild, card=e.lastChild, S=SPJ; S.silT=(S.silT||0)-dt;
+  if(S.silP!==P || e.hidden || S.silT<=0){ const nuevo=S.silP!==P || e.hidden, sil=spAimSil(P,x,y,rp,W,H); S.silP=P; S.silT=.2; S.silR=rp; S.silM=sil[1]; ring.children[0].setAttribute('d',sil[0]); ring.children[1].setAttribute('d',sil[0]); const wc=sil[1]<H*.6?'transform':''; if(ring.style.willChange!==wc) ring.style.willChange=wc;
+    const txt=spAimInfo(P); if(txt!==S.txt || nuevo){ const L=txt.split('\n'), w=S.txt===undefined || nuevo || txt.length!==S.txt.length; S.txt=txt; e.querySelector('b').textContent=L[0]; e.querySelector('span').textContent=L[1]; e.querySelector('small').textContent=L[2]; if(e.hidden) e.hidden=false; if(w || !S.cw) S.cw=card.offsetWidth||160; } }
+  if(e.hidden) e.hidden=false; const k=rp/S.silR, rc=Math.min(S.silM*k,H*.42), cw=S.cw||160; let cx=x+rc+10; if(cx+cw>W-8) cx=x-rc-10-cw;
+  const a='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+k.toFixed(3)+')', b='translate('+THREE.MathUtils.clamp(cx,8,Math.max(8,W-cw-8)).toFixed(1)+'px,'+THREE.MathUtils.clamp(y,48,H-48).toFixed(1)+'px) translateY(-50%)';
+  if(a!==S.tA) ring.style.transform=S.tA=a; if(b!==S.tB) card.style.transform=S.tB=b; }
 function spAimTick(dt){ SPJ.chkT-=dt; if(SPJ.chkT<=0){ SPJ.chkT=.2; SPJ.tgt=spAimFind(); }
   spCrossSet(SP.on && SP.mode==='fly' && !SURF.on && !SP.jump && !SP.anim && !LR.fly && !PP.fly && camMode!=='first' && !VIEW.map && !VIEW.book && state==='play' && !document.body.classList.contains('inv-open'));
   const P=SPJ.tgt; if(!P || VIEW.map || VIEW.book || state!=='play' || document.body.classList.contains('inv-open')){ if(SPJ.el && !SPJ.el.hidden) SPJ.el.hidden=true; return; }
   const e=spAimEl(); camera.updateMatrixWorld(); const v=_aimS.copy(P.c).applyMatrix4(camera.matrixWorldInverse); if(v.z>=0){ e.hidden=true; return; }
   v.applyMatrix4(camera.projectionMatrix); const W=innerWidth, H=innerHeight, x=(v.x+1)/2*W, y=(1-v.y)/2*H, D=camera.position.distanceTo(P.c);
   const rp=THREE.MathUtils.clamp(Math.tan(Math.asin(Math.min(.999,P.R/D)))/Math.tan(camera.fov*Math.PI/360)*H/2,16,H*.42);
-  const txt=spAimInfo(P); if(txt!==SPJ.txt){ SPJ.txt=txt; const L=txt.split('\n'); e.querySelector('b').textContent=L[0]; e.querySelector('span').textContent=L[1]; e.querySelector('small').textContent=L[2]; }
-  if(e.hidden) e.hidden=false; const ring=e.firstChild, card=e.lastChild, sil=spAimSil(P,x,y,rp,W,H), rc=Math.min(sil[1],H*.42);
-  ring.style.left=x.toFixed(1)+'px'; ring.style.top=y.toFixed(1)+'px'; ring.children[0].setAttribute('d',sil[0]); ring.children[1].setAttribute('d',sil[0]);
-  const cw=card.offsetWidth||160; let cx=x+rc+10; if(cx+cw>W-8) cx=x-rc-10-cw;
-  card.style.left=THREE.MathUtils.clamp(cx,8,Math.max(8,W-cw-8)).toFixed(1)+'px'; card.style.top=THREE.MathUtils.clamp(y,48,H-48).toFixed(1)+'px'; }
+  spAimPon(e,P,x,y,rp,W,H,dt); }
 function spJumpAct(){ if(SURF.on || SP.jump || SP.mode!=='fly' || stnNearShip()) return null; const P=SPJ.tgt; if(!P) return null;
   if(SP.pos.distanceTo(P.c)-P.R<=SPJ_MIN) return null; return {label:'🌀 Salto', run:spJumpNow}; }
 // v303 (Roger: «se regresaba al lado contrario»): el botón no cambia de texto y se quedaba con el destino de antes; ahora salta a lo que apuntas al tocarlo
