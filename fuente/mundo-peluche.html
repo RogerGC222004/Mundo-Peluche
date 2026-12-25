@@ -387,6 +387,8 @@ body.in-mg #hint{display:none!important;}
 #mapWrap.map-tight .map-top2 .map-close{font-size:13px;padding:5px 9px;}
 #spmFichas{padding:7px 14px;}
 #spmFichas[hidden]{display:none;}
+#atmE{position:fixed;left:50%;bottom:14%;transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;color:#fff;background:#5a80b4;border-radius:18px;padding:11px 24px 13px;box-shadow:0 0 0 3px #40628f,0 4px 10px rgba(40,40,80,.3);outline:2px dashed rgba(255,255,255,.7);outline-offset:-5px;opacity:0;transition:opacity .35s;}
+#atmE.on{opacity:1;} #atmE b{display:block;font-family:var(--display);font-size:21px;line-height:1.15;} #atmE span{display:block;font-size:12.5px;font-weight:700;} #atmE i{display:block;width:170px;height:9px;margin:7px auto 0;border-radius:9px;background:#3b5b88;overflow:hidden;} #atmE u{display:block;height:100%;width:0;background:#ffe08a;border-radius:9px;transition:width .3s;}
 #spAim{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5;}
 #spAim[hidden]{display:none;}
 #spCross{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 4px rgba(0,0,0,.6);pointer-events:none;z-index:5;}
@@ -36767,19 +36769,58 @@ function planetMat(P){ const key=P.type+(P.home?'h':''); if(ptMats[key]) return 
   const m=new THREE.MeshStandardMaterial({map:planetTexIA(P), vertexColors:true, color:P.home?'#ffffff':gAvgOf(P.type), roughness:sh?.3:.92, metalness:P.type==='metal'?.7:0, envMap:sh?toyEnv:null, emissive:P.type==='lava'?'#ff4a10':'#000000', emissiveIntensity:P.type==='lava'?.35:0});
   if(P.type==='neon'){ m.emissive.set('#ffffff'); m.emissiveMap=neonFarTex(); m.emissiveIntensity=1.2; m.envMapIntensity=.25; m.roughness=.45; }   // v296: la Luna Neón brilla con sus rayitas
   wxNo(m); return ptMats[key]=m; }   // (v316: sin nieve ni lluvia de la isla en el mapa 3D)
+// ---------- v317 (ronda 2): el ayudante ----------
+// Las cuentas del suelo de los planetas (alturas, colores y formas) se hacen en otro hilo del teléfono (Worker), sin frenar el juego. El ayudante usa
+// estas mismas funciones (se le mandan tal cual, con toString), así que el suelo sale idéntico. Al empezar se le hace una prueba: si no contesta bien,
+// o el navegador no deja usarlo, todo se hace aquí como siempre, poquito a poco.
+const OBR={w:[], ok:null, id:0, sid:0, pend:new Map(), nodos:0, sabe:new WeakMap(), t0:0};
+const OBR_THREE=`class V3{ constructor(x=0,y=0,z=0){ this.x=x; this.y=y; this.z=z; } set(x,y,z){ this.x=x; this.y=y; this.z=z; return this; } copy(v){ this.x=v.x; this.y=v.y; this.z=v.z; return this; } clone(){ return new V3(this.x,this.y,this.z); }
+ dot(v){ return this.x*v.x+this.y*v.y+this.z*v.z; } lengthSq(){ return this.x*this.x+this.y*this.y+this.z*this.z; } length(){ return Math.sqrt(this.lengthSq()); } multiplyScalar(s){ this.x*=s; this.y*=s; this.z*=s; return this; } divideScalar(s){ return this.multiplyScalar(1/s); } normalize(){ return this.divideScalar(this.length()||1); } negate(){ this.x=-this.x; this.y=-this.y; this.z=-this.z; return this; }
+ add(v){ this.x+=v.x; this.y+=v.y; this.z+=v.z; return this; } sub(v){ this.x-=v.x; this.y-=v.y; this.z-=v.z; return this; } addScaledVector(v,s){ this.x+=v.x*s; this.y+=v.y*s; this.z+=v.z*s; return this; } crossVectors(a,b){ const ax=a.x, ay=a.y, az=a.z, bx=b.x, by=b.y, bz=b.z; this.x=ay*bz-az*by; this.y=az*bx-ax*bz; this.z=ax*by-ay*bx; return this; } }
+class Co{ constructor(r=1,g=1,b=1){ this.r=r; this.g=g; this.b=b; } setRGB(r,g,b){ this.r=r; this.g=g; this.b=b; return this; } copy(c){ this.r=c.r; this.g=c.g; this.b=c.b; return this; } clone(){ return new Co(this.r,this.g,this.b); } lerp(c,a){ this.r+=(c.r-this.r)*a; this.g+=(c.g-this.g)*a; this.b+=(c.b-this.b)*a; return this; } multiplyScalar(s){ this.r*=s; this.g*=s; this.b*=s; return this; } convertLinearToSRGB(){ const f=c=>c<.0031308?c*12.92:1.055*Math.pow(c,.41666)-.055; this.r=f(this.r); this.g=f(this.g); this.b=f(this.b); return this; } }
+const THREE={Vector3:V3, Color:Co, MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(b,v)), lerp:(x,y,t)=>(1-t)*x+t*y, smoothstep:(x,a,b)=>{ if(x<=a) return 0; if(x>=b) return 1; x=(x-a)/(b-a); return x*x*(3-2*x); }}};
+`;
+// un dato del juego escrito como código
+function obrTexto(v){ if(v===null||v===undefined) return String(v); if(typeof v==='function') return '('+v.toString()+')'; if(typeof v==='number') return Object.is(v,-0)?'-0':String(v); if(typeof v!=='object') return JSON.stringify(v); if(v.isVector3) return 'new THREE.Vector3('+v.x+','+v.y+','+v.z+')'; if(v.isColor) return 'new THREE.Color('+v.r+','+v.g+','+v.b+')';
+  if(ArrayBuffer.isView(v)) return 'new '+v.constructor.name+'(['+v.join()+'])'; if(Array.isArray(v)) return '['+v.map(obrTexto).join()+']'; return '{'+Object.keys(v).map(k=>JSON.stringify(k)+':'+obrTexto(v[k])).join()+'}'; }
+function obrCodigo(){ const F={faceDir,shapeBase,shapeBasis,cloudLobes,rngOf,surfBase,reliefAt,surfForma,formaR,surfFine,surfMid,zoneAt,peakAt,liqAt,vnoise,arribaDe,groundColor,deUna,nodeSuelo,planetaPts,cmGen}, C={_nh,_nh2,_hh,_ss,lodW,marN,marX,lakeK,FBM_W,FBM_A,MID_W,MID_A,FO_M,STY_PK,STY_ZC,DICE_PIPS,REL_K,QP,SF,_sd,_sa,_sb,_sn,_cA,_cB,_abD,_pgC,_pgN};
+  return OBR_THREE+'let SB_H=0, SB_PK=0, SB_RL=0, SB_RV=0, SB_AM=1, SB_FO=1, FO_H=0;\n'+Object.keys(C).map(k=>'const '+k+'='+obrTexto(C[k])+';').join('\n')+'\n'+Object.keys(F).map(k=>F[k].toString()).join('\n')+`
+const gCols=S=>S.gcol, PL=new Map(), rev=v=>{ if(!v || typeof v!=='object' || ArrayBuffer.isView(v)) return v; if(v._v) return new V3(v.x,v.y,v.z); if(v._c) return new Co(v.r,v.g,v.b); if(Array.isArray(v)) return v.map(rev); const o={}; for(const k in v) o[k]=rev(v[k]); return o; };
+onmessage=e=>{ const m=e.data; let r; try{ if(m.S) PL.set(m.s,rev(m.S)); const S=PL.get(m.s), a=m.a; if(PL.size>24) PL.delete(PL.keys().next().value);
+  if(m.t==='nodo'){ const nd=Object.assign({},a.nd); nd.c=rev(nd.c); r=deUna(nodeSuelo(S,nd,a.Q,null,false)); } else if(m.t==='geo') r=deUna(planetaPts(S,a.pos,a.idx,a.w)); else if(m.t==='cm') r={d:deUna(cmGen(S,a.W))}; else r=a.p.map(p=>{ const d=new V3(p[0],p[1],p[2]).normalize(), b=surfBase(S,d); return [b,SB_H,surfForma(S,d.x*S.R,d.y*S.R,d.z*S.R,3),zoneAt(S,d.x*S.R,d.y*S.R,d.z*S.R,0)]; });
+ }catch(x){ r={mal:String(x&&x.stack||x)}; } const T=new Set(); if(r) for(const k in r) if(ArrayBuffer.isView(r[k])) T.add(r[k].buffer); postMessage({i:m.i,r},[...T]); };`; }
+// lo que el ayudante necesita saber de un planeta (una sola vez por planeta)
+const OBR_K=['isSurf','key','type','shape','seed','R','R0','home','ast','ax','ph','dirs','spikes','arms','amp','sty','nseed','wv','cr','soft','A','M','atmH','nv','fo','fA','fz','te','va','ht','rf','sb','cl','gcol'];
+function obrPla(v){ if(v===null || typeof v!=='object') return typeof v==='function'?undefined:v; if(v.isVector3) return {_v:1,x:v.x,y:v.y,z:v.z}; if(v.isColor) return {_c:1,r:v.r,g:v.g,b:v.b}; if(ArrayBuffer.isView(v)) return v; if(Array.isArray(v)) return v.map(obrPla); const o={}; for(const k in v) o[k]=obrPla(v[k]); return o; }
+function obrPide(t,S,a,fn,quien){ let q=OBR.sabe.get(S); if(!q) OBR.sabe.set(S,q={s:++OBR.sid, w:new Map()}); const k=quien===undefined?OBR.id%OBR.w.length:quien, w=OBR.w[k], m={i:++OBR.id, t, s:q.s, a}; if(!q.w.has(k) || OBR.sid-q.w.get(k)>12){ gCols(S); m.S={}; for(const n of OBR_K) if(S[n]!==undefined) m.S[n]=obrPla(S[n]); if(!m.S.gcol) m.S.gcol=obrPla(gCols(S)); q.w.set(k,OBR.sid); }
+  OBR.pend.set(m.i,fn); w.postMessage(m); }
+function obrFalla(q){ if(OBR.ok===false && !OBR.w.length) return; OBR.ok=false; for(const w of OBR.w) try{ w.terminate(); }catch(e){} OBR.w=[]; const P=[...OBR.pend.values()]; OBR.pend.clear(); for(const f of P) try{ f({mal:'sin ayudante'}); }catch(e){} OBR.por=String(q&&q.message||q||''); }
+function obrInicia(P){ if(OBR.ok!==null) return; OBR.ok=false; try{ if(typeof Worker!=='function' || !window.Blob || !window.URL) return; const u=URL.createObjectURL(new Blob([obrCodigo()],{type:'text/javascript'})), n=(navigator.hardwareConcurrency||2)>=6?2:1;
+    for(let i=0;i<n;i++){ const w=new Worker(u); w.onmessage=e=>{ const f=OBR.pend.get(e.data.i); if(!f) return; OBR.pend.delete(e.data.i); f(e.data.r); }; w.onerror=e=>{ try{ e.preventDefault(); }catch(x){} obrFalla(e); }; OBR.w.push(w); }
+    surfPrep(P); const p=[[.31,.82,.47],[-.7,.1,.55],[.05,-.9,.3],[.6,.6,-.5]], d=new THREE.Vector3(), bien=p.map(q=>{ d.set(q[0],q[1],q[2]).normalize(); const b=surfBase(P,d); return [b,SB_H,surfForma(P,d.x*P.R,d.y*P.R,d.z*P.R,3),zoneAt(P,d.x*P.R,d.y*P.R,d.z*P.R,0)]; }); let van=0;
+    for(let i=0;i<n;i++) obrPide('prueba',P,{p},r=>{ if(!OBR.w.length) return; if(!r || r.mal || !bien.every((b,k)=>b.every((x,j)=>Math.abs(x-r[k][j])<1e-6))) obrFalla(r&&r.mal||'no coincide'); else if(++van===n) OBR.ok=true; },i);
+  }catch(e){ obrFalla(e); } }
+// ---------- v317: cuánto trabajo cabe en este cuadro ----------
+// LIB.q = los milisegundos que le sobran al cuadro (lo que dura, menos lo que ya tarda el juego en este teléfono). Lo pesado (planetas, mapa de colores,
+// criaturas, preparar dibujos) toma de ahí por turnos: conTurno(mínimo, máximo, función). Cada cosa avanza al menos su mínimo, para que siempre termine.
+const LIB={w:10, q:4, u:0, t0:0};
+function libEmpieza(){ const cap=fpsCapNow(), iv=cap?1000/cap:Math.min(33.4,Math.max(8,(frame.ema||.016)*1000)); LIB.t0=performance.now(); LIB.u=0; LIB.q=iv*.85-LIB.w-3; }
+function libTermina(){ const c=performance.now()-LIB.t0-LIB.u; if(c<400) LIB.w+=(c-LIB.w)*.1; }
+function conTurno(min,max,f){ const t=performance.now(), r=f(Math.max(min,Math.min(max,LIB.q))), ms=performance.now()-t; LIB.q-=ms; LIB.u+=ms; return r; }
 // ---------- v317: poquito a poco (para que no haya tirones) ----------
 // Lo pesado (planetas, la estación, el mapa) está escrito como funciones por partes: cada «yield» es un buen lugar para detenerse y seguir en el
 // siguiente cuadro. Se adelanta un ratito por cuadro mientras todavía no hace falta; si hace falta antes, se termina de una vez desde donde iba.
 const POCO={q:[], k:new Set()}, PARTES=new Map();
 function deUna(g){ let r; do r=g.next(); while(!r.done); return r.value; }
 function parteDe(k,G){ let it=PARTES.get(k); if(!it) PARTES.set(k,it=G()); return it; }
-function* porPartes(k,G){ const it=parteDe(k,G); for(;;){ const r=it.next(); if(r.done){ PARTES.delete(k); return r.value; } yield; } }
+function* porPartes(k,G){ const it=parteDe(k,G); for(;;){ const r=it.next(); if(r.done){ PARTES.delete(k); return r.value; } yield r.value; } }
 function acabaParte(k,G){ const r=deUna(parteDe(k,G)); PARTES.delete(k); return r; }
 // pide un trabajo (una sola vez por clave)
 function pocoPide(k,G){ if(POCO.k.has(k)) return; POCO.k.add(k); POCO.q.push([k,G,null]); }
-function pocoTick(ms){ const t0=performance.now(); while(POCO.q.length && performance.now()-t0<ms){ const e=POCO.q[0]; try{ if(!e[2]) e[2]=e[1](); if(e[2].next().done) POCO.q.shift(); }catch(x){ POCO.q.shift(); console.warn('poco a poco',e[0],x); } } }
+function pocoTick(ms){ const t0=performance.now(); while(POCO.q.length && performance.now()-t0<ms){ const e=POCO.q[0]; try{ if(!e[2]) e[2]=e[1](); const r=e[2].next(); if(r.done) POCO.q.shift(); else if(r.value==='espera') break; }catch(x){ POCO.q.shift(); console.warn('poco a poco',e[0],x); } } }
 // cuánto tiempo se puede usar en este cuadro: poco si estás jugando, más si casi no hay nada que dibujar (el salto) o ya casi hace falta
-function pocoMs(mucho){ const iv=(frame.ema||.016)*1000; return mucho?Math.min(12,Math.max(4,iv*.4)):Math.min(4,Math.max(2,iv*.12)); }
+const pocoMin=mucho=>mucho?3:1.5, pocoMax=mucho=>mucho?14:5;
+function pocoMs(mucho){ return Math.max(pocoMin(mucho),Math.min(pocoMax(mucho),LIB.q)); }
 // deja listos los dibujos y las texturas de unas piezas antes de que salgan (esc = la escena donde van a salir)
 function* prepDibujo(raices,esc,cam){ const L=[], mats=new Set(), luces=[], texs=new Set(); esc.traverseVisible(o=>{ if(o.isLight) luces.push(o); });
   const E=Object.create(esc,{traverseVisible:{value:f=>luces.forEach(f)}});   // (la misma escena, pero sin recorrer sus miles de piezas para buscar las luces)
@@ -36796,15 +36837,21 @@ function prepPrimer(o,esc,luces,cam){ if(!o.geometry || o.material.visible===fal
   try{ R.render(E,cam); } finally{ R.autoClear=ac; R.shadowMap.autoUpdate=sa; R.shadowMap.needsUpdate=sn; R.setViewport(_ppV); R.setScissor(_ppS); R.setScissorTest(st); } }
 function prepTex(t){ const im=t && t.image; if(!im || im.complete===false || !(im.width>0) || t.isRenderTargetTexture) return; try{ renderer.initTexture(t); }catch(e){} }
 const _pgC=new THREE.Color(), _pgN=new THREE.Vector3();
-function planetGeo(P,w,h){ return deUna(planetGeoG(P,w,h)); }
-function* planetGeoG(P,w,h){ const g=new THREE.SphereGeometry(1,w,h), pos=g.attributes.position, n=pos.count, d=new THREE.Vector3(), col=new Float32Array(n*3), H=new Float32Array(n);
-  const HB=new Float32Array(n); for(let i=0;i<n;i++){ if((i&127)===127) yield; d.fromBufferAttribute(pos,i).normalize(); let r=surfBase(P,d); H[i]=r; HB[i]=SB_H; if(P.rf && P.rf.mar) r=Math.max(r,liquidR(P,d)); pos.setXYZ(i,d.x*r,d.y*r,d.z*r); }
-  yield; g.computeVertexNormals(); const nr=g.attributes.normal, sp=Math.PI*2*P.R/w;
-  for(let i=0;i<n;i++){ if((i&127)===127) yield; d.fromBufferAttribute(pos,i).normalize(); _pgN.fromBufferAttribute(nr,i);
+// la esfera de un planeta visto desde el espacio: cada punto a su altura, con su normal y su color (v317: también la puede hacer el ayudante)
+function* planetaPts(P,pos,idx,w){ const n=pos.length/3, d=new THREE.Vector3(), col=new Float32Array(n*3), H=new Float32Array(n), HB=new Float32Array(n), nr=new Float32Array(n*3), sp=Math.PI*2*P.R/w;
+  for(let i=0;i<n;i++){ if((i&127)===127) yield; d.set(pos[i*3],pos[i*3+1],pos[i*3+2]).normalize(); let r=surfBase(P,d); H[i]=r; HB[i]=SB_H; if(P.rf && P.rf.mar) r=Math.max(r,P.sty.lk==null?-1e9:liqAt(P,r,P.sty.lk*lakeK(P))); pos[i*3]=d.x*r; pos[i*3+1]=d.y*r; pos[i*3+2]=d.z*r; }
+  yield; for(let i=0;i<idx.length;i+=3){ const a=idx[i]*3, b=idx[i+1]*3, c=idx[i+2]*3, x=pos[c]-pos[b], y=pos[c+1]-pos[b+1], z=pos[c+2]-pos[b+2], u=pos[a]-pos[b], v=pos[a+1]-pos[b+1], t=pos[a+2]-pos[b+2], p=y*t-z*v, q=z*u-x*t, r=x*v-y*u; for(const k of [a,b,c]){ nr[k]+=p; nr[k+1]+=q; nr[k+2]+=r; } }
+  for(let i=0;i<n;i++){ const l=1/(Math.hypot(nr[i*3],nr[i*3+1],nr[i*3+2])||1); nr[i*3]*=l; nr[i*3+1]*=l; nr[i*3+2]*=l; } yield;
+  for(let i=0;i<n;i++){ if((i&127)===127) yield; d.set(pos[i*3],pos[i*3+1],pos[i*3+2]).normalize(); _pgN.set(nr[i*3],nr[i*3+1],nr[i*3+2]);
     if(P.home) _pgC.setRGB(1,1,1);
-    else { const sl=THREE.MathUtils.clamp((1-_pgN.dot(d))*2.4,0,1), mz=surfMid(P,d.x*P.R,d.y*P.R,d.z*P.R,sp*.5); groundColor(P,d,H[i]+mz,liquidR(P,d),sl,mz/(P.A+P.M),_pgC,sp,true,zoneAt(P,d.x*P.R,d.y*P.R,d.z*P.R,sp*.5),peakAt(P,HB[i]+mz*.5)); }
+    else { const sl=THREE.MathUtils.clamp((1-_pgN.dot(d))*2.4,0,1), mz=surfMid(P,d.x*P.R,d.y*P.R,d.z*P.R,sp*.5); groundColor(P,d,H[i]+mz,P.sty.lk==null?-1e9:liqAt(P,surfBase(P,d),P.sty.lk*lakeK(P)),sl,mz/(P.A+P.M),_pgC,sp,true,zoneAt(P,d.x*P.R,d.y*P.R,d.z*P.R,sp*.5),peakAt(P,HB[i]+mz*.5)); }
     col[i*3]=_pgC.r; col[i*3+1]=_pgC.g; col[i*3+2]=_pgC.b; }
-  g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.computeBoundingSphere(); return g; }
+  return {pos,nr,col}; }
+function planetGeo(P,w,h){ return deUna(planetGeoG(P,w,h)); }
+function planetGeoPon(g,r){ g.setAttribute('position',new THREE.BufferAttribute(r.pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(r.nr,3)); g.setAttribute('color',new THREE.BufferAttribute(r.col,3)); g.computeBoundingSphere(); return g; }
+function* planetGeoG(P,w,h){ const g=new THREE.SphereGeometry(1,w,h); if(!P.wv) surfPrep(P); return planetGeoPon(g,yield* planetaPts(P,g.attributes.position.array,g.index.array,w)); }
+// la misma, pero con el ayudante si está (solo para lo que se arma poco a poco: mientras espera, avisa con 'espera')
+function* planetGeoO(P,w,h){ if(!OBR.ok || P.home) return yield* planetGeoG(P,w,h); surfPrep(P); const g=new THREE.SphereGeometry(1,w,h); let R=null; obrPide('geo',P,{pos:g.attributes.position.array.slice(),idx:g.index.array,w},r=>{ R=r||{mal:1}; }); while(!R) yield 'espera'; if(R.mal){ g.dispose(); return yield* planetGeoG(P,w,h); } return planetGeoPon(g,R); }
 // halo de atmósfera: brilla en la orilla del planeta y se desvanece hacia afuera
 const atmGeo=new THREE.SphereGeometry(1,48,32);
 const atmMats={};
@@ -36819,15 +36866,15 @@ const PLQ={it:null, P:null, L:[], J:[], hi:[], mal:new Set()};
 function planetasEn(p,dm){ const a=P=>P.R/Math.max(1,P.c.distanceTo(p)); return nearbyPlanets(p,2).filter(P=>!P.mesh && (P.home || a(P)>(dm||.017))).sort((x,y)=>a(y)-a(x)); }
 function* planetMeshG(P){ surfPrep(P); yield;
   if(P.home) yield* porPartes('isla',homeIslandTexG); if(P.type==='neon') neonFarTex(); planetTex(P); yield; if(!P.home){ gAvgOf(P.type); yield; } let m=P.home?null:planetMat(P); yield;
-  const g=yield* planetGeoG(P,40,28); if(P.mesh){ g.dispose(); return; }
+  const g=yield* planetGeoO(P,40,28); if(P.mesh){ g.dispose(); return; }
   m=planetMeshPon(P,g); m.visible=false; if(P.ringMesh) P.ringMesh.visible=false; if(P.atmMesh) P.atmMesh.visible=false; yield;
   if(!m.material.userData.prep){ m.material.userData.prep=true; yield* prepDibujo([m,P.ringMesh,P.atmMesh],spaceScene); } if(P.home) prepTex(homeIslTex); }
 // la esfera con más caras (de cerca)
-function* planetHiG(P){ const [w,h]=HI_SEG[settings.quality]||HI_SEG.low, g=yield* planetGeoG(P,w,h); if(!P.hi || P.geoL){ g.dispose(); return; } P.geoL=P.mesh.geometry; P.mesh.geometry=g; }
+function* planetHiG(P){ const [w,h]=HI_SEG[settings.quality]||HI_SEG.low, g=yield* planetGeoO(P,w,h); if(!P.hi || P.geoL){ g.dispose(); return; } P.geoL=P.mesh.geometry; P.mesh.geometry=g; }
 function plTick(ms){ const t0=performance.now(); do{
     if(!PLQ.it){ let P=null, H=false; const ok=Q=>!Q.mesh && !PLQ.mal.has(Q); while(PLQ.hi.length && !P){ const Q=PLQ.hi.shift(); if(Q.hi && Q.mesh && !Q.geoL){ P=Q; H=true; } }
       if(!P) P=PLQ.J.find(ok)||PLQ.L.find(ok); if(!P){ PLQ.J.length=PLQ.L.length=0; return; } PLQ.P=P; PLQ.it=H?planetHiG(P):planetMeshG(P); }
-    try{ if(PLQ.it.next().done) PLQ.it=PLQ.P=null; }catch(e){ PLQ.mal.add(PLQ.P); PLQ.it=PLQ.P=null; console.warn('planeta por partes',e); }
+    try{ const r=PLQ.it.next(); if(r.done) PLQ.it=PLQ.P=null; else if(r.value==='espera') return; }catch(e){ PLQ.mal.add(PLQ.P); PLQ.it=PLQ.P=null; console.warn('planeta por partes',e); }
   } while(performance.now()-t0<ms); }
 function planetMesh(P){ if(P.mesh) return P.mesh; surfPrep(P); return planetMeshPon(P,planetGeo(P,40,28)); }
 function planetMeshPon(P,geo){ const m=new THREE.Mesh(geo,P.home?homeMat():P.cmMat||planetMat(P)); m.position.copy(P.c); m.castShadow=false; m.receiveShadow=false; spaceScene.add(m); P.mesh=m;
@@ -36874,11 +36921,11 @@ function planetMatCM(P){ const sh=!!P.t.shiny, pat=planetTexIA(P), ga=gAvgOf(P.t
   m.customProgramCacheKey=()=>'planetCM'; if(P.type==='neon'){ m.emissive.set('#ffffff'); m.emissiveMap=neonFarTex(); m.emissiveIntensity=1.2; m.envMapIntensity=.25; m.roughness=.45; } wxNo(m); return m; }
 // el planeta al que te acercas se pinta unos milisegundos por cuadro (se guardan los últimos 6)
 function cmTick(P){ if(!P || P.home || !P.mesh || P.cm || P.R/Math.max(1,P.c.distanceTo(camera.position))<.03) return;
-  if(!CM.job || CM.P!==P){ CM.P=P; CM.W=CM_W[settings.quality]||512; CM.job=cmGen(P,CM.W); }
-  const t0=performance.now(), ms=settings.quality==='min'?2:3.5;
-  while(performance.now()-t0<ms){ const r=CM.job.next(); if(r.done){ CM.job=null; CM.P=null; cmReady(P,r.value,CM.W); return; } } }
+  if(CM.esp){ const E=CM.esp, q=renderer.properties.get(E.m).currentProgram; if(!q || q.isReady() || performance.now()-E.t>2500){ CM.esp=null; if(E.P.mesh && E.P.cmMat===E.m) E.P.mesh.material=E.m; } return; }   // v317: se pone cuando su dibujo ya está preparado
+  if(!CM.job || CM.P!==P){ CM.P=P; CM.W=CM_W[settings.quality]||512; if(OBR.ok){ const W=CM.W; CM.job='ayudante'; obrPide('cm',P,{W},r=>{ if(CM.P!==P) return; CM.job=CM.P=null; if(r && r.d) cmReady(P,r.d,W); else obrFalla(r&&r.mal); }); } else CM.job=cmGen(P,CM.W); }
+  if(CM.job==='ayudante') return; conTurno(1.5,4,ms=>{ const t0=performance.now(); while(performance.now()-t0<ms){ const r=CM.job.next(); if(r.done){ CM.job=null; CM.P=null; cmReady(P,r.value,CM.W); return; } } }); }
 function cmReady(P,data,W){ const t=new THREE.DataTexture(data,W,W/2,THREE.RGBAFormat); t.encoding=THREE.sRGBEncoding; t.wrapS=THREE.RepeatWrapping; t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=4; t.needsUpdate=true;
-  P.cm=t; P.cmMat=planetMatCM(P); if(P.mesh) P.mesh.material=P.cmMat; CM.keep.push(P);
+  P.cm=t; P.cmMat=planetMatCM(P); if(P.mesh){ const q=new THREE.Mesh(P.mesh.geometry,P.cmMat); try{ prPide([q]); prepTex(t); }catch(e){} CM.esp={P, m:P.cmMat, t:performance.now()}; } CM.keep.push(P);
   while(CM.keep.length>6){ const Q=CM.keep.shift(); if(Q.mesh) Q.mesh.material=planetMat(Q); Q.cmMat.dispose(); Q.cm.dispose(); Q.cm=null; Q.cmMat=null; } }
 // el color promedio de la tela fina (de lejos ya no se distingue: queda su promedio)
 const gAvgC={};
@@ -37524,13 +37571,14 @@ const _sd=new THREE.Vector3(), _sp=new THREE.Vector3(), _sn=new THREE.Vector3(),
 // ---- un cuadro del suelo: tierra (con faldita, para que no se vean rendijas entre cuadros de distinto tamaño), líquido y, en los más chicos, adornos ----
 // Se arma poco a poco (unos milisegundos por cuadro de pantalla): así no se traba.
 const _dbx=new THREE.Box3(), _dbs=new THREE.Vector3();
-function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12 && nd.L<QT.Lmax, f=nd.f, A0=nd.a0, B0=nd.b0, DA=(nd.a1-nd.a0)/Q, DB=(nd.b1-nd.b0)/Q, AM=S.A+S.M, lk=y.lk!=null?y.lk*lakeK(S):null, bites=S.bites.length && sp<12, tapa=S.key==='neon' && nd.L>=QT.Lmax && NB.S===S && NB.L?NB.L.filter(b=>b.n.dot(nd.c)>Math.cos(nd.ang+(b.r+sp*2)/S.R)):null;
+// los puntos de un cuadro del suelo: alturas, normales, colores y triángulos (v317: aparte, para que también lo pueda hacer el ayudante; no usa nada de la pantalla)
+function* nodeSuelo(S,nd,Q,tapa,bites){ const n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12 && !nd.hoja, f=nd.f, A0=nd.a0, B0=nd.b0, DA=(nd.a1-nd.a0)/Q, DB=(nd.b1-nd.b0)/Q, AM=S.A+S.M, lk=y.lk!=null?y.lk*lakeK(S):null; let wr=0, wH=null, wL=null, agua=false;
   const P=new Float64Array(n*n*3), H=new Float64Array(n*n), L=new Float64Array(n*n), D=new Float32Array(n*n*3), NZ=new Float32Array(n*n), ZN=new Float32Array(n*n), PK=new Float32Array(n*n), PR=flat?new Float64Array(n*n):H;
   for(let gj=0;gj<n;gj++) for(let gi=0;gi<n;gi++){ const k=gj*n+gi; faceDir(f,A0+(gi-1)*DA,B0+(gj-1)*DB,_sd); D[k*3]=_sd.x; D[k*3+1]=_sd.y; D[k*3+2]=_sd.z;
     const base=surfBase(S,_sd), hb=SB_H, x=_sd.x*S.R, yy=_sd.y*S.R, z=_sd.z*S.R, dt=(surfFine(S,x,yy,z,sp)+surfMid(S,x,yy,z,sp)+surfForma(S,x,yy,z,sp)*SB_FO)*SB_AM; let r=base+dt; if(bites) r-=biteAt(S,_sd)[0]; if(tapa) r=Math.min(r,nbTapa(S,tapa,_sd,sp));
     ZN[k]=zoneAt(S,x,yy,z,sp); PK[k]=peakAt(S,hb+dt*.5);
     H[k]=r; L[k]=lk===null?-1e9:liqAt(S,base,lk); if(flat){ if(r<L[k]) r=S.nv?Math.max(r,L[k]-1-sp*.12):L[k]; PR[k]=r; }   /* (de lejos el fondo va apenas abajo del agua: tapa las rendijas) */ P[k*3]=_sd.x*r; P[k*3+1]=_sd.y*r; P[k*3+2]=_sd.z*r; NZ[k]=dt/AM+(S.fo?2.2*FO_H/S.fA:0); if((k&127)===127) yield; }
-  if(nd.L>=QT.Lmax){ const w=Q+1, a=new Float32Array(w*w), b=lk===null?null:new Float32Array(w*w); nd.wr=H[n+1]; for(let j=0;j<w;j++) for(let i=0;i<w;i++){ const k=(j+1)*n+i+1; a[j*w+i]=H[k]-nd.wr; if(b) b[j*w+i]=L[k]-nd.wr; } nd.wL=b; nd.wH=a; nd.agua=false; if(b) for(let k=0;k<a.length;k++) if(b[k]>a[k]-.05){ nd.agua=true; break; } }   // v315: el suelo tal como se dibuja (surfMalla)
+  if(nd.hoja){ const w=Q+1, a=new Float32Array(w*w), b=lk===null?null:new Float32Array(w*w); wr=H[n+1]; for(let j=0;j<w;j++) for(let i=0;i<w;i++){ const k=(j+1)*n+i+1; a[j*w+i]=H[k]-wr; if(b) b[j*w+i]=L[k]-wr; } wL=b; wH=a; if(b) for(let k=0;k<a.length;k++) if(b[k]>a[k]-.05){ agua=true; break; } }   // v315: el suelo tal como se dibuja (surfMalla)
   yield;
   const mid=(Q/2+1)*n+(Q/2+1), sc=new THREE.Vector3(P[mid*3],P[mid*3+1],P[mid*3+2]), m=Q+1, NV=m*m+4*m;
   const pos=new Float32Array(NV*3), nrm=new Float32Array(NV*3), col=new Float32Array(NV*3), uv=new Float32Array(NV*2), mac=new Float32Array(NV*2);
@@ -37556,8 +37604,11 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12 &&
     for(let q=0;q<3;q++){ nrm[w*3+q]=nrm[o*3+q]; col[w*3+q]=col[o*3+q]*.8; } uv[w*2]=uv[o*2]; uv[w*2+1]=uv[o*2+1]+sk/uvM; mac[w*2]=mac[o*2]; mac[w*2+1]=mac[o*2+1];
     if(t<Q){ const a=o, b=edge(e,t+1), c=w, d=w+1; idx.push(a,b,d, a,d,c, a,d,b, a,c,d); } }   // (por los dos lados)
   yield;
+  return {P,H,L,PR,sc:[sc.x,sc.y,sc.z],pos,nrm,col,uv,mac,idx:new Uint16Array(idx),wet,wr,wH,wL,agua}; }
+function* nodeGen(S,nd,W){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12 && nd.L<QT.Lmax, f=nd.f, A0=nd.a0, B0=nd.b0, DA=(nd.a1-nd.a0)/Q, DB=(nd.b1-nd.b0)/Q, AM=S.A+S.M, lk=y.lk!=null?y.lk*lakeK(S):null, bites=S.bites.length && sp<12, tapa=S.key==='neon' && nd.L>=QT.Lmax && NB.S===S && NB.L?NB.L.filter(b=>b.n.dot(nd.c)>Math.cos(nd.ang+(b.r+sp*2)/S.R)):null;
+  nd.hoja=nd.L>=QT.Lmax; const G=W||(yield* nodeSuelo(S,nd,Q,tapa,bites)), {P,H,L,PR,pos,nrm,col,uv,mac,wet}=G, sc=new THREE.Vector3(G.sc[0],G.sc[1],G.sc[2]); if(nd.hoja){ nd.wr=G.wr; nd.wH=G.wH; nd.wL=G.wL; nd.agua=G.agua; }   // v315: el suelo tal como se dibuja (surfMalla)
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nrm,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3)); g.setAttribute('uv',new THREE.BufferAttribute(uv,2)); g.setAttribute('aMacro',new THREE.BufferAttribute(mac,2));
-  g.setIndex(idx); g.computeBoundingSphere();
+  g.setIndex(new THREE.BufferAttribute(G.idx,1)); g.computeBoundingSphere();
   const at=new THREE.Vector3().copy(S.c).add(sc), meshes=[new THREE.Mesh(g,groundMat(S))];
   // líquido: una capa que sigue la forma grande del planeta (los cerros la tapan, en los valles queda el lago); de lejos ya va pintado en el suelo
   if(wet && (!flat || S.nv)){ const M=lvNodo(S,nd,n,P,H,L,sc,PR); if(M) meshes.push(M); }   // v315
@@ -37573,18 +37624,18 @@ function* nodeGen(S,nd){ const Q=SURF.Q, n=Q+3, y=S.sty, sp=nd.sp, flat=sp>12 &&
       const rm=surfMalla(S,_sd), lm=SM_L, rd=rm===rm; o.position.copy(_sd).multiplyScalar(wetHere?(rd?lm:lr):(rd?rm:r)).addScaledVector(up,wetHere?0:-.05-as).sub(sc);   // (v315: sobre el suelo dibujado)
       o.quaternion.setFromUnitVectors(_y1,as||wetHere?up:_soC); o.rotateY(gi); if(wetHere){ (nd.hoj||(nd.hoj=[])).push([o,0,lr-r]); continue; } solPack(o,s,sA,sQ); root.add(o); if((q&7)===7) yield; }
     nd.solP=at.clone(); nd.solA=new Float32Array(sA); nd.solQ=new Float32Array(sQ); nd.solC=null;   // v315: lo sólido de este cuadro
-    nd.hc=-1; if(ad){ if(ad[0]) meshes.push(ad[0]); if(ad[1]){ nd.hc=meshes.length; meshes.push(ad[1]); } }
+    if(ad) meshes.push(...ad[0],...ad[1]);
     yield;
     if(root.children.length){ root.updateMatrixWorld(true); const groups=new Map();
       root.traverse(o=>{ if(!o.isMesh) return; const D=o.material.userData.decoT, MI=D?null:matInfo(o.material), colored=D?true:MI.key[0]==='C' && !o.material.transparent, key=(D?'D|'+D:colored?MI.key:'M|'+o.material.uuid)+'|'+batchSig(o);   // (D: adornos con imagen de IA: una pieza por imagen, cada uno con su color)
         let G=groups.get(key); if(!G) groups.set(key,G={list:[],colored,props:D?'D|'+D:MI.props}); G.list.push(o); });
       for(const G of groups.values()) meshes.push(new THREE.Mesh(mergeInto(G.list,false,G.colored),G.colored?sharedMat(G.list[0].material,G.props):G.list[0].material)); } }
   nd.hj=-1; if(nd.hoj){ nd.hj=meshes.length; meshes.push(lvHojas(S,nd.hoj,sc)); nd.hoj=null; }   // v315: las hojas del lago
-  meshes.forEach(x=>{ x.position.copy(at); x.matrixAutoUpdate=false; x.updateMatrix(); x.visible=false; spaceScene.add(x); });
+  meshes.forEach(x=>{ if(x.userData.cel) x.userData.cel.c.add(at); x.position.copy(at); x.matrixAutoUpdate=false; x.updateMatrix(); x.visible=false; spaceScene.add(x); });
   QT.av++; return {meshes, c:at, nd:nDeco}; }
 function buildNode(S,nd){ const g=nodeGen(S,nd); let r; do r=g.next(); while(!r.done); return r.value; }
 // ---- el árbol de cuadros: 6 caras; cada cuadro se parte en 4 cuando te acercas y se vuelve a juntar cuando te alejas ----
-const QT={S:null, roots:null, Lmax:6, K:2, F:2000, fr:0, draw:[], shown:new Set(), want:[], job:null, live:new Set(), holes:0, rLo:0, hz:Math.PI, nf:1e9, prT:0, av:0};   // (av: cambia cada vez que se arma, sale o se esconde un cuadro)
+const QT={S:null, roots:null, Lmax:6, K:2, F:2000, fr:0, draw:[], shown:new Set(), want:[], job:null, live:new Set(), holes:0, rLo:0, hz:Math.PI, nf:1e9, prT:0, av:0, listos:[], oc:false};   // (av: cambia cada vez que se arma, sale o se esconde un cuadro)
 const QT_K={min:.6, low:.8, mid:1, high:1.25, max:1.5}, QT_MAX={min:200, low:260, mid:330, high:420, max:520};
 // los adornos (piedritas, plantas…) solo se dibujan cerca
 const QT_DECO={min:170, low:220, mid:280, high:340, max:400}, QT_LEAF={min:330, low:230, mid:200, high:175, max:150};
@@ -37600,27 +37651,37 @@ function qtInit(S){ qtFree(); QT.S=S; QT.roots=[0,1,2,3,4,5].map(f=>qtNode(S,f,0
   const R=rngOf(S.nseed+9), d=new THREE.Vector3(); let lo=1e12; for(let i=0;i<400;i++){ d.set(R()-.5,R()-.5,R()-.5).normalize(); lo=Math.min(lo,surfBase(S,d)); } QT.rLo=lo-(S.A+S.M+(S.fA||0))*1.6-S.amp*.2; }
 function qtFreeMesh(n){ if(n.m) for(const x of n.m){ spaceScene.remove(x); x.geometry.dispose(); } n.m=null; n.ads=null; n.solA=n.solQ=n.solC=n.wH=n.wL=null; n.st=0; QT.live.delete(n); QT.shown.delete(n); }
 function qtKill(n){ n.dead=true; qtFreeMesh(n); if(n.kids){ for(const k of n.kids) qtKill(k); n.kids=null; } }
-function qtFree(){ if(QT.roots) for(const r of QT.roots) qtKill(r); for(const n of [...QT.live]) qtFreeMesh(n); QT.roots=null; QT.job=null; QT.S=null; QT.lastE=null; QT.shown.clear(); QT.draw.length=0; QT.want.length=0; }
+function qtFree(){ if(QT.roots) for(const r of QT.roots) qtKill(r); for(const n of [...QT.live]) qtFreeMesh(n); QT.roots=null; QT.job=null; QT.S=null; QT.lastE=null; QT.listos.length=0; QT.shown.clear(); QT.draw.length=0; QT.want.length=0; }
 function qtWant(n,dist){ if(n.wf===QT.fr) return; n.wf=QT.fr; n.pri=(dist+1)/n.size; QT.want.push(n); }
+// v317: ¿este pedazo ya se puede dibujar completo? (él mismo o con sus hijos)
+function qtCubre(n){ if(n.st===2) return true; if(!n.kids) return false; for(const k of n.kids) if(!qtCubre(k)) return false; return true; }
+// dibuja un pedazo lejano con lo que haya de sus hijos (mientras se arma el suyo)
+function qtHijos(n,E,dist){ for(const k of n.kids){ k.used=QT.fr; if(k.st===2){ k.dr=QT.fr; k.dist=Math.max(0,E.distanceTo(k.ctr)-k.rad); QT.draw.push(k); } else if(k.kids) qtHijos(k,E,dist); } }
 function qtVisit(n,E){ n.used=QT.fr;
   if(n.hzA<0) n.hzA=Math.acos(THREE.MathUtils.clamp(QT.rLo/n.top,-1,1))+.002;
   if(Math.acos(THREE.MathUtils.clamp(_qe.dot(n.c),-1,1))-n.ang>QT.hz+n.hzA) return;   // detrás del horizonte
   const dc=E.distanceTo(n.ctr), dist=Math.max(0,dc-n.rad); if(dist>QT.F) return;   // más allá de la niebla
-  if(n.L<QT.Lmax && dc-n.rl<QT.K*n.size){ if(!n.kids) n.kids=qtKids(QT.S,n); let ok=true; for(const k of n.kids) if(k.st!==2){ ok=false; if(k.st===0) qtWant(k,dist); }
+  if(n.L<QT.Lmax && dc-n.rl<QT.K*n.size){ if(!n.kids) n.kids=qtKids(QT.S,n);
+    if(n.st!==2){ for(const k of n.kids) qtVisit(k,E); return; }   // v317: si el grande nunca se armó, se va directo a los chicos (antes se armaban todos los tamaños, uno por uno: casi el doble de trabajo al llegar)
+    let ok=true; for(const k of n.kids) if(!qtCubre(k)){ ok=false; if(k.st===0) qtWant(k,dist); }
     if(ok){ for(const k of n.kids) qtVisit(k,E); return; } }
-  if(n.st===2){ n.dr=QT.fr; n.dist=dist; QT.draw.push(n); } else { QT.holes++; if(n.st===0) qtWant(n,dist); } }
+  if(n.st===2){ n.dr=QT.fr; n.dist=dist; QT.draw.push(n); return; }
+  if(n.st===0) qtWant(n,dist); if(n.kids && qtCubre(n)) qtHijos(n,E,dist); else QT.holes++; }
 function qtTraverse(E){ const S=QT.S; if(!S || !QT.roots) return; QT.fr++; QT.draw.length=0; QT.want.length=0; QT.holes=0;
   const D=E.distanceTo(S.c); _qe.copy(E).sub(S.c).divideScalar(Math.max(1,D)); QT.hz=D>QT.rLo?Math.acos(QT.rLo/D):Math.PI;
   for(const n of QT.roots) qtVisit(n,E);
   for(const n of QT.shown) if(n.dr!==QT.fr){ if(n.m) for(const x of n.m) x.visible=false; QT.shown.delete(n); QT.av++; }
   const dr=(QT_DECO[settings.quality]||QT_DECO.low)*((S.sty&&S.sty.dd)||1);   // (v305: dd = los planetas con muchos adornos los muestran un poco más cerca)
-  for(const n of QT.draw){ if(!QT.shown.has(n)){ QT.shown.add(n); QT.av++; } const m=n.m, nv=n.dist>QT.nf; for(let i=0;i<m.length;i++) m[i].visible=!nv && (i<n.nd || n.dist<(i===n.hj?dr*.36:i===n.hc?ADN.U.uD.value*AD_FIN.c:dr)); }
+  for(const n of QT.draw){ if(!QT.shown.has(n)){ QT.shown.add(n); QT.av++; } const m=n.m, nv=n.dist>QT.nf || QT.oc; for(let i=0;i<m.length;i++){ let v=!nv; if(v && i>=n.nd){ const c=m[i].userData.cel, ds=c && n.dist<dr?Math.max(0,E.distanceTo(c.c)-c.r):n.dist; v=ds<(i===n.hj?dr*.36:c&&c.ch?ADN.U.uD.value*AD_FIN.c:dr); } m[i].visible=v; } }   // (v317: los adornos van en celdas de ~85 m: solo se dibujan las celdas cercanas)
   if(QT.want.length>1) QT.want.sort((a,b)=>a.pri-b.pri); }
-// arma los que faltan (los más importantes primero) durante unos milisegundos
-function qtBuild(ms){ const t0=performance.now(); let wi=0;
+// arma los que faltan (los más importantes primero) durante unos milisegundos. v317: las cuentas las hace el ayudante; aquí solo se juntan las piezas
+function qtSuma(n,v){ if(n.dead){ for(const x of v.meshes){ spaceScene.remove(x); x.geometry.dispose(); } return; } n.m=v.meshes; n.nd=v.nd; n.st=2; QT.live.add(n); }
+function qtBuild(ms){ const S=QT.S; if(!S) return; const t0=performance.now(), con=OBR.ok && !S.bites.length && S.key!=='neon'; let wi=0;
+  if(con) for(const n of QT.want){ if(OBR.nodos>=OBR.w.length*4) break; if(n.st!==0 || n.dead) continue; n.st=1; OBR.nodos++; obrPide('nodo',S,{Q:SURF.Q, nd:{f:n.f,a0:n.a0,a1:n.a1,b0:n.b0,b1:n.b1,sp:n.sp,hoja:n.L>=QT.Lmax,c:obrPla(n.c)}},r=>{ OBR.nodos--; if(QT.S!==S || n.dead) return; if(!r || r.mal || S.bites.length){ n.st=0; if(r && r.mal && OBR.ok) obrFalla(r.mal); return; } QT.listos.push([n,r]); }); }
   while(performance.now()-t0<ms){
-    if(!QT.job){ let n=null; while(wi<QT.want.length){ const c=QT.want[wi++]; if(c.st===0 && !c.dead){ n=c; break; } } if(!n) break; n.st=1; QT.job={n, g:nodeGen(QT.S,n)}; }
-    const r=QT.job.g.next(); if(r.done){ const n=QT.job.n; QT.job=null; if(n.dead){ for(const x of r.value.meshes){ spaceScene.remove(x); x.geometry.dispose(); } continue; } n.m=r.value.meshes; n.nd=r.value.nd; n.st=2; QT.live.add(n); } } }
+    if(!QT.job){ let n=null, W=null; while(QT.listos.length && !n){ const q=QT.listos.shift(); if(!q[0].dead){ n=q[0]; W=q[1]; } }
+      if(!n && !con) while(wi<QT.want.length){ const c=QT.want[wi++]; if(c.st===0 && !c.dead){ n=c; break; } } if(!n) break; n.st=1; QT.job={n, g:nodeGen(S,n,W)}; }
+    const r=QT.job.g.next(); if(r.done){ const n=QT.job.n; QT.job=null; qtSuma(n,r.value); } } }
 // los que ya no se usan se borran (los de arriba del árbol se quedan: son pocos y sirven al regresar)
 function qtPrune(){ const old=QT.fr-90, walk=n=>{ if(!n.kids) return; if(n.used<old){ for(const k of n.kids) qtKill(k); n.kids=null; return; } for(const k of n.kids) walk(k); };
   for(const r of QT.roots) walk(r);
@@ -37644,7 +37705,8 @@ function dryNear(S,d){ const ok=q=>surfSR(S,q)>liquidR(S,q)+.4 && flatAt(S,q) &&
   return d; }
 // ---- entrar y salir de la superficie ----
 function setSurface(P,d){ if(SURF.on && SURF.P===P) return SURF.S; clearSurface();
-  const S=makeSurf(P); SURF.S=S; SURF.P=P; SURF.on=true; if(P===NEON) nbInit(S); qtInit(S);   // (v296: los edificios de la Luna Neón, antes que el suelo: los adornos no se les enciman)
+  let S; if(PRE.S && PRE.P===P && QT.S===PRE.S){ S=PRE.S; S.prIt=PRE.pr; PRE.S=PRE.P=PRE.cr=PRE.pr=null; QT.oc=false; QT.lastE=null; SURF.S=S; SURF.P=P; SURF.on=true; }   // v317: ya venía preparándose
+  else { preFuera(); S=makeSurf(P); SURF.S=S; SURF.P=P; SURF.on=true; if(P===NEON) nbInit(S); qtInit(S); }   // (v296: los edificios de la Luna Neón, antes que el suelo: los adornos no se les enciman)
   // el espacio desaparece: solo queda el planeta de cerca
   for(const Q of planets.values()) if(Q && Q.mesh){ Q.mesh.visible=false; if(Q.ringMesh) Q.ringMesh.visible=false; if(Q.atmMesh) Q.atmMesh.visible=false; }
   planetDots.visible=false;   // (v303: las nebulosas se quedan: tenues desde el planeta)
@@ -37670,7 +37732,7 @@ function surfUpdate(dt,t){ const S=SURF.S; if(!S) return; LQ_T.value+=dt; if(S.k
   // qué cuadros se ven y cuáles faltan; luego se arman unos milisegundos (más mientras la atmósfera tapa la pantalla)
   // (el árbol se revisa cuando la cámara se movió o cada 3 cuadros: en el Huawei ahorra tiempo)
   QT.K=QT_K[settings.quality]||QT_K.low; QT.tk=(QT.tk|0)+1; if(QT.tk>=3 || ATM.k>0 || !QT.lastE || QT.lastE.distanceToSquared(camera.position)>64){ QT.tk=0; (QT.lastE||(QT.lastE=new THREE.Vector3())).copy(camera.position); qtTraverse(camera.position); }
-  qtBuild(ATM.k>.5?14:(QT.holes||QT.want.length>8)?6:3.5);
+  conTurno(ATM.k>.5?7:1.5,ATM.k>.5?20:QT.holes?8:4.5,qtBuild);
   QT.prT-=dt; if(QT.prT<=0){ QT.prT=1.5; qtPrune(); surfSienta(S); }
   // sol y cielo según dónde estás (siempre de día)
   _st.set(1,0,0).addScaledVector(d,-d.x); if(_st.lengthSq()<1e-4) _st.set(0,0,1).addScaledVector(d,-d.z); _st.normalize();
@@ -37952,10 +38014,13 @@ function prCuevas(S){ if(S.home || S.ast) return []; return PREP.cu||(PREP.cu=[n
 function prAdornos(S){ if(S.home || S.ast) return []; if(AD[S.type]) return adMuestra(S); const R=rngOf(4242), hay=new Set(), L=[]; for(let i=0;i<150;i++){ const o=surfProp(S,R,i,.8+R()*1.4,false); if(o) o.traverse(q=>{ if(!q.isMesh) return; const D=q.material.userData.decoT, MI=D?null:matInfo(q.material), c=D?true:MI.key[0]==='C' && !q.material.transparent, k=D?'D|'+D:c?MI.key:q.material.uuid; if(hay.has(k)) return; hay.add(k); L.push(new THREE.Mesh(c?PREP.gc:PREP.g,c?sharedMat(q.material,D?'D|'+D:MI.props):q.material)); }); } return L; }   // (las telas se escogen igual que en nodeGen)
 function prPeluche(S){ if(plush.parent!==spaceScene) return; const v=plush.visible; plush.visible=true; try{ renderer.compile(plush,camera,spaceScene); if(lvKind(S)) stPrecompile(spaceScene); } finally{ plush.visible=v; } }
 function prAlrededor(){ const V=new Map(), ve=o=>{ if(o.material) for(const m of Array.isArray(o.material)?o.material:[o.material]){ const c=o.geometry && o.geometry.attributes.color, k=m.uuid+(o.isInstancedMesh?'i'+(o.instanceColor?1:0):o.isSkinnedMesh?'s':'')+(c?c.itemSize:''); if(!V.has(k)) V.set(k,o); } }; spaceScene.traverseVisible(ve); if(EV.g) EV.g.traverse(ve); return [...new Set(V.values())]; }   // (y lo de los eventos: géiseres, volcán y meteoritos, que está escondido hasta que pasan)
-function prTick(){ const S=SURF.S; if(!S) return true; if(PREP.S!==S){ PREP.S=S; PREP.e=0; }
-  if(!PREP.g){ PREP.g=new THREE.BufferGeometry(); PREP.g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, 0,0,0, 0,0,0],3)); PREP.gc=PREP.g.clone(); PREP.gc.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1, 1,1,1, 1,1,1],3)); PREP.t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat); }
-  try{ if(PREP.e===0 && (!lvKind(S) || LV.S===S) && adPrepara(S)){ PREP.e=1; prPide([...prLago(S),...prCriaturas(S),...prCuevas(S),...prAdornos(S)]); prPeluche(S); } else if(PREP.e===1 && qtReady()){ PREP.e=2; prPide(prAlrededor()); return false; } }catch(e){ PREP.e=2; if(!window.__prE){ window.__prE=1; console.warn('preparar',e); } }
-  if(PREP.e<2 || !qtReady()) return false; for(const p of renderer.info.programs) if(!p.isReady()) return false; return true; }
+function prIni(){ if(PREP.g) return; PREP.g=new THREE.BufferGeometry(); PREP.g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, 0,0,0, 0,0,0],3)); PREP.gc=PREP.g.clone(); PREP.gc.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1, 1,1,1, 1,1,1],3)); PREP.t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat); }
+// v317: por partes. prAntes: lo que se puede desde el espacio, al acercarte; prLuego: el lago y lo que quedó alrededor, con la pantalla tapada
+function* prAntes(S){ prIni(); while(!adPrepara(S)) yield; yield; const L=[...prCriaturas(S),...prCuevas(S),...prAdornos(S)]; yield; yield* prepDibujo(L,spaceScene); prPeluche(S); yield; if(lvKind(S)) lvTela(); yield; S.prA=true; }
+function* prLuego(S){ if(!S.prA) yield* S.prIt||prAntes(S); while(lvKind(S) && LV.S!==S) yield 'espera'; yield* prepDibujo(prLago(S),spaceScene); PREP.e=1; while(!qtReady()) yield 'espera'; yield* prepDibujo(prAlrededor(),spaceScene); PREP.e=2; }
+function prTick(ms){ const S=SURF.S; if(!S) return true; if(PREP.S!==S){ PREP.S=S; PREP.e=0; PREP.it=prLuego(S); } const t0=performance.now();
+  try{ while(PREP.it && performance.now()-t0<ms){ const r=PREP.it.next(); if(r.done) PREP.it=null; else if(r.value==='espera') break; } }catch(e){ PREP.it=null; PREP.e=2; if(!window.__prE){ window.__prE=1; console.warn('preparar',e); } }
+  if(PREP.e<2 || !qtReady() || (S.crCola && S.crCola.length)) return false; for(const p of renderer.info.programs) if(!p.isReady()) return false; return true; }
 function lvIni(S,K){ LV.S=S; LV.K=K; LV.anc=false; LV.on=false; LV.agT=0; LV.hayA=false; LV.ci=LV.cj=1e9; LV.q=LV.qi=lvCal(); LV.eco=false; LV.ms=0; lvTela(); if(!lvSim()) return; lvFondoIni(); LV.bk.fill(NaN); lvMotor(); lvLimpia(); LV.sol=null; LV.U.uSm.value=K.ol?LV.t128:LV.t256; LV.h=LV.q>1?48:32; LV.H=LV.h*LV_C;   // (hasta dónde llega: 38 m, o 26 en calidad Baja)
   if(!LV.g){ LV.g=new THREE.Group(); LV.g.matrixAutoUpdate=true; LV.par=new THREE.Mesh(lvMalla(LV.h),lvMat(S,true)); LV.par.frustumCulled=false; LV.par.renderOrder=1; LV.par.onBeforeRender=lvAntes; LV.g.add(LV.par); }
   LV.par.geometry=lvMalla(LV.h); LV.par.material=lvMat(S,true); LV.g.visible=false; spaceScene.add(LV.g); }
@@ -38867,6 +38932,13 @@ function* adJunta(L,t){ let nv=0, ni=0; for(const a of L){ const g=adMolde(t,a.k
       const k=g.C[i*4+3]; for(let j=0;j<3;j++) C[p*4+j]=Math.sqrt(Math.min(1,g.C[i*4+j]*(k?T[j]:1)*lu))*255+.5; X[p*4]=g.X[i*4+1]*255; X[p*4+1]=Math.min(255,g.X[i*4+2]*100); O[p*4]=a.p.x; O[p*4+1]=a.p.y; O[p*4+2]=a.p.z; O[p*4+3]=w; }
     const b=p-g.n; for(let i=0;i<g.I.length;i++) I[i0++]=g.I[i]+b; }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('normal',new THREE.BufferAttribute(N,4,true)); g.setAttribute('aC',new THREE.BufferAttribute(C,4,true)); g.setAttribute('aX',new THREE.BufferAttribute(X,4,true)); g.setAttribute('aO',new THREE.BufferAttribute(O,4)); g.setIndex(new THREE.BufferAttribute(I,1)); return new THREE.Mesh(g,adMatL()); }
+// v317: los adornos de un cuadro (hasta 330 m) van repartidos en celdas de ~85 m que comparten los mismos datos: así solo se dibujan las cercanas y las que miras
+const AD_CEL=85, _adcA=new THREE.Vector3(), _adcB=new THREE.Vector3(), _adcM=new THREE.Vector3();
+function* adCeldas(nd,L,t,ch){ if(!L.length) return []; const c=nd.c, a=_adcA.set(1,0,0), b=_adcB; if(Math.abs(c.x)>.9) a.set(0,0,1); a.addScaledVector(c,-a.dot(c)).normalize(); b.crossVectors(c,a); const H=new Map(); for(const e of L){ const k=Math.floor(e.p.dot(a)/AD_CEL)*999+Math.floor(e.p.dot(b)/AD_CEL); let q=H.get(k); if(!q) H.set(k,q=[]); q.push(e); }
+  const C=[...H.values()], M=yield* adJunta(C.flat(),t), g=M.geometry, out=[]; let i0=0;
+  for(const q of C){ const o=new THREE.BufferGeometry(); for(const k in g.attributes) o.setAttribute(k,g.attributes[k]); o.setIndex(g.index); let n=0; const m=new THREE.Vector3(); for(const e of q){ n+=adMolde(t,e.k,0).G[0].I.length; m.add(e.p); } m.multiplyScalar(1/q.length); let r=0; for(const e of q){ const w=adMolde(t,e.k,0); r=Math.max(r,_adcM.copy(e.p).distanceTo(m)+Math.hypot(w.r,w.h)*e.s+.5); }
+    o.setDrawRange(i0,n); i0+=n; o.boundingSphere=new THREE.Sphere(m.clone(),r); const x=new THREE.Mesh(o,M.material); x.userData.cel={c:m, r, ch}; out.push(x); }
+  return out; }
 // un cuadro del suelo: escoge los rinconcitos (siempre los mismos en el mismo lugar), pone cada cosa sobre el suelo y guarda lo sólido. Regresa las piezas de lejos
 const _adU=new THREE.Vector3(), _adC=new THREE.Vector3(), _adE=new THREE.Vector3(), _adG=new THREE.Vector3();
 function adInclina(S,d,b){ _soC.copy(d); const kr=S.nv?S.R/surfSR(S,d):1; _soT1.set(1,0,0).addScaledVector(d,-d.x); if(_soT1.lengthSq()<1e-3) _soT1.set(0,0,1).addScaledVector(d,-d.z); _soT1.normalize(); _soT2.crossVectors(d,_soT1); const h=(t,s)=>{ _soD.copy(d).addScaledVector(t,s*b/S.R).normalize(); const m=surfMalla(S,_soD); return m===m?m:surfSR(S,_soD); }; _soC.addScaledVector(_soT1,(h(_soT1,-1)-h(_soT1,1))/(2*b)*kr).addScaledVector(_soT2,(h(_soT2,-1)-h(_soT2,1))/(2*b)*kr).normalize(); }   // («arriba» según el suelo, en _soC: así el pasto, las chispas y los helechos se acuestan con la ladera)
@@ -38881,7 +38953,7 @@ function* adNodo(S,nd,sc,sA,sQ){ const D=AD[S.type], t=S.type, ads=[], r0z=QT.ro
     for(const [k,s,x,y,rr] of L){ const gi=H()*6.28, ci=H(), m=adMolde(t,k,0); lugar(x,y); const r=surfSR(S,_sd); if(r<liquidR(S,_sd)+.35) continue; const o=adCuerpo(m,s); let as=0; if(m.bl){ adInclina(S,_sd,Math.max(.3,rr*.8)); if(S.nv && _soC.dot(up)<.35) continue; } else { let ba=0; const pz=r*_sd.dot(up); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ _soD.copy(_adC).multiplyScalar(r0).addScaledVector(_adE,x+a*rr).addScaledVector(_adG,y+b*rr).normalize(); ba=Math.max(ba,S.nv?pz-surfSR(S,_soD)*_soD.dot(up):r-surfSR(S,_soD)); } if(ba>m.h*s*.45) continue; as=solAsienta(S,o,_sd,r,up); if(as<0) as=Math.min(Math.max(ba,SOL.asx),m.h*s*.75);   /* (v316: en la pared de una duna se entierra más; antes quedaba una orilla en el aire) */ if(rr>.5) nd.dc.push(_sd.x,_sd.y,_sd.z,rr*.85); }   // (en lo muy empinado no cabe: se decide con la fórmula del suelo, igual en todos los teléfonos; los grandes los esquivan las criaturas)
       const rm=surfMalla(S,_sd); if(rm===rm && rm<SM_L-1.2) continue; o.position.copy(_sd).multiplyScalar(rm===rm?rm:r).addScaledVector(up,-(m.cl==='c'?.015:.04)-as).sub(sc); o.quaternion.setFromUnitVectors(_y1,as?up:_soC); o.rotateY(gi); if(!m.bl) solPack(o,s,sA,sQ); const T=m.ex.ti||D.tin; ads.push({k, p:o.position, q:o.quaternion, s, ti:adCol(T[(ci*T.length)|0]), f:m.f}); }
     if((q&3)===3) yield; } }
-  nd.ads=ads; const ch=ads.filter(e=>e.f===AD_F.c), gr=ads.filter(e=>e.f!==AD_F.c); return [gr.length?yield* adJunta(gr,t):null, ch.length?yield* adJunta(ch,t):null]; }   // (lo chiquito va aparte: se deja de dibujar mucho antes)
+  nd.ads=ads; const ch=ads.filter(e=>e.f===AD_F.c), gr=ads.filter(e=>e.f!==AD_F.c); return [yield* adCeldas(nd,gr,t,false), yield* adCeldas(nd,ch,t,true)]; }   // (lo chiquito va aparte: se deja de dibujar mucho antes)
 // ---- cada cuadro: las copias detalladas de lo que tienes cerca ----
 const _adP=new THREE.Vector3(), _adO=new THREE.Vector3(), _adMx=new THREE.Matrix4(), _adS=new THREE.Vector3();
 function adCopias(m,n){ let q=ADN.im.get(m.id); if(q && q.cap>=n) return q; const cap=Math.max(8,Math.ceil(n*1.5)); if(q){ spaceScene.remove(q.im); q.im.dispose(); } const g=adMolde(m.t,m.k,1).G[1]; let mt=q?q.im.material:adMat(m); g.setAttribute('iT',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4)); const im=new THREE.InstancedMesh(g,mt,cap); im.frustumCulled=false; im.count=0; im.visible=false; im.matrixAutoUpdate=true; spaceScene.add(im); q={im,cap,n:0,m}; ADN.im.set(m.id,q); return q; }
@@ -38892,7 +38964,7 @@ function adTick(dt){ ADN.U.uVT.value=(ADN.U.uVT.value+dt)%6283.1853; const S=SUR
   for(const [k,L] of H){ const n=L.length/2, m=adMolde(S.type,k,1), q=adCopias(m,n), im=q.im, T=im.geometry.attributes.iT; im.position.copy(a); for(let i=0;i<n;i++){ const e=L[i*2], N=L[i*2+1]; _adP.copy(N.solP).sub(a).add(e.p); im.setMatrixAt(i,_adMx.compose(_adP,e.q,_adS.setScalar(e.s))); T.setXYZW(i,e.ti[0],e.ti[1],e.ti[2],e.f); } im.count=n; im.visible=true; im.instanceMatrix.needsUpdate=true; T.needsUpdate=true; } }
 function adFuera(){ for(const q of ADN.im.values()){ spaceScene.remove(q.im); q.im.dispose(); q.im.material.dispose(); } ADN.im.clear(); for(const m of ADN.mol.values()) if(m.G[1]) m.G[1].dispose(); ADN.mol.clear(); ADN.S=null; }
 // al llegar, con el cielo tapando: los moldes se hacen de a poquito (true cuando ya están) y sus copias quedan listas para que la tarjeta de video las prepare
-function adPrepara(S){ const D=AD[S.type]; if(!D||S.ast||S.home) return true; const t0=performance.now(); for(const k in D.m) for(const q of [0,1]){ const m=ADN.mol.get(S.type+'.'+k); if(m&&m.G[q]) continue; adMolde(S.type,k,q); if(performance.now()-t0>7) return false; } return true; }
+function adPrepara(S){ const D=AD[S.type]; if(!D||S.ast||S.home) return true; const t0=performance.now(); for(const k in D.m) for(const q of [0,1]){ const m=ADN.mol.get(S.type+'.'+k); if(m&&m.G[q]) continue; adMolde(S.type,k,q); if(performance.now()-t0>3) return false; } return true; }
 function adMuestra(S){ const L=[new THREE.Mesh(PREP.g,adMatL())]; for(const k in AD[S.type].m) L.push(adCopias(adMolde(S.type,k,1),8).im); return L; }
 TEX_IA_HOOK.push(()=>{ for(const q of ADN.im.values()){ q.im.material.dispose(); q.im.material=adMat(q.m); } });
 // ---- piezas que se repiten: betún que gotea, crema en remolino, orilla de conchitas, chispas, hojas ----
@@ -40074,7 +40146,7 @@ function spawnCritters(P){ if(P.home) return; P.critters=[]; if(lcInit(P)) retur
   const van=cu.map(()=>0); let tot=0; for(let n=0;n<14;n++) list.forEach((sp,i)=>{ if(tot<CRP_MAX && n<cu[i]){ van[i]++; tot++; } });
   P.crCola=list.map((sp,i)=>[sp,()=>{ for(let n=0;n<van[i];n++) pon(i,n); }]); crSigue(P); }
 // las especies se van armando de a poquito mientras llegas (unos 5 milisegundos por cuadro), para que el teléfono no se trabe
-function crSigue(P){ const t0=performance.now(), Q=P.crCola; while(Q.length && performance.now()-t0<5){ if(!P.crGen) P.crGen=crArma(Q[0][0]); if(P.crGen.next().done){ P.crGen=null; Q.shift()[1](); } } }
+function crSigue(P){ conTurno(1.5,ATM.k>.5?9:4,ms=>{ const t0=performance.now(), Q=P.crCola; while(Q.length && performance.now()-t0<ms){ if(!P.crGen) P.crGen=crArma(Q[0][0]); if(P.crGen.next().done){ P.crGen=null; Q.shift()[1](); } } }); }
 const _crA=new THREE.Vector3(), _crB=new THREE.Vector3();
 function crJunto(P,c){ const J=c.jefe, a=c.lado+J.t, r=(1.8+1.5*c.s)/P.R; _crA.copy(J.hd).multiplyScalar(Math.cos(a)).addScaledVector(_crB.crossVectors(J.d,J.hd),Math.sin(a)); c.d.copy(J.d).addScaledVector(_crA,r).normalize(); c.hd.copy(J.hd).addScaledVector(c.d,-J.hd.dot(c.d)).normalize(); if(c.up) c.up.copy(crArriba(P,c)); c.hq=null; }   // al lado del mayor de su familia
 // las de una familia caminan juntas (sin encimarse): dice hacia dónde quiere ir. Cuando el mayor se para, los demás se van parando; cuando sigue, lo siguen
@@ -40160,7 +40232,7 @@ function mrnTick(P,dt){ const here=SP.mode==='walk' && SP.planet===P && !SP.anim
   if(MRN.S!==P){ MRN.S=P; MRN.tc=0; MRN.cola=mrnLista(P).slice(); } if(!MRN.cola.length && !MRN.G.length && !MRN.gen) return;
   if((MRN.tc-=dt)<=0){ MRN.tc=1; MRN.cerca=mrnCerca(P); } if(!MRN.cerca){ mrnVer(false); return; } mrnVer(true);
   // las figuras se arman de a poquito
-  if(MRN.cola.length || MRN.gen){ const t0=performance.now(); while(performance.now()-t0<4){ if(!MRN.gen){ if(!MRN.cola.length) break; MRN.sp=MRN.cola.shift(); MRN.gen=crArma(MRN.sp); } if(MRN.gen.next().done){ MRN.gen=null; const F=CRP.fig.get(MRN.sp.key); if(F) F.vivo=true; mrnReparte(P); } } }
+  if(MRN.cola.length || MRN.gen)conTurno(1.5,4,ms=>{ const t0=performance.now(); while(performance.now()-t0<ms){ if(!MRN.gen){ if(!MRN.cola.length) break; MRN.sp=MRN.cola.shift(); MRN.gen=crArma(MRN.sp); } if(MRN.gen.next().done){ MRN.gen=null; const F=CRP.fig.get(MRN.sp.key); if(F) F.vivo=true; mrnReparte(P); } } });
   // los grupos no se enciman
   for(let i=0;i<MRN.G.length;i++){ const a=MRN.G[i]; if(a.on) for(let j=i+1;j<MRN.G.length;j++){ const b=MRN.G[j]; if(!b.on) continue; const d=_mrB.copy(a.c).sub(b.c), l=d.length(), q=a.R+b.R+.6; if(l<q){ const k=(q-l)*Math.min(.5,dt*.9)/Math.max(.2,l), w=b.R/(a.R+b.R); a.c.addScaledVector(d,k*w); b.c.addScaledVector(d,-k*(1-w)); } } }
   const c=camera.position, V=LV.bajo?Math.min(spaceScene.fog.far,60):60, me=_mrU.copy(SP.pos).addScaledVector(SP.up,.8);
@@ -41659,7 +41731,7 @@ function stnDock(){ const Lr=stnToLocal(myRocket.g.position,new THREE.Vector3())
 // v317: antes de salir por el túnel ya está listo el espacio (la estación por fuera, sus planetas y sus dibujos), y antes de entrar volando, el hangar
 function* espacioG(){ yield* porPartes('estEsp',stnBuildSpaceG); if(!BLT.mesh) beltBuild(); beltCount(); yield; if(!SHS.pool.length){ const G=shMakeStar(spaceScene,22); G.visible=false; SHS.pool.push(G); } yield; evGoldP(); yield; for(const P of nearbyPlanets(stnToSpace(STN_MOUTH,new THREE.Vector3()),2)){ surfPrep(P); evVolOk(P); evAurOk(P); evMetOk(P); yield; } yield* prepDibujo([spaceScene],spaceScene); }
 function* hangarG(){ yield* porPartes('estCuarto',stnBuildRoomG); yield* porPartes('estHangar',hgBuildG); yield* porPartes('estCielo',stnSkyBuildG); const R=hgRocket(); yield; yield* prepDibujo([STN.room,STN.hang,STN.skyG,R.g],scene); }
-function stnAdelanta(){ if(STN.solo && !SP.on){ if(!POCO.k.has('espacio')){ pocoPide('espacio',espacioG); pocoPide('hangar',hangarG); PLQ.J=planetasEn(stnToSpace(STN_MOUTH,new THREE.Vector3())); } plTick(pocoMs(!!player.rk)); } }
+function stnAdelanta(){ if(STN.solo && !SP.on){ if(!POCO.k.has('espacio')){ pocoPide('espacio',espacioG); pocoPide('hangar',hangarG); PLQ.J=planetasEn(stnToSpace(STN_MOUTH,new THREE.Vector3())); } conTurno(pocoMin(!!player.rk),pocoMax(!!player.rk),plTick); } }
 function stnUndock(){ const R=STN.hr, Lr=stnIslToLoc(R.g.position,new THREE.Vector3()), qr=STN_B.q.clone().multiply(R.g.quaternion), Lc=stnIslToLoc(camera.position,new THREE.Vector3()), qc=STN_B.q.clone().multiply(camera.quaternion), uc=camera.up.clone().applyQuaternion(STN_B.q);
   player.rk=null; R.g.visible=false; STN.hgPad=-1; stnShow(false);
   const base=stnToSpace(Lr,new THREE.Vector3()), nose=new THREE.Vector3(0,1,0).applyQuaternion(qr);
@@ -42491,7 +42563,7 @@ function enterSpace(mode,o={}){ const was=SP.on; SP.on=true; if(!was && !o.noLg)
     SP.arrived=P.key; bigText(P.name,2000,'Llegaste a'); markVisited(P,d); evLanded(P); }
   SP.lastYaw=yaw; myRocket.g.visible=SP.mode==='fly' || !!SP.rocketAt; spaceButtons(true); renderSpaceHud(true); try{ spVisible=nearbyPlanets(SP.pos,2); spCheckT=0; SP.near=null; SP.nearD=1e12; spaceAmbient(10); }catch(e){} if(!o.noFade) setTimeout(()=>fade(false,900),60); try{ sendPresence(true); }catch(e){} }
 function exitSpace(quiet){ if(SP.jump) spJumpEnd(true); spAimHide(); return exitSpace0(quiet); }
-function exitSpace0(quiet){ if(!SP.on) return; if(AR.me.a>=0 && AR_SPOTS[AR.me.a].moon) arLeave(); if(LR.fly) lrStop(); if(PP.fly) ppStop(); clearSurface(); SP.on=false; SP.mode=''; SP.seat=null; SP.crew=null; SP.dive=null; player.diveAngle=0; player.dive=null; scene.add(plush); myRocket.g.visible=false; spaceButtons(false);
+function exitSpace0(quiet){ if(!SP.on) return; preFuera(); if(ATE.el){ ATE.on=false; ATE.el.classList.remove('on'); } if(AR.me.a>=0 && AR_SPOTS[AR.me.a].moon) arLeave(); if(LR.fly) lrStop(); if(PP.fly) ppStop(); clearSurface(); SP.on=false; SP.mode=''; SP.seat=null; SP.crew=null; SP.dive=null; player.diveAngle=0; player.dive=null; scene.add(plush); myRocket.g.visible=false; spaceButtons(false);
   ATM.k=0; ATM.ph=''; if(SP.planet && SP.planet.hi) planetHi(SP.planet,false); SP.planet=null; camera.near=.1; camera.far=settings.draw*1.05+15; camera.updateProjectionMatrix(); camera.up.set(0,1,0);
   const b=rkLocal(0,0,RK_LADDER_Z+1.5); player.pos.set(b.x,RK.h,b.z); player.vel.set(0,0,0); player.vy=0; player.grounded=true; player.facing=RK.yaw; yaw=RK.yaw+Math.PI; plush.visible=true; plush.quaternion.identity(); plush.rotation.order='YXZ';
   spaceScene.background.copy(_space); spaceScene.fog.near=1e8; spaceScene.fog.far=2e8; spStars.material.opacity=1; spNebula.forEach(s=>s.material.opacity=.8); spParts.visible=false; partKind=''; spStreaks.visible=false;
@@ -42506,8 +42578,8 @@ const _alv=new THREE.Vector3();
 // tu altura sobre lo de abajo (suelo o lago)
 function altOf(P,p){ _alv.copy(p).sub(P.c); const L=_alv.length(); _alv.divideScalar(L); const h=L-(P.isSurf?Math.max(surfR(P,_alv),nivelR(P,_alv)):P.rf && P.rf.mar?Math.max(surfR(P,_alv),liquidR(P,_alv)):surfR(P,_alv)); return P.isSurf && P.nv?h*arribaDe(P,_alv,_abU).dot(_alv):h; }
 function atmTick(dt){
-  if(ATM.ph==='in'){ ATM.k=Math.min(1,ATM.k+dt/.45); if(ATM.k>=1 && ATM.P.home){ ATM.ph=''; homeArrive(); return; } if(ATM.k>=1){ setSurface(ATM.P,_alv.copy(SP.pos).sub(ATM.P.c).normalize()); ATM.ph='hold'; ATM.t=0; } return; }
-  if(ATM.ph==='hold'){ ATM.t+=dt; const listo=prTick(); if((ATM.t>.6 && listo) || ATM.t>4.5) ATM.ph='clear'; return; }
+  if(ATM.ph==='in'){ ATM.k=Math.min(1,ATM.k+dt/.6); if(ATM.k>=1 && ATM.P.home){ ATM.ph=''; homeArrive(); return; } if(ATM.k>=1){ setSurface(ATM.P,_alv.copy(SP.pos).sub(ATM.P.c).normalize()); ATM.ph='hold'; ATM.t=0; } return; }
+  if(ATM.ph==='hold'){ ATM.t+=dt; const listo=conTurno(5,16,prTick); if((ATM.t>.7 && listo) || ATM.t>15) ATM.ph='clear'; return; }   // v317: hasta que de verdad está listo (antes, 4.5 s y ya)
   if(ATM.ph==='out'){ ATM.k=Math.min(1,ATM.k+dt/.4); if(ATM.k>=1){ clearSurface(); ATM.ph='clear'; } return; }
   if(ATM.ph==='clear'){ ATM.k=Math.max(0,ATM.k-dt/1.4); if(ATM.k<=0) ATM.ph=''; }
   if(SP.anim || SP.seat || !(SP.mode==='fly'||SP.mode==='ride')) return;
@@ -42521,6 +42593,26 @@ function atmWhoosh(){ try{ const A=audio.raw(); A.noise(A.ctx.currentTime,1.6,70
 // ---- cada cuadro ----
 const _f=new THREE.Vector3(), _u=new THREE.Vector3(), _r=new THREE.Vector3(), _m=new THREE.Matrix4(), _qq=new THREE.Quaternion(), _d=new THREE.Vector3();
 let spCheckT=0, spVisible=[];
+// ---------- v317 (ronda 2, idea de Roger): entrar a un planeta con suavidad ----------
+// Al acercarte por el espacio, su suelo, sus criaturas y sus dibujos se van preparando escondidos (PRE). Cuando entras a su cielo casi todo está listo; la
+// pantallita del color de su cielo dice a dónde llegas, el cohete espera arriba, y no se quita hasta que lo que vas a ver ya está completo.
+const PRE={S:null, P:null, t:0, cr:null, pr:null};
+function preFuera(){ if(!PRE.S) return; if(!SURF.on && QT.S===PRE.S){ qtFree(); [...CRP.fig.keys()].forEach(crSuelta); } QT.oc=false; PRE.S=PRE.P=PRE.cr=PRE.pr=null; }
+// por dónde vas a entrar a su cielo (hacia donde vas; si no le apuntas, derecho hacia abajo)
+const _prE=new THREE.Vector3(), _prD=new THREE.Vector3();
+function preEntrada(P){ const r=P.R+P.atmH, f=_prD.set(0,1,0).applyQuaternion(SP.q), o=_prE.copy(SP.pos).sub(P.c), b=o.dot(f), c=o.lengthSq()-r*r, q=b*b-c; if(c>0 && b<0 && q>0) return _prE.addScaledVector(f,-b-Math.sqrt(q)).add(P.c); return _prE.setLength(Math.min(o.length(),r)).add(P.c); }
+function* preCriaturas(S){ for(const sp of crSecas(S)) yield* crArma(sp); }
+function preTick(dt,P,bd){ if(SURF.on) return; const va=SP.mode==='fly' || SP.mode==='ride', D=P?bd:1e12;
+  if(PRE.S && (PRE.P!==P || !va || D>PRE.P.atmH*3+PRE.P.R*1.6+9000)) preFuera();
+  if(!PRE.S){ if(!P || P.home || P.ast || P===NEON || P===MOON || !va || SP.jump || !P.mesh || D>P.atmH*2+P.R+6000 || PLQ.hi.length || PLQ.P===P) return; const S=makeSurf(P); PRE.S=S; PRE.P=P; PRE.t=0; PRE.cr=null; PRE.pr=null; qtInit(S); QT.oc=true; return; }
+  const S=PRE.S; PRE.t-=dt; if(PRE.t<=0){ PRE.t=.2; QT.K=QT_K[settings.quality]||QT_K.low; QT.F=fogFar(S,P.atmH)+200; qtTraverse(preEntrada(P)); }
+  conTurno(1.5,6,qtBuild); if(QT.want.length || QT.job || QT.listos.length) return;
+  conTurno(1,5,ms=>{ const t0=performance.now(); if(!PRE.pr) PRE.pr=prAntes(S); if(!PRE.cr) PRE.cr=preCriaturas(S); while(performance.now()-t0<ms){ if(!PRE.cr.next().done) continue; if(PRE.pr.next().done) break; } }); }
+// la pantallita de entrada: a dónde llegas y cuánto falta
+const ATE={el:null, k:0};
+function ateTick(dt){ const on=ATM.ph==='hold' && ATM.t>.25 && ATM.P && !ATM.P.home; if(!ATE.el){ if(!on) return; const e=ATE.el=document.createElement('div'); e.id='atmE'; e.innerHTML='<b></b><span></span><i><u></u></i>'; document.body.appendChild(e); }
+  if(ATE.on!==on){ ATE.on=on; ATE.k=0; if(on){ const P=ATM.P, T=x=>I18N.t(x); ATE.el.children[0].textContent=T(P.name); ATE.el.children[1].textContent=P.ast?T('Asteroide'):(P===MOON||P===NEON)?T('Luna')+' · '+T(P.t.n):T('Planeta')+' '+T(sizeName(P.R0))+' · '+T(P.t.n); } ATE.el.classList.toggle('on',on); }
+  if(on){ const n=QT.draw.length, f=Math.min(.7,n/Math.max(1,n+QT.holes)*.7)+(PREP.e>=1?.12:0)+(PREP.e>=2?.12:0)+.05; ATE.k=Math.max(ATE.k,f); const w=Math.round(ATE.k*100)+'%', u=ATE.el.lastChild.firstChild; if(u.style.width!==w) u.style.width=w; } }
 function spaceUpdate(dt,t){
   try{ stnSpaceTick(dt,t); }catch(e){ if(!window.__stnSE){ window.__stnSE=1; console.warn('estacion',e); } }   // v289
   let best=null, bd=1e12;
@@ -42537,11 +42629,12 @@ function spaceUpdate(dt,t){
       const on=big && !!P.mesh; if(P.dotOn!==!on){ P.dotOn=!on; dots=true; }
       if(P.mesh){ P.mesh.visible=on; if(P.ringMesh) P.ringMesh.visible=on; if(on){ const ds=D-P.R; if(ds<P.R*3) planetHi(P,true); else if(ds>P.R*4 && P.hi) planetHi(P,false); } } }
     if(dots) spDotsUpdate();
-    plTick(pocoMs(!!SP.jump));
+    if(OBR.ok===null && best) obrInicia(MOON);
+    conTurno(pocoMin(!!SP.jump),pocoMax(!!SP.jump),plTick); if(!SP.jump) preTick(dt,best,bd);   // v317
     try{ cmTick(best); }catch(e){ CM.job=null; if(!window.__cmE){ window.__cmE=1; console.warn('mapa de colores',e); } } }
   SP.near=best; SP.nearD=bd;
   if(SURF.on) surfUpdate(dt,t);
-  atmTick(dt);
+  atmTick(dt); ateTick(dt);
   if(mp.remotes.size!==spRemN){ spRemN=mp.remotes.size; flagsDirty=true; }
   if(flagsDirty){ flagsDirty=false; if(SURF.on) showFlags(SURF.S,true); for(const P of planets.values()) if(P && P.hi && !P.home) showFlags(P,true); }
   spaceAmbient(dt);
@@ -42577,7 +42670,7 @@ function flyUpdate(dt,best,bd){ if(LR.fly){ lrFly(dt); return; } if(PP.fly){ ppF
   else if(brake) SP.speed=Math.max(0,SP.speed-Math.max(220,SP.speed*1.5)*dt);
   else SP.speed=Math.max(Math.min(25,vmax),SP.speed-8*dt);
   if(SP.speed>vmax) SP.speed=Math.max(vmax,SP.speed-Math.max(90,(SP.speed-vmax)*2.5)*dt);   // al acercarte a algo, frena solo
-  _f.set(0,1,0).applyQuaternion(SP.q); SP.pos.addScaledVector(_f,SP.speed*dt);
+  _f.set(0,1,0).applyQuaternion(SP.q); if(ATM.ph!=='hold') SP.pos.addScaledVector(_f,SP.speed*dt);   // (v317: mientras se prepara el planeta, el cohete espera arriba)
   if(!S) spGalHeat();
   if(S){ // cerca del suelo: el cohete no se mete (ni la punta ni la cola)
     let lo=1e9; for(const k of [-10,0,10]){ _fw.copy(SP.pos).addScaledVector(_f,k); lo=Math.min(lo,altOf(S,_fw)); }
@@ -42638,6 +42731,7 @@ function spAimSil(P,x,y,rp,W,H){ const M=P.mesh, R=_spaR; R.fill(0); let mx=0; i
   return [d+'Z',mx*e+3]; }
 function spAimPon(e,P,x,y,rp,W,H,dt){ const ring=e.firstChild, card=e.lastChild, S=SPJ; S.silT=(S.silT||0)-dt;
   if(S.silP!==P || e.hidden || S.silT<=0){ const nuevo=S.silP!==P || e.hidden, sil=spAimSil(P,x,y,rp,W,H); S.silP=P; S.silT=.2; S.silR=rp; S.silM=sil[1]; ring.children[0].setAttribute('d',sil[0]); ring.children[1].setAttribute('d',sil[0]); const wc=sil[1]<H*.6?'transform':''; if(ring.style.willChange!==wc) ring.style.willChange=wc;
+    const cerca=P.R/Math.max(1,camera.position.distanceTo(P.c))>.55; if(S.cerca!==cerca){ S.cerca=cerca; ring.style.visibility=cerca?'hidden':''; }   // (ya enfrente, llenando la pantalla, el aro no ayuda: se queda el letrerito)
     const txt=spAimInfo(P); if(txt!==S.txt || nuevo){ const L=txt.split('\n'), w=S.txt===undefined || nuevo || txt.length!==S.txt.length; S.txt=txt; e.querySelector('b').textContent=L[0]; e.querySelector('span').textContent=L[1]; e.querySelector('small').textContent=L[2]; if(e.hidden) e.hidden=false; if(w || !S.cw) S.cw=card.offsetWidth||160; } }
   if(e.hidden) e.hidden=false; const k=rp/S.silR, rc=Math.min(S.silM*k,H*.42), cw=S.cw||160; let cx=x+rc+10; if(cx+cw>W-8) cx=x-rc-10-cw;
   const a='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+k.toFixed(3)+')', b='translate('+THREE.MathUtils.clamp(cx,8,Math.max(8,W-cw-8)).toFixed(1)+'px,'+THREE.MathUtils.clamp(y,48,H-48).toFixed(1)+'px) translateY(-50%)';
@@ -54976,7 +55070,7 @@ function frame(){
   { const cap=fpsCapNow(), n=performance.now(); if(cap){ const iv=1000/cap, tol=Math.min(4,iv*.25); if(n<capLast-tol) return; capLast=Math.max(capLast+iv, n-tol); } fpsAuto(n); }   // ritmo parejo: lleva la cuenta de cuándo toca el siguiente cuadro (así 90 en una pantalla de 120 da 90 exactos)   // ritmo parejo de 30 (por tiempo: si el equipo no llega a 60, ya no baja a 15)
   const raw=clock.getDelta(), dt=Math.min(raw,.05), t=clock.elapsedTime; frame.ema=(frame.ema||.016)*.9+Math.min(raw,.25)*.1;   // (v220: qué tan rápido va el juego, para el mapa)
   if(shopScrollT && performance.now()-shopScrollT<300 && shopOpen() && ((frame.sk=(frame.sk|0)+1)&1)) return;   // v202: mientras deslizas la lista de la tienda, el peluche se dibuja a medio ritmo (la lista va más suave)
-  const pf=settings.fps, p0=pf?performance.now():0;
+  const pf=settings.fps, p0=pf?performance.now():0; libEmpieza();
   miraYa(); if(state!=='pause') update(dt,t);
   else if(typeof FB!=='undefined' && FB.M && FB.M.net){ try{ fbTick(dt); sendPresence(false); }catch(e){} }   // v282: con amigos, el partido no se pausa
   else if(typeof BBM!=='undefined' && BBM.on && BBM.net){ try{ bbTick(dt); sendPresence(false); }catch(e){} }   // v283: béisbol con amigos tampoco
@@ -54994,7 +55088,7 @@ function frame(){
   try{ wlUpdate(); }catch(e){}
   try{ acTick(); }catch(e){}
   if(resPend){ resPend=false; const pr=QPR[settings.quality]||.75; renderer.setPixelRatio(Math.min(devicePixelRatio,pr)*resScale); resize(); }   // v306: el cambio de resolución, justo antes de dibujar (así no se ve negro)
-  if(state==='play'){ stnAdelanta(); if(POCO.q.length) pocoTick(pocoMs(VIEW.map || !!SP.jump || !!player.rk || (SP.on && (!!SP.anim || STN.near==='y')))); }   // v317: lo pesado, poquito a poco
+  if(state==='play'){ stnAdelanta(); if(POCO.q.length){ const mu=VIEW.map || !!SP.jump || !!player.rk || (SP.on && (!!SP.anim || STN.near==='y')); conTurno(pocoMin(mu),pocoMax(mu),pocoTick); } }   // v317: lo pesado, poquito a poco
   renderer.info.reset();
   try{ stadSoloTick(); }catch(e){ STAD.solo=false; BBS.solo=false; }   // v281: con la cámara dentro del estadio se dibuja solo el estadio
   if(glbSync()) glbRender(dt); else if(HAD.on) hadRender(dt); else if(VE.ed) vehRender(dt); else if(shopOpen() || CR.open) renderStudio(dt); else { const S=SP.on&&state!=='menu'?spaceScene:scene, R=()=>{ if(vsOn()) vsRender(S,camera); else if(FX.on) fxRender(S,camera); else renderer.render(S,camera); }; if(S===scene && STAD.solo) stadSoloRender(R); else if(S===scene && STN.solo) stnSoloRender(R); else if(S===spaceScene && PCV.in) pcvSoloRender(R); else R(); }   // v262: estilos visuales
@@ -55009,7 +55103,7 @@ function frame(){
       while(W.length && wn-W[0][2]>30000) W.shift(); let wb=null; for(let i=0;i<W.length;i++) if(!wb || W[i][0]>=wb[0]) wb=W[i];
       const wms=wb?Math.round(wb[0]):0, wago=wb?Math.round((wn-wb[2])/1000):0;
       const t2=Math.round(n/fpsTime)+' FPS'+(resScale<.99?` · ${Math.round(resScale*100)}%`:'')+` · lógica ${(fpsLogic/n).toFixed(0)} · dibujo ${(fpsDraw/n).toFixed(0)} ms\n${Math.round(fpsCalls/n)} dib · ${Math.round(fpsTris/n/1000)}k ▲ · peor ${wms} ms${wms>50?' ('+wb[1]+')':''}${wago>=1?' hace '+wago+' s':''}`+fpsdTxt(n,fpsLogic+fpsDraw); if(fpsEl.textContent!==t2) fpsEl.textContent=t2; } fpsFrames=0; fpsTime=0; fpsLogic=fpsDraw=fpsCalls=fpsTris=0; frame.wst=0; }
-  if(state==='play') autoResolution(raw); if(FPSD.on) fpsdFin(raw);
+  libTermina(); if(state==='play') autoResolution(raw); if(FPSD.on) fpsdFin(raw);
 }
 show('menu'); setCam(settings.startCam); applySettings(); applySettings.ready=true;
 try{ const gl=renderer.getContext(), ext=gl.getExtension('WEBGL_debug_renderer_info'); const nm=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER); ui('gpuName').textContent='Tu equipo: '+String(nm).slice(0,60)+' · núcleos: '+(navigator.hardwareConcurrency||'?'); }catch(e){}
