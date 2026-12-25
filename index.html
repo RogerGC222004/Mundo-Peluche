@@ -11119,8 +11119,9 @@ function icsUpdate(){ const on=!!(renderer.shadowMap.enabled && sun.castShadow &
     const h=Math.max(Math.abs(c.left),Math.abs(c.right),Math.abs(c.top),Math.abs(c.bottom)), M=7; ICS.a0=D-c.far-M; ICS.a1=D-c.near+M; ICS.H=h*1.4143+M; ICULL.dirty=true; } }   // (si el peluche se movió 3 m o el sol giró ~2°, se vuelven a escoger)
 { const SM=renderer.shadowMap, R=SM.render;
   SM.render=function(lights,sc,cam){ if(ICS.med && sc===scene) ICS.ts=performance.now(); if(sc!==scene || !ICS.on) return R.call(this,lights,sc,cam); const L=ICULL.KL||ICULL.L, O=ICS.off; let k=0;
-    for(let i=0;i<L.length;i++){ const r=L[i], m=r.m; if(r.ns>=0 && r.ns<m.count && m.castShadow && m.visible){ r.pc=m.count; if(r.ns===0) m.castShadow=false; else m.count=r.ns; O[k++]=r; } }
-    try{ return R.call(this,lights,sc,cam); } finally{ for(let i=0;i<k;i++){ const r=O[i]; r.m.castShadow=true; r.m.count=r.pc; O[i]=null; } } }; }
+    for(let i=0;i<L.length;i++){ const r=L[i], m=r.m; if(r.ns>=0 && r.ns<m.count && m.castShadow && m.visible){ r.pc=m.count; if(r.ns===0) m.castShadow=false; else m.count=r.ns; O[k++]=r; }
+      if(r.arv && r.l===0 && m.castShadow && m.visible && r.arv.L[1]){ r.gs=m.geometry; m.geometry=r.arv.L[1].m.geometry; } }   // v317
+    try{ return R.call(this,lights,sc,cam); } finally{ for(let i=0;i<k;i++){ const r=O[i]; r.m.castShadow=true; r.m.count=r.pc; O[i]=null; } for(let i=0;i<L.length;i++) if(L[i].gs){ L[i].m.geometry=L[i].gs; L[i].gs=null; } } }; }
 // K = los grupos que podrían tener copias cerca (y sus pedazos de 64 m, G.K); se vuelve a hacer cada 40 m. KL = lo mismo, con sus tres detalles por separado
 const IC_K=60;
 function icullCerca(cp,R0){ const L=ICULL.L, K=[], KL=[], Rk=R0+IC_K, x=cp.x, y=cp.y, z=cp.z;
@@ -22776,7 +22777,7 @@ function remoteBowPose(r){
 // googlyEyes(cabeza, x,y,z, r, {dir, single}): pone dos ojos (espejo en x) mirando hacia «dir» (adelante = +z). La bolita negra cae por
 // su peso y se sacude cuando el animalito se mueve (solo se calcula de cerca: googlyTick).
 const GOOGLY={list:[], W:new THREE.MeshStandardMaterial({color:0xf4f4f2, roughness:.45}), P:new THREE.MeshStandardMaterial({color:0x0c0c0c, roughness:.5}),
-  D:new THREE.MeshStandardMaterial({color:0xffffff, roughness:.04, metalness:.1, transparent:true, opacity:.22, depthWrite:false}), R:70};
+  D:new THREE.MeshStandardMaterial({color:0xffffff, roughness:.04, metalness:.1, transparent:true, opacity:.22, depthWrite:false}), R:70, k:['w','p','d','w2','p2']};   // (w2, p2: los de lejos)
 for(const m of [GOOGLY.W,GOOGLY.P,GOOGLY.D]) wxNo(m);   // v315: sin nieve encima desde el principio (antes, al ponerte una mascota había que prepararlos otra vez)
 // v314: los ojitos van siempre delante de la piel, y la bolita negra delante de lo blanco, cuando quedan casi pegados (de muy lejos)
 // Solo con pasitos de la profundidad: con la parte por inclinación, de lado se asomaba la orilla del ojo de atrás por la cabeza
@@ -22833,17 +22834,18 @@ const _gdA=new THREE.Matrix4(), _gdB=new THREE.Matrix4(), _gdV=new THREE.Vector3
 function googlyInst(n){ const I=GOOGLY.I; if(I && I.cap>=n) return I; const cap=Math.max(64,n*2), mk=(g,m,ro)=>{ const im=new THREE.InstancedMesh(g,m,cap); im.count=0; im.frustumCulled=false; im.castShadow=false; im.visible=false;
     im.userData.noCol=true; im.userData.noBatch=true; im.userData.noSlim=true; im.userData.stnKeep=true; im.userData.solo=true; im.userData.siempre=true; if(ro) im.renderOrder=ro;   // (v317: también cuando se dibuja solo la estación o solo el estadio)
     scene.add(im); return im; };
-  if(I){ for(const k of ['w','p','d']) if(I[k]){ scene.remove(I[k]); I[k].dispose(); } }
-  GOOGLY.I={cap, w:mk(sphereG,GOOGLY.W), p:mk(sphereLo,GOOGLY.P), d:ULTRA?null:mk(sphereG,GOOGLY.D,3)}; return GOOGLY.I; }
+  if(I){ for(const k of GOOGLY.k) if(I[k]){ scene.remove(I[k]); I[k].dispose(); } }
+  GOOGLY.I={cap, w:mk(sphereG,GOOGLY.W), p:mk(sphereLo,GOOGLY.P), d:ULTRA?null:mk(sphereG,GOOGLY.D,3), w2:ULTRA?null:mk(new THREE.SphereGeometry(1,8,5),GOOGLY.W), p2:ULTRA?null:mk(new THREE.SphereGeometry(1,7,3),GOOGLY.P)}; return GOOGLY.I; }
 function googlyDraw(cam){ const L=GOOGLY.list; if(!L.length && !GOOGLY.I) return; const I=googlyInst(L.length*2), cp=cam.position, R2=GOOGLY.R*GOOGLY.R;
-  const W=I.w.instanceMatrix.array, P=I.p.instanceMatrix.array, D=I.d?I.d.instanceMatrix.array:null; let n=0;
+  const W=I.w.instanceMatrix.array, P=I.p.instanceMatrix.array, D=I.d?I.d.instanceMatrix.array:null, W2=I.w2?I.w2.instanceMatrix.array:null, P2=I.p2?I.p2.instanceMatrix.array:null, C2=settings.quality==='low'?14*14:settings.quality==='max'?32*32:22*22; let n=0, n2=0;
   for(const e of L){ if(!e.w) continue; let q=e.g, hid=false; while(q.parent){ if(!q.visible || (q._acOff && VIVO.marca)) hid=true; q=q.parent; }
     const main=q===scene; if(e.own!==!main || (main && e.w.visible)){ e.own=!main; e.w.visible=e.p.visible=!main; if(e.d) e.d.visible=!main; }   // en otra escena: sus piezas de siempre
-    if(!main || hid || !e.g.visible) continue; const M=e.g.matrixWorld, me=M.elements, dx=me[12]-cp.x, dy=me[13]-cp.y, dz=me[14]-cp.z; if(dx*dx+dy*dy+dz*dz>R2) continue;
-    const r=e.r, o=n*16; _gdA.makeScale(r,r,r*.3); _gdB.multiplyMatrices(M,_gdA).toArray(W,o);
+    if(!main || hid || !e.g.visible) continue; const M=e.g.matrixWorld, me=M.elements, dx=me[12]-cp.x, dy=me[13]-cp.y, dz=me[14]-cp.z, d2=dx*dx+dy*dy+dz*dz; if(d2>R2) continue;
+    const r=e.r; if(W2 && d2>C2){ const o=n2++*16; _gdA.makeScale(r,r,r*.3); _gdB.multiplyMatrices(M,_gdA).toArray(W2,o); _gdA.compose(_gdV.set(e.p.position.x,e.p.position.y,r*.34),_gdQ.identity(),_gdS.set(r*.6,r*.6,r*.08)); _gdB.multiplyMatrices(M,_gdA).toArray(P2,o); continue; }
+    const o=n*16; _gdA.makeScale(r,r,r*.3); _gdB.multiplyMatrices(M,_gdA).toArray(W,o);
     _gdA.compose(_gdV.set(e.p.position.x,e.p.position.y,r*.34),_gdQ.identity(),_gdS.set(r*.6,r*.6,r*.08)); _gdB.multiplyMatrices(M,_gdA).toArray(P,o);
     if(D){ _gdA.compose(_gdV.set(0,0,r*.05),_gdQ,_gdS.set(r*.97,r*.97,r*.5)); _gdB.multiplyMatrices(M,_gdA).toArray(D,o); } n++; }
-  for(const k of ['w','p','d']){ const im=I[k]; if(!im) continue; im.count=n; im.visible=n>0; if(n){ im.instanceMatrix.needsUpdate=true; if(!(im.layers.mask&1)) im.layers.enable(0); } } }   // (la lista de copias en cero, v220, la apaga si la vio vacía)
+  for(const k of GOOGLY.k){ const im=I[k], c=k==='w2'||k==='p2'?n2:n; if(!im) continue; im.count=c; im.visible=c>0; if(c){ im.instanceMatrix.needsUpdate=true; if(!(im.layers.mask&1)) im.layers.enable(0); } } }   // (la lista de copias en cero, v220, la apaga si la vio vacía)
 scene.onBeforeRender=(r,sc,cam)=>{ if(ICS.med) ICS.tb=performance.now(); try{ googlyDraw(cam); }catch(err){ if(!GOOGLY.err){ GOOGLY.err=1; console.warn('ojitos',err); } } };
 // ---------- Animalitos de peluche y gomitas vivientes (con ojos saltones) ----------
 // Se mueven solos con la hora del reloj, así que todos los jugadores los ven en el mismo lugar.
@@ -54416,12 +54418,14 @@ requestAnimationFrame(hzTick);
 // los límites que van parejos con la pantalla: toda, la mitad y lo más cercano a 30
 function capList(){ const hz=SCRHZ.v||60, out=[hz, Math.round(hz/2)]; let k=1; while(hz/(k+1)>=29.5) k++; out.push(Math.round(hz/k)); return [...new Set(out)].filter(v=>v>=29).sort((a,b)=>b-a); }
 const FPA={lvl:0, n:0, late:0, prev:0, upAt:0, wait:20000};
+try{ const q=String(localStorage.getItem('mundoPelucheRitmo')||'').split(':'); if(q[0]===String(SCRHZ.v) && +q[1]>0 && +q[1]<9){ FPA.lvl=+q[1]|0; FPA.upAt=performance.now()+45000; } }catch(e){}
+function fpaGuarda(){ try{ localStorage.setItem('mundoPelucheRitmo',SCRHZ.v+':'+FPA.lvl); }catch(e){} }   // v317
 function fpsCapNow(){ const v=settings.fpsCap; if(v==='free') return 0; if(v==='auto'){ const L=capList(), c=L[Math.min(FPA.lvl,L.length-1)]; return c>=(SCRHZ.v||60) ? 0 : c; } const n=+v; return n>0 ? n : 0; }
 function fpsAuto(n){ if(settings.fpsCap!=='auto' || document.hidden || state!=='play'){ FPA.prev=0; return; } const L=capList(); if(FPA.lvl>=L.length) FPA.lvl=L.length-1;
   const iv=1000/L[FPA.lvl]; if(FPA.prev){ const d=n-FPA.prev; if(d<250){ FPA.n++; if(d>iv*1.5) FPA.late++; } } FPA.prev=n;
   if(FPA.n>=Math.max(45,L[FPA.lvl]*3)){ const f=FPA.late/FPA.n; FPA.n=FPA.late=0;
-    if(f>.25 && FPA.lvl<L.length-1){ FPA.lvl++; FPA.upAt=n+FPA.wait; FPA.wait=Math.min(FPA.wait*2,160000); }   // muchos cuadros tarde: más abajo
-    else if(f<.03 && FPA.lvl>0 && n>=FPA.upAt){ FPA.lvl--; FPA.upAt=n+FPA.wait; } } }   // le sobra: probar más arriba
+    if(f>.25 && FPA.lvl<L.length-1){ FPA.lvl++; FPA.upAt=n+FPA.wait; FPA.wait=Math.min(FPA.wait*2,160000); fpaGuarda(); }   // muchos cuadros tarde: más abajo
+    else if(f<.03 && FPA.lvl>0 && n>=FPA.upAt){ FPA.lvl--; FPA.upAt=n+FPA.wait; fpaGuarda(); } } }   // le sobra: probar más arriba
 // cuando se sabe (o cambia) cuántos Hz tiene la pantalla: si tenías un límite que ya no va parejo, pasa a Automático
 function hzChanged(){ const v=settings.fpsCap; if(!ULTRA && v!=='auto' && v!=='free' && !capList().includes(+v)){ settings.fpsCap='auto'; try{ saveSettings(); }catch(e){} } FPA.lvl=0; FPA.upAt=0;
   try{ if(!optionsEl.hidden) syncOptionsUI(); }catch(e){} }
