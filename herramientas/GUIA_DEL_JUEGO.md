@@ -818,7 +818,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Edificio cerrado de **300 × 300 m, de tamaño real** (lo de adentro mide lo mismo que por fuera), 22 m de alto y sin ventanas, detrás de la plaza del Valle (lugar «A» que escogió Roger). Camino blanco propio desde la plaza y punto para viajar en el mapa.
 - **Por fuera:** colcha de cuadritos con costuras, carretes de hilo en las esquinas, un botón enorme en el techo (se puede aterrizar y caminar ahí) y un **osito gigante** que abraza el letrero, con sus patitas a los lados de la puerta. De noche brilla un poquito.
 - **La entrada:** dos puertas que se abren solas y **nunca están abiertas a la vez**; en medio, la pared «¡Bienvenid@!» (atrás dice «¡Vuelve pronto!») que se rodea por los lados. Mientras cruzas se apaga la isla y se prende el salón (idea de Roger: como es cerrado, solo existe un lado). Los postes de dulce no dejan pasar coches; en patineta o vehículo te bajas solo.
-- **Plaza central:** peluche gigante sentado con su móvil de estrellas, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), pufs, paletas gigantes, regalos y globos. 8 puertas de salones: abiertas Trampolines, Pelotas y Arcade (v318); **«Próximamente»:** Laberinto, Boliche, Descanso y 2 sorpresas.
+- **Plaza central:** peluche gigante sentado con su móvil de estrellas, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), pufs, paletas gigantes, regalos y globos. 8 puertas de salones: abiertas Trampolines, Pelotas, Arcade y Laberinto (v318); **«Próximamente»:** Boliche, Descanso y 2 sorpresas.
 - **Trampolines** (izquierda): 20 camas, 3 pistas largas, 6 súper (las de estrella: hasta ~11 m), paredes moradas y azules que rebotan, 3 torres (5, 9 y 13 m; la de en medio trae otra súper arriba) y la **campana** en la más alta. Mantener Saltar = más alto. Cuentan para el logro Saltarín.
 - **Canastas** (al fondo de Trampolines): 6 aros a distinta altura. «Agarrar balón» y «Lanzar balón»: apunta solo a la canasta que miras; brincando se falla menos. 2 puntos, o 3 desde más de 9 m. Los puntos se borran al salir del salón. **v318:** cada canasta da **1 boleto** y tocar la campana **5**, en su propio dispensador (un muñequito con ojos, uno junto a las canastas y otro cerca de la campana).
 - **Pelotas** (derecha): alberca de 56 × 72 m con playita para entrar y salir caminando, 6 donas para brincar, fuente de pelotas y **6 resbaladillas** (3 rectas, 2 de caracol y la ancha de 10 m de alto) desde dos terrazas; se suben por rampas y arrancan solas al pisar la orilla. Adentro se camina más despacio, las pelotas se hacen a un lado y salpican al caer. «Agarrar pelotita» y «Lanzar pelotita».
@@ -843,7 +843,20 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
   - **Récord** por máquina (en Carreritas, uno por pista), guardado con tus boletos.
   - **Rendimiento:** el minijuego se dibuja en un lienzo de 720 × 480 encima de la pantalla; en calidad Mínima y ultra ligero lo de atrás se queda quieto mientras juegas (**0 dibujos de 3D**). El salón completo: 22 a 27 dibujos (las máquinas van en 3 grupos para no dibujar las de atrás de ti).
   - Código: `AJ` (los minijuegos, sin nada de 3D: `nuevo`, `paso`, `dibuja`, `red`, `oye`), `ARC_M` (máquinas; **el orden no se cambia, va en línea**), `ARC_L` (asientos), `ARC_S` (postura y ranura), `ARC_H` (figuras), `BOL`, `bolAparta`, `bolToma`, `arcTira`, `ARC.def` (la partida), `arcSienta`, `arcQuieto`. Prueba: test_v318_arcade.
-- **Sigue:** ronda 3 (Laberinto), ronda 4 (Boliche, Descanso, garra y mostrador de premios) y ronda 5 (hielo y baile).
+- **Laberinto** (v318, derecha en medio): estructura de **48 × 56 m y 4 pisos** dentro de su salón. **Se explora libremente** (idea de Roger); el reloj solo si tocas «⏱️ Contrarreloj» en la entrada.
+  | Piso | Alto | Qué hay |
+  |---|---|---|
+  | 1 · Túneles | 0 m | Laberinto de tela de 12 × 14 cuartitos de 4 m (siempre el mismo; `LAB.seed`), con caminos sin salida y 4 colores por zona para orientarse. La salida es una rampa al fondo |
+  | 2 · Costales y redes | 4.8 m | 10 costales que se balancean (te empujan), bosquecito de costales quietos, 3 lomas de red y un rincón para curiosear; al final, la red gigante |
+  | 3 · Puentes | islas a 12 m, red a 9.6 m | 6 puentes que se mueven y un disco que gira. Si te caes, hay una red abajo y una red para trepar de regreso al inicio de ese tramo |
+  | La cima | 16.2 m | Mirador con el botón rojo y la resbaladilla larga (85 m) hasta la entrada |
+  - **Trepar:** caminas hacia una red y subes solo; si sueltas la palanca te quedas agarrado, y hacia atrás te sueltas.
+  - **3 resbaladillas:** la de la cima y dos de salida (pisos 2 y 3), para irse cuando uno quiera.
+  - **Contrarreloj:** 3, 2, 1 en la entrada y para al tocar el botón de la cima; se guarda tu mejor tiempo. La ✕ lo cancela y sigues explorando; también se cancela al salir del salón. Mientras corre, no se usan objetos especiales. (El jugador automático de la prueba tarda 1:40.)
+  - **10 estrellas escondidas** (4, 3, 2 y 1 por piso), guardadas; las que ya tienes se ven grises. Al juntar las 10: **50 boletos, una sola vez** (no cuentan para el tope del día). El contador sale arriba.
+  - Lo que se mueve va con la hora, así tus amigos y tú lo ven casi igual. Rendimiento: 39 a 45 dibujos con sombras y 71 mil triángulos en todo el salón.
+  - Código: `LAB`, `LAB_D` (lo guardado), `LAB_RES`, `labPiso`, `labChoca`, `labMueve`, `labTrepa`, `labTick`, `labAcciones`, `labHaz`. Prueba: test_v318_laberinto.
+- **Sigue:** ronda 4 (Boliche, Descanso, garra y mostrador de premios) y ronda 5 (hielo y baile).
 - Código: `CDJ` (coordenadas propias u, v con `cdjU`, `cdjV`, `cdjX`, `cdjZ`), `CDJ_LUG` (los lugares: se corren sin figura para los choques y con figura al armarse), `cdjArma`, `cdjPide`, `cdjTick`, `cdjGround`, `cdjCollide`, `cdjClampCam`, `cdjSoloRender`, `cdjSky`, `cdjRebota`, `CDJ_RES`, `cdjReserva` (los adornos del Valle que ya no van ahí). Prueba: test_v317_juegos.
 
 ### Desierto Canela
@@ -1616,7 +1629,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
 
 - Todo se guarda en el dispositivo (`localStorage`, claves `mundoPeluche…`). Copia de seguridad automática en el mismo dispositivo. (`mundoPelucheNitidez`, v317, es del equipo: no viaja en el código.)
 - **Mi progreso:** «🔑 Tu código» (empieza con `MP1-`, comprimido) para pasarlo a otro teléfono; «📥 Cargar un código» **se une** con lo que ya tienes. En claude.ai también hay **nube** (un documento privado por persona).
-- Lo que viaja en el código (`SAVE_KEYS`, 35): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos (v318).
+- Lo que viaja en el código (`SAVE_KEYS`, 36): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos, Lab (v318).
 - **Cómo se unen dos teléfonos** (`mergeSaves`, arreglado en v293; antes en un teléfono nuevo se perdían varias cosas):
   | Qué | Cómo se une |
   |---|---|
@@ -1627,6 +1640,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
   | Récord de ¡Al número! (`NumRec`) | el más alto |
   | Conchas (`Conchas`) | lo mayor de cada concha; las que ya recogiste hoy, las de este teléfono |
   | Boletos del arcade (`Boletos`) | el total más alto, lo ganado hoy más alto y el mejor récord de cada máquina |
+  | El Laberinto (`Lab`) | las estrellas de los dos y el tiempo más corto |
   | De la ropa (`Ropa`) | todo lo comprado de los dos; perfil (marco, letra, franja), foto, stickers pegados y cohete de colores del teléfono que ya tenía ropa; stickers comprados: lo mayor de cada uno |
 - Un código viejo (sin esas cosas) sigue funcionando: lo que no trae, no se borra.
 - Lo que es de cada dispositivo a propósito: opciones para papás, tiempo jugado, idioma, avisos ya vistos, cofres y límites del día.
