@@ -522,7 +522,7 @@ Código: `PU`, `espPie` y `espJet` (lo que de verdad funciona: mano o puesto), `
 Solo el dueño los abre. «Sacar todo» / «Guardar todo»; mantener presionado pasa todos los de un tipo. Lo que no cupo al cambiar al inventario nuevo (v262) quedó en un «cofre grande de regalo».
 
 ### Mapa
-- Botón fijo 🗺️. Usa toda la pantalla. Los botones dorados son para **viajar** (43 lugares); los muy juntos se agrupan con un número (tocarlo acerca).
+- Botón fijo 🗺️. Usa toda la pantalla. Los botones dorados son para **viajar** (44 lugares); los muy juntos se agrupan con un número (tocarlo acerca).
 - Al viajar (`teleportTo`) te bajas solo de todo: globo, cohete, avión, camello/juegos del parque, minijuego, arco, y desde v306 también del **coche** (sin animación), la **caña de pescar** se guarda y se corta la **subida al trampolín**. Si agregas algo nuevo en lo que el avatar «queda subido», agrégalo también ahí (prueba `test_v306_viajar`).
 - «Más»: tus casitas, la leyenda y tus banderas. «🌌 Espacio»: mapa del espacio, y «🌙 Lunas ▾»: las dos lunas (sección 18). «📖 Fichas»: el Libro de planetas.
 - En el Modo libre es «Mapa de tu planicie» (tocar = ir ahí).
@@ -570,7 +570,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 ### Parque de juegos y trampolín
 - Arena con relieve, **columpios, resbaladilla, pasamanos, animales con resorte y sube y baja** (el sube y baja se mueve solo con 2 personas, con la misma hora para todos).
 - **Trampolín gigante** con red, postes acolchados y puerta de cremallera (se abre y cierra desde adentro, o desde afuera si no hay nadie; de fábrica abierta). Mantén «Saltar» al caer para ir más alto; puedes pasar por encima de la red.
-- Código: `PARK`, `TR`, `PG_KINDS` (swing, slide, bars, ride, see…).
+- Código: `PARK`, `TR`, `PG_KINDS` (swing, slide, bars, ride, see… y `cjt`, las resbaladillas de Mundo Peluche).
 
 ### Pista de carreras y coches
 - **5 coches** para manejar (Acelerar, Frenar, Luces, Claxon; puertas que se abren). Ya no hay vueltas cronometradas: se maneja libre por toda la isla (su código, `lapCheck`, ya se quitó).
@@ -812,6 +812,19 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Piso de **tapetes de foami con letras y números** (piezas de 2 m tipo rompecabezas), caminos blancos con cercas, **arco de entrada**, plaza con **fuente de agua de verdad**, bancas de bloques, banderines, foquitos de feria y un **tablero con tus récords**. Árboles gigantes de bloques, torres, filas de colores, arbustos de cubitos, cubos de letras y letreros con flecha a cada minijuego.
 - Aquí están **¡A dibujar!, Carritos chocones, Escondidas, ¡Al número! y Canasta de frutas**, cada uno decorado con bloques. También el aeropuerto tiene este estilo.
 - Código: `VALLE`, `valleIn`, `valleDecor`, `VBLK`, `valleBoardDraw`.
+
+### Mundo Peluche: la zona de juegos bajo techo (v317, idea de Roger; en borrador, 25 dic)
+- Edificio cerrado de **300 × 300 m, de tamaño real** (lo de adentro mide lo mismo que por fuera), 22 m de alto y sin ventanas, detrás de la plaza del Valle (lugar «A» que escogió Roger). Camino blanco propio desde la plaza y punto para viajar en el mapa.
+- **Por fuera:** colcha de cuadritos con costuras, carretes de hilo en las esquinas, un botón enorme en el techo (se puede aterrizar y caminar ahí) y un **osito gigante** que abraza el letrero, con sus patitas a los lados de la puerta. De noche brilla un poquito.
+- **La entrada:** dos puertas que se abren solas y **nunca están abiertas a la vez**; en medio, la pared «¡Bienvenid@!» (atrás dice «¡Vuelve pronto!») que se rodea por los lados. Mientras cruzas se apaga la isla y se prende el salón (idea de Roger: como es cerrado, solo existe un lado). Los postes de dulce no dejan pasar coches; en patineta o vehículo te bajas solo.
+- **Plaza central:** peluche gigante sentado con su móvil de estrellas, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), pufs, paletas gigantes, regalos y globos. 8 puertas de salones: abiertas Trampolines y Pelotas; **«Próximamente»:** Arcade, Laberinto, Boliche, Descanso y 2 sorpresas.
+- **Trampolines** (izquierda): 20 camas, 3 pistas largas, 6 súper (las de estrella: hasta ~11 m), paredes moradas y azules que rebotan, 3 torres (5, 9 y 13 m; la de en medio trae otra súper arriba) y la **campana** en la más alta. Mantener Saltar = más alto. Cuentan para el logro Saltarín.
+- **Canastas** (al fondo de Trampolines): 6 aros a distinta altura. «Agarrar balón» y «Lanzar balón»: apunta solo a la canasta que miras; brincando se falla menos. 2 puntos, o 3 desde más de 9 m. Los puntos se borran al salir del salón (todavía no dan premio).
+- **Pelotas** (derecha): alberca de 56 × 72 m con playita para entrar y salir caminando, 6 donas para brincar, fuente de pelotas y **6 resbaladillas** (3 rectas, 2 de caracol y la ancha de 10 m de alto) desde dos terrazas; se suben por rampas y arrancan solas al pisar la orilla. Adentro se camina más despacio, las pelotas se hacen a un lado y salpican al caer. «Agarrar pelotita» y «Lanzar pelotita».
+- **En línea:** tus amigos se ven en todo el lugar, también en las resbaladillas, con lo que traen en la mano y sus tiros.
+- **Rendimiento:** en ultra ligero, 23 a 29 dibujos adentro contra ~52 en el Valle. Un salón solo se ve si estás en él o su puerta está abierta. En la alberca solo hay pelotas de verdad cerca de ti (8 a 20 m según la calidad); más lejos es un dibujo.
+- **Sigue:** ronda 2 (Arcade con las primeras 4 máquinas, boletos y mostrador de premios; los boletos solo se ganan jugando), ronda 3 (Laberinto) y ronda 4 (Boliche, máquinas de peluches y Descanso). El arcade es para uno o de 1 a 4 jugadores de verdad, sin bots.
+- Código: `CDJ` (coordenadas propias u, v con `cdjU`, `cdjV`, `cdjX`, `cdjZ`), `CDJ_LUG` (los lugares: se corren sin figura para los choques y con figura al armarse), `cdjArma`, `cdjPide`, `cdjTick`, `cdjGround`, `cdjCollide`, `cdjClampCam`, `cdjSoloRender`, `cdjSky`, `cdjRebota`, `CDJ_RES`, `cdjReserva` (los adornos del Valle que ya no van ahí). Prueba: test_v317_juegos.
 
 ### Desierto Canela
 - **Dunas** suaves en hileras, **arena de verdad** (granitos, brillitos, ondas de viento, granitos que vuelan con ráfagas), **huellas** y te hundes un poco.
@@ -1619,6 +1632,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `vehPresence` (vehículos) | vh vs vp |
 | `wiPresence` (Isla Invierno) | wsn sb sbh |
 | `numPresence` (¡Al número!) | nbh nbt |
+| `cdjPresence` (Mundo Peluche) | cjh (lo que traes en la mano) cjt (tu último tiro) |
 | `drPresence` (cosas en el piso) | dr pk dg |
 | `seaPresence` (mar) | js tq tqc tqg |
 | `fbPresence` (fútbol) | fbm fbp ffb |
