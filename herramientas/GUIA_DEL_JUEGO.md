@@ -69,6 +69,7 @@
 | Minijuegos del Modo fiesta | 12 | 9 para todos y 3 de duelo (sección 20b) |
 | Naves espaciales | 8 | Además del cohete y sus 4 colores |
 | Juegos de la feria | 7 | Canasta, Bateo, Baile, Topos, Hockey, Rueda de la fortuna, Carrusel |
+| Máquinas del arcade (Mundo Peluche) | 5 clases, 7 máquinas y 16 asientos | Torre, Nave, Estambres, Burbujas y Carreritas (v318, en borrador) |
 | Estadios | 2 | Fútbol (11 contra 11) y béisbol (14 por equipo) |
 | Lugares de viaje rápido | 44 | En el mapa |
 | Islas flotantes | 6 | Jardín, Granja, Gran Árbol, Hongos, Nubes, Tesoro |
@@ -817,13 +818,26 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Edificio cerrado de **300 × 300 m, de tamaño real** (lo de adentro mide lo mismo que por fuera), 22 m de alto y sin ventanas, detrás de la plaza del Valle (lugar «A» que escogió Roger). Camino blanco propio desde la plaza y punto para viajar en el mapa.
 - **Por fuera:** colcha de cuadritos con costuras, carretes de hilo en las esquinas, un botón enorme en el techo (se puede aterrizar y caminar ahí) y un **osito gigante** que abraza el letrero, con sus patitas a los lados de la puerta. De noche brilla un poquito.
 - **La entrada:** dos puertas que se abren solas y **nunca están abiertas a la vez**; en medio, la pared «¡Bienvenid@!» (atrás dice «¡Vuelve pronto!») que se rodea por los lados. Mientras cruzas se apaga la isla y se prende el salón (idea de Roger: como es cerrado, solo existe un lado). Los postes de dulce no dejan pasar coches; en patineta o vehículo te bajas solo.
-- **Plaza central:** peluche gigante sentado con su móvil de estrellas, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), pufs, paletas gigantes, regalos y globos. 8 puertas de salones: abiertas Trampolines y Pelotas; **«Próximamente»:** Arcade, Laberinto, Boliche, Descanso y 2 sorpresas.
+- **Plaza central:** peluche gigante sentado con su móvil de estrellas, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), pufs, paletas gigantes, regalos y globos. 8 puertas de salones: abiertas Trampolines, Pelotas y Arcade (v318); **«Próximamente»:** Laberinto, Boliche, Descanso y 2 sorpresas.
 - **Trampolines** (izquierda): 20 camas, 3 pistas largas, 6 súper (las de estrella: hasta ~11 m), paredes moradas y azules que rebotan, 3 torres (5, 9 y 13 m; la de en medio trae otra súper arriba) y la **campana** en la más alta. Mantener Saltar = más alto. Cuentan para el logro Saltarín.
-- **Canastas** (al fondo de Trampolines): 6 aros a distinta altura. «Agarrar balón» y «Lanzar balón»: apunta solo a la canasta que miras; brincando se falla menos. 2 puntos, o 3 desde más de 9 m. Los puntos se borran al salir del salón (todavía no dan premio).
+- **Canastas** (al fondo de Trampolines): 6 aros a distinta altura. «Agarrar balón» y «Lanzar balón»: apunta solo a la canasta que miras; brincando se falla menos. 2 puntos, o 3 desde más de 9 m. Los puntos se borran al salir del salón. **v318:** cada canasta da **1 boleto** y tocar la campana **5**, en su propio dispensador (un muñequito con ojos, uno junto a las canastas y otro cerca de la campana).
 - **Pelotas** (derecha): alberca de 56 × 72 m con playita para entrar y salir caminando, 6 donas para brincar, fuente de pelotas y **6 resbaladillas** (3 rectas, 2 de caracol y la ancha de 10 m de alto) desde dos terrazas; se suben por rampas y arrancan solas al pisar la orilla. Adentro se camina más despacio, las pelotas se hacen a un lado y salpican al caer. «Agarrar pelotita» y «Lanzar pelotita».
 - **En línea:** tus amigos se ven en todo el lugar, también en las resbaladillas, con lo que traen en la mano y sus tiros.
 - **Rendimiento:** en ultra ligero, 23 a 29 dibujos adentro contra ~52 en el Valle. Un salón solo se ve si estás en él o su puerta está abierta. En la alberca solo hay pelotas de verdad cerca de ti (8 a 20 m según la calidad); más lejos es un dibujo.
-- **Sigue:** ronda 2 (Arcade con las primeras 4 máquinas, boletos y mostrador de premios; los boletos solo se ganan jugando), ronda 3 (Laberinto) y ronda 4 (Boliche, máquinas de peluches y Descanso). El arcade es para uno o de 1 a 4 jugadores de verdad, sin bots.
+- **Arcade** (v318, izquierda en medio; salón de 78 × 88 m, moradito y con tubos de luz): **7 máquinas de 5 clases, con 16 asientos**. Caminas a un asiento y sale «Jugar»: tu avatar se sienta, la vista se acerca sola hasta quedar en **primera persona centrada en la pantalla** (con su marco alrededor), 3, 2, 1 y a jugar. Con la ✕ sales cuando quieras (si ya llevabas puntos, te dan tus boletos).
+  | Máquina | Jugadores | Asiento | Cómo se juega | Boletos |
+  |---|---|---|---|---|
+  | Torre de peluches (2) | 1 | Banquito alto | Tocas para soltar el peluche del gancho y «Girar» lo voltea. 8 formas, con **gravedad de verdad** (se recargan, se resbalan). Si uno cae de la base, se acaba (idea de Roger: nada de cortar peluches) | 2 + ¾ por peluche |
+  | Nave de botones (2) | 1 | Cabina de cohete con sillón | Palanca. Botones dorados (rosa = 5), racha x2 y x3, imán y escudo; bolas de estambre cada vez más rápidas; 3 vidas | 1 cada 14 botones |
+  | Estambres enredados | 1 a 4 | Mesa de 4 lados con 4 banquitos | Palanca. Tu bolita deja su hilo y crece con cada botón (el dorado vale 3); si chocas con un hilo, vuelves a salir chiquito. 90 s | 1 cada 5 botones, + lugar |
+  | Burbujas de colores | 1 a 4 | 4 pufs | Tocas hacia dónde lanzar; 3 iguales truenan y lo que queda suelto se cae. Baja una fila cada vez más seguido. Las tronadas de 6 o más les mandan filas a los demás. Gana el último en pie | 1 cada 260 puntos, + lugar |
+  | Carreritas | 1 a 4 | 4 cochecitos con volante | Palanca hacia dónde ir; acelera solo. 3 pistas al azar, 3 vueltas, turbos y charcos de miel; el pasto frena | Según el tiempo, + lugar |
+  - **Con amigos (sin bots):** si hay alguien más en Mundo Peluche, el primero espera **15 s** (o toca «¡Ya!») y los demás se sientan para unirse; todos empiezan juntos y ven a los demás y sus puntos. Si no hay nadie, empieza de una vez. Tus amigos te ven sentado jugando.
+  - **Boletos:** solo se ganan jugando (ni monedas ni dinero). De 1 a 15 por partida, **máximo 150 al día**. Al terminar, la vista baja a la ranura y sale la tira boleto por boleto, se dobla en el piso y la tomas con «Tomar boletos». Son **tuyos desde que termina la partida**: los demás ven tu tira apagadita con tu nombre y sin botón. Si te vas o cierras el juego, se suman solos. Tu total sale arriba, solo adentro de Mundo Peluche. Se usarán en la ronda 4 (garra y mostrador).
+  - **Récord** por máquina (en Carreritas, uno por pista), guardado con tus boletos.
+  - **Rendimiento:** el minijuego se dibuja en un lienzo de 720 × 480 encima de la pantalla; en calidad Mínima y ultra ligero lo de atrás se queda quieto mientras juegas (**0 dibujos de 3D**). El salón completo: 17 a 35 dibujos.
+  - Código: `AJ` (los minijuegos, sin nada de 3D: `nuevo`, `paso`, `dibuja`, `red`, `oye`), `ARC_M` (máquinas; **el orden no se cambia, va en línea**), `ARC_L` (asientos), `ARC_S` (postura y ranura), `ARC_H` (figuras), `BOL`, `bolAparta`, `bolToma`, `arcTira`, `ARC.def` (la partida), `arcSienta`, `arcQuieto`. Prueba: test_v318_arcade.
+- **Sigue:** ronda 2B (Ratoncito quesero, Pastelería loca, Rompecojines, Canica saltarina y Pollito cruzacaminos, las 5 ya aprobadas por Roger), ronda 3 (Laberinto), ronda 4 (Boliche, Descanso, garra y mostrador de premios) y ronda 5 (hielo y baile).
 - Código: `CDJ` (coordenadas propias u, v con `cdjU`, `cdjV`, `cdjX`, `cdjZ`), `CDJ_LUG` (los lugares: se corren sin figura para los choques y con figura al armarse), `cdjArma`, `cdjPide`, `cdjTick`, `cdjGround`, `cdjCollide`, `cdjClampCam`, `cdjSoloRender`, `cdjSky`, `cdjRebota`, `CDJ_RES`, `cdjReserva` (los adornos del Valle que ya no van ahí). Prueba: test_v317_juegos.
 
 ### Desierto Canela
@@ -1596,7 +1610,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
 
 - Todo se guarda en el dispositivo (`localStorage`, claves `mundoPeluche…`). Copia de seguridad automática en el mismo dispositivo. (`mundoPelucheNitidez`, v317, es del equipo: no viaja en el código.)
 - **Mi progreso:** «🔑 Tu código» (empieza con `MP1-`, comprimido) para pasarlo a otro teléfono; «📥 Cargar un código» **se une** con lo que ya tienes. En claude.ai también hay **nube** (un documento privado por persona).
-- Lo que viaja en el código (`SAVE_KEYS`, 34): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293).
+- Lo que viaja en el código (`SAVE_KEYS`, 35): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos (v318).
 - **Cómo se unen dos teléfonos** (`mergeSaves`, arreglado en v293; antes en un teléfono nuevo se perdían varias cosas):
   | Qué | Cómo se une |
   |---|---|
@@ -1606,6 +1620,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
   | Récords de Tú solo (`SoloRec`) | el mejor: en carrera y laberinto el tiempo más corto; en los demás, el más alto |
   | Récord de ¡Al número! (`NumRec`) | el más alto |
   | Conchas (`Conchas`) | lo mayor de cada concha; las que ya recogiste hoy, las de este teléfono |
+  | Boletos del arcade (`Boletos`) | el total más alto, lo ganado hoy más alto y el mejor récord de cada máquina |
   | De la ropa (`Ropa`) | todo lo comprado de los dos; perfil (marco, letra, franja), foto, stickers pegados y cohete de colores del teléfono que ya tenía ropa; stickers comprados: lo mayor de cada uno |
 - Un código viejo (sin esas cosas) sigue funcionando: lo que no trae, no se borra.
 - Lo que es de cada dispositivo a propósito: opciones para papás, tiempo jugado, idioma, avisos ya vistos, cofres y límites del día.
@@ -1633,6 +1648,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `wiPresence` (Isla Invierno) | wsn sb sbh |
 | `numPresence` (¡Al número!) | nbh nbt |
 | `cdjPresence` (Mundo Peluche: lo que traes en la mano y tu último tiro) | cjh cjt |
+| `arcPresence` (el arcade: tu máquina, asiento y partida, y tus boletos sin recoger) | cja cjb |
 | `drPresence` (cosas en el piso) | dr pk dg |
 | `seaPresence` (mar) | js tq tqc tqg |
 | `fbPresence` (fútbol) | fbm fbp ffb |
