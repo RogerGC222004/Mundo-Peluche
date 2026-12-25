@@ -41,7 +41,7 @@ async def m():
     # 4b. deslizar encima de un botoncito mueve la cámara y no hace la acción
     r=json.loads(await ev("""(()=>{ weatherOfSlot=k=>'snow'; holding=false; applyHeld(); WI2.ball=false; arWarp(0,groundAt(0,30,999)+.1,30,0); for(let i=0;i<10;i++) __run(.5); paKey=''; scanActions(); const b=document.querySelector('#pacts .pact'), q=b.getBoundingClientRect(), x=q.left+q.width/2, y=q.top+q.height/2, y0=yaw;
       const E=(t,dx)=>b.dispatchEvent(new PointerEvent(t,{pointerType:'touch',bubbles:true,pointerId:9,clientX:x+dx,clientY:y}));
-      E('pointerdown',0); E('pointermove',20); E('pointermove',60); E('pointerup',60); const moved=Math.abs(yaw-y0)>.05, ball=!!WI2.ball; weatherOfSlot=window.__wos; return JSON.stringify({moved, ball, lab:b.textContent.trim()}); })()"""))
+      E('pointerdown',0); E('pointermove',20); E('pointermove',60); E('pointerup',60); miraYa(); /* v317: el giro se aplica en el siguiente cuadro */ const moved=Math.abs(yaw-y0)>.05, ball=!!WI2.ball; weatherOfSlot=window.__wos; return JSON.stringify({moved, ball, lab:b.textContent.trim()}); })()"""))
     ok(r['moved'] and not r['ball'], 'deslizar el dedo sobre un botoncito mueve la cámara y no hace la acción %s'%r)
     # 5. la ruedita de gestos a la medida de la pantalla; el acomodo nuevo de fábrica y quien ya movió sus botones conserva el suyo
     r=json.loads(await ev("""(()=>{ gwOpen(); const r1=GW.geo.r1, r0=GW.geo.r0; gwClose(); const def=ui('touch').classList.contains('lay277');

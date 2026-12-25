@@ -3,6 +3,12 @@
 Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~10 puntos por sección.
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
+## Última publicada
+- **v317 PUBLICADA (25 dic 2026; permiso de Roger, sin la zona de juegos Mundo Peluche, que sigue en borrador para la 318).** Lista completa (210): 199 bien a la primera en 280 min.
+  - **Error que encontró la lista y se arregló:** el dibujo detallado de los planetas (mapa de colores) se preparaba y nunca se ponía (`cmPone`); además el contorno al apuntar hacía un piquito (`spAimSil`). `test_v317_planetas` ya lo revisa.
+  - **Pruebas puestas al día:** `test_v277_botones` (el giro se aplica en el siguiente cuadro), `test_v290_planetas` (el mapa lo hace el ayudante), `test_v316_costura` (los hilos vacíos ya no se borran), `test_v317_ligero` (tolerancia en el primer cuadro de un giro de golpe).
+  - **Sin terminar por memoria de la computadora de pruebas (8 GB):** `test_v282_futbol_red`, `test_v283_beisbol_partido` y `test_v285_libre_red` se cortan a la mitad, sin ninguna línea mala; la última se comparó con la 316 publicada y se corta igual. `test_race_mp` no alcanza a comprobar nada, como en la 316. Con 10 GB de memoria de respaldo en disco (swapfile) las demás de dos jugadores sí terminan.
+
 ## En borrador (sin publicar)
 - **v316 (en borrador, 22 dic): refinar para los videos (ideas de Roger).** Las **3 rondas hechas** ✅: 1 choques para todos · 2 planetas, lunas y cuevas se mueven de forma natural · 3 lo mismo en la isla, el mar, el aire y las mascotas. Falta: que Roger las pruebe en el artefacto, ver con dos teléfonos los empujones (`ep`), la fluidez en el Huawei, los textos de novedades (`NEWS['316']`, que Roger apruebe) y la lista completa de pruebas **cuando Roger lo diga** (han corrido solo las de animales y criaturas). Después: los videos.
 - **v316, errores que vio Roger (23 dic; en borrador):** ✅ la cámara de 3ª que se quedaba viendo al espacio y los animales de la isla que galopaban paseando. También la nieve en las lunas del mapa, la estática de los planetas lejanos, el contorno redondo al apuntar, el letrero del espacio cortado y la ayuda del mapa bajo los botones. **La cámara también falla en la 315 publicada:** se arregla al publicar la 316.

@@ -36927,8 +36927,10 @@ function planetMatCM(P){ const sh=!!P.t.shiny, pat=planetTexIA(P), ga=gAvgOf(P.t
   m.onBeforeCompile=s=>{ s.uniforms.patMap={value:pat}; s.uniforms.gAvg={value:ga}; s.fragmentShader='uniform sampler2D patMap;\nuniform vec3 gAvg;\n'+s.fragmentShader.replace('#include <map_fragment>',MP_GLSL_T2L+'#include <map_fragment>\n  diffuseColor.rgb*=MP_T2L(texture2D(patMap,'+MP_MUV+')).rgb*gAvg;'); };
   m.customProgramCacheKey=()=>'planetCM'; if(P.type==='neon'){ m.emissive.set('#ffffff'); m.emissiveMap=neonFarTex(); m.emissiveIntensity=1.2; m.envMapIntensity=.25; m.roughness=.45; } wxNo(m); return m; }
 // el planeta al que te acercas se pinta unos milisegundos por cuadro (se guardan los últimos 6)
-function cmTick(P){ if(!P || P.home || !P.mesh || P.cm || P.R/Math.max(1,P.c.distanceTo(camera.position))<.03) return;
-  if(CM.esp){ const E=CM.esp, q=renderer.properties.get(E.m).currentProgram; if(!q || q.isReady() || performance.now()-E.t>2500){ CM.esp=null; if(E.P.mesh && E.P.cmMat===E.m) E.P.mesh.material=E.m; } return; }   // v317: se pone cuando su dibujo ya está preparado
+// v317: el dibujo nuevo se pone cuando ya está preparado (antes de preguntar nada más: si no, el planeta que ya tiene su mapa nunca lo estrenaba)
+function cmPone(){ const E=CM.esp; if(!E) return; const q=renderer.properties.get(E.m).currentProgram; if(!q || q.isReady() || performance.now()-E.t>2500){ CM.esp=null; if(E.P.mesh && E.P.cmMat===E.m) E.P.mesh.material=E.m; } }
+function cmTick(P){ cmPone(); if(!P || P.home || !P.mesh || P.cm || P.R/Math.max(1,P.c.distanceTo(camera.position))<.03) return;
+  if(CM.esp) return;
   if(!CM.job || CM.P!==P){ CM.P=P; CM.W=CM_W[settings.quality]||512; if(OBR.ok){ const W=CM.W; CM.job='ayudante'; obrPide('cm',P,{W},r=>{ if(CM.P!==P) return; CM.job=CM.P=null; if(r && r.d) cmReady(P,r.d,W); else obrFalla(r&&r.mal); }); } else CM.job=cmGen(P,CM.W); }
   if(CM.job==='ayudante') return; conTurno(1.5,4,ms=>{ const t0=performance.now(); while(performance.now()-t0<ms){ const r=CM.job.next(); if(r.done){ CM.job=null; CM.P=null; cmReady(P,r.value,CM.W); return; } } }); }
 function cmReady(P,data,W){ const t=new THREE.DataTexture(data,W,W/2,THREE.RGBAFormat); t.encoding=THREE.sRGBEncoding; t.wrapS=THREE.RepeatWrapping; t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=4; t.needsUpdate=true;
@@ -42743,6 +42745,7 @@ const SPA_N=72, _spaR=new Float32Array(SPA_N), _spaM=new THREE.Matrix4(), _spaV=
 function spAimSil(P,x,y,rp,W,H){ const M=P.mesh, R=_spaR; R.fill(0); let mx=0; if(M && !P.star){ const a=(P.geoL||M.geometry).attributes.position, st=Math.max(1,Math.floor(a.count/1300)); M.updateMatrixWorld(); _spaM.multiplyMatrices(camera.matrixWorldInverse,M.matrixWorld);
     for(let i=0;i<a.count;i+=st){ const v=_spaV.fromBufferAttribute(a,i).applyMatrix4(_spaM); if(v.z>-1) continue; v.applyMatrix4(camera.projectionMatrix); const dx=(v.x+1)/2*W-x, dy=(1-v.y)/2*H-y, r=Math.hypot(dx,dy), k=Math.floor((Math.atan2(dy,dx)/6.28319+1)*SPA_N)%SPA_N; if(r>R[k]) R[k]=r; if(r>mx) mx=r; } }
   if(mx<=0){ R.fill(rp); mx=rp; } for(let q=0;q<SPA_N;q++) if(!R[q]){ let a=1; while(!R[(q-a+SPA_N)%SPA_N]) a++; let b=1; while(!R[(q+b)%SPA_N]) b++; R[q]=(R[(q-a+SPA_N)%SPA_N]*b+R[(q+b)%SPA_N]*a)/(a+b); }
+  { const N=SPA_N, o=R.slice(); for(let q=0;q<N;q++){ const g=k=>o[(q+k+N)%N], b=Math.min(Math.max(g(-1),g(-2),g(-3)),Math.max(g(1),g(2),g(3))); if(o[q]<b) R[q]=(Math.min(Math.max(g(-1),g(-2)),Math.max(g(1),g(2)))+b)/2; } }   // (la esfera sencilla trae pocos puntos: en alguna dirección solo caía uno de adentro y el contorno hacía un piquito)
   const e=Math.max(1,14/mx), m=140, dentro=x>-m && x<W+m && y>-m && y<H+m, tope=Math.hypot(W,H)*2+Math.hypot(x-W/2,y-H/2); let d='';
   for(let q=0;q<SPA_N;q++){ const t=(q+.5)/SPA_N*6.28319, c=Math.cos(t), s=Math.sin(t); let r=R[q]*e+3; r=Math.min(r,dentro?Math.min(c>0?(W+m-x)/c:c<0?(-m-x)/c:1e9, s>0?(H+m-y)/s:s<0?(-m-y)/s:1e9):tope); d+=(q?'L':'M')+(c*r).toFixed(1)+' '+(s*r).toFixed(1); }
   return [d+'Z',mx*e+3]; }
