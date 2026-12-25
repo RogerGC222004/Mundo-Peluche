@@ -41,32 +41,30 @@ async def m():
     for name,js in PLACES:
       await ev("(async()=>{ %s await __W(6); return 1; })()"%js)
       r=await ev("""(()=>{ const seen=()=>{ const S=new Set(), o=renderer.renderBufferDirect; renderer.renderBufferDirect=function(c,s,g,m,ob){ S.add(ob); return o.apply(this,arguments); }; renderer.render(scene,camera); renderer.renderBufferDirect=o; return S; };
-        const vis0=new Map(scene.children.map(c=>[c,c.visible])); const a=seen(), hid=LEJOS.hid.length; const changed=scene.children.filter(c=>vis0.get(c)!==c.visible).length; const L=LEJOS.L; LEJOS.L=[]; LEJOS.tp=-1e9; const b=seen(); LEJOS.L=L; LEJOS.tp=-1e9; seen();
+        const vis0=new Map(scene.children.map(c=>[c,c.visible])); const a=seen(), hid=LEJOS.hid.length+LEJOS.pk.length; const changed=scene.children.filter(c=>vis0.get(c)!==c.visible).length; areaCullBegin(); VIVO.on=false; const b=seen(); VIVO.on=true; seen();   /* v317: VIVO.on=false dibuja recorriendo todo, como antes */
         const lost=[...b].filter(o=>!a.has(o)).map(o=>{ const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); return +(g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld).distanceTo(camera.position)-g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()).toFixed(0); });
-        const leak=scene.children.filter(c=>c._lj && !c.visible && !LEJOS.L.includes(c) ).length;
-        return [hid, a.size, b.size, lost, LEJOS.offN, changed===0]; })()""")
+        return [hid, a.size, b.size, lost, scene.children===VIVO.B?0:1, changed===0]; })()""")
       ok(r[0]>300 and all(d>40 for d in r[3]) and r[4]==0 and r[5], '%s: %s piezas lejanas no se revisan; se dibuja lo mismo (%s/%s; las que faltan estaban a %s m, detrás de la niebla) y después del dibujo vuelven a estar como estaban %s'%(name,r[0],r[1],r[2],r[3],r[4:]))
     # 3. una pieza lejana que se mueve cerca de ti se ve en el siguiente dibujo
     r=await ev("""(()=>{ const c=LEJOS.hid.find(o=>o.isMesh && (o.layers.mask&1) && !o.material.transparent && o.geometry && o.geometry.boundingSphere && o.geometry.boundingSphere.radius<3 && Math.abs(o.quaternion.w)>.999); if(!c) return null;
       const p0=c.position.clone(), cp=camera.position, fw=new THREE.Vector3(); camera.getWorldDirection(fw); const bc=c.geometry.boundingSphere.center;
       c.position.set(cp.x+fw.x*6-bc.x*c.scale.x, cp.y+fw.y*6-bc.y*c.scale.y, cp.z+fw.z*6-bc.z*c.scale.z);
       let drawn=false; const o=renderer.renderBufferDirect; renderer.renderBufferDirect=function(cc,s,g,m,ob){ if(ob===c) drawn=true; return o.apply(this,arguments); }; renderer.render(scene,camera); renderer.renderBufferDirect=o;
-      const mw=c.matrixWorld.elements.slice(12,15).map(v=>+v.toFixed(1)), want=[c.position.x,c.position.y,c.position.z].map(v=>+v.toFixed(1)); c.position.copy(p0); renderer.render(scene,camera); return [drawn, JSON.stringify(mw)===JSON.stringify(want), c._lj.mv]; })()""")
-    ok(r and r[0] and r[1] and r[2]>=1, 'una pieza lejana que se mueve frente a ti se dibuja al instante y ya no se esconde %s'%r)
+      for(let i=0;i<4 && !drawn;i++){ renderer.renderBufferDirect=function(cc,s,g,m,ob){ if(ob===c) drawn=true; return o.apply(this,arguments); }; renderer.render(scene,camera); renderer.renderBufferDirect=o; }   /* v317: las lejanas se revisan por cuartas partes: a lo mucho 5 cuadros */ const mw=c.matrixWorld.elements.slice(12,15).map(v=>+v.toFixed(1)), want=[c.position.x,c.position.y,c.position.z].map(v=>+v.toFixed(1)); c.position.copy(p0); renderer.render(scene,camera); return [drawn, JSON.stringify(mw)===JSON.stringify(want), c._lj.mv]; })()""")
+    ok(r and r[0] and r[1] and r[2]>=1, 'una pieza lejana que se mueve frente a ti se dibuja en unos cuantos cuadros y ya no se esconde %s'%r)
     # 4. una zona apagada y quieta no recalcula sus piezas; si se mueve, sí
-    r=await ev("""(()=>{ const z=AREA.list.map(it=>it[0]).find(c=>c.children.length>3 && !c.userData._areaDyn && c.parent===scene && c.position.distanceTo(camera.position)>200); if(!z) return null;
-      renderer.render(scene,camera); renderer.render(scene,camera); const q1=z._acQuiet===undefined?null:true;
-      areaCullBegin(); const off=AREA.off.includes(z), quiet=!!z._acQuiet; areaCullEnd();
-      const p0=z.position.clone(); z.position.x+=1; renderer.render(scene,camera); const kid=z.children.find(k=>k.isMesh||k.children.length)||z.children[0]; const e=z.matrixWorld.elements[12]; z.position.copy(p0); renderer.render(scene,camera); renderer.render(scene,camera);
-      return [off, quiet, +(e-p0.x).toFixed(2)]; })()""")
-    ok(r and r[0] and r[1] and r[2]==1, 'una zona lejos y quieta se salta sus piezas; si se mueve, su posición se recalcula en ese mismo dibujo %s'%r)
+    r=await ev("""(()=>{ for(let i=0;i<60;i++) renderer.render(scene,camera); const z0=AREA.list.find(q=>q[8] && q[1] && q[1].radius<30 && q[0].visible && q[0].children.length>3 && !q[0].userData._areaDyn), z=z0&&z0[0]; if(!z) return null;
+      renderer.render(scene,camera); renderer.render(scene,camera); const off=!!z._acOff, quiet=!VIVO.act.includes(z);
+      const it=AREA.list.find(q=>q[0]===z), c0=it[1].center, fw=new THREE.Vector3(); camera.getWorldDirection(fw); const p0=z.position.clone(); z.position.add(fw.multiplyScalar(12).add(camera.position).sub(c0)); let n=0; for(;n<12;n++){ renderer.render(scene,camera); if(VIVO.act.includes(z)) break; } const e=z.matrixWorld.elements[12]-z.position.x; z.position.copy(p0); renderer.render(scene,camera); renderer.render(scene,camera);
+      return [off, quiet, n<9 && Math.abs(e)<.01]; })()""")
+    ok(r and r[0] and r[1] and r[2], 'una zona lejos y quieta no se le da a dibujar; si se mueve frente a ti, aparece en unos cuantos cuadros %s'%r)
     # 5. choques: el laberinto ya no recibe choques automáticos; en ultra ligero solo se arman cerca
     r=await ev("""(()=>{ const s=AC.seen.get(MZ.mesh), t=AC.seen.get(MZ.tops); return [MZ.mesh.userData.noCol===true, MZ.tops.userData.noCol===true, !s || !s.ok, !t || !t.ok, obstacles.filter(o=>!valleIn(o.x,o.z) && Math.hypot(o.x,o.z)<=coastMidR(Math.atan2(o.z,o.x))*1.02).length]; })()""")   # (v274: solo la isla de antes: sin la tierra nueva ni el valle)   # (v271: sin contar los árboles y rocas de la tierra nueva; v272: ni las cercas y cosas del valle, que se ponen a mano)
     ok(r[0] and r[1] and r[2] and r[3] and r[4]<7000, 'el laberinto ya no recibe choques automáticos (en la v220 eran 4 mil de más); choques en total: %s'%r[4])
     r=await ev("""(async()=>{ AC.t=-1e9; AC.list=null; AC.col=null; for(let i=0;i<400 && !AC.list;i++) acTick(); const L=AC.list||[], px=player.pos.x, pz=player.pos.z; const far=L.filter(o=>!o.isInstancedMesh && Math.hypot(o.matrixWorld.elements[12]-px,o.matrixWorld.elements[14]-pz)>205).length; return [L.length, far]; })()""")
     ok(r[0]>0 and r[1]==0, 'en ultra ligero los choques automáticos revisan solo lo de cerca (%s piezas, ninguna a más de 200 m)'%r[0])
     # 6. Modo libre: casi nada de la isla se revisa al dibujar
-    r=await ev("(async()=>{ ui('toMenuBtn').click(); freeEnter(); player.pos.set(FREE.X,FREE.Y+.05,FREE.Z); await __W(5); let n=0; areaCullBegin(); lejosBegin(); scene.traverseVisible(()=>n++); areaCullEnd(); return [n, ...__D()]; })()")
+    r=await ev("(async()=>{ ui('toMenuBtn').click(); freeEnter(); player.pos.set(FREE.X,FREE.Y+.05,FREE.Z); await __W(5); let n=0; for(const c of vvLista(camera,scene.children,false,false)) c.traverseVisible(()=>n++); areaCullEnd(); return [n, ...__D()]; })()")
     ok(r[0]<1200 and r[2]<20000, 'Modo libre: al dibujar se recorren %s piezas (antes ~1800); %s dibujos, %s triángulos'%(r[0],r[1],r[2]))
     ok(not errs,'sin errores %s'%errs[:3]); await ctx.close()
     # 7. calidad Baja (sin ultra): también junta al cargar y esconde lo lejano; los choques revisan cerca y lejos como antes

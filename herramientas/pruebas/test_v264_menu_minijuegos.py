@@ -53,7 +53,7 @@ async def m():
     r=await ev("""(()=>{ mgqLocal(0,0,1); __run(12); __run(1); arOut(0,'test'); __run(.3); const t=[ui('arResTitle').textContent, ui('arResText').textContent]; ui('toMenuBtn').click(); return t; })()""")
     ok(r[0]=='¡Bien jugado!' and 'Récord' in r[1], '5c si no superas tu récord: «%s» · %s'%(r[0],r[1]))
     # 6. el Modo libre: la planicie se ve desde el principio
-    r=await ev("(()=>{ freeEnter(); __run(.5); areaCullBegin(); const v=FREE.g.visible; areaCullEnd(); const o=[v, FREE.on]; ui('toMenuBtn').click(); return o; })()")
+    r=await ev("(()=>{ freeEnter(); __run(.5); areaCullBegin(); const v=FREE.g.visible && !FREE.g._acOff; areaCullEnd(); const o=[v, FREE.on]; ui('toMenuBtn').click(); return o; })()")
     ok(r==[True,True], '6 al entrar al Modo libre la planicie se ve de inmediato (ya no empiezas en el mar) %s'%r)
     # 7. el Chibi y el Cubito parpadean y, quietos, mecen los brazos y voltean
     for body,lab in [("{body:'av_chibi', ceyes:'co_cafe'}",'Chibi'),("{body:'av_cubo'}",'Cubito')]:

@@ -57,9 +57,9 @@ async def m():
       const t0=performance.now(); while(passes<3 && performance.now()-t0<30000){ __S(2); await new Promise(r=>setTimeout(r,50)); }
       batchSig=ob; batchGroupStep=og; let loose=0; BATCH.recs.forEach((r,o)=>{ if(!r.bad && !r.batch && o.parent) loose++; }); return [passes, n, loose, BATCH.batches.size]; })()""")
     ok(r[0]>=2 and r[2]>300 and r[1]<r[2]*r[0]/4, 'al juntar: en %s vueltas se armaron %s claves para %s piezas sueltas (antes, todas en cada vuelta); %s grupos'%tuple(r))
-    # 8. la lista de piezas lejanas se arma de a poco
-    r=await ev("(async()=>{ LEJOS.ts=-1e9; let k=0; for(;k<40;k++){ renderer.render(scene,camera); if(!LEJOS.scanning && k>0) break; } return [k, LEJOS.L.length]; })()")
-    ok(r[0]>=2 and r[1]>200, 'la lista de piezas lejanas se arma en %s cuadros (%s piezas)'%(r[0],r[1]))
+    # 8. la lista de piezas lejanas (v317: se lleva sola con lo que entra y sale de la escena)
+    r=await ev("(()=>{ renderer.render(scene,camera); const S=new Set([...VIVO.O,...VIVO.I,...LEJOS.L,...AREA.list.map(q=>q[0])]); return [vvTotal()===scene.children.length && S.size===scene.children.length && scene.children.every(c=>S.has(c)), LEJOS.L.length, VIVO.rehechas]; })()")
+    ok(r[0] and r[1]>200 and r[2]<=1, 'v317: cada cosa de la isla está en una sola lista y no falta ninguna (%s piezas sueltas quietas); no hizo falta rehacerlas %s'%(r[1],r))
     ok(not errs,'sin errores %s'%errs[:3]); await ctx.close()
     ctx,pg,errs,ev=await open_page(NORMAL)
     r=await ev("(async()=>{ startGame(); player.pos.set(START.x,START.top+.05,START.z); await __W(5); return [BATCH.batches.size, ICULL.q===ICULL.L.length, LEJOS.L.length>100]; })()")
