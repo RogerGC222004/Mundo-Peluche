@@ -819,7 +819,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Edificio cerrado de **300 × 300 m, de tamaño real** (lo de adentro mide lo mismo que por fuera), 22 m de alto y sin ventanas, detrás de la plaza del Valle (lugar «A» que escogió Roger). Camino blanco propio desde la plaza y punto para viajar en el mapa.
 - **Por fuera:** colcha de cuadritos con costuras, carretes de hilo en las esquinas, un botón enorme en el techo (se puede aterrizar y caminar ahí) y un **osito gigante** que abraza el letrero, con sus patitas a los lados de la puerta. De noche brilla un poquito.
 - **La entrada:** dos puertas que se abren solas y **nunca están abiertas a la vez**; en medio, la pared «¡Bienvenid@!» (atrás dice «¡Vuelve pronto!») que se rodea por los lados. Mientras cruzas se apaga la isla y se prende el salón (idea de Roger: como es cerrado, solo existe un lado). Los postes de dulce no dejan pasar coches; en patineta o vehículo te bajas solo.
-- **Plaza central:** peluche gigante sentado con su móvil de estrellas, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), pufs, paletas gigantes, regalos y globos. 8 puertas de salones: abiertas Trampolines, Pelotas, Arcade, Laberinto, Boliche y Descanso (v318); **«Próximamente»:** 2 sorpresas.
+- **Plaza central:** peluche gigante sentado con su móvil de estrellas, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), pufs, paletas gigantes, regalos y globos. 8 puertas de salones: todas abiertas (v318): Trampolines, Pelotas, Arcade, Laberinto, Boliche, Descanso y, al fondo, Pista de hielo y Salón de baile.
 - **Trampolines** (izquierda): 20 camas, 3 pistas largas, 6 súper (las de estrella: hasta ~11 m), paredes moradas y azules que rebotan, 3 torres (5, 9 y 13 m; la de en medio trae otra súper arriba) y la **campana** en la más alta. Mantener Saltar = más alto. Cuentan para el logro Saltarín.
 - **Canastas** (al fondo de Trampolines): 6 aros a distinta altura. «Agarrar balón» y «Lanzar balón»: apunta solo a la canasta que miras; brincando se falla menos. 2 puntos, o 3 desde más de 9 m. Los puntos se borran al salir del salón. **v318:** cada canasta da **1 boleto** y tocar la campana **5**, en su propio dispensador (un muñequito con ojos, uno junto a las canastas y otro cerca de la campana).
 - **Pelotas** (derecha): alberca de 56 × 72 m con playita para entrar y salir caminando, 6 donas para brincar, fuente de pelotas y **6 resbaladillas** (3 rectas, 2 de caracol y la ancha de 10 m de alto) desde dos terrazas; se suben por rampas y bajas **solo con el botón** «Bajar por la resbaladilla» (v318, idea de Roger; antes arrancaban solas; un tope invisible evita que te caigas por la orilla). Adentro se camina más despacio, las pelotas se hacen a un lado y salpican al caer. «Agarrar pelotita» y «Lanzar pelotita».
@@ -884,7 +884,17 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
   - Los premios de la casita se pueden canjear las veces que quieras. Son piezas con `shell` (empieza con «pm» en las de la garra y con «mo_» en las del mostrador): el editor solo las enseña si las tienes y no salen en la tienda.
   - Código: `PREM_P`, `PREM_M`, `PREM_I0`, `premCj` (los hace en 3D para el salón), `premDibujo` (su dibujito), `MOS`, `MOS.def` (la mesa), `GAR`, `GAR.def`, `garAnda`, `garPremio`, `mosAbre`, `mosCanjea`, `mosTick`. Prueba: test_v318_boliche.
   - Rendimiento (Baja): Boliche 39 dibujos y 140 mil triángulos; Descanso 52 y 172 mil, contando sombras.
-- **Sigue:** ronda 5 (hielo y baile).
+- **Pista de hielo** (v318, puerta azul del fondo a la izquierda; salón de 69 × 78 m): pista de **54 × 50 m** con esquinas redondas, barda acolchada y una entrada al frente. Cae nievecita y hay pinos nevados y copos gigantes.
+  - **Patines gratis:** salen solos al pisar el hielo y se quitan al salir (los 4 avatares; no cambian tu ropa). Se avanza hasta 1.45 veces más rápido, pero **tardas en arrancar, girar y frenar**; si sueltas la palanca sigues deslizándote.
+  - Te inclinas en las vueltas, la **barda te rebota**, al **saltar das un giro**, y quedan **rayitas en el hielo** de todos (se borran en 38 s).
+  - **2 rampas** (si vas rápido, vuelas unos 2 m) y **12 conos** que se tiran y regresan solos a los 6.5 s (cada teléfono mueve los suyos). El puesto lo atiende un pingüino de adorno. No da boletos ni monedas.
+  - Código: `HI` (medidas, rampas, conos), `hiSd` (distancia a la barda), `hiPisa`, `hiPose`, `hiYo`, `hiRemota`, `hiPies` (los patines), `hiLinea`, `hiConos`, `hiTick`, `juSalon` (paredes y piso de los dos salones), `juLetrero`. Prueba: test_v318_hielo_baile.
+- **Salón de baile** (v318, puerta rosa del fondo a la derecha; mismo tamaño, moradito): pista de **144 losetas** (41 × 41 m) que cambian con la música; la que pisas se prende blanca. Bola de espejos con lucecitas que giran, bocinas con ojitos que laten, barras de colores y un osito con audífonos.
+  - **3 canciones propias**, hechas con sonidos del juego: «Brinco de peluche» (120 golpes por minuto), «Luna de algodón» (112) y «Confeti» (128). Duran 60 s cada una y van con la hora, así **todos oyen la misma**. Usan el volumen de Música; adentro se calla la música de siempre.
+  - **5 bailes gratis** con «💃 Bailar» y «💃 Otro baile»: Brinquitos, Robot, Meneo, Olas y Palmas, al ritmo de la canción. Al caminar o saltar se termina. Si un amigo cercano baila otro, sale «💃 Bailar igual».
+  - **Dos o más con el mismo baile o el mismo gesto** en la pista por poco más de un segundo: confeti y «¡Todos juntos!». Se repite cada 6 s.
+  - Código: `BA` (medidas y estado), `BA_S` (canciones), `baAhora` (qué golpe va), `baPaso` y `baMusica` (el sonido), `baPosa` (los bailes), `baLuces`, `baConfeti`, `baTick`, `baAcciones`. Prueba: test_v318_hielo_baile.
+- Rendimiento en Baja, contando sombras: Pista de hielo 24 a 41 dibujos y 99 a 129 mil triángulos; Salón de baile 24 a 39 y 46 a 66 mil.
 - Código: `CDJ` (coordenadas propias u, v con `cdjU`, `cdjV`, `cdjX`, `cdjZ`), `CDJ_LUG` (los lugares: se corren sin figura para los choques y con figura al armarse), `cdjArma`, `cdjPide`, `cdjTick`, `cdjGround`, `cdjCollide`, `cdjClampCam`, `cdjSoloRender`, `cdjSky`, `cdjRebota`, `CDJ_RES`, `cdjReserva` (los adornos del Valle que ya no van ahí). Prueba: test_v317_juegos.
 
 ### Desierto Canela
@@ -1699,6 +1709,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `arcPresence` (el arcade: tu máquina, asiento y partida, y tus boletos sin recoger) | cja cjb |
 | `boPresence` (el boliche: tu pista, tu tiro y tus puntos) | cjl |
 | `mosPresence` (el Descanso: tu asiento y lo que comes, y la garra que mueves) | cjs cjg |
+| `baPresence` (el Salón de baile: el baile que haces) | cjd |
 | `drPresence` (cosas en el piso) | dr pk dg |
 | `seaPresence` (mar) | js tq tqc tqg |
 | `fbPresence` (fútbol) | fbm fbp ffb |
