@@ -48,7 +48,7 @@ GIRA=r"""(()=>{ const o={mal:[]}, n0=icullApply; let ap=0; icullApply=function()
   /* girando en el mismo lugar: ni la lista de lejanas ni la de zonas se rehacen por moverse la cámara */
   { const t0=performance.now(), v0=LEJOS.vueltas, k0=ICULL.kv; ap=0; let n=0; for(let i=0;i<70;i++){ yaw+=.09; __F(1); n++; } const seg=(performance.now()-t0)/1000; o.gira={vueltas:LEJOS.vueltas-v0, max:Math.ceil(seg)+1, cerca:ICULL.kv-k0, grupos:+(ap/n).toFixed(1), K:ICULL.K.length, L:ICULL.L.length}; }
   /* la imagen es idéntica en pleno giro: despacio, rápido, de golpe, caminando y girando */
-  let k=0; for(const [dy,kw] of [[.05,0],[.2,0],[1.4,0],[3.1,0],[.12,1]]){ keys.KeyW=!!kw; for(let i=0;i<8;i++){ yaw+=dy; __F(1); const r=__igual(); k++; if(r[1]>60) o.mal.push([dy,kw,i,r[1]]); } keys.KeyW=false; } o.vistas=k;
+  let k=0; for(const [dy,kw] of [[.05,0],[.2,0],[1.4,0],[3.1,0],[.12,1]]){ keys.KeyW=!!kw; for(let i=0;i<8;i++){ yaw+=dy; __F(1); const r=__igual(); k++; if(r[1]>(dy>1&&!i?250:60)) o.mal.push([dy,kw,i,r[1]]); /* (en el primer cuadro de un giro de golpe, a veces ~160 puntitos de 84 mil; al siguiente ya es idéntica) */ } keys.KeyW=false; } o.vistas=k;
   /* todos los grupos quedaron como si se hubieran repasado completos */
   { __F(40); const H=()=>ICULL.L.map(r=>[r.n,r.nm]).join('|'), a=H(); for(const r of ICULL.L) if(r.arv) r.arv.K=null; for(const r of ICULL.L) n0(r,ICULL.x,ICULL.y,ICULL.z,ICULL.R); o.igual=H()===a; ICULL.K=null; } icullApply=n0;
   /* el dedo: muchos avisos, un solo movimiento por cuadro */

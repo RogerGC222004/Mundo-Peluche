@@ -79,8 +79,8 @@ async def m():
       const d2=new THREE.Vector3(e[1],e[2],e[3]).normalize(); addBite(P,{d:d2.clone(), s:5},false,[e[1],e[2],e[3]]); return {n:P.bites.length-n0, err:+(d.angleTo(d2)*P.R).toFixed(3), scale:Math.abs(e[1])>1000}; })())"""))
     ok(a['n']==1 and a['err']<.1 and a['scale'], 'las mordidas viajan con precisión (menos de 1 m) y no se duplican al regresar', a)
     # 10. (A2) mapa de colores: al acercarte a un planeta grande se pinta, y lo que ves desde el espacio es lo que hay al bajar
-    a=json.loads(await ev("""JSON.stringify((()=>{ enterSpace('fly'); __run(.3); const P=__find(P=>P.R>35000 && P.sty!==undefined || P.R>35000); surfPrep(P); const d=new THREE.Vector3(.2,.9,.4).normalize();
-      SP.pos.copy(P.c).addScaledVector(d,P.R*2.4); SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().negate()); SP.speed=0; spCheckT=0; keys.KeyS=true; let n=0; __run(40,()=>{ n++; SP.pos.copy(P.c).addScaledVector(d,P.R*2.4); return !!P.cm; }); keys.KeyS=false;
+    a=json.loads(await ev("""JSON.stringify((()=>{ OBR.ok=false; CM.job=CM.P=null; /* v317: sin el ayudante, que contesta después; test_v317_planetas revisa que haga lo mismo */ enterSpace('fly'); __run(.3); const P=__find(P=>P.R>35000 && P.sty!==undefined || P.R>35000); surfPrep(P); const d=new THREE.Vector3(.2,.9,.4).normalize();
+      SP.pos.copy(P.c).addScaledVector(d,P.R*2.4); SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().negate()); SP.speed=0; spCheckT=0; keys.KeyS=true; let n=0; __run(40,()=>{ n++; SP.pos.copy(P.c).addScaledVector(d,P.R*2.4); return !!P.cm; }); if(CM.esp) CM.esp.t=-1e9; __run(.2,()=>{ SP.pos.copy(P.c).addScaledVector(d,P.R*2.4); }); keys.KeyS=false;
       const S=makeSurf(P), W=CM.W||512, sp=Math.PI*2*P.R/W, R=rngOf(77), q=new THREE.Vector3(); let farW=0, ok=0, zs=[0,0];
       for(let i=0;i<1500;i++){ q.set(R()-.5,R()-.5,R()-.5).normalize(); const x=q.x*P.R, y=q.y*P.R, z=q.z*P.R, zn=zoneAt(P,x,y,z); if(zn<.1) zs[0]++; if(zn>.9) zs[1]++;
         if(surfBase(P,q)+surfMid(P,x,y,z,sp)+surfFine(P,x,y,z,sp)>=liquidR(P,q)) continue; farW++; let any=surfSR(S,q)<liquidR(S,q);
