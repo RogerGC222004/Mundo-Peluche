@@ -70,7 +70,7 @@
 | Naves espaciales | 8 | Además del cohete y sus 4 colores |
 | Juegos de la feria | 7 | Canasta, Bateo, Baile, Topos, Hockey, Rueda de la fortuna, Carrusel |
 | Estadios | 2 | Fútbol (11 contra 11) y béisbol (14 por equipo) |
-| Lugares de viaje rápido | 43 | En el mapa |
+| Lugares de viaje rápido | 44 | En el mapa |
 | Islas flotantes | 6 | Jardín, Granja, Gran Árbol, Hongos, Nubes, Tesoro |
 | Islas lejanas | 3 | Invierno, Selva Aventura, Dulce |
 | Vecindarios (casitas) | 3 | Hasta 3 casitas tuyas |
@@ -1632,7 +1632,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `vehPresence` (vehículos) | vh vs vp |
 | `wiPresence` (Isla Invierno) | wsn sb sbh |
 | `numPresence` (¡Al número!) | nbh nbt |
-| `cdjPresence` (Mundo Peluche) | cjh (lo que traes en la mano) cjt (tu último tiro) |
+| `cdjPresence` (Mundo Peluche: lo que traes en la mano y tu último tiro) | cjh cjt |
 | `drPresence` (cosas en el piso) | dr pk dg |
 | `seaPresence` (mar) | js tq tqc tqg |
 | `fbPresence` (fútbol) | fbm fbp ffb |
