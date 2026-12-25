@@ -172,7 +172,7 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
 | Grupo | Opciones |
 |---|---|
 | Idioma | Español / English (se guarda; si no hay, el del teléfono: es* → español, otro → inglés) |
-| Pantalla | Pantalla completa · Campo de visión (65 de fábrica) · **Calidad** (Mínima, Baja, Media, Alta, Máxima) · **Estilo visual** · Otros jugadores sencillos · Modo ultra ligero · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Sombras · Clima · Distancia de visión (190 de fábrica) |
+| Pantalla | Pantalla completa · Campo de visión (65 de fábrica) · **Calidad** (Mínima, Baja, Media, Alta, Máxima) · **Estilo visual** · Otros jugadores sencillos · Modo ultra ligero · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Sombras · Clima · Distancia de visión (190 de fábrica; de 30 a 300 m, y hasta 200 en Mínima y ultra ligero: v317, antes 100) |
 | Audio | Silenciar todo · Volumen general (80) · Música (60) · Efectos (80) |
 | Controles | Sensibilidad de la cámara · Invertir eje vertical · Cámara al empezar (3ª o 1ª persona) · Correr siempre · Botones en pantalla |
 | Para papás | Sección 23 |
