@@ -174,8 +174,8 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
 | Grupo | Opciones |
 |---|---|
 | **General** | Idioma (se guarda; si no hay, el del teléfono: es* → español, otro → inglés) · Consejos en pantalla (Las primeras veces, Siempre, Nunca) · Volver a ver los consejos · Clima · Avisar cambios del clima · Ver mi nombre · Pantalla completa y Empezar en pantalla completa (**solo en la página web**) · Restablecer opciones |
-| **Imagen** | Estilo visual (y los ajustes de Pixel art o Crayones, solo con su estilo) · Brillo (50 a 150 %) · Campo de visión (65 de fábrica) · Sombras · Balanceo al caminar · **Más ajustes:** Colores, Resplandor, Rayos de sol, Orillas oscuras |
-| **Rendimiento** | **Calidad** (Mínima, Baja, Media, Alta, Máxima) · Modo ultra ligero · Qué tan lejos se ve (antes «Distancia de visión»; 190 de fábrica; de 30 a 300 m, y hasta 200 en Mínima y ultra ligero) · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Otros jugadores sencillos · Mostrar FPS · **Más ajustes:** Nitidez |
+| **Imagen** | Estilo visual (y los ajustes de Pixel art o Crayones, solo con su estilo) · Brillo (50 a 150 %) · Campo de visión (65 de fábrica) · Sombras (No, Sencillas, Finas, Muy finas) · Balanceo al caminar · **Más ajustes:** Colores, Resplandor, Rayos de sol, Orillas oscuras |
+| **Rendimiento** | **Calidad** (Mínima, Baja, Media, Alta, Máxima) · Modo ultra ligero · Qué tan lejos se ve (antes «Distancia de visión»; 190 de fábrica; de 30 a 300 m, y hasta 200 en Mínima y ultra ligero) · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Otros jugadores sencillos · Mostrar FPS · **Más ajustes:** Nitidez, Detalle de lejos, Pasto y plantas, Animales y criaturas, Agua, Brillos de los materiales, Texturas, Bordes suaves |
 | **Sonido** | Silenciar todo · Volumen general (80) · Música (60) · Efectos (80) |
 | **Controles** | Botones en pantalla · Sensibilidad de la cámara · Cámara al empezar (3ª o 1ª persona) · Correr siempre · Invertir eje vertical |
 | **Papás y ayuda** | Para papás (sección 23) · Ayuda: Enviar comentarios, Califica, Mostrar coordenadas (solo en la web) |
@@ -199,6 +199,11 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
   - **Brillo** (`gxLienzo`): en todos los estilos; no depende de la Calidad. En 100 % no cuesta nada.
   - **Resplandor** (No, Suave, Fuerte) y **Rayos de sol**: antes iban en paquete y solo en Máxima; ahora en cualquier nivel (`fxElige`, `FX`). Rayos solos cuestan 4 pasadas; con resplandor, 16.
   - **Colores** (Naturales, Vivos) y **Orillas oscuras**: si van solos los pone la página (filtro del lienzo y `gxOr`), casi gratis. Estos cuatro solo se ven con Peluche y Peluche mejorado.
+  - **Sombras** (No, Sencillas, Finas, Muy finas): antes era sí o no; en Mínima viene en No, pero ya se pueden prender. Quien las tenía apagadas las sigue teniendo apagadas.
+  - **Detalle de lejos** (`ARV.D`, `AD_D`, `FDO_D`, `AREA_SM_K`, `QT_K`, ojitos) y **Pasto y plantas** (`GP`, `ZP`, `MT_VE`, `FDO_V`, `QT_DECO`): cinco pasos, uno por nivel (Muy poco, Poco, Normal, Mucho, Todo). Cambian al momento.
+  - **Animales y criaturas** (Pocos 0.55, Normal 1, Muchos 1.5; `gxAnim`): los de los planetas al llegar; los de la isla (animalitos, gaviotas, pingüinos, búhos, selva, meseta) al volver a abrir.
+  - **Agua** (Sencilla, Completa): ondas, brillitos, olitas de los planetas y sustancias.
+  - **Brillos de los materiales** (`LUZ_SEN`): Sencillos usa la misma luz ligera del ultra ligero, sin quitar nada más. **Texturas** (Chicas, Completas; solo Peluche mejorado). **Bordes suaves**. Estos tres, y los animales de la isla, piden volver a abrir: sale el botón «Abrir de nuevo» (`GXB` = con qué se abrió).
   - Prueba: test_v318_graficos.
 ### Estilos visuales (solo cambian cómo lo ves tú)
 | Estilo | Ajustes propios |
