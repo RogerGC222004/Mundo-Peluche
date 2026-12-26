@@ -51,7 +51,7 @@ async def m():
     r=await ev("""(()=>{ const segD=(x,z,W)=>{ let m=1e9; for(let i=0;i<W.pts.length-1;i++){ const [ax,az]=W.pts[i], [bx,bz]=W.pts[i+1], ex=bx-ax, ez=bz-az, l2=ex*ex+ez*ez||1; let t=((x-ax)*ex+(z-az)*ez)/l2; t=t<0?0:t>1?1:t; m=Math.min(m,Math.hypot(x-ax-ex*t,z-az-ez*t)-W.wide); } return m; };
       const out=[]; scene.traverse(o=>{ if(o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width===1.9 && o.geometry.parameters.height===1.19){ const x=o.position.x, z=o.position.z, own=VALLE_PATHS.map(W=>segD(x,z,W)); out.push([Math.min(...own), Math.hypot(x-VALLE.plaza.x,z-VALLE.plaza.z)-VALLE.plaza.R]); } });
       return out.map(v=>v.map(n=>+n.toFixed(1))); })()""")
-    ok(len(r)==5 and all(a>2 and d<16 for a,d in r), 'los 5 letreros del valle quedan a la orilla de su camino, junto a la plaza y sin pisar otro camino %s'%r)
+    ok(len(r)==6 and all(a>2 and d<16 for a,d in r), 'los 6 letreros del valle (v318: con el de Mundo Peluche) quedan a la orilla de su camino, junto a la plaza y sin pisar otro camino %s'%r)
     # 10. el arroyo del bosque es agua de verdad: nadas en medio, en el manantial y en la pocita; chapoteas en la orilla
     r=await ev("""(()=>{ const S=FOR.stream, out={}; const at=(x,z,lab)=>{ arWarp(x,S.L[0]+3,z,0); player.pos.y=Math.max(terrainH(x,z),(riverLevelAt(x,z)??-99))+.3; player.vy=-2; player.grounded=false; for(let i=0;i<30;i++) __run(.1); out[lab]=[player.swim, player.inWater]; };
       const i=50, [x,z]=S.pts[i], [x2,z2]=S.pts[i+1], dx=x2-x, dz=z2-z, l=Math.hypot(dx,dz), nx=-dz/l, nz=dx/l;
