@@ -56,7 +56,7 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
   1. ✅ (26 dic, en borrador; `test_v318_graficos`) **Ronda 1 (Alto):** 3 arreglos (`RMQ` compara con 'baja' en vez de 'low' y Baja dibuja como Alta en Mundo Peluche; `googlyDraw`: en Mínima los ojitos detallados llegan a 22 m y en Baja a 14; «Sombras» en gris con aviso en Mínima) + «Más ajustes», **Nitidez** (×0.5 a ×2 sobre la de su nivel, muestra cuántos puntos; la automática solo baja desde ahí), **Brillo**, **Resplandor** (No, Suave, Fuerte), **Rayos de sol**, **Colores** (Naturales, Vivos) y **Orillas oscuras** (hoy van juntos y solo en Máxima: `FX`; solo con Peluche y Peluche mejorado).
   2. ✅ (26 dic, en borrador) **Ronda 2 (Alto):** Sombras por niveles, Pasto y plantas, Agua (Sencilla, Completa), Brillos de los materiales y Bordes suaves (estos dos al volver a abrir), **Detalle de lejos**, **Animales y criaturas** (Pocos, Normal, Muchos) y **Tamaño de las texturas** (solo Peluche mejorado).
   3. ✅ (26 dic, en borrador) **Ronda 3 (Extra alto):** **Desenfoque de movimiento** al girar la cámara (No, Suave, Fuerte; apagado de fábrica; el peluche siempre nítido). Desenfoque de fondo: opcional, Roger no ha decidido.
-  4. **Ronda 4 (Alto):** botón **Buscar los mejores ajustes** (prueba el teléfono unos segundos y propone un nivel).
+  4. ✅ (26 dic, en borrador; `test_v318_graficos`, 40) **Ronda 4 (Alto):** botón **Buscar los mejores ajustes** (prueba el teléfono unos segundos y propone un nivel).
   - Antes de publicar la 318: repetir la lista completa, porque cambia cómo se dibuja todo.
 - Modo fiesta: las 5 rondas del plan están hechas (v310) y las 2 ideas chicas (v311). Roger puede cambiar lo que escogió Claude en la Ronda 5 (tema, truco y premio).
 
