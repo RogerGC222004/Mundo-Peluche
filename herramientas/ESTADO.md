@@ -4,6 +4,7 @@ Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
 ## Última publicada
+- **v318 en borrador, sin publicar (25 dic, noche):** versión y novedades puestas (texto aprobado por Roger); lista completa (227) en curso. La 316 sigue en revisión en Play: cuando la aprueben se sube directo la 318 (la 317 solo quedó en la web).
 - **v317 PUBLICADA (25 dic 2026; permiso de Roger, sin la zona de juegos Mundo Peluche, que sigue en borrador para la 318).** Lista completa (210): 199 bien a la primera en 280 min.
   - **Error que encontró la lista y se arregló:** el dibujo detallado de los planetas (mapa de colores) se preparaba y nunca se ponía (`cmPone`); además el contorno al apuntar hacía un piquito (`spAimSil`). `test_v317_planetas` ya lo revisa.
   - **Pruebas puestas al día:** `test_v277_botones` (el giro se aplica en el siguiente cuadro), `test_v290_planetas` (el mapa lo hace el ayudante), `test_v316_costura` (los hilos vacíos ya no se borran), `test_v317_ligero` (tolerancia en el primer cuadro de un giro de golpe).
