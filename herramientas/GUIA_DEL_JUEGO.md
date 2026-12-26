@@ -174,8 +174,8 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
 | Grupo | Opciones |
 |---|---|
 | **General** | Idioma (se guarda; si no hay, el del teléfono: es* → español, otro → inglés) · Consejos en pantalla (Las primeras veces, Siempre, Nunca) · Volver a ver los consejos · Clima · Avisar cambios del clima · Ver mi nombre · Pantalla completa y Empezar en pantalla completa (**solo en la página web**) · Restablecer opciones |
-| **Imagen** | Estilo visual (y los ajustes de Pixel art o Crayones, solo con su estilo) · Campo de visión (65 de fábrica) · Sombras · Balanceo al caminar |
-| **Rendimiento** | **Calidad** (Mínima, Baja, Media, Alta, Máxima) · Modo ultra ligero · Qué tan lejos se ve (antes «Distancia de visión»; 190 de fábrica; de 30 a 300 m, y hasta 200 en Mínima y ultra ligero) · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Otros jugadores sencillos · Mostrar FPS |
+| **Imagen** | Estilo visual (y los ajustes de Pixel art o Crayones, solo con su estilo) · Brillo (50 a 150 %) · Campo de visión (65 de fábrica) · Sombras · Balanceo al caminar · **Más ajustes:** Colores, Resplandor, Rayos de sol, Orillas oscuras |
+| **Rendimiento** | **Calidad** (Mínima, Baja, Media, Alta, Máxima) · Modo ultra ligero · Qué tan lejos se ve (antes «Distancia de visión»; 190 de fábrica; de 30 a 300 m, y hasta 200 en Mínima y ultra ligero) · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Otros jugadores sencillos · Mostrar FPS · **Más ajustes:** Nitidez |
 | **Sonido** | Silenciar todo · Volumen general (80) · Música (60) · Efectos (80) |
 | **Controles** | Botones en pantalla · Sensibilidad de la cámara · Cámara al empezar (3ª o 1ª persona) · Correr siempre · Invertir eje vertical |
 | **Papás y ayuda** | Para papás (sección 23) · Ayuda: Enviar comentarios, Califica, Mostrar coordenadas (solo en la web) |
@@ -194,6 +194,12 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
 - En la app de Play no salen «Copiar ubicación», «Mostrar coordenadas» ni el diagnóstico.
 
 - **Consejos en pantalla (v318, idea de Roger, 26 dic; antes «Mostrar ayudas en pantalla», que en el teléfono solo quitaba los avisos del clima):** los avisos que explican cómo hacer algo (lista `CONS_L`: 44, por cómo empieza su texto; `consDe`) salen **las primeras 3 veces** (de fábrica, `CONS_N`), **siempre** o **nunca** (`settings.cons`, `consVa`). La cuenta se guarda en `mundoPelucheConsejos`; «Volver a verlos» la borra (`consCero`). **Salen siempre:** boletos, monedas, salas, por qué algo no se puede y lo urgente (el remolino). Los avisos del clima van en `settings.wxMsg`. Quien tenía apagadas las ayudas empieza con las dos cosas apagadas. **Regla:** un aviso nuevo que explique cómo hacer algo se agrega a `CONS_L`. Los textos en inglés de los ajustes van en la primera lista de traducciones, porque esa pantalla se traduce al abrir. Prueba: test_v318_consejos.
+- **Ajustes gráficos uno por uno (v318, idea de Roger, 26 dic): «Más ajustes» en Imagen y Rendimiento** (cerrado de fábrica). La Calidad sigue mandando: `GX_D` dice qué trae cada nivel y `settings.gx` guarda **solo lo que la persona cambió**; `gv('clave')` contesta lo que toca. Si algo es distinto a su nivel, junto a Calidad dice «Personalizada»; al escoger un nivel todo se acomoda. Quien no toca nada ve lo mismo que antes. En ultra ligero solo cuenta la nitidez.
+  - **Nitidez** (×0.5 a ×2, `gxPR`): multiplica la de su nivel, sin pasar de la pantalla; dice cuántos puntos dibuja. La resolución automática baja desde ahí.
+  - **Brillo** (`gxLienzo`): en todos los estilos; no depende de la Calidad. En 100 % no cuesta nada.
+  - **Resplandor** (No, Suave, Fuerte) y **Rayos de sol**: antes iban en paquete y solo en Máxima; ahora en cualquier nivel (`fxElige`, `FX`). Rayos solos cuestan 4 pasadas; con resplandor, 16.
+  - **Colores** (Naturales, Vivos) y **Orillas oscuras**: si van solos los pone la página (filtro del lienzo y `gxOr`), casi gratis. Estos cuatro solo se ven con Peluche y Peluche mejorado.
+  - Prueba: test_v318_graficos.
 ### Estilos visuales (solo cambian cómo lo ves tú)
 | Estilo | Ajustes propios |
 |---|---|
