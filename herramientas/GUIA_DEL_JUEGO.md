@@ -1099,7 +1099,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 | 0 | Plataformas flotantes | Playa, sobre el mar | 5 pisos de baldosas; la que pisas se pone roja y cae en 1.5 s; si caes llegas al piso de abajo; al agua, fuera. Gana quien aguante | ✓ (cuánto aguantas) |
 | 1 | Papa caliente | Playa (orilla nueva) | Explota a los 20 s; tócale a otro para pasarla (no se la regresas luego luego). Al quedar fuera ves la partida | — |
 | 2 | Rebote sobre pelotas | Playa, sobre el mar | Plataforma redonda; empuja a los demás al agua | — |
-| 3 | Carrera de obstáculos | Playa, sobre el agua | Camino de piezas, barredoras, pistones; llega primero | ✓ (tiempo) |
+| 3 | Carrera de obstáculos | Playa, sobre el agua | Camino de piezas, barredoras, pistones; llega primero. Si te caes al agua quedas fuera (último lugar). Prueba con 3 jugadores: test_race_mp | ✓ (tiempo) |
 | 4 | Laberinto | Prado cerca del castillo | De setos, nuevo cada partida; busca el arco ¡SALIDA!; solo en 1ª persona | ✓ (tiempo) |
 | 5 | Carritos chocones | Valle | Aguja al frente y **5 globos** atrás; pícale los globos a los demás; Turbo cada 2 s; gana el último con globos (o el que tenga más a los 3 min) | — |
 | 6 | Banda en el aire | Prado del centro (muy alto) | El piso corre hacia atrás cada vez más rápido; esquiva huecos y pasa por las aberturas de los muros | ✓ (cuánto aguantas) |
