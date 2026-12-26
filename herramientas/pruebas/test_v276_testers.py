@@ -36,7 +36,7 @@ async def m():
     ev=lambda s: asyncio.wait_for(pg.evaluate("s=>__T.ev(s)", s), 600)
     await pg.wait_for_timeout(2500)
     r=await ev(r"""(async()=>{ const T=()=>new Promise(r=>setTimeout(r,80)); const OV=()=>document.getElementById('onlineOv'); const o={}; %s
-      ui('options').hidden=false; await T(); const b=ui('optRate'); o.vis=b.getClientRects().length>0 && /Para papás/.test(b.closest('.opt-group').textContent);
+      ui('options').hidden=false; await T(); opTab('papas'); const b=ui('optRate'); o.vis=b.getClientRects().length>0 && /Para papás/.test(b.closest('.op-p').textContent);
       b.click(); await T(); let c=OV(); o.adult=!c.hidden && /Solo para adultos/.test(c.textContent) && /calificar/.test(c.textContent);
       o.atras=window.mundoAtras() && OV().hidden && !ui('options').hidden;
       b.click(); await T(); c=OV(); c.querySelector('.online-in').value=String(res(c)+1); c.querySelector('.online-ok').click(); await T(); c=OV();

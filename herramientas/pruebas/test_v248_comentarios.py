@@ -41,7 +41,7 @@ async def m():
 
     # C) Enviar comentarios (web)
     r=await ev(r"""(async()=>{ const T=()=>new Promise(r=>setTimeout(r,80)); const OV=()=>document.getElementById('onlineOv'); const o={};
-      ui('options').hidden=false; await T(); const b=ui('optFeedback'); o.vis=b.getClientRects().length>0 && /Para papás/.test(b.closest('.opt-group').textContent);
+      ui('options').hidden=false; await T(); opTab('papas'); const b=ui('optFeedback'); o.vis=b.getClientRects().length>0 && /Para papás/.test(b.closest('.op-p').textContent);
       b.click(); await T(); let c=OV(); o.adult=!c.hidden && /Solo para adultos/.test(c.textContent) && /correo/.test(c.textContent);
       const res=()=>{ const t=c.querySelector('.online-op').textContent; const m=/^([\d ]+) ([+−×÷]) ([\d ]+) =$/.exec(t); const a=+m[1].replace(/ /g,''), z=+m[3].replace(/ /g,'');
         return m[2]==='+'?a+z: m[2]==='−'?a-z: m[2]==='×'?a*z: a/z; };

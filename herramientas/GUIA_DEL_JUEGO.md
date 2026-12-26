@@ -173,13 +173,14 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
 ### Opciones (en el orden en que salen)
 | Grupo | Opciones |
 |---|---|
-| Idioma | Español / English (se guarda; si no hay, el del teléfono: es* → español, otro → inglés) |
-| Pantalla | Pantalla completa · Campo de visión (65 de fábrica) · **Calidad** (Mínima, Baja, Media, Alta, Máxima) · **Estilo visual** · Otros jugadores sencillos · Modo ultra ligero · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Sombras · Clima · Distancia de visión (190 de fábrica; de 30 a 300 m, y hasta 200 en Mínima y ultra ligero: v317, antes 100) |
-| Audio | Silenciar todo · Volumen general (80) · Música (60) · Efectos (80) |
-| Controles | Sensibilidad de la cámara · Invertir eje vertical · Cámara al empezar (3ª o 1ª persona) · Correr siempre · Botones en pantalla |
-| Para papás | Sección 23 |
-| Interfaz | Balanceo al caminar · Ver mi nombre · Mostrar coordenadas · Mostrar FPS · Empezar en pantalla completa · Consejos en pantalla (Las primeras veces, Siempre, Nunca) · Volver a ver los consejos · Avisar cambios del clima |
+| **General** | Idioma (se guarda; si no hay, el del teléfono: es* → español, otro → inglés) · Consejos en pantalla (Las primeras veces, Siempre, Nunca) · Volver a ver los consejos · Clima · Avisar cambios del clima · Ver mi nombre · Pantalla completa y Empezar en pantalla completa (**solo en la página web**) · Restablecer opciones |
+| **Imagen** | Estilo visual (y los ajustes de Pixel art o Crayones, solo con su estilo) · Campo de visión (65 de fábrica) · Sombras · Balanceo al caminar |
+| **Rendimiento** | **Calidad** (Mínima, Baja, Media, Alta, Máxima) · Modo ultra ligero · Qué tan lejos se ve (antes «Distancia de visión»; 190 de fábrica; de 30 a 300 m, y hasta 200 en Mínima y ultra ligero) · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Otros jugadores sencillos · Mostrar FPS |
+| **Sonido** | Silenciar todo · Volumen general (80) · Música (60) · Efectos (80) |
+| **Controles** | Botones en pantalla · Sensibilidad de la cámara · Cámara al empezar (3ª o 1ª persona) · Correr siempre · Invertir eje vertical |
+| **Papás y ayuda** | Para papás (sección 23) · Ayuda: Enviar comentarios, Califica, Mostrar coordenadas (solo en la web) |
 
+- **Las Opciones en 6 pestañas (v318, idea de Roger, 26 dic; antes una sola página larga):** pestañas a la izquierda, explicaciones siempre a la vista y «Listo» fijo arriba (`opTab`, `OPT`). Abre en General y luego en la última que usaste. Cada opción conserva su código; solo cambió de lugar. «Restablecer» pregunta y no toca los botones acomodados, el idioma ni lo de papás (`optDeFabrica`). En la app, y en la página instalada, no salen las de pantalla completa porque ya llenan la pantalla solas (`OPT.fs`). **Regla:** el juego es solo horizontal; no dedicarle tiempo al vertical. Los textos nuevos de esta pantalla van también en inglés en la primera lista. Prueba: test_v318_opciones.
 - **Calidad de fábrica: Baja.** Mínima y Baja son para teléfonos lentos; Máxima tiene efectos de luz (si el teléfono no puede, avisa).
 - **Qué esconde Mínima** (`DECOR`, v317b): solo los adornos del fondo del mar (algas, corales, estrellas, rocas y el cofre hundido). Antes la lista empezaba en las flores y se llevaba por error lo construido después: la pirámide y el camello del desierto, el hongo gigante de la Meseta, los puentes y la fogata del bosque (con sus choques puestos).
 - **El dedo que mueve la cámara** se junta (`miraJunta`) y se aplica una vez por cuadro (`miraYa`).
