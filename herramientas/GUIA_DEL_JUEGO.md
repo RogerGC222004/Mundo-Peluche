@@ -178,7 +178,7 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
 | Audio | Silenciar todo · Volumen general (80) · Música (60) · Efectos (80) |
 | Controles | Sensibilidad de la cámara · Invertir eje vertical · Cámara al empezar (3ª o 1ª persona) · Correr siempre · Botones en pantalla |
 | Para papás | Sección 23 |
-| Interfaz | Balanceo al caminar · Ver mi nombre · Mostrar coordenadas · Mostrar FPS · Empezar en pantalla completa · Mostrar ayudas en pantalla |
+| Interfaz | Balanceo al caminar · Ver mi nombre · Mostrar coordenadas · Mostrar FPS · Empezar en pantalla completa · Consejos en pantalla (Las primeras veces, Siempre, Nunca) · Volver a ver los consejos · Avisar cambios del clima |
 
 - **Calidad de fábrica: Baja.** Mínima y Baja son para teléfonos lentos; Máxima tiene efectos de luz (si el teléfono no puede, avisa).
 - **Qué esconde Mínima** (`DECOR`, v317b): solo los adornos del fondo del mar (algas, corales, estrellas, rocas y el cofre hundido). Antes la lista empezaba en las flores y se llevaba por error lo construido después: la pirámide y el camello del desierto, el hongo gigante de la Meseta, los puentes y la fogata del bosque (con sus choques puestos).
@@ -192,6 +192,7 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
 - **Sin trabones al llegar a lugares nuevos (v306, calidad Media o más):** cada ~2 s se revisa el mundo por pedacitos (`texIANormStep`, 1200 piezas cada 0.15 s): pone los relieves de IA de uno en uno, prepara la forma de dibujar de lo que cambió o se armó después de la carga (`texIAPrecAdd`/`texIAPrecStep`, con una copia en una escena aparte), sube las imágenes a la tarjeta de una en una (`texIAUpStep`) y «termina» las formas ya preparadas (`prgStep`). Antes todo eso pasaba la primera vez que algo salía en pantalla (al meterte al mar: ~20 imágenes y 2-3 formas de golpe = medio segundo congelado).
 - En la app de Play no salen «Copiar ubicación», «Mostrar coordenadas» ni el diagnóstico.
 
+- **Consejos en pantalla (v318, idea de Roger, 26 dic; antes «Mostrar ayudas en pantalla», que en el teléfono solo quitaba los avisos del clima):** los avisos que explican cómo hacer algo (lista `CONS_L`: 44, por cómo empieza su texto; `consDe`) salen **las primeras 3 veces** (de fábrica, `CONS_N`), **siempre** o **nunca** (`settings.cons`, `consVa`). La cuenta se guarda en `mundoPelucheConsejos`; «Volver a verlos» la borra (`consCero`). **Salen siempre:** boletos, monedas, salas, por qué algo no se puede y lo urgente (el remolino). Los avisos del clima van en `settings.wxMsg`. Quien tenía apagadas las ayudas empieza con las dos cosas apagadas. **Regla:** un aviso nuevo que explique cómo hacer algo se agrega a `CONS_L`. Los textos en inglés de los ajustes van en la primera lista de traducciones, porque esa pantalla se traduce al abrir. Prueba: test_v318_consejos.
 ### Estilos visuales (solo cambian cómo lo ves tú)
 | Estilo | Ajustes propios |
 |---|---|
