@@ -4,7 +4,7 @@
 
 **Hecha sobre:** la v294 (publicada el 6 de diciembre de 2026) y puesta al día hasta la **v315 (en borrador, 21 dic 2026)**. Los números se sacaron del juego mismo (sus listas internas, leídas en el navegador) y del código. Lo que viene de notas viejas y no se pudo volver a medir dice «(según notas)».
 
-**Última revisión completa contra el juego: 21 dic 2026 (v315 en borrador).** Última versión publicada en la web y en las descargas de la app: la **314** (19–20 dic 2026).
+**Última revisión completa contra el juego: 21 dic 2026 (v315 en borrador).** Última versión publicada en la web y en las descargas de la app: la **317** (25 dic 2026). En borrador: la **318**, que trae Mundo Peluche (número y novedades ya puestos).
 
 **Cómo se mantiene al día (regla de Roger, 21 dic 2026):** esta guía es el cuaderno de notas: lo que no está escrito aquí se olvida y puede causar un error. **Todo** lo que se agregue, cambie o quite se anota en la sección que le toca, **en el mismo guardado (commit)**, también los arreglos chicos; no basta con la lista de pendientes. Si se quita algo, también se anota (o se borra lo que ya no es cierto). Antes de guardar se corre `python3 herramientas/revisar_guia.py`: avisa si cambió el juego y no la guía, si la guía nombra algo que ya no existe, o si sus **números** (totales, precios, ventas, límites del día, logros, misiones, tamaños del espacio, claves de la sala y del código de progreso) no coinciden con el juego: para eso lo abre con `test_guia_numeros` (28; idea del 21 dic 2026). Si se agrega un renglón a la tabla de la sección 1, hay que agregarlo también en esa prueba; si no, avisa. No revisa textos, estadios, tiempos del Modo fiesta ni rendimiento. Si algo de aquí contradice al juego, gana el juego: corrige la guía.
 
@@ -815,7 +815,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Aquí están **¡A dibujar!, Carritos chocones, Escondidas, ¡Al número! y Canasta de frutas**, cada uno decorado con bloques. También el aeropuerto tiene este estilo.
 - Código: `VALLE`, `valleIn`, `valleDecor`, `VBLK`, `valleBoardDraw`.
 
-### Mundo Peluche: la zona de juegos bajo techo (v317, idea de Roger; en borrador, 25 dic)
+### Mundo Peluche: la zona de juegos bajo techo (v318, idea de Roger; en borrador, 25 dic)
 - Edificio cerrado de **300 × 300 m, de tamaño real** (lo de adentro mide lo mismo que por fuera), 22 m de alto y sin ventanas, detrás de la plaza del Valle (lugar «A» que escogió Roger). Camino blanco propio desde la plaza y punto para viajar en el mapa.
 - **Por fuera:** colcha de cuadritos con costuras, carretes de hilo en las esquinas, un botón enorme en el techo (se puede aterrizar y caminar ahí) y un **osito gigante** que abraza el letrero, con sus patitas a los lados de la puerta. De noche brilla un poquito.
 - **La entrada:** dos puertas que se abren solas y **nunca están abiertas a la vez**; en medio, el cojín enorme «¡Bienvenid@!» (atrás dice «¡Vuelve pronto!») con marco, focos y un osito y una conejita que saludan; se rodea por los lados. Paredes acolchadas, piso de colores, farolitos y globos (v318). Mientras cruzas se apaga la isla y se prende el salón (idea de Roger: como es cerrado, solo existe un lado). Los postes de dulce no dejan pasar coches; en patineta o vehículo te bajas solo.
