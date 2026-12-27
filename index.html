@@ -16336,7 +16336,7 @@ function stOutfitAfter(o,old){ const u=o.userData, S=u.stn; if(!S || !old) retur
   for(const [k,e] of old){ if(keys.has(k) || e.b.isEmpty()) continue; const b=e.b.clone().expandByVector(new THREE.Vector3(e.limb?.16:.04,.04,e.limb?.22:.04)); S.X.push({mn:b.min.clone(), mx:b.max.clone()}); }
   while(S.X.length>ST_XB){ const a=S.X.pop(), z=S.X[S.X.length-1]; z.mn.min(a.mn); z.mx.max(a.mx); } }
 // pone la mancha en todo el peluche (los ojos y la etiqueta no); cada prenda con la suya; y la quita cuando ya está limpio
-function stWrap(o,S){ const u=o.userData, skip=new Set([...(u.eyes||[]), u.crease].filter(Boolean)); stUni(S);
+function stWrap(o,S){ jpQuita(o); const u=o.userData, skip=new Set([...(u.eyes||[]), u.crease].filter(Boolean)); stUni(S);
   o.traverseVisible(m=>{ if(!m.isMesh) return; if(m.material && (Array.isArray(m.material)?m.material.some(q=>q.userData && q.userData.stOrig):m.material.userData && m.material.userData.stOrig)){ return; } if(!stOkMesh(o,m,skip)) return; const T=stStateFor(o,S,m);
     if(Array.isArray(m.material)){ m.userData.stArr=m.material; m.material=m.material.map(q=>stOkMat(q)?(stMat(T,q)||q):q); } else { const c=stMat(T,m.material); if(!c) return; m.material=c; }
     if(!m.userData.stHook){ m.userData.stHook=1; const prev=m.onBeforeRender; m.onBeforeRender=function(r,sc,cam,g,mat,gr){ if(mat && mat.userData && mat.userData.stOrig) stFrame(o); if(prev) prev.call(this,r,sc,cam,g,mat,gr); }; } }); }
@@ -16537,11 +16537,12 @@ function makePlush(colorIdx){
   root.add(body); const crease=fjAddCrease(body);
   [[0,.62,.47,.27,.36,.07],[-.13,.95,.41,.11,.09,.06],[.17,.34,.44,.12,.1,.06],[.06,1.08,.37,.07,.06,.05]].forEach(([x,y,z,a,b,c])=>{
     const m=new THREE.Mesh(sphereG,stainMat); m.position.set(x,y,z); m.scale.set(a,b,c); m.visible=false; body.add(m); stains.front.push(m); });
+  body.userData.jpS=body.scale.clone();   // v318: su tamaño en reposo (respira y se aplasta)
   // Ojos
   const eyes=[];
   [-1,1].forEach(s=>{
     const e=new THREE.Mesh(sphereG,eyeMat); e.scale.set(.055,.085,.03);
-    e.position.set(s*.12,BODY_Y+1.38,.275); e.rotation.y=s*.25; e.userData.base=e.position.clone(); root.add(e); eyes.push(e);
+    e.position.set(s*.12,BODY_Y+1.38,.275); e.rotation.y=s*.25; e.userData.base=e.position.clone(); e.userData.jpS=e.scale.clone(); root.add(e); eyes.push(e);
   });
   // Brazos: hombro → codo → antebrazo con la punta redondeada
   const arms=[];
@@ -16583,7 +16584,7 @@ function splPieces(r){ const u=r.obj.userData, out=[]; const add=(m,kind)=>{ if(
   (u.legs||[]).forEach(l=>{ add(l.children.find(c=>c.isMesh && c.material!==tagMat),'p'); add(l.userData.low,'p'); add(l.userData.foot,'p'); });
   return out; }
 function splLayer(r,on){ const skip=new Set([r.label,r.heldMap]); const walk=o=>{ if(skip.has(o)) return; if(o.isMesh||o.isSprite) on?o.layers.set(SPL.L):o.layers.set(0); o.children.forEach(walk); }; walk(r.obj); }
-function splSet(r,on){ if(!!r.spl===on) return; r.spl=on;
+function splSet(r,on){ if(!!r.spl===on) return; r.spl=on; if(on) jpQuita(r.obj);
   if(on){ applyOutfit(r.obj,{}); r.splP=splPieces(r); r.splC=null; splLayer(r,true); }
   else { r.splP=null; applyOutfit(r.obj,r.ou||{}); splLayer(r,false); } }
 // v281: de lejos, los brazos y piernas de los jugadores de la CPU del fútbol son bolitas alargadas del mismo tamaño (≈60 triángulos en vez de ≈1300)
@@ -16609,6 +16610,62 @@ function splTick(){ let any=false; const L=SPL.list; L.length=0; for(const r of 
     const near=root.position.distanceToSquared(camera.position)<225;   /* la boquita, solo de cerca (a menos de 15 m): de lejos no se ve y tiene muchos triangulitos */
     for(const [m,kind] of r.splP){ if(kind==='m' && !near) continue; if(!splShown(m,root)) continue; const lo=r.fbe && !near, G=splGroup(kind==='b'?(lo?splLoGeo(fjBodyGeoLo(),12,9):fjBodyGeoLo()):(lo && kind==='p')?splLoGeo(m.geometry):m.geometry,kind); splGrow(G,G.n+1); if(kind==='m'){ SPL_M.copy(m.parent.matrixWorld).multiply(SPL_T).multiply(m.matrix).toArray(G.im.instanceMatrix.array,G.n*16); } else m.matrixWorld.toArray(G.im.instanceMatrix.array,G.n*16); if(G.im.instanceColor) r.splC.toArray(G.im.instanceColor.array,G.n*3); G.n++; } }
   for(const G of SPL.G.values()){ const im=G.im; im.count=G.n; im.visible=G.n>0; if(G.n){ mpUR(im.instanceMatrix,G.n*16); im.instanceMatrix.needsUpdate=true; if(im.instanceColor){ mpUR(im.instanceColor,G.n*3); im.instanceColor.needsUpdate=true; } } } }
+// ---------------- v318: LOS PELUCHES EN POCOS DIBUJOS ----------------
+// Un peluche son muchas piezas (cuerpo, brazos, piernas, ropa…) y cada una era un dibujo, y otro más para su sombra. Aquí se juntan en una sola figura con «huesitos»: cada pieza de
+// siempre es un hueso. Las piezas siguen vivas y moviéndose igual (nadie más tiene que saberlo), solo que no se dibujan (capa 30); en su lugar se dibuja la figura juntada.
+// Las telas iguales de distinto color van juntas (el color se guarda en cada punto, como en BATCH). Si algo cambia (ropa, tela, manchas, forma…), se suelta en ese mismo cuadro y se vuelve a
+// juntar un ratito después: nunca se ve distinto. Lo transparente, lo que lleva un solo dibujo y lo que ya tiene huesos se queda como estaba.
+const JP={on:true, R:new Map(), m:new Map(), L:1<<30, MAX:60, l:[], bien:new THREE.Matrix4()};
+const _jpI=new THREE.Matrix4(), _jpM=new THREE.Matrix4(), _jpN=new THREE.Matrix4(), _jpQ=new THREE.Matrix4(), _jpV=new THREE.Vector3();
+// ¿con qué se puede juntar esta tela? [clave, ¿lleva el color en cada punto?]
+function jpTela(m,g){ if(!m || Array.isArray(m) || m.transparent || m.alphaTest>0 || m.visible===false || m.colorWrite===false || m.wireframe || !(m.isMeshStandardMaterial||m.isLite) || m.userData.stOrig || m.userData.jpNo) return null; const I=matInfo(m), nx=m.defines && 'NO_WX' in m.defines?'n':'';
+  if(I.key[0]==='C' && !g.attributes.color && !g.attributes.feltSpk) return [I.key+nx,true,I.props+nx]; const f=m.customProgramCacheKey && m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile ? m.customProgramCacheKey() : ''; return f && f!=='feltPQ' ? null : ['M|'+m.uuid,false,'']; }
+function jpComun(m,k){ let s=JP.m.get(k); if(!s){ s=m.clone(); s.color.setRGB(1,1,1); s.vertexColors=true; s.userData={jp:true}; s.onBeforeCompile=m.onBeforeCompile; s.customProgramCacheKey=m.customProgramCacheKey; s.defines=Object.assign({},m.defines||{}); if(m.userData.feltPQ) s.defines.FELT_VA=''; JP.m.set(k,s); } return s; }
+// las piezas que se pueden juntar (sin las que traen su propio truco al dibujarse, las de copias, las que ya tienen huesos ni las escondidas)
+function jpPiezas(o){ const L=[], f=q=>{ if(!q.visible || q.userData.jp || q.userData.jpNo || q.isSprite) return; if(q.isMesh && !q.isInstancedMesh && !q.isSkinnedMesh && (q.layers.mask===1 || q.layers.mask===3) && q.geometry && !(q.geometry.morphAttributes && Object.keys(q.geometry.morphAttributes).length) && (q.onBeforeRender===THREE.Object3D.prototype.onBeforeRender || q.userData.stHook===1)){
+      const g=q.geometry, a=g.attributes; let si=!!(a.position && a.normal && a.uv) && a.position.count>2; for(const k in a) if(a[k].isInterleavedBufferAttribute || !(a[k].array instanceof Float32Array)) si=false; if(si && g.drawRange.start===0 && g.drawRange.count===Infinity) L.push(q); } for(const c of q.children) f(c); }; f(o); return L; }
+// la figura de reposo de una pieza: su tamaño (y lo chueco de sus papás) se hornea en los puntos, así su hueso solo gira y se mueve, y la luz le pega igual
+function jpHorno(o,m){ const M=_jpM.identity(); for(let q=m;q && q!==o;q=q.parent){ const s=q.userData.jpS||q.scale; M.premultiply(_jpN.compose(_jpV.set(0,0,0),q.quaternion,s)); } const e=M.elements; let a=[e[0],e[1],e[2]], b=[e[4],e[5],e[6]], c=[e[8],e[9],e[10]];
+  const D=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2], N=u=>{ const l=Math.sqrt(D(u,u)); return l>1e-6?[u[0]/l,u[1]/l,u[2]/l]:null; }, q1=N(a); if(!q1) return null; let k=D(q1,b); const q2=N([b[0]-k*q1[0],b[1]-k*q1[1],b[2]-k*q1[2]]); if(!q2) return null; const q3=[q1[1]*q2[2]-q1[2]*q2[1],q1[2]*q2[0]-q1[0]*q2[2],q1[0]*q2[1]-q1[1]*q2[0]];
+  if(Math.abs(D(q3,c))<1e-6) return null; return new THREE.Matrix4().set(D(q1,a),D(q1,b),D(q1,c),0, 0,D(q2,b),D(q2,c),0, 0,0,D(q3,c),0, 0,0,0,1); }
+const jpCuerpo=g=>g===FJ_GEO.body || g===FJ_GEO.lo;
+function* jpJunta(R,L,col){ const v0=L[0].m.material.userData.feltPQ, A=[], B=[], C=[]; for(const p of L){ const h=jpCuerpo(p.geo); if(h){ A.unshift([p,fjBodyGeo(),0]); C.push([p,fjBodyGeoLo(),3]); } else B.push([p,p.geo,p.cs?2:1]); }
+  B.sort((a,b)=>a[2]-b[2]); const T=[...A,...B,...C]; let nv=0, ni=0; for(const [,g] of T){ nv+=g.attributes.position.count; ni+=g.index?g.index.count:g.attributes.position.count; }
+  const P=new Float32Array(nv*3), N=new Int16Array(nv*4), U=new Float32Array(nv*2), K=new Uint8Array(nv*4), W=new Uint8Array(nv*4), X=nv>65535?new Uint32Array(ni):new Uint16Array(ni), nc=!col && L[0].geo.attributes.color, ns=!col && L[0].geo.attributes.feltSpk, Cc=col||nc?new Uint16Array(nv*4):null, S=(col && v0)||ns?new Uint16Array(nv*4):null, r=[-1,0,0,0], q16=x=>Math.max(0,Math.min(65535,Math.round(x*65535)));
+  let v=0, i=0; r[0]=0; const fin=[0,0,0,0]; for(const [p,g,z] of T){ const a=g.attributes, n=a.position.count, e=p.H.elements, m=_jpQ.copy(p.H).invert().transpose().elements.slice(), pa=a.position.array, na=a.normal.array, ua=a.uv.array, f=p.H.determinant()<0; const c=p.m.material.color, sp=p.m.material.userData.feltSpk;
+    for(let j=0;j<n;j++){ const x=pa[j*3], y=pa[j*3+1], w=pa[j*3+2], o=v+j; P[o*3]=e[0]*x+e[4]*y+e[8]*w; P[o*3+1]=e[1]*x+e[5]*y+e[9]*w; P[o*3+2]=e[2]*x+e[6]*y+e[10]*w; const nx=na[j*3], ny=na[j*3+1], nz=na[j*3+2]; let s=m[0]*nx+m[4]*ny+m[8]*nz, t=m[1]*nx+m[5]*ny+m[9]*nz, u=m[2]*nx+m[6]*ny+m[10]*nz; const l=32767/(Math.sqrt(s*s+t*t+u*u)||1); N[o*4]=Math.round(s*l); N[o*4+1]=Math.round(t*l); N[o*4+2]=Math.round(u*l);
+      U[o*2]=ua[j*2]; U[o*2+1]=ua[j*2+1]; K[o*4]=p.i; W[o*4]=255; if(Cc){ if(col){ Cc[o*4]=q16(c.r); Cc[o*4+1]=q16(c.g); Cc[o*4+2]=q16(c.b); } else for(let k=0;k<3;k++) Cc[o*4+k]=q16(a.color.array[j*a.color.itemSize+k]); } if(S){ const L2=col?sp:a.feltSpk.array, b=col?0:j*3; S[o*4]=q16(L2[b]); S[o*4+1]=q16(L2[b+1]); S[o*4+2]=q16(L2[b+2]); }
+      if((j&511)===511) yield; }
+    const ix=g.index?g.index.array:null, nn=ix?g.index.count:n; for(let j=0;j<nn;j+=3){ const a0=ix?ix[j]:j, a1=ix?ix[j+1]:j+1, a2=ix?ix[j+2]:j+2; X[i++]=v+a0; X[i++]=v+(f?a2:a1); X[i++]=v+(f?a1:a2); } v+=n; fin[z]+=nn; yield; }
+  const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(P,3)); G.setAttribute('normal',new THREE.BufferAttribute(N,4,true)); G.setAttribute('uv',new THREE.BufferAttribute(U,2)); G.setAttribute('skinIndex',new THREE.BufferAttribute(K,4)); G.setAttribute('skinWeight',new THREE.BufferAttribute(W,4,true)); const de3=a=>new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a,4),3,0,true); if(Cc) G.setAttribute('color',de3(Cc)); if(S) G.setAttribute('feltSpk',de3(S));   /* (de 3 en 3, con un hueco: con 4 three.js creería que lleva transparencia) */ G.setIndex(new THREE.BufferAttribute(X,1));
+  G.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),4); G.boundingBox=new THREE.Box3(); const t=[0,fin[0],fin[0]+fin[1],fin[0]+fin[1]+fin[2],ni]; return {G, cer:[0,t[3]], lej:[t[1],ni-t[1]], som:[t[2],ni-t[2]], cu:C.length>0}; }
+class JpFig extends THREE.SkinnedMesh{ raycast(){} computeBoundingBox(){ if(!this.boundingBox) this.boundingBox=new THREE.Box3(); } computeBoundingSphere(){ this.boundingSphere=this.geometry.boundingSphere; }
+  onBeforeShadow(r,o,c,s,g){ const t=this.jpD.som; g.setDrawRange(t[0],t[1]); } onAfterShadow(r,o,c,s,g){ const t=this.jpD.u; g.setDrawRange(t[0],t[1]); } }
+function* jpArma(R){ const o=R.o; if(!ULTRA) o.traverse(q=>{ if(q.isMesh && !q.userData.noSlim) try{ slimMesh(q); }catch(e){} }); const L=jpPiezas(o), M=new Map(); let n=0; for(const m of L){ const t=jpTela(m.material,m.geometry); if(!t) continue; const a=m.geometry.attributes, k=t[0]+'|'+m.receiveShadow+'|'+m.renderOrder+'|'+!!a.color+'|'+!!a.feltSpk; let g=M.get(k); if(!g) M.set(k,g={t,l:[]}); g.l.push(m); }
+  yield; const F=[], P=[]; for(const {t,l} of M.values()){ if(l.length<2 || n+l.length>JP.MAX) continue; const Q=[]; for(const m of l){ const H=jpHorno(o,m); if(!H) continue; const g=m.geometry; Q.push({m, H, Hi:H.clone().invert(), i:n+Q.length, mat:m.material, geo:g, ver:geoVer(g), cs:m.castShadow, rs:m.receiveShadow, ro:m.renderOrder, lm:m.layers.mask}); } if(Q.length<2) continue; n+=Q.length;
+      const D=yield* jpJunta(R,Q,t[1]), f=new JpFig(D.G,t[1]?jpComun(Q[0].mat,t[2]):Q[0].mat); f.jpD=D; D.u=D.cer; f.castShadow=Q.some(p=>p.cs); f.receiveShadow=Q[0].rs; f.renderOrder=Q[0].ro; if(!f.castShadow) D.som=[0,0]; f.userData.noCol=f.userData.noBatch=f.userData.noSlim=f.userData.noStain=f.userData.jp=true; P.push(...Q); F.push(f); yield; }
+  if(!F.length) return false; const sk=new THREE.Skeleton(P.map(p=>p.m),P.map(()=>JP.bien)); sk.update=()=>jpHuesos(R); const H=new THREE.Group(); H.userData.jp=H.userData.noCol=H.userData.noBatch=true; H.traverse=H.traverseVisible=function(f){ f(this); }; H.raycast=()=>{};   // (quien recorra las piezas del peluche no ve la figura juntada)
+  for(const f of F){ f.bindMode='detached'; f.bind(sk,JP.bien); f.matrixAutoUpdate=false; f.boundingSphere=f.geometry.boundingSphere; f.boundingBox=f.geometry.boundingBox; H.add(f); } H.matrixAutoUpdate=false; R.P=P; R.F=F; R.H=H; R.sk=sk; R.C=[...new Set(P.map(p=>p.mat))].map(m=>[m,m.color?m.color.getHex():0,m.emissive?m.emissive.getHex():0,m.emissiveIntensity]); return true; }
+// los huesos de este dibujo: dónde está cada pieza vista desde el peluche (una pieza escondida se encoge a nada)
+const jpSeVe=(m,o)=>{ for(let q=m;q && q!==o;q=q.parent) if(!q.visible) return false; return true; };
+function jpHuesos(R){ const B=R.sk.boneMatrices, o=R.o, I=_jpI.copy(o.matrixWorld).invert(), P=R.P; for(let i=0;i<P.length;i++){ const p=P[i], k=p.i*16; if(!jpSeVe(p.m,o)){ for(let j=0;j<16;j++) B[k+j]=0; B[k+15]=1; continue; } _jpQ.multiplyMatrices(I,p.m.matrixWorld).multiply(p.Hi).toArray(B,k); } if(R.sk.boneTexture) R.sk.boneTexture.needsUpdate=true; }
+// ¿algo cambió? (la tela, la forma, el color, si sigue puesta…)
+function jpMal(R,puesta){ const o=R.o, P=R.P, C=R.C; for(let i=0;i<P.length;i++){ const p=P[i], m=p.m; if(m.material!==p.mat || (m.geometry!==p.geo && !(jpCuerpo(m.geometry) && jpCuerpo(p.geo))) || m.castShadow!==p.cs || m.receiveShadow!==p.rs || m.renderOrder!==p.ro || m.layers.mask!==(puesta?JP.L:p.lm) || (!jpCuerpo(p.geo) && geoVer(m.geometry)!==p.ver)){ if((m.userData.jpN=(m.userData.jpN|0)+1)>8) m.userData.jpNo=true; return true; } let q=m.parent; while(q && q!==o) q=q.parent; if(!q) return true; }
+  for(let i=0;i<C.length;i++){ const c=C[i], m=c[0]; if((m.color && m.color.getHex()!==c[1]) || (m.emissive && m.emissive.getHex()!==c[2]) || m.emissiveIntensity!==c[3] || m.visible===false || m.transparent){ if((m.userData.jpC=(m.userData.jpC|0)+1)>3) m.userData.jpNo=true; return true; } } return false; }   // (lo que cambia a cada rato, como una luz que parpadea, se queda suelto)
+function jpSuelta(R){ if(R.H && R.H.parent){ for(const p of R.P) if(p.m.layers.mask & JP.L){ p.m.layers.mask&=~JP.L; p.m.layers.mask|=p.lm; } R.H.parent.remove(R.H); } if(R.F) for(const f of R.F) f.geometry.dispose(); if(R.sk) R.sk.dispose(); R.P=R.F=R.H=R.sk=R.g=null; R.t=performance.now(); }
+function jpCambia(o){ const R=JP.R.get(o); if(R && (R.P || R.g)) jpSuelta(R); }   // van a cambiarle la ropa o a tomarle una foto: que sus piezas estén sueltas
+function jpQuita(o){ const R=JP.R.get(o); if(!R) return; jpSuelta(R); JP.R.delete(o); o.userData.noBatch=R.nb; }
+function* jpTodo(R,esc){ if(!(yield* jpArma(R))) return false; yield* prepDibujo(R.F,esc); return true; }
+function jpUno(o,ya){ let R=JP.R.get(o); const u=o.userData, S=u.stn, now=performance.now(); if(S && (S.on || S.wr)){ if(R) jpQuita(o); return; }   // manchado: cada pieza con su mancha, como siempre
+  if(!R){ batchDropUnder(o); JP.R.set(o,R={o, t:now, nb:u.noBatch, P:null, F:null, H:null, sk:null, g:null, r:0, n:0, u:0}); u.noBatch=true; }
+  if(R.H && R.H.parent){ if(jpMal(R,true)){ jpSuelta(R); return; } let v=false; for(let i=0;i<R.P.length && !v;i++) v=jpSeVe(R.P[i].m,o); if(R.H.visible!==v) R.H.visible=v;
+    const lej=u.body && u.body.geometry===FJ_GEO.lo; for(const f of R.F){ const D=f.jpD, t=D.cu && lej?D.lej:D.cer, d=f.geometry.drawRange; D.u=t; if(d.start!==t[0] || d.count!==t[1]) f.geometry.setDrawRange(t[0],t[1]); }
+    if(now-R.r>1500){ R.r=now; const n=jpPiezas(o).length; if(n>R.n+1 && n===R.u) jpSuelta(R); R.u=n; } return; }   // (si le salieron piezas nuevas y ahí siguen, se vuelve a juntar todo)
+  if(!R.g){ if(!ya && now-R.t<500) return; R.g=jpTodo(R,o.parent===spaceScene?spaceScene:scene); }
+  for(;;){ const r=R.g.next(); if(r.done){ R.g=null; if(!r.value || jpMal(R,false)){ const n=!r.value; jpSuelta(R); if(n) R.t=now+5000; return; } for(const p of R.P) p.m.layers.mask=JP.L; o.add(R.H); R.H.updateMatrixWorld(true); R.r=now; R.n=R.u=jpPiezas(o).length; jpUno(o); return; } if(!ya && performance.now()-now>1.2) return; } }
+// antes de dibujar cada cuadro
+function jpTick(ya){ const L=JP.l; L.length=0; if(JP.on){ if(plush.parent) L.push(plush); for(const r of mp.remotes.values()) if(!r.spl && r.obj.parent) L.push(r.obj); } for(const o of L) if(o.visible) jpUno(o,ya); if(JP.R.size>L.length) for(const o of [...JP.R.keys()]) if(L.indexOf(o)<0) jpQuita(o); }
+function* jpListas(esc){ for(const R of JP.R.values()) if(R.F && !R.g) yield* prepDibujo(R.F,esc); }   // (para otra escena, con otras luces)
 // Perfil del jugador (apodo y color), guardado en este navegador
 let profile={name:'', color:0};
 try{ const s=JSON.parse(localStorage.getItem('mundoPelucheJugador')||'null'); if(s){ profile.name=String(s.name||'').slice(0,16); profile.color=Number.isInteger(s.color)?s.color:0; } }catch(e){}
@@ -25419,7 +25476,7 @@ try{ I18N.add({'Astronauta':'Astronaut','Traje de astronauta':'Astronaut suit','
   'Traes puesto el traje de astronauta: quítatelo para ver esta prenda':"You're wearing the astronaut suit: take it off to see this item",
   'Cohete caramelo':'Candy rocket','Cohete cometa':'Comet rocket','Cohete de peluche':'Plush rocket','Cohete dorado':'Golden rocket','Rayas rosas y blancas':'Pink and white stripes','Azul con estrellitas':'Blue with little stars',
   'De fieltro con costuras, como todo el juego':'Made of felt with stitches, like the whole game','Brillante, para coleccionistas':'Shiny, for collectors'}); }catch(e){}
-function applyOutfit(o,eq){ batchDropUnder(o); const u=o.userData; let stOld=null; try{ stOld=stGBoxes(o); }catch(e){} if(u.stn){ stRestore(o); u.stn.wr=false; } (u.cloth||[]).forEach(m=>m.parent&&m.parent.remove(m)); u.cloth=stTagList(); ST_G=''; u.outfit=eq||{};   // (v238b: cada pieza sabe de qué prenda es)
+function applyOutfit(o,eq){ batchDropUnder(o); jpCambia(o); const u=o.userData; let stOld=null; try{ stOld=stGBoxes(o); }catch(e){} if(u.stn){ stRestore(o); u.stn.wr=false; } (u.cloth||[]).forEach(m=>m.parent&&m.parent.remove(m)); u.cloth=stTagList(); ST_G=''; u.outfit=eq||{};   // (v238b: cada pieza sabe de qué prenda es)
   const AS=astroOf(u.outfit), eqB=AS?astroStrip(u.outfit,o):u.outfit;   // v289: con el traje de astronauta, lo que tapa no se arma
   u._aoBusy=1; try{ avatarShape(o,eqB); }catch(e){ console.warn('avatar',e); }   // v152: Frijolito o Chibi
   if(u.av==='c') try{ chibiClothes(o,eqB,u.cloth); }catch(e){ console.warn('ropa chibi',e); }   // v154: su propia ropa
@@ -25451,7 +25508,7 @@ const phVis=m=>{ for(let q=m;q;q=q.parent) if(!q.visible) return false; return t
 // queda por dentro (el cuerpo dentro de la playera, la cabeza dentro del gorro). Lo que está más arriba que la prenda no tapa
 // (la cabezota del Chibi no tapa su playera; las piernas no tapan el zapato por dentro).
 // (top: si viene, solo sale la parte de arriba, p. ej. la cabeza)
-function phShoot(root, show, top){ const R=phRigGet(), t0=performance.now(); root.updateMatrixWorld(true); const sw=[], oth=[]; let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;
+function phShoot(root, show, top){ jpCambia(root); const R=phRigGet(), t0=performance.now(); root.updateMatrixWorld(true); const sw=[], oth=[]; let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;
   root.traverse(m=>{ if(m.isSprite || m.isPoints || m.isLine){ if(m.visible){ sw.push([m,null]); m.visible=false; } return; } if(!m.isMesh) return;
     if(!show(m)){ oth.push(m); return; } if(!phVis(m)) return; const p=m.geometry && m.geometry.attributes.position; if(!p) return; const st=Math.max(1,Math.floor(p.count/300));
     for(let i=0;i<p.count;i+=st){ _phV.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld); if(_phV.x<x0) x0=_phV.x; if(_phV.x>x1) x1=_phV.x; if(_phV.y<y0) y0=_phV.y; if(_phV.y>y1) y1=_phV.y; if(_phV.z<z0) z0=_phV.z; if(_phV.z>z1) z1=_phV.z; } });
@@ -38426,7 +38483,7 @@ function prCriaturas(S){ if(S.home || LC_SP[S.key]) return []; const L=[PZ.W,PZ.
 function prCuevas(S){ if(S.home || S.ast) return []; return PREP.cu||(PREP.cu=[new THREE.MeshStandardMaterial({roughness:.95, flatShading:true}),new THREE.MeshBasicMaterial({color:'#050308'}),new THREE.MeshBasicMaterial({map:cvGlowTex, color:'#000000', transparent:true, depthWrite:false})].map(m=>new THREE.Mesh(PREP.g,m))); }
 // una muestra de los adornos de este planeta (cuesta unas milésimas): así también quedan listas las telas de los que aún no han salido a tu alrededor
 function prAdornos(S){ if(S.home || S.ast) return []; if(AD[S.type]) return adMuestra(S); const R=rngOf(4242), hay=new Set(), L=[]; for(let i=0;i<150;i++){ const o=surfProp(S,R,i,.8+R()*1.4,false); if(o) o.traverse(q=>{ if(!q.isMesh) return; const D=q.material.userData.decoT, MI=D?null:matInfo(q.material), c=D?true:MI.key[0]==='C' && !q.material.transparent, k=D?'D|'+D:c?MI.key:q.material.uuid; if(hay.has(k)) return; hay.add(k); L.push(new THREE.Mesh(c?PREP.gc:PREP.g,c?sharedMat(q.material,D?'D|'+D:MI.props):q.material)); }); } return L; }   // (las telas se escogen igual que en nodeGen)
-function prPeluche(S){ if(plush.parent!==spaceScene) return; const v=plush.visible; plush.visible=true; try{ renderer.compile(plush,camera,spaceScene); if(lvKind(S)) stPrecompile(spaceScene); } finally{ plush.visible=v; } }
+function prPeluche(S){ if(plush.parent!==spaceScene) return; const v=plush.visible; plush.visible=true; try{ renderer.compile(plush,camera,spaceScene); deUna(jpListas(spaceScene)); if(lvKind(S)) stPrecompile(spaceScene); } finally{ plush.visible=v; } }
 function prAlrededor(){ const V=new Map(), ve=o=>{ if(o.material) for(const m of Array.isArray(o.material)?o.material:[o.material]){ const c=o.geometry && o.geometry.attributes.color, k=m.uuid+(o.isInstancedMesh?'i'+(o.instanceColor?1:0):o.isSkinnedMesh?'s':'')+(c?c.itemSize:''); if(!V.has(k)) V.set(k,o); } }; spaceScene.traverseVisible(ve); if(EV.g) EV.g.traverse(ve); return [...new Set(V.values())]; }   // (y lo de los eventos: géiseres, volcán y meteoritos, que está escondido hasta que pasan)
 function prIni(){ if(PREP.g) return; PREP.g=new THREE.BufferGeometry(); PREP.g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, 0,0,0, 0,0,0],3)); PREP.gc=PREP.g.clone(); PREP.gc.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1, 1,1,1, 1,1,1],3)); PREP.t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat); }
 // v317: por partes. prAntes: lo que se puede desde el espacio, al acercarte; prLuego: el lago y lo que quedó alrededor, con la pantalla tapada
@@ -56962,7 +57019,7 @@ function pxRender(S,cam){ pxInit(); const F0=PX_FILTERS[+settings.pxFilter|0]||P
   // los peluches con cuadritos más chicos (caras más claras); en Mínima no
   let faces=false;
   if(S===scene && VSX.dep && settings.quality!=='min' && state!=='menu'){ const chars=[plush]; for(const r of mp.remotes.values()) chars.push(r.obj);
-    for(const o of chars) o.traverse(q=>q.layers.enable(1)); cam.setViewOffset(2*w,2*h,-2,-2,2*w+4,2*h+4); vsLayerPass(S,cam,1,PX.rtC); faces=true; }
+    for(const o of chars){ o.traverse(q=>{ if(q.layers.mask!==JP.L) q.layers.enable(1); }); const Z=JP.R.get(o); if(Z && Z.F) for(const f of Z.F) f.layers.enable(1); } cam.setViewOffset(2*w,2*h,-2,-2,2*w+4,2*h+4); vsLayerPass(S,cam,1,PX.rtC); faces=true; }
   for(const m of VSX.pts){ if(m.isPointsMaterial) m.size=m.__pxs; else m.uniforms.uPx.value=m.__pxs; }
   if(PX.probe) PX.probe.sh.coefficients[8].x=0;
   try{ for(const m of waterMats) if(m.uniforms.uPxSpark) m.uniforms.uPxSpark.value=0; }catch(e){}
@@ -57467,7 +57524,7 @@ function frame(){
   renderer.info.reset(); QUI.d=false;
   try{ stadSoloTick(); }catch(e){ STAD.solo=false; BBS.solo=false; }   // v281: con la cámara dentro del estadio se dibuja solo el estadio
   GXF.m=0;
-  if(glbSync()) glbRender(dt); else if(HAD.on) hadRender(dt); else if(VE.ed) vehRender(dt); else if(shopOpen() || CR.open) renderStudio(dt); else { const S=SP.on&&state!=='menu'?spaceScene:scene, R=()=>{ GXF.m=1; if(vsOn()) vsRender(S,camera); else if(FX.on) fxRender(S,camera); else renderer.render(S,camera); }; if(quiDescansa()){ GXF.m=1; } else { if(S===scene) try{ lejosVe(); }catch(e){ if(!window.__lveE){ window.__lveE=1; console.warn('lejos Error',e); } } if(S===scene && arcQuieto()){ GXF.m=1; /* (v318: jugando en el arcade, lo de atrás no cambia) */ } else if(S===scene && CDJ.solo) cdjSoloRender(R); else if(S===scene && STAD.solo) stadSoloRender(R); else if(S===scene && STN.solo) stnSoloRender(R); else if(S===spaceScene && PCV.in) pcvSoloRender(R); else R(); } QUI.fr=renderer.info.render.frame; }   // v262: estilos visuales
+  if(glbSync()) glbRender(dt); else if(HAD.on) hadRender(dt); else if(VE.ed) vehRender(dt); else if(shopOpen() || CR.open) renderStudio(dt); else { const S=SP.on&&state!=='menu'?spaceScene:scene, R=()=>{ GXF.m=1; if(vsOn()) vsRender(S,camera); else if(FX.on) fxRender(S,camera); else renderer.render(S,camera); }; if(quiDescansa()){ GXF.m=1; } else { try{ jpTick(); }catch(e){ JP.on=false; console.warn('piezas Error',e); } if(S===scene) try{ lejosVe(); }catch(e){ if(!window.__lveE){ window.__lveE=1; console.warn('lejos Error',e); } } if(S===scene && arcQuieto()){ GXF.m=1; /* (v318: jugando en el arcade, lo de atrás no cambia) */ } else if(S===scene && CDJ.solo) cdjSoloRender(R); else if(S===scene && STAD.solo) stadSoloRender(R); else if(S===scene && STN.solo) stnSoloRender(R); else if(S===spaceScene && PCV.in) pcvSoloRender(R); else R(); } QUI.fr=renderer.info.render.frame; }   // v262: estilos visuales
   if(GXF.q || GXF.v) gxMarco();
   if(pf){ const p2=performance.now(); fpsLogic+=p1-p0; fpsDraw+=p2-p1; fpsCalls+=renderer.info.render.calls; fpsTris+=renderer.info.render.triangles;
     if(raw<2 && raw*1000>(frame.wst||0)){   /* v223: más de 2 s es que el juego estuvo en pausa o en segundo plano */ frame.wst=raw*1000; frame.wsl=p1-p0>p2-p1?'lógica':'dibujo'; } }   // v222: el peor cuadro (y qué lo frenó más)
@@ -57579,7 +57636,7 @@ frame();
     try{ desFlyInit(); }catch(e){}   // v278: los brillitos del desierto se arman antes, así su dibujo también se prepara aquí
     try{ if(!GULLS.I) gullInit(); }catch(e){}   // v313: las gaviotas nuevas (con su tela de fieltro) también se arman aquí: si no, se preparaban al llegar al mar
     try{ wxNoObj(plush); splash.m.visible=true; renderer.compile(scene,camera); splash.m.visible=false; }catch(e){} if(cbWk) scene.remove(cbWk);   // v313: las gotitas (escondidas mientras no salpicas) también se preparan aquí
-    stPrecompile();   // v277: las manchas de tu peluche (si no, la primera vez que tocas el agua se traba)
+    stPrecompile(); try{ jpTick(true); }catch(e){ JP.on=false; console.warn('piezas Error',e); }   // v277: las manchas de tu peluche (si no, la primera vez que tocas el agua se traba)
     L.step('Juntando las piezas…',.72); await paint();
     { const tb=performance.now(); try{ batchWarm(); }catch(e){ console.warn('batchWarm',e); } window.__ldBatchMs=Math.round(performance.now()-tb); }   // v221
     try{ renderer.compile(scene,camera); }catch(e){}   // v306: también las piezas recién juntadas (sus materiales son nuevos: si no, se preparaban la primera vez que se veían)
