@@ -9,7 +9,7 @@ FIJO=r"""{ let s=12345; Math.random=()=>{ s=(s*1664525+1013904223)>>>0; return s
 async def corre(p,juego,pr,ops):
   html='<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}</style><script>window.__PR="%s";%s</script>'%(pr,FIJO)+open(juego).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
   b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":W,"height":H},device_scale_factor=1,locale='es-MX',has_touch=True,is_mobile=True); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)[:300])); pg.on('console',lambda m:errs.append(m.text[:300]) if 'prueba' in m.text else None)
-  await pg.add_init_script("localStorage.setItem('mundoPelucheOpciones', JSON.stringify(%s));"%json.dumps({'quality':Q,'qDef':1,'weather':False,'cons':'nunca','wxMsg':False,'autoRes':False,'fpsCap':'free',**ops}))
+  await pg.add_init_script("localStorage.setItem('mundoPelucheOpciones', JSON.stringify(%s));"%json.dumps({**({'quality':'min','ultra':True,'draw':80} if Q=='ultra' else {'quality':Q}),'qDef':1,'weather':False,'cons':'nunca','wxMsg':False,'autoRes':False,'fpsCap':'free',**ops}))
   async def r(r):
     u=r.request.url
     if u.startswith("https://test.local"): await r.fulfill(body=html.encode(),content_type="text/html; charset=utf-8")
@@ -30,7 +30,7 @@ async def corre(p,juego,pr,ops):
   print('errores',errs[:3]); await b.close(); return out
 async def m():
   async with async_playwright() as p:
-    import pickle,hashlib,os; kf='/tmp/base_%s.pkl'%hashlib.md5((Q+A[0]+str(LUG)+str(os.path.getmtime(A[0]))).encode()).hexdigest()
+    import pickle,hashlib,os; kf='/tmp/base_%s.pkl'%hashlib.md5((Q+A[0]+str(sorted(LUG))+str(os.path.getmtime(A[0]))).encode()).hexdigest()
     if os.path.exists(kf): a=pickle.load(open(kf,'rb'))
     else: a=await corre(p,A[0],A[1] if len(A)>1 else '',{}); pickle.dump(a,open(kf,'wb'))
     b=await corre(p,B[0],B[1] if len(B)>1 else '',{}); ta=tb=ca=cb=0; peor=[]

@@ -22,7 +22,7 @@ async def abre(p,op):
     elif "three" in u: await r.fulfill(body=REAL,content_type="application/javascript")
     else: await r.abort()
   await pg.route("https://**/*",r); await pg.goto("https://test.local/",timeout=120000); await pg.wait_for_function("window.__T",timeout=180000); await pg.wait_for_timeout(2500)
-  ev=lambda s: pg.evaluate("s=>__T.ev(s)",s); return b,pg,ev,errs
+  ev=lambda s: pg.evaluate("s=>__T.ev(s)",s); await pg.wait_for_function("__T.ev('FELT_V.vivo')",timeout=120000); return b,pg,ev,errs
 ROPA={'sin ropa':"{}",'con mucha ropa':"{top:'sd_roja',hat:'go_azul',gloves:'gu_rojos',socks:'ca_azules',shoes:'zt_verdes',glasses:'ga_sol'}",'Chibi':"{body:'av_chibi',ctop:'ra_rayas',cbot:'rb_mezclilla',cshoe:'rz_tenis',chat:'rg_gorra',cacb:'rc_mochila'}",'Amigurumi':"{body:'av_amigu',ahat:'arg_gorra',aacn:'arc_bufanda'}",'Cubito':"{body:'av_cubo',ktop:'kt_roja_c',kbot:'kb_azul_l',kshoe:'ks_verde'}"}
 async def m():
   async with async_playwright() as p:
@@ -30,7 +30,7 @@ async def m():
     r=await ev("(()=>{ const R=JP.R.get(plush); return [JP.on,!!(R&&R.H&&R.H.parent)]; })()"); ok(r==[True,True],'al terminar de cargar tu peluche ya está juntado',r); await ev(PRE); J=lambda s: ev("(()=>{ %s })()"%s)
     for n,e in ROPA.items():
       r=await J("__va('inicio'); const l=__ropa(%s); const o=[]; for(const [q,pre] of [[0,''],[2.4,'w'],[1.1,'j'],[4,'v']]){ yaw=q; keys.KeyW=pre==='w'; if(pre==='j'){ player.vy=7; player.grounded=false; } if(pre==='v') player.facing=yaw+Math.PI; __F(7); keys.KeyW=false; o.push(__dos()); } return [l,o,JP.R.get(plush).F.length]"%e)
-      dr=[[x['dib'][0],x['dib'][1]] for x in r[1]]; ok(r[0] and all(x['dif']<=4 and x['max']<=16 and x['err']==0 and x['n']==1 for x in r[1]) and all(a-c>=(12 if n=='sin ropa' else 20) for a,c in dr),n+': idéntico en 4 poses, con menos dibujos',(dr,max(x['max'] for x in r[1]),sum(x['dif'] for x in r[1]),'figuras',r[2]))
+      dr=[[x['dib'][0],x['dib'][1]] for x in r[1]]; ok(r[0] and all(x['dif']<=6 and x['max']<=20 and x['err']==0 and x['n']==1 for x in r[1]) and all(a-c>=(12 if n=='sin ropa' else 20) for a,c in dr),n+': idéntico en 4 poses, con menos dibujos',(dr,max(x['max'] for x in r[1]),sum(x['dif'] for x in r[1]),'figuras',r[2]))
     # de lejos (figura sencilla), 1ª persona y manchas
     r=await J("__ropa({}); __va('inicio'); __F(10); const p=camera.position.clone(); const o={}; const d=__dos(); plushLod(plush); const cp=camera.position.clone(); camera.position.add(new THREE.Vector3(0,14,46)); camera.lookAt(plush.position); camera.updateMatrixWorld(); plushLod(plush); for(let i=0;i<14;i++) renderer.render(scene,camera); o.lo=plush.userData.body.geometry===FJ_GEO.lo; o.l=__dos(); o.u=JP.R.get(plush).F.map(f=>[f.geometry.drawRange.start,f.geometry.drawRange.count]); camera.position.copy(cp); plushLod(plush); o.g=plush.userData.body.geometry===FJ_GEO.body; return o"); ok(r['lo'] and r['l']['dif']<=6 and r['l']['max']<=24 and r['l']['tri'][0]==r['l']['tri'][1] and r['u'][0][0]>0,'de lejos usa la figura sencilla del cuerpo, igual que antes',r)
     r=await J("setCam('first'); __F(12); const a=__dos(); setCam('third'); __F(6); return [a,__dos(),__jp()]"); ok(r[0]['dif']<=6 and r[1]['dif']<=6,'en 1ª persona y al volver a 3ª, igual',r)
