@@ -1,12 +1,14 @@
 # v319 (Roger, 27 dic): los minijuegos, la feria y las islas de alrededor, de cojín y peluche. Todo se arma sin errores, en pocos dibujos y sin pasarse de triángulos
 import os,json,sys
 AQ=os.path.dirname(os.path.abspath(__file__)); _s=open(os.path.join(AQ,'test_v318_ligero.py')).read(); _s=_s.replace("await pg.wait_for_timeout(2500)","await pg.wait_for_function('window.__LD&&__LD.done',timeout=240000); await pg.wait_for_timeout(1200)"); exec(_s[:_s.index('async def m():')])
-Q=sys.argv[1] if len(sys.argv)>1 else 'min'
+Q=sys.argv[1] if len(sys.argv)>1 else 'min'; ISL={'w':12}
 async def m():
   async with async_playwright() as p:
     b,pg,ev,errs=await abre(p,{'quality':Q})
     # 1) nada de esto se arma al cargar: espera a que te acerques
     r=await ev("[MIJ.L.length, MIJ.L.filter(S=>S.st===2&&Math.hypot(camera.position.x-S.x,camera.position.z-S.z)-S.R>400).length, new Set(MIJ.L.map(S=>S.id)).size]"); ok(r[0]>=46 and r[1]==0 and r[2]==r[0],'cada sitio con su nombre, y los lejanos esperan',r)
+    # 1b) las tres islas lejanas se arman completas y apuntan sus sitios
+    r=await ev("(()=>{ const o={}; for(const [k,g,I] of [['w',wiBuildGen,WI],['j',jiBuildGen,JI],['d',diBuildGen,DI]]){ try{ const G=g(); let n=0; while(!G.next().done && n++<1e6); o[k]=[I.done, MIJ.L.filter(S=>S.id.startsWith(k+'_')).length]; }catch(e){ o[k]=[String(e&&e.stack).slice(0,300),0]; } } return o; })()"); ok(all(v[0] is True and v[1]>=ISL.get(k,0) for k,v in r.items()),'las islas lejanas se arman completas',r)
     # 2) todos se arman bien, en pocas piezas y con medida
     r=await ev("""(()=>{ const o={}; for(const S of MIJ.L){ if(S.st<2) for(const _ of mijHaz(S)); let t=0,nan=0; for(const [m] of S.m){ const g=m.geometry; t+=g.index.count/3*(m.isInstancedMesh?m.count:1); const P=g.attributes.position.array; for(let i=0;i<P.length;i+=7) if(!Number.isFinite(P[i])) nan++; } o[S.id]=[S.st,S.m.length,Math.round(t),nan,!g0(S)]; } function g0(S){ return S.m.every(([m])=>m.geometry.boundingSphere&&Number.isFinite(m.geometry.boundingSphere.radius)); } return o; })()""")
     tope={'min':48000,'low':80000}.get(Q,190000); mal={k:v for k,v in r.items() if v[0]!=2 or v[1]<1 or v[1]>14 or v[2]>tope or v[3] or v[4]}
