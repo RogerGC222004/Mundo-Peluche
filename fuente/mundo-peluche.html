@@ -8497,6 +8497,7 @@ THREE.ShaderChunk.lights_pars_begin+=`
 float pxShadow(float s, vec2 fc){ ${MP_PROBE_IF?'\n#ifdef USE_LIGHT_PROBES\n':''}if(lightProbe[8].x<0.000005) return s; if(s>0.985) return s; vec2 a=floor(fc);
   float b=fract(dot(floor(a*0.5),vec2(0.5,floor(a.y*0.5)*0.75)))*0.25+fract(dot(a,vec2(0.5,a.y*0.75)));
   if(s<0.02) return mod(a.x+a.y,2.0)*0.45; return step(b,s);${MP_PROBE_IF?'\n#endif\n  return s;':''} }`;
+THREE.ShaderChunk.color_fragment=THREE.ShaderChunk.color_fragment.replace('diffuseColor *= vColor;','diffuseColor *= max( vColor, vec4( 0.0 ) );').replace('diffuseColor.rgb *= vColor;','diffuseColor.rgb *= max( vColor, vec3( 0.0 ) );');   // v318: sin puntitos negros en las orillas (el color por puntas nunca baja de cero)
 THREE.ShaderChunk.lights_fragment_begin=THREE.ShaderChunk.lights_fragment_begin.replace('? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;',
   '? pxShadow( getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ), gl_FragCoord.xy ) : 1.0;');
 // Lo muy iluminado ya no se «quema» a blanco parejo: las luces altas se suavizan y se ve el volumen y la tela en lo claro
@@ -8527,7 +8528,7 @@ THREE.ShaderChunk.fog_pars_fragment=THREE.ShaderChunk.fog_pars_fragment.replace(
 THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace(/\bfogDepth\b/g,'vFogDepth').replace('float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );',
   `float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
 		{ float fk = fogNear / ( fogFar * 0.32 ), hk = smoothstep( 18.0, 90.0, fogWY ) * smoothstep( 0.55, 0.95, fk ) * ( 1.0 - step( 1.05, fk ) );
-		  float hz = 1.0 - exp( - vFogDepth / ( fogFar * 11.0 ) );
+		  float hz = 1.0 - exp( - max( vFogDepth, 0.0 ) / ( fogFar * 11.0 ) );
 		  #ifndef TERRAIN_FOG
 		  hz = max( hz, smoothstep( fogFar * 0.8, fogFar, vFogDepth ) );
 		  #endif
@@ -8913,9 +8914,9 @@ function felt(hex, speck='rgba(0,0,0,0.10)', rep=1){ const sp=parseSpeck(speck);
           vec4 fx=texture2D(map,${MP_MUV});
         #endif
         #ifdef FELT_VA
-          vec3 fb=diffuseColor.rgb*vColor; vec3 fs=vFeltSpk;
+          vec3 fb=diffuseColor.rgb*max(vColor,vec3(0.0)); vec3 fs=max(vFeltSpk,vec3(0.0));
         #elif defined(USE_COLOR)
-          vec3 fb=diffuseColor.rgb*vColor; vec3 fs=feltSpk;
+          vec3 fb=diffuseColor.rgb*max(vColor,vec3(0.0)); vec3 fs=feltSpk;
         #else
           vec3 fb=diffuseColor.rgb; vec3 fs=feltSpk;
         #endif
@@ -9776,12 +9777,12 @@ float sHash(vec2 c){ return texture2D(uSandN,(c+.5)/64.).g; }
 float sNoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return texture2D(uSandN,(i+f+.5)/64.).r; }`)
       .replace('#include <map_fragment>',`#ifdef USE_MAP
   vec4 texelColor=MP_T2L(texture2D(map,${MP_MUV}));
-  if(vSand>.01){ vec2 p=vSandP.xz-uSandO; float dist=length(cameraPosition-vSandP), nb=sNoise(p*.3)*.65+sNoise(p*.07+3.)*.35;
+  float kSand=clamp(vSand,0.,1.); if(kSand>.01){ vec2 p=vSandP.xz-uSandO; float dist=length(cameraPosition-vSandP), nb=sNoise(p*.3)*.65+sNoise(p*.07+3.)*.35;
     float wv=sNoise(p*.85+5.)*2.4, rip=sin(dot(p,vec2(.82,.57))*6.6+nb*17.+wv); rip=smoothstep(-.35,1.,rip)*(.55+.45*sNoise(p*.11+9.))*(1.-smoothstep(28.,85.,dist));   // ondas del viento (onduladas, no parejas)
     float gr=(sHash(floor(p*24.))-.5)*.085+(sHash(floor(p*61.)+3.)-.5)*.06; gr*=1.-smoothstep(6.,28.,dist);   // granitos
     vec3 sandT=uFeltAvg*(1.+(rip-.4)*.085+gr+(nb-.5)*.07);
-    vec2 c9=floor(p*8.); float hh=sHash(c9+7.); if(hh>.982 && dist<38.){ vec2 fp=fract(p*8.)-.5; float tw=sin(uSandT*2.6+hh*90.+dot(cameraPosition.xz,vec2(.9,.4))*1.3); sSpark=vSand*smoothstep(.14,.0,length(fp))*smoothstep(.55,1.,tw)*(1.-smoothstep(20.,38.,dist)); }   // brillitos
-    texelColor.rgb=mix(texelColor.rgb,sandT,vSand); }
+    vec2 c9=floor(p*8.); float hh=sHash(c9+7.); if(hh>.982 && dist<38.){ vec2 fp=fract(p*8.)-.5; float tw=sin(uSandT*2.6+hh*90.+dot(cameraPosition.xz,vec2(.9,.4))*1.3); sSpark=kSand*smoothstep(.14,.0,length(fp))*smoothstep(.55,1.,tw)*(1.-smoothstep(20.,38.,dist)); }   // brillitos
+    texelColor.rgb=mix(texelColor.rgb,sandT,kSand); }
   diffuseColor*=texelColor;
 #endif`)
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(1.,.96,.86)*sSpark*1.4;'); };
@@ -9949,6 +9950,15 @@ function deepFloorAt(px,pz){ const D=deepFloor.userData, st=D.S/D.N*4, cx=Math.r
 // del relieve (una celda cada ~25 m) que se pinta justo después del cielo, "acercada" para que quepa en la vista; luego se borra su
 // profundidad y todo lo de cerca queda siempre delante. Lo bajo se pierde en la neblina como siempre; lo alto se ve azulado a lo lejos.
 const FAR_U={k:{value:new THREE.Vector2()}, cut:{value:0}};
+// v318: junta los cuadritos planos y del mismo color de una rejilla de N×N en cuadros de hasta 4×4 (en la isla de lejos, más de la mitad es mar plano). Cada cuadro grande usa
+// los puntos de sus vecinos en la orilla (abanico), así no se abren rendijas. eh = qué tan chueco puede estar (por metro de ancho), ec = cuánto puede cambiar el color
+function lejosJunta(geo,N,eh=.012,ec=.03){ const W=N+1, P=geo.attributes.position, C=geo.attributes.color.array, Y=new Float32Array(P.count), st=Math.abs(P.getX(1)-P.getX(0)), us=new Uint8Array(N*N), en=new Uint8Array(W*W), B=[], idx=[]; for(let i=0;i<P.count;i++) Y[i]=P.getY(i);
+  const plano=(i,j,q)=>{ const a=j*W+i, b=a+q, c=a+q*W, d=c+q, e=st*q*eh, L=(A,m,o,u,v)=>(A[a*m+o]*(1-u)+A[b*m+o]*u)*(1-v)+(A[c*m+o]*(1-u)+A[d*m+o]*u)*v;
+    for(let y=0;y<=q;y++) for(let x=0;x<=q;x++){ if(x<q && y<q && us[(j+y)*N+i+x]) return false; const k=a+y*W+x, u=x/q, v=y/q; if(Math.abs(Y[k]-L(Y,1,0,u,v))>e) return false; for(let z=0;z<3;z++) if(Math.abs(C[k*3+z]-L(C,3,z,u,v))>ec) return false; } return true; };
+  for(const q of [4,2,1]) for(let j=0;j+q<=N;j+=q) for(let i=0;i+q<=N;i+=q){ if(q===1 ? us[j*N+i] : !plano(i,j,q)) continue; B.push(i,j,q); for(let y=0;y<q;y++) for(let x=0;x<q;x++) us[(j+y)*N+i+x]=1; const a=j*W+i; en[a]=en[a+q]=en[a+q*W]=en[a+q*W+q]=1; }
+  for(let t=0;t<B.length;t+=3){ const q=B[t+2], a=B[t+1]*W+B[t], O=[]; for(let y=0;y<q;y++) if(en[a+y*W]) O.push(a+y*W); for(let x=0;x<q;x++) if(en[a+q*W+x]) O.push(a+q*W+x); for(let y=q;y>0;y--) if(en[a+y*W+q]) O.push(a+y*W+q); for(let x=q;x>0;x--) if(en[a+x]) O.push(a+x);
+    if(O.length===4) idx.push(O[0],O[1],O[3],O[1],O[2],O[3]); else { const c=a+(q>>1)*W+(q>>1); for(let k=0;k<O.length;k++) idx.push(c,O[k],O[(k+1)%O.length]); } }
+  geo.setIndex(idx); }
 const farRelief=(()=>{ const E=COAST3_MAX+260, N=ULTRA?72:MIN_Q?128:168;   // (v220: ultra ligero menos; de lejos y borroso no se nota) · v271: toda la isla grande
   const geo=new THREE.PlaneGeometry(2*E,2*E,N,N); geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position, n=pos.count, col=new Float32Array(n*3), H=new Float32Array(n), W=N+1, st=2*E/N;
@@ -9962,7 +9972,7 @@ const farRelief=(()=>{ const E=COAST3_MAX+260, N=ULTRA?72:MIN_Q?128:168;   // (v
     if(h>60){ const sk=rlSnowZone(x,z)*smooth(100,124,h)*(1-.8*smooth(1.1,1.6,sl)); if(sk>0) c.lerp(SNOW,sk); }
     if(h<=SEA_Y+.01) c.copy(SEA); else if(h<4 && coastC(x,z)>.9) c.lerp(SAND,.8);
     pos.setY(k,h); col[k*3]=c.r; col[k*3+1]=c.g; col[k*3+2]=c.b; }
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.computeVertexNormals();
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.computeVertexNormals(); lejosJunta(geo,N);
   const m=new THREE.MeshLambertMaterial({vertexColors:true}); m.defines={TERRAIN_FOG:''};
   m.onBeforeCompile=sh=>{ sh.uniforms.uFarK=FAR_U.k; sh.uniforms.uFarCut=FAR_U.cut;
     sh.vertexShader='uniform vec2 uFarK;\n'+sh.vertexShader.replace('#include <project_vertex>',
@@ -10671,10 +10681,31 @@ const seaSurface=(()=>{
   const mat=makeWaterMat({A:WATER.seaA, depth:depthTexture(MIN_Q?1536:2048,0,0,3950,SEA_Y,true), shallow:'#78d3df', deep:'#2266a8', deepD:7, detail:seaTex, tile:SEA_TILE, foam:1, opacity:.86, open:1});
   waterMats.push(mat);
   const m=new THREE.Mesh(ringGeometry(1500,ULTRA?44:MIN_Q?60:110,ULTRA?48:MIN_Q?64:128,2.4), mat); m.frustumCulled=false;
-  m.position.y=SEA_Y; m.renderOrder=2; scene.add(m);
+  m.position.y=SEA_Y; m.renderOrder=2; scene.add(m); m.userData.ani=[ULTRA?44:MIN_Q?60:110,ULTRA?48:MIN_Q?64:128]; m.onBeforeRender=(r,sc,cam)=>marCorte(m,cam);
   return m;
 })();
 let seaDrift=0;
+// v318: el mar es un disco de 1,500 m a tu alrededor. Más allá de donde se corta la vista, y a tu espalda, no se ve: se dibuja solo el pedazo que toca.
+// Hay 16 rebanadas ya hechas (una por dirección) angostas, 16 anchas (mirando más hacia abajo se ve más a los lados) y una completa. Lo de cerca (45 m) siempre va entero.
+// «hace» = qué tan a los lados puede verse el mar a más de 45 m de ti, con lo ancho de la pantalla, lo inclinado de la cámara y qué tan lejos de ti está
+function marCorte(m,cam){ const U=m.userData, [NR,NS]=U.ani, K=16, RI=45, tv=Math.tan(cam.fov*Math.PI/360), th=tv*cam.aspect, lim=cam.far*Math.sqrt(1+tv*tv+th*th)+20, HF=[Math.ceil((Math.atan(th*Math.sqrt(1+tv*tv))+.42)*20)/20, 1.7];
+  const an=r=>Math.min(NR,Math.ceil(NR*Math.pow(r/1500,1/2.4))+1), nr=an(lim), kq=nr+'|'+HF[0];
+  if(U.kq!==kq){ U.kq=kq; const X=[], ri=Math.min(nr,an(RI)), T=(i,j)=>{ const a=1+(i-1)*NS+j, b=1+(i-1)*NS+(j+1)%NS; X.push(a,b,a+NS,b,b+NS,a+NS); }, ce=()=>{ for(let j=0;j<NS;j++) X.push(0,1+(j+1)%NS,1+j); for(let i=1;i<ri;i++) for(let j=0;j<NS;j++) T(i,j); }; U.L=[];
+    for(const hf of HF){ const nw=Math.min(NS,Math.ceil(hf/Math.PI*NS+NS/K)+2); for(let k=0;k<K;k++){ const o=X.length, j0=Math.round((k+.5)*NS/K-nw/2); ce(); for(let i=ri;i<nr;i++) for(let q=0;q<nw;q++) T(i,((j0+q)%NS+NS)%NS); U.L.push([o,X.length-o]); } }
+    { const o=X.length; ce(); for(let i=ri;i<nr;i++) for(let j=0;j<NS;j++) T(i,j); U.L.push([o,X.length-o]); } m.geometry.setIndex(X); }
+  const e=cam.matrixWorld.elements, fx=-e[8], fz=-e[10], h=Math.hypot(fx,fz), d=Math.hypot(e[12]-m.position.x,e[14]-m.position.z), q=h-tv*Math.sqrt(Math.max(0,1-h*h)); let g=U.L[K*2];
+  if(q>.02 && d<RI*.9 && Math.abs(e[1])<.2){ const hace=Math.atan(th/q)+Math.asin(d/RI)+.03, l=hace<=HF[0]?0:hace<=HF[1]?1:2; if(l<2){ let a=Math.atan2(fz,fx); if(a<0) a+=Math.PI*2; g=U.L[l*K+Math.floor(a/(Math.PI*2)*K)%K]; } } m.geometry.setDrawRange(g[0],g[1]); }
+// ¿hay agua al nivel del mar cerca? (cuadros de ~120 m sacados del mapa de profundidad de la isla grande). Fuera de ese mapa, siempre sí
+const MAR_C={M:null, B:64, x:1e9, z:1e9, r:0, si:true};
+function marMapa(){ const S=SEA_MAIN_DEPTH, D=S.tex.image, n=D.width, B=MAR_C.B, q=n/B, M=MAR_C.M=new Uint8Array(B*B), R=S.rect, pon=(x0,z0,x1,z1)=>{ const f=(v,o,w)=>Math.max(0,Math.min(B-1,Math.floor((v-o)/w*B))); for(let j=f(z0,R.y,R.w);j<=f(z1,R.y,R.w);j++) for(let i=f(x0,R.x,R.z);i<=f(x1,R.x,R.z);i++) M[j*B+i]=1; };
+  for(let y=1;y<n;y+=3) for(let x=1;x<n;x+=3) if(D.data[y*n+x]>25) M[((y/q)|0)*B+((x/q)|0)]=1; for(const P of [...RL_SEAPONDS,...INLAND_SEA]) pon(P.x-P.R-12,P.z-P.R-12,P.x+P.R+12,P.z+P.R+12); pon(RL_RBOX[0],RL_RBOX[1],RL_RBOX[2],RL_RBOX[3]); }
+function marCerca(x,z,r){ const C=MAR_C; if(Math.abs(x-C.x)<12 && Math.abs(z-C.z)<12 && r===C.r) return C.si; C.x=x; C.z=z; C.r=r; if(!C.M) marMapa(); const R=SEA_MAIN_DEPTH.rect, B=C.B, w=R.z/B, k=r+20; if(x-k<R.x || z-k<R.y || x+k>R.x+R.z || z+k>R.y+R.w) return C.si=true;
+  for(let j=Math.floor((z-k-R.y)/w);j<=(z+k-R.y)/w;j++) for(let i=Math.floor((x-k-R.x)/w);i<=(x+k-R.x)/w;i++) if(C.M[j*B+i]){ const cx=Math.max(R.x+i*w,Math.min(x,R.x+(i+1)*w))-x, cz=Math.max(R.y+j*w,Math.min(z,R.y+(j+1)*w))-z; if(cx*cx+cz*cz<k*k) return C.si=true; } return C.si=false; }
+// antes de dibujar la isla: el mar y su fondo si hay agua cerca, y las 3 islas de lejos si están hacia donde miras (con la capa 0, para no pisar a quien usa «visible»)
+const _ljF=new THREE.Vector3(); const capaPon=(o,si)=>{ if(o && !!(o.layers.mask&1)!==si) si?o.layers.enable(0):o.layers.disable(0); };
+function lejosVe(){ if(SP.on) return; eyeManda(); const c=camera, tv=Math.tan(c.fov*Math.PI/360), th=tv*c.aspect, F=_ljF.set(0,0,-1).applyQuaternion(c.quaternion), h=Math.hypot(F.x,F.z), hf=Math.atan(th*Math.sqrt(1+tv*tv))+.1, mar=marCerca(c.position.x,c.position.z,Math.round(c.far*Math.sqrt(1+tv*tv+th*th))); capaPon(seaSurface,mar); capaPon(deepFloor,mar);
+  const Mi=DI2.mirror, todas=h<.79 || !!(Mi && Mi.glass.material===Mi.live);
+  for(const L of [WI,JI,DI]){ if(!L.far) continue; const dx=L.x-c.position.x, dz=L.z-c.position.z, d=Math.hypot(dx,dz); capaPon(L.far, todas || d<1500 || Math.acos(Math.max(-1,Math.min(1,(dx*F.x+dz*F.z)/(d*h))))<hf+Math.asin(1150/d)); } }
 function updateSea(dt,px,pz){
   seaDrift+=dt*.012;
   seaSurface.position.x=px; seaSurface.position.z=pz;
@@ -11057,7 +11088,8 @@ function icsUpdate(){ const on=!!(renderer.shadowMap.enabled && sun.castShadow &
   SM.render=function(lights,sc,cam){ if(ICS.med && sc===scene) ICS.ts=performance.now(); if(sc!==scene || !ICS.on) return R.call(this,lights,sc,cam); const L=ICULL.KL||ICULL.L, O=ICS.off; let k=0;
     for(let i=0;i<L.length;i++){ const r=L[i], m=r.m; if(r.ns>=0 && r.ns<m.count && m.castShadow && m.visible){ r.pc=m.count; if(r.ns===0) m.castShadow=false; else m.count=r.ns; O[k++]=r; }
       if(r.arv && r.l===0 && m.castShadow && m.visible && r.arv.L[1]){ r.gs=m.geometry; m.geometry=r.arv.L[1].m.geometry; } }   // v317
-    try{ return R.call(this,lights,sc,cam); } finally{ for(let i=0;i<k;i++){ const r=O[i]; r.m.castShadow=true; r.m.count=r.pc; O[i]=null; } for(let i=0;i<L.length;i++) if(L[i].gs){ L[i].m.geometry=L[i].gs; L[i].gs=null; } } }; }
+    const PB=[]; for(const o of [plush,...[...mp.remotes.values()].map(r=>r.obj)]){ const b=o && o.userData && o.userData.body; if(b && b.geometry===FJ_GEO.body){ b.geometry=fjBodyGeoLo(); PB.push(b); } }   // v318: la sombra de los peluches, con su figura sencilla
+    try{ return R.call(this,lights,sc,cam); } finally{ for(const b of PB) b.geometry=FJ_GEO.body; for(let i=0;i<k;i++){ const r=O[i]; r.m.castShadow=true; r.m.count=r.pc; O[i]=null; } for(let i=0;i<L.length;i++) if(L[i].gs){ L[i].m.geometry=L[i].gs; L[i].gs=null; } } }; }
 // K = los grupos que podrían tener copias cerca (y sus pedazos de 64 m, G.K); se vuelve a hacer cada 40 m. KL = lo mismo, con sus tres detalles por separado
 const IC_K=60;
 function icullCerca(cp,R0){ const L=ICULL.L, K=[], KL=[], Rk=R0+IC_K, x=cp.x, y=cp.y, z=cp.z;
@@ -11973,14 +12005,14 @@ function desFennecParts(){ const D=FN_PIEL, s=atob(D.b), u=new Uint8Array(s.leng
 function desAnimalGeo(kind){ if(DESA.geo[kind]) return DESA.geo[kind]; const sph=new THREE.SphereGeometry(1,10,7), cyl=new THREE.CylinderGeometry(1,1,1,8), cone=new THREE.ConeGeometry(1,1,8), eye=new THREE.SphereGeometry(1,6,4), B='#2a2226', W='#ffffff', P='#ff9ec4';
   const eyes=(x,y,z,s)=>[[eye,x-.06*s,y,z,.035*s,.04*s,.03*s,0,0,0,B],[eye,x+.06*s,y,z,.035*s,.04*s,.03*s,0,0,0,B],[eye,x-.05*s,y+.015*s,z+.02*s,.012*s,.012*s,.01*s,0,0,0,W],[eye,x+.07*s,y+.015*s,z+.02*s,.012*s,.012*s,.01*s,0,0,0,W]];
   const D={
-    lagartija:desLizardParts(),   // v313: lagartija nueva (ver desLizardParts)
-    fenec:desFennecParts(),
-    escorpion:desScorpionParts(),   // v313: escorpión nuevo (ver desScorpionParts)
-    tortuga:desTortoiseParts(),   // v313: tortuguita nueva (ver desTortoiseParts)
-    serpiente:desSnakeParts(),   // v313: serpiente nueva (ver desSnakeParts)
-    liebre:desHareParts(),   // v295c: liebre rehecha (ver desHareParts)
-    halcon:desHawkParts() };   // v313: halcón nuevo (ver desHawkParts)
-  return DESA.geo[kind]=desMerge(D[kind]); }
+    lagartija:desLizardParts,   // v313: lagartija nueva (ver desLizardParts)
+    fenec:desFennecParts,
+    escorpion:desScorpionParts,   // v313: escorpión nuevo (ver desScorpionParts)
+    tortuga:desTortoiseParts,   // v313: tortuguita nueva (ver desTortoiseParts)
+    serpiente:desSnakeParts,   // v313: serpiente nueva (ver desSnakeParts)
+    liebre:desHareParts,   // v295c: liebre rehecha (ver desHareParts)
+    halcon:desHawkParts };   // v313: halcón nuevo (ver desHawkParts)
+  return DESA.geo[kind]=desMerge(D[kind]()); }   // (v318: D guarda las funciones: solo se arma el que se pide)
 // v295c: ala de pájaro de verdad (ancha, con la orilla de enfrente curva y plumitas separadas atrás y en la punta); arriba, abajo y puntas de distinto color. Va de x=0 (pegada al cuerpo) hacia afuera
 const BIRD_WING={}; function birdWingGeo(top,bot,tip){ const k=top+bot+tip; if(BIRD_WING[k]) return BIRD_WING[k]; const S=new THREE.Shape(); S.moveTo(0,-.16); S.quadraticCurveTo(.25,-.24,.55,-.2); S.quadraticCurveTo(.85,-.15,.95,.02);
   S.lineTo(.82,.06); S.lineTo(.86,.14); S.lineTo(.72,.13); S.lineTo(.76,.22); S.lineTo(.6,.2); S.quadraticCurveTo(.52,.3,.4,.26); S.quadraticCurveTo(.3,.3,.2,.24); S.quadraticCurveTo(.1,.26,0,.18); S.lineTo(0,-.16);   // plumas grandes de la punta y plumitas de atrás
@@ -12696,11 +12728,11 @@ function forOwlParts(){ const D=BU_PIEL, s=atob(D.b), u=new Uint8Array(s.length)
   return [[g,0,0,0,1,1,1,0,0,0,'vc'], ...seams]; }
 function forAnimalGeo(kind){ if(FORA.geo[kind]) return FORA.geo[kind]; const sph=new THREE.SphereGeometry(1,14,10), cyl=new THREE.CylinderGeometry(1,1,1,7), cone=new THREE.ConeGeometry(1,1,7), W='#ffffff', B='#2a2226', CK='#ff9ec4';
   const D={
-    venado:forDeerParts(),   // v295c: venado rehecho (ver forDeerParts)
-    conejo:forBunnyParts(),
-    ardilla:forSquirrelParts(),
-    buho:forOwlParts() };
-  return FORA.geo[kind]=desMerge(D[kind]); }
+    venado:forDeerParts,   // v295c: venado rehecho (ver forDeerParts)
+    conejo:forBunnyParts,
+    ardilla:forSquirrelParts,
+    buho:forOwlParts };
+  return FORA.geo[kind]=desMerge(D[kind]()); }   // (v318: solo se arma el que se pide)
 const FORA_EYE={venado:[0.198,1.394,0.59,0.072,[0.66,0.04,0.75]], conejo:[0.106,0.423,0.258,0.037,[0.39,0.1,0.92]], ardilla:[0.092,0.417,0.204,0.032,[0.36,0.12,0.93]], buho:[0.118,0.616,0.281,0.068,[0.27,0.03,0.96]]};   // v313: los ojitos del venado, el conejo, la ardilla y el búho nuevos salen de su mapa (a los lados de la cabeza, con hacia dónde miran)
 function forAnimalSpawn(kind,x,z,y,extra){ const g=new THREE.Group(), sk=aniSkin(kind==='conejo'?'conejoB':kind,forAnimalGeo(kind),DES_FVC), m=sk?sk.m:new THREE.Mesh(forAnimalGeo(kind),DES_FVC); m.castShadow=true; g.add(m); const E=FORA_EYE[kind], ey=new THREE.Group(); if(sk){ sk.b.cabeza.add(ey); ey.position.copy(sk.hp).negate(); } else m.add(ey); googlyEyes(ey,E[0],E[1],E[2],E[3],{dir:E[4]||[.4,.15,1], key:'for:'+kind}); ey.visible=false;
   g.traverse(o=>{ if(o.isMesh){ o.userData.noCol=true; o.userData.noBatch=true; } }); scene.add(g);
@@ -16543,7 +16575,7 @@ function setCam(mode){
   crossEl.hidden = !(state==='play' && mode==='first');
 }
 function show(next){
-  state=next; if(next!=='play' && typeof GUIA!=='undefined' && GUIA && GUIA.el){ GUIA.el.hidden=true; try{ ghHide(); }catch(e){} }   // v280: la guía no tapa la pausa ni los menús
+  state=next; quiDespierta(); if(next!=='play' && typeof GUIA!=='undefined' && GUIA && GUIA.el){ GUIA.el.hidden=true; try{ ghHide(); }catch(e){} }   // v280: la guía no tapa la pausa ni los menús
   menuEl.hidden = next!=='menu';
   pauseEl.hidden = next!=='pause';
   hudEl.hidden = next!=='play';
@@ -16830,6 +16862,7 @@ function gxLienzo(){ const pel=vsMode()==='peluche', t=(settings.brillo-100)/50,
   const f=F.join(' '); if(f!==GXF.f){ GXF.f=f; canvas.style.filter=f; } GXF.q=pel && FX.o && !FX.on && !ULTRA; gxMarco(); }
 function gxMarco(){ const v=!!(GXF.q && GXF.m); if(v===GXF.v) return; GXF.v=v; if(!GXF.o){ if(!v) return; const d=GXF.o=document.createElement('div'); d.id='gxOr'; canvas.after(d); } GXF.o.hidden=!v; }
 function applySettings(){
+  if(applySettings.ready) quiDespierta();
   texIASet(settings.vstyle==='mejor');   // v296: «Peluche mejorado» = Peluche con las texturas de IA
   texIANormSet(settings.vstyle==='mejor' && (settings.quality==='mid'||settings.quality==='high'||settings.quality==='max'));   // v296: y con calidad Media o más, relieve
   camera.fov=settings.fov; camera.updateProjectionMatrix();
@@ -23065,6 +23098,14 @@ eyeWhites.frustumCulled=eyePupils.frustumCulled=eyeDomes.frustumCulled=false; ey
 [eyeWhites,eyePupils,eyeDomes].forEach(m=>m.userData.noSlim=true);
 let EYE_N=0;   // cuántos ojos se mandan a dibujar este cuadro
 // los 6 lugares de ojos de un animalito (blancos, bolitas, domos) se guardan en c.ec y se copian juntitos al final de la lista
+// v318: ojitos de los animalitos de la isla, igual que los demás ojitos saltones (GOOGLY): de cerca, completos; de lejos, bolitas sencillas sin el vidrio; fuera de la vista, nada
+const EYE_L={};
+function eyeReparte(){ const n0=EYE_N; if(!n0) { if(EYE_L.w) EYE_L.w.visible=EYE_L.p.visible=false; return; }
+  if(!EYE_L.w){ const mk=(g,m)=>{ const q=new THREE.InstancedMesh(g,m,critters.length*2); q.frustumCulled=false; q.userData.noSlim=q.userData.noBatch=q.userData.noCol=true; q.matrixAutoUpdate=false; scene.add(q); return q; }; EYE_L.w=mk(new THREE.SphereGeometry(1,8,5),eyeWhites.material); EYE_L.p=mk(new THREE.SphereGeometry(1,7,3),eyePupils.material); }
+  const W=eyeWhites.instanceMatrix.array, Q=eyePupils.instanceMatrix.array, D=eyeDomes.instanceMatrix.array, W2=EYE_L.w.instanceMatrix.array, Q2=EYE_L.p.instanceMatrix.array, c=camera.position, C2=ULTRA?64:{min:100, low:196, mid:484, high:484, max:1024}[gv('lejos')]; let n=0, f=0;
+  for(let i=0;i<n0;i++){ const o=i*16, x=W[o+12], y=W[o+13], z=W[o+14], dx=x-c.x, dy=y-c.y, dz=z-c.z, d=dx*dx+dy*dy+dz*dz; if(d>64 && !enVista(x,y,z,1.5)) continue;
+    if(d>C2){ const q=f++*16; for(let k=0;k<16;k++){ W2[q+k]=W[o+k]; Q2[q+k]=Q[o+k]; } } else { if(n!==i){ W.copyWithin(n*16,o,o+16); Q.copyWithin(n*16,o,o+16); D.copyWithin(n*16,o,o+16); } n++; } }
+  EYE_N=n; EYE_L.w.count=EYE_L.p.count=f; EYE_L.w.visible=EYE_L.p.visible=f>0; if(f){ EYE_L.w.instanceMatrix.needsUpdate=EYE_L.p.instanceMatrix.needsUpdate=true; mpUR(EYE_L.w.instanceMatrix,f*16); mpUR(EYE_L.p.instanceMatrix,f*16); } }
 function eyePush(c){ if(!c.ec) return; const W=eyeWhites.instanceMatrix.array, Pp=eyePupils.instanceMatrix.array, D=eyeDomes.instanceMatrix.array, E=c.ec, o=EYE_N*16;
   W.set(E.subarray(0,32),o); Pp.set(E.subarray(32,64),o); D.set(E.subarray(64,96),o); EYE_N+=2; }
 { const z=new THREE.Matrix4().makeScale(0,0,0); for(let i=0;i<critters.length*2;i++){ eyeWhites.setMatrixAt(i,z); eyePupils.setMatrixAt(i,z); eyeDomes.setMatrixAt(i,z); } }
@@ -23149,8 +23190,11 @@ function updateCritters(dt){
       _cl.compose(_cp.set(ex*sd,eyY,ez+er*.05),_cq.identity(),_cs.set(er*.97,er*.97,er*.5)); _cl.premultiply(head); _cl.toArray(E,64+s*16); }
     eyePush(c);
   }
+  EYE_L.d=true;   // v318: se reparten al dibujar, ya con la cámara de este cuadro (eyeManda)
+}
+function eyeManda(){ if(!EYE_L.d) return; EYE_L.d=false; eyeReparte();
   eyeWhites.count=eyePupils.count=eyeDomes.count=EYE_N; eyeWhites.visible=eyePupils.visible=EYE_N>0; eyeDomes.visible=EYE_N>0 && !ULTRA;
-  eyeWhites.instanceMatrix.needsUpdate=true; eyePupils.instanceMatrix.needsUpdate=true; eyeDomes.instanceMatrix.needsUpdate=true;
+  if(EYE_N) for(const m of [eyeWhites,eyePupils,eyeDomes]){ m.instanceMatrix.needsUpdate=true; mpUR(m.instanceMatrix,EYE_N*16); }   // (v318: solo se manda lo que se dibuja)
 }
 
 // ======================================================================================
@@ -34094,7 +34138,7 @@ WI_DOCK_GROUND=function(x,z,y){ const [su,sv]=wiL(x,z); return Math.abs(sv)<=WI_
     c.copy(SNOW).lerp(SH2,.5*rlNoise(x/60,z/60)); if(h<70 && rlFbm(x/130+11,z/130-5,3)>.48) c.lerp(PINE,.45); c.lerp(ROCK,smooth(.55,1,sl));
     if(h<=SEA_Y+.01) c.copy(SEA); else if(h<2) c.lerp(SAND,.6);
     pos.setY(k,h); col[k*3]=c.r; col[k*3+1]=c.g; col[k*3+2]=c.b; }
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.computeVertexNormals();
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.computeVertexNormals(); lejosJunta(geo,N);
   const mesh=new THREE.Mesh(geo,farRelief.material); mesh.frustumCulled=false; mesh.renderOrder=-.55; mesh.matrixAutoUpdate=false; mesh.userData.noBatch=true;
   mesh.onBeforeRender=farRelief.onBeforeRender;   // se dibuja antes que las montañas lejanas, con la misma profundidad comprimida
   scene.add(mesh); WI.far=mesh; })();
@@ -34471,7 +34515,7 @@ function* wiBuild2(){
       return !obsNear(x,z).some(o=>Math.hypot(o.x-x,o.z-z)<(o.r||1)+1.2); };
     const pgM=new THREE.MeshStandardMaterial({vertexColors:true, roughness:1}), pgL=[]; texIAMapHook([pgM],texIAOwnMap('is_plumas',im=>{ const B=texIABright(im,'plumas_pg'), c=document.createElement('canvas'); c.width=B.width; c.height=B.height; const g=c.getContext('2d'); g.drawImage(B,0,0); g.globalAlpha=.45; g.fillStyle='rgb(238,238,238)'; g.fillRect(0,0,c.width,c.height); return c; },6));
     // plumitas finas y suaves (los pingüinos de verdad casi no las notan); los colores de la figura se leen como los lee el fieltro (si no, el negro se veía gris)
-    pgM.onBeforeCompile=sh=>{ sh.fragmentShader=MP_GLSL_S2L+sh.fragmentShader.replace('#include <color_fragment>','#if defined( USE_COLOR )\n diffuseColor.rgb *= mpS2L(vec4(vColor,1.0)).rgb;\n#endif'); }; pgM.customProgramCacheKey=()=>'pgLin'; { const f=on=>{ for(const m of pgL) m.material=on?pgM:DES_FVC; }; TEX_IA_HOOK.push(f); WI2.pgSet=f; }   // v306: con «Peluche mejorado» los pingüinos llevan plumas de IA (y sin él, su fieltro de siempre)
+    pgM.onBeforeCompile=sh=>{ sh.fragmentShader=MP_GLSL_S2L+sh.fragmentShader.replace('#include <color_fragment>','#if defined( USE_COLOR )\n diffuseColor.rgb *= mpS2L(vec4(max(vColor,vec3(0.0)),1.0)).rgb;\n#endif'); }; pgM.customProgramCacheKey=()=>'pgLin'; { const f=on=>{ for(const m of pgL) m.material=on?pgM:DES_FVC; }; TEX_IA_HOOK.push(f); WI2.pgSet=f; }   // v306: con «Peluche mejorado» los pingüinos llevan plumas de IA (y sin él, su fieltro de siempre)
     const mk=(x,z,i)=>{ const G=new THREE.Group(), s=.75+rlHash(i,61)*.35, J=jiSkin(G,'ping',bodyG,TEX_IA_ON?pgM:DES_FVC,[0.188,1.07,0.375,0.105,[0.2,-0.05,0.98]]), m=J.m, ey=J.ey; pgL.push(m);
       const fl=[-1,1].map(e=>{ const f=new THREE.Group(); f.position.set(e*0.399,0.86,0.007); G.add(f); const w=new THREE.Mesh(alaG,TEX_IA_ON?pgM:DES_FVC); w.scale.x=e; pgL.push(w); f.add(w); return f; });   // v313: las aletas nuevas, colgando un poquito abiertas
       G.scale.setScalar(s); G.userData.noBatch=true; G.position.set(x,terrainH(x,z),z); scene.add(G); return {G, fl, ey, sk:J.sk, x, z, hx:x, hz:z, R:6+rlHash(i,77)*4, h:rlHash(i,73)*6.28, tx:x, tz:z, wait:rlHash(i,79)*4, ph:rlHash(i,83)*6, flap:0}; };
@@ -34618,7 +34662,7 @@ JI_DOCK_GROUND=function(x,z,y){ if(x<JI_BOX[0]||x>JI_BOX[2]||z<JI_BOX[1]||z>JI_B
     c.copy(JG).lerp(JG2,.5*rlNoise(x/60,z/60)); c.lerp(ROCK,smooth(70,110,h)); c.lerp(ROCK,smooth(.6,1,sl)*.7);
     if(h<=SEA_Y+.01) c.copy(SEA); else if(h<2) c.lerp(SAND,.7);
     pos.setY(k,h); col[k*3]=c.r; col[k*3+1]=c.g; col[k*3+2]=c.b; }
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.computeVertexNormals();
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.computeVertexNormals(); lejosJunta(geo,N);
   const mesh=new THREE.Mesh(geo,farRelief.material); mesh.frustumCulled=false; mesh.renderOrder=-.55; mesh.matrixAutoUpdate=false; mesh.userData.noBatch=true;
   mesh.onBeforeRender=farRelief.onBeforeRender; scene.add(mesh); JI.far=mesh; })();
 // ---- armar la isla poco a poco ----
@@ -36233,7 +36277,7 @@ function diFloor(x,z,y){ if(!DI.done || x<DI_BOX[0]||x>DI_BOX[2]||z<DI_BOX[1]||z
     if(cr<DI_CAKE.tiers[0].r+6){ const sl=Math.hypot(H[j*W+Math.min(N,i+1)]-H[j*W+Math.max(0,i-1)], H[Math.min(N,j+1)*W+i]-H[Math.max(0,j-1)*W+i])/(2*st); c.copy(PINK).lerp(CAKE,smooth(.4,.9,sl)); }
     if(h<=SEA_Y+.01) c.copy(SEA); else if(h<2) c.lerp(SAND,.75);
     pos.setY(k,h); col[k*3]=c.r; col[k*3+1]=c.g; col[k*3+2]=c.b; }
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.computeVertexNormals();
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3)); geo.computeVertexNormals(); lejosJunta(geo,N);
   const mesh=new THREE.Mesh(geo,farRelief.material); mesh.frustumCulled=false; mesh.renderOrder=-.55; mesh.matrixAutoUpdate=false; mesh.userData.noBatch=true;
   mesh.onBeforeRender=farRelief.onBeforeRender; scene.add(mesh); DI.far=mesh; })();
 // ---- armar la isla poco a poco ----
@@ -38713,8 +38757,8 @@ function arMat(gl){ const M=new THREE.MeshStandardMaterial({roughness:.93}); M.c
     sh.vertexShader='uniform float uWindT, uWindK; attribute vec4 aC, aX; attribute vec3 iT; varying vec3 vC, vT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 { vec3 c=aC.rgb*aC.rgb*1.6; vC=mix(c,c*iT,aC.a); vT=vec3(uv,aX.x*2.55); float w=aX.w*1.275; if(w>0.){ vec2 o=instanceMatrix[3].xz; vec3 X=instanceMatrix[0].xyz, Z=instanceMatrix[2].xyz; float sy=length(instanceMatrix[1].xyz), h=max(0.,position.y)*sy, f=uWindT*1.7+o.x*.21+o.y*.17, q=(sin(f)+.4*sin(f*2.3+1.3+position.y*.6))*uWindK*.32*w;
   float g=.62+.38*sin(uWindT*.55-o.x*.06-o.y*.035), le=min(max(0.,uWindK-.45)*g*1.3*w,h*.8); q=clamp(q,-h*.45,h*.45); vec2 d=vec2(q+le,q*.5*cos(f*.7)+le*.37); transformed.x+=dot(d,X.xz)/dot(X,X); transformed.z+=dot(d,Z.xz)/dot(Z,Z); transformed.y-=le*le*.45/max(.15,h)/sy; } }`);
-    sh.fragmentShader='uniform sampler2D uTA, uTB; uniform float rimK, feltRM, feltSat; varying vec3 vC, vT;\n'+sh.fragmentShader.replace('#include <map_fragment>',`{ float fx=vT.z<.5?feltRM:vT.z<1.5?texture2D(uTA,vT.xy).r:texture2D(uTB,vT.xy).r, mx=max(vC.r,max(vC.g,vC.b)), st=(mx-min(vC.r,min(vC.g,vC.b)))/max(mx,.001);
-  diffuseColor.rgb*=vC*pow(max(0.,feltRM+(fx-feltRM)*(1.+feltSat*st)),2.2); }`)   // (la misma cuenta que las demás telas de fieltro)
+    sh.fragmentShader='uniform sampler2D uTA, uTB; uniform float rimK, feltRM, feltSat; varying vec3 vC, vT;\n'+sh.fragmentShader.replace('#include <map_fragment>',`{ float fx=vT.z<.5?feltRM:vT.z<1.5?texture2D(uTA,vT.xy).r:texture2D(uTB,vT.xy).r; vec3 cA=max(vC,vec3(0.)); float mx=max(cA.r,max(cA.g,cA.b)), st=(mx-min(cA.r,min(cA.g,cA.b)))/max(mx,.001);
+  diffuseColor.rgb*=cA*pow(max(0.,feltRM+(fx-feltRM)*(1.+feltSat*st)),2.2); }`)   // (la misma cuenta que las demás telas de fieltro)
       .replace('#include <tonemapping_fragment>',(ULTRA?'':'{ float fr=1.0-clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0); gl_FragColor.rgb+=fr*fr*fr*rimK*(diffuseColor.rgb*0.7+0.3); }\n')+'#include <tonemapping_fragment>');
     if(gl){ sh.uniforms.mesGlow=MES_GLOW; sh.fragmentShader='uniform float mesGlow;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{ vec3 gc=diffuseColor.rgb; float sat=max(gc.r,max(gc.g,gc.b))-min(gc.r,min(gc.g,gc.b)); totalEmissiveRadiance+=gc*mesGlow*(.2+1.7*sat); }'); }   // (gl: los hongos de la Meseta brillan de noche)
     }; return M; }
@@ -54302,6 +54346,9 @@ const PJ=(()=>{ const body=pjGeo(PJ_PIEL.cuerpo); body.computeBoundingBox(); con
   const am=(()=>{ const m=fm(), prev=m.onBeforeCompile, pk=m.customProgramCacheKey; m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'|ani-ala-pj';
     m.onBeforeCompile=(sh,r)=>{ if(prev) prev.call(m,sh,r); sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float ifl;').replace('#include <begin_vertex>','#include <begin_vertex>\n{ float sx=sign(position.x), w=smoothstep('+B1+','+B2+',abs(position.x)), a=-.75*ifl*w; vec3 q=transformed-vec3(sx*'+B0+',0.,0.); float c=cos(a), s=sin(a); transformed=vec3(q.x*c-q.y*s,q.x*s+q.y*c,q.z)+vec3(sx*'+B0+',0.,0.); }'); }; return m; })();
   return {body, wr, wl, bm, am, H}; })();
+// v318: la figura ligera de los pájaros (herramientas/modelos/lejos.py; vuelan alto: casi siempre basta con ella)
+const PJ_LJ={"pajaro":{"nn":996,"n":326,"f":468,"q":0.4835,"b":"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FQASAAEAFgACABcABAACABAAEgATAA4AFAAYAAoABQAMAAIAFgAXABcAGQAEAAYACwAaABsAFAATABQAGwAcAA8ADgAdABgAFAAeAB8ABwAgACEAEwASAAMAFgABACIAGwATACMAJAAlABgAHgAWAB4AFwAWABcAHgAmAA0AGgALACUAEQAPACcAHQAOACgAGAAWAAMAKAAWACEAIgATACkAFQARAA0AGQAqAAMACgArAAwALAAKAC0AIwAlACkAEQAlABgAKAAOAA8AHQAlAC4AIwAtACcADgAoAC8ADAAGABcAJgAwADEABgAaADIAMwAKAB0ALQAlACsAKAADAAoAMwArAA0ANAAaACMALgAkABcANQAZAAYAMQAvAB0AJwA2ADQAKgA3ADgAJQAkACQALgA5ADQADQAqADkAOgAkAAoALAAyADsALAAMADwAJwAoACsAPQAoABcAMAA1AD4AGQA1AD8AOQAuAB0ANgAtAD0APAAoAD8AQAA5ABoANAAxADoAOAAkAEEALgAtADwANgAnADAAQgA1AEMANAA3AC8AOwAMAEQARQBGACsAMwA9ADEANABHAEgAQgAwADIASQAzADkAQAA6AEoASwA0ADEAOwAvADgAOgBMAC4ATQA/AE4ANQBCAE8AMgAsADQAQwBKAD0AUAA8AEgAUQBCAFIATgBCAE8ALAA7ADoAUwBMAEsARwA0AC0ANgBBAFQANgA8ADIAVQBJAFUAMgBPAEEATQAuAFQAQQA2AFYAPQAzADMASQBWAFcAOgBAAFgAUgBCAFkAUAA9AFgAQgBRAE0AVwA/AFEASABaAFsAPABQADEARwBcAF0AQQBeAE0AQQBdAF4AQQBUADsAXwBPAFcAQAA/AF4AUwBdAFgAUQBgAEsAYQBHAGIAXQA6AFMAOgBdADwAWwBUAFkAYwBQAFwAOwAxAFYAWQA9AE8AXwBVAF8AOwBkADoAVwBiAGUAWwBQAF4AZgBTAFwAZAA7AGAAUQBaAGEASwBSAGcAUwBoAGkAagBrAGYAaABTAGMAZQBQAGwAYABaAG0AawBqAGIATQBdAGMAbgBvAG4AYABsAFYAcABZAGkAawBxAF4AVABmAFIAWAByAEkAVQBzAG0AagB0AFcATQBiAGsAbwBxAG8AdQBxAHUAbwBuAHUAbgBsAGMAWQBuAHIAYQBSAEkAcwBWAHYAZQBjAFUAdwBzAFwARwBhAHgAVQBfAG0AbwBrAHYAYwBvAGUAVABbAGcAaAB5AG8AbQB2AHIAWABgAG4AWQBwAHMAcABWAGgAegB5AG0AdAB2AHsAcgBgAF8AZAB4AHoAfAB5AG4AewBgAHcAVQB4AHoAdAB8AH0AcABzAHYAdAB6AH4AZQB2AH8AbgBwAGQAXACAAHoAaABmAHgAgQBzAHcAeABzAIAAXABhAGYAVAB+AFQAZQB+AHsAbgB/AIIAgwCEAH4AdgB6AH4AegBmAIUAgwCCAHMAgQB9AIYAZACAAIYAeABkAHAAfQB/AIYAgACHAIEAeACIAHsAhwByAIgAeACGAIgAhgCHAIcAewB/AH8AfQCIAH0AgQCIAIkAhwB/AIgAiQB/AIkAiACHAIoAiwCMAI0AFAAcAIsAigCOAI8AkACRAI4AigCSAI4AkgCTAJAAjwCUABQAjQAeAJIAlQCTAJIAlACVAJQAkgCQAJYAkgCKAJcAkQCYAJkAjACaAIwAmwCcAJEAnQCYAJYAngCSAJAAnwCRAJwAmgCMAI0AoAAwAJkAmgCeAKEAkACSAJIAogChAJIAngCaADAAoABIAJoAnACjAKQApQCaAKYAnwCQAKUAkgCaAJoAowCnAJoAqACkAKkAkgClAKgAmgCqAEgAoABaAKsAnwCmAJoApwCqAKoArACoAK0AogCSAKkArQCSAK4AkAChAK8AogCwAK8AoQCiAKEArwCuAKIAsQCwALIAswC0ALEAogCtAJAArgC1AJAAtQCmAKYAtgC3ALgArQCsALkArACtALgArACqAKsApgC3AKYAtQC2ALoAeQB8ALsAvAC9AL0AvgC7ALwAuwC/AMAAwQC7ALsAvgDAAL4AwQDAAMIAuwDBAMMAvgC9AMQARADFAMMAwQC+AMEAwwDCAMUARADGAL8AuwDCAL8AwgDHAMIAwwDHAMgAyQDKAMgARgDJAEYAxgBEAMYARgDIAMsAygDJAMkARgDMAM0AxgDIAM0AyADKAMkAzgDLAMsAzgDKAMkAzADOAEYAzwDMANAAzQDKANEAzwBGANAAygDOAM8AzgDMANIA0QDNANMA0ADOANIAzQDQANMAzgDPANQA0QBGANIA0ADTANEA0gDPAM8A0gDTANUAzQDRANYASwBKANcA2ADZANcA2QDaANcA2gCzANsA3ADYANwA2QDYAN0A0QDUANkA3gDaAN8A3ADbALMA2gDeAOAA3gDZALMA3gC0AOAA2QDcAN4A4ADcANwAtADeANwA3wC0AOEA4gDjAOQA5QDmAOQA5wDoAOQA6ADpAOEA6gDrAOEA6wDiAOUA7ADmAOYA7ADtAOYA7QDkAOQA7QDnAOkA6ADuAOkA7gDvAO8A7gDwAO8A8ADxAO8A8QDyAPIA8QDzAPIA8wDlAOUA8wD0AOUA9ADsAOwA9AD1AOwA9QD2AOwA9gDtAOcA9wDoAOgA9wD4AOgA+ADuAO4A+ADwAPYA9QD5APYA+QDtAO0A+QD6AO0A+gDnAOcA+gD3APcA+wD4APgA+wDwAPAA+wDxAPEA+wD8APEA/ADzAPMA/AD0APQA/AD9APQA/QD1APUA/QD5APkA/QD6APoA/QD3APcA/QD7APwA+wD9AP4A/wAAAf4AAQECAf4AAwH/AAABBAH+AP4ABAEBAQIBBQH+AP4ABQEGAf4ABgEDAf8AAwEHAQAB/wAIAQEBCQECAQoBCwEMAQ0BDgEPAf8ABwEQAf8AEAEIAQgBEAEAAQABEAEJAQABCQEEAQQBCQEBAQkBEQEFAQUBEQEGAQYBEQEHAQcBEQEQARABEgEJARABEQESARIBEQEJARMBFAEVARMBFQEWARcBGAEZARcBGQEaARMBGwEcARMBHAEUAR0BHgEfAR8BHgEgAR8BIAEXARcBIAEYARoBGQEhARoBIQEiASIBIQEjASIBIwEkASIBJAElASUBJAEmASUBJgEdAR0BJgEnAR0BJwEeAR4BJwEoAR4BKAEpAR4BKQEgARgBKgEZARkBKgErARkBKwEhASEBKwEjASkBKAEsASkBLAEgASABLAEtASABLQEYARgBLQEqASoBLgErASsBLgEjASMBLgEkASQBLgEvASQBLwEmASYBLwEnAScBLwEwAScBMAEoASgBMAEsASwBMAEtAS0BMAEqASoBMAEuAS8BLgEwATEBMgEzATEBNAE1ATEBNgEyATMBNwExATEBNwE0ATUBOAExATEBOAE5ATEBOQE2ATIBNgE6ATMBMgE7ATQBPAE1ATUBPAE4ATYBOQE6ATIBOgE9ATIBPQE7AT4BPwFAATMBPQE8ATMBPAE3ATcBPAE0ATwBQQE4ATgBQQE5AUIBQwFEAToBQQE9AT0BRQE8AT0BQQFFAUUBQQE8AQ=="},"pajaroAla":{"nn":212,"n":65,"f":126,"q":0.43234,"b":"X/Ws/AjjKgLY+e4J7PVCA9QWHgIuCbwKagEPBnPvkAFSAacV0gyvAroW2AH29g7vkQyI/SfkKxnSCEUNNQ1yBg30PBGr97jyphJ+BNgVUSp9/DYY+h24Ao0bQx/8A4rmuhgG91TqqB4+/GPbcCm/9R7gHjgpCKsbky3eAZLdgS9m+qvTaS7KA8EjzEH4+0wcYVLfBKIX4zZu+OLXuToMAmXm+kxh+8Iatjhv+yTapTri+Rncb0JIAhUkC0L59YDm1Fkv+kQWdkeu+o/WrkYCATHqCUte9/zYz0VKA80iYU9J/NwcXE72+J7jHVbNAJ8ehFy2+sDgIFXZ/9PrjmrRAMIRrVyV9ZPhx1h19jDyzW2i9wMQSWqW+PQTHGek/0MCSmf49uAAPl+o+xrvFGTi99vlo2/Q/IkXv2uu9IHwc2qR+Q3sj2+X+eX+bXE8/Djy1HYp+K/zondh9jgNOHzu9AwHpX1k+/0DGnml/TUPcXm3+VEAvn94+FgNh35z+6EJXH/H944FAQAPAAAAFQAdABMAIgAOACMAPAAgACYAMwA3ADYATAAwADIAUgBtAEgAXABWAHMAlQBhAHkAjgBkAGgAdwB/AJwAjQCFAJMAgQCSAIQAogCjAJoAwgCnAKUAmwCmALwAwwCyALQAygC6ALkAxQDMAMYAyQDIAM8AzQDOANIA0QDTAAAAAQACAAMABAAAAAIAAwAAAAUABgACAAcAAQAAAAcAAAAIAAQACAAAAAIAAQAFAAMAAgAGAAEABgAFAAYACQADAAoABAADAAkACgADAAQACgAIAAgACwAHAAwACQAGAAEADQAGAAYADgAMAA8ACAAKAAsADQAHABAACwAIAAgAEQASAA8AEQAIABIAEAAIAAcADQABAA4ABgANAAkADAAOABMADwAKABEADwAUABIAEQAVABMACgAJAAkADgAWABAADQALABQADwATAA0AFgAOABEAFAAVABAAFwANABgAFAATABUAGQASAAkAFgATABgAGgAUABIAGwAQABwAFQAUABcAFgANABwAGQAVABIAGQAdABMAFgAeAB8AIAASABoAHAAUABkAHAAdAB0AHwASABAAGwAXACEAHQAcABoAIQAcABcAHgAWACIAGgAYAB0AIwAfACQAEwAeAB0AIQAjABIAJQAbABsAHgAXABsAJAAeABoAIgAhACMAJgAfACUAJAAbABMAJAAnACcAGAATACYAIQAiABIAIAAlACcAJAAlACMAIQAmACYAIgAoACkAKAAiABgAKgAiACgAKwAmACoAKQAiACYALAAfACAAJwAlAB8ALAAtACsALAAmAC0ALgAfACoALwApACwAMAAtADEAKAApADIALAArACcAMwAYAC8AMQApACcAIAAzACsAKAAyADIAMQAsACwAMQA0ADIAKAAxADQAMAAsACoAGAAzADEANQA0AB8ALgAgACAALgAzAC8ANQAxADQANgAwADUALwA3AC0AMwAuADgANQA3ADcALwA2ADQANQA4ACoAMwAvADkALQAwADYAOgAwADAAOgA5ADcANgA4ADsALwA8ADwALwAzADQAOAA2ADsANgAvADYAOwA9ADkAMwAtADwAMwA+AD4AMwA5AD4AOQA6ADYAPQA6ADwAPwA7AD0AOwA6AD8APAA+AD4AOgBAAEAAOgA7AEAAOwA/AEAAPwA+AA=="},"pajaroAlaI":{"nn":212,"n":65,"f":126,"q":0.43234,"b":"4v0uCbwK0QlT/fHjH/2ZBjnxtArkAhkXYvs8+L4Hbf789v7tGQb5/KfijfOh/TnkbOjU+pMMYPdrAwkXsPLaCF0KOO7OAdYWbO6j9+DxYeWqBFbqB+HRA/AbltbJ9QzgWOE+/GPbws6gCEcaZtLPAXjdf9Bm+qvTJtSA/HAZ88+GA+Ujwq4dBcQWHclu+OLXIr7o+7cbSsdv+yTaW8Xi+RncT7rOAmoji8U2ArHmQ77j9b3mFbO0+2Mbiriu+o/W97Re9/zYxa+K+7gbhKTz+ZoVIK4OBSIZUrkCATHqpLH2+J7j46nNAJ8efKO2+sDg4KrZ/9PrcpXRAMIRjZWV+AYUvaMY9jvhS6YB9gXxM5Ki9wMQ5Jik/0MCtpj49uAAwqCo+xrv7Jvi99vlpZKy/AgYQZSu9IHwjZWR+Q3scZCX+eX+74qA/KEUk448/DjyLIkp+K/zXohh9jgNyIPu9AwHW4Jk+/0D5oal/TUPj4a3+VEAQoB4+FgNeYFz+6EJpIDH944FFQABAB0ACAAXAA4AEgAjADEAGAAeACoAJgA4ADYAUgAyAFsASABcAEoAXwCVAGEAcwBkAGgAgQB5AH8AewCNAJMAkgCcAJAAhQCEAKIAowCaAMIApgCnAKUAmwC8AMMAsgC0AMoAugC5AMUAxwDMAMYAyQDIAM8AzQDOANIA0QDTAAAAAQACAAEAAwAEAAAAAwABAAUABgABAAEABAAFAAYAAgABAAIABgAHAAUABAAIAAAACQADAAQAAwAJAAAACgAJAAYABQAHAAoAAAACAAkACwAEAAoACwAJAAcABQAMAA0AAgAHAAgABAALAA4ACwAKAAwABQAIAAcADwAQAA0ABwAQAA8ABwAMAAoAAgANABEACgANAAsADgAIAAoAEQAOABAAEgANAA8AEwAQABQACAAOAA8ADAAIABQADgAVABAAEwASABEAFQAOABYADQASABYAEQANAA8ACAAUABMADwAXAA8AFAAYABkAEgATABkAEwAXAA8AGgAXABEAGwAVABwAEgAZABUAGAAUABcAGgAZABYAEgAcABoADwAdAA8AGAAeAB8AGQAaABwAGQAfABgAFQAbABoAHQAgABoAIAAfAA8AIQAiAB4AGAAbACMAEQAWABEAIwAbABwAHwAkACAAHQAlACEAHgAbACYAGwAjACQAFgAcACEADwAeACUAJAAfAA8AIgAdACYAIQAbACAAJQAfACUAJwAkACgAJAAnABYAJAApACYAIwAWAB0AIgAqACcAJQArACkAJAAoACUAHQAsACIAIQAmAB0ALQAsACsAJQAsAC0AHQAqACkAKAAuACwALQAvADAAKAAnACsALAAxACYAFgAyAC4AKAAwACYAMgAiACsAMQAnADEALAAwACwAMwAwADEAMAAnADMALAAvACkAMgAWADAAMwA0ACIAMgAqAC4AMAA0ADMALwA1ACkANgAyADQANwAuAC0AKgAyADgANwA0ADcANQAuADMAOAA0ACkALgA2ADkALwAtADUALwA6AC8AOQA6ADcAOAA1ADsAPAAuADwANgAuADMANQA4ADsALgA1ADUAPQA7ADkALQAyADkAMgA2ADwAPgA2AD4AOQA2AD4AOgA5ADUAOgA9ADwAOwA/AD0AOgA7AD8APgA8AD4AQAA6AEAAOwA6AEAAPwA7AEAAPgA/AA=="}};
+(()=>{ for(const k in PJ_LJ) ANI_LJ[k]=PJ_LJ[k]; const f=(g,k,q)=>{ const o=aniLejosGeo(g,k); if(!o) return g; o.setAttribute(q,g.attributes[q]); return o; }; PJ.cer=[PJ.body,PJ.wr,PJ.wl]; PJ.lej=[f(PJ.body,'pajaro','iw'),f(PJ.wr,'pajaroAla','ifl'),f(PJ.wl,'pajaroAlaI','ifl')]; })();
 const birdBody=new THREE.InstancedMesh(PJ.body, PJ.bm, BIRD_N);
 const mirrorGeo=g=>{ const m=g.clone(); m.scale(-1,1,1); const ix=m.index; if(ix){ const a=ix.array; for(let i=0;i<a.length;i+=3){ const t=a[i+1]; a[i+1]=a[i+2]; a[i+2]=t; } } else { const p=m.attributes.position, uv=m.attributes.uv; for(let i=0;i<p.count;i+=3){ for(const at of [p,uv,m.attributes.normal]){ if(!at) continue; const s=at.itemSize; for(let c=0;c<s;c++){ const t=at.array[(i+1)*s+c]; at.array[(i+1)*s+c]=at.array[(i+2)*s+c]; at.array[(i+2)*s+c]=t; } } } } m.computeVertexNormals(); return m; };
 const birdWing=new THREE.InstancedMesh(PJ.wr, PJ.am, BIRD_N);
@@ -54354,6 +54401,9 @@ function flowerNear(px,pz){ let best=null, bd=1e9; const F=MAP.flowers;
 
 // ---------- cada cuadro ----------
 let runDustT=0;
+// v318: ¿una bolita de radio r está hacia donde mira la cámara? (con lo ancho y lo alto de la pantalla; no cuenta la distancia)
+const _enV=new THREE.Vector3(), _enQ=new THREE.Quaternion();
+function enVista(x,y,z,r){ const c=camera, v=_enV.set(x,y,z).sub(c.position).applyQuaternion(_enQ.copy(c.quaternion).invert()), tv=Math.tan(c.fov*Math.PI/360), th=tv*c.aspect; return v.z<r && Math.abs(v.x)<-v.z*th+r*Math.sqrt(1+th*th) && Math.abs(v.y)<-v.z*tv+r*Math.sqrt(1+tv*tv); }
 function ambientUpdate(dt,t){ if(SP.on || ULTRA) { if(ULTRA) try{ jumpFish.forEach(f=>f.g?f.g.visible=false:f.visible=false); }catch(e){} PET.p.visible=FLY.p.visible=DUST.p.visible=false; birdBody.visible=birdWing.visible=birdWingL.visible=bfWing.visible=bfWingL.visible=false; return; }
   const W=weatherNow, day=sky.dayK||0, cam=camera.position, px=player.pos.x, pz=player.pos.z, py=player.pos.y, under=typeof underwaterView!=='undefined' && underwaterView;
   _amb.t+=dt;
@@ -54396,11 +54446,11 @@ function ambientUpdate(dt,t){ if(SP.on || ULTRA) { if(ULTRA) try{ jumpFish.forEa
       DUST.siz[i]+=dt*.45; DUST.al[i]=Math.max(0,DUST.al[i]-dt*.6); if(DUST.al[i]<=0) DUST.pos[o+1]=-999; }
     DUST.p.visible=any; if(any) DUST.g.attributes.position.needsUpdate=DUST.g.attributes.alpha.needsUpdate=DUST.g.attributes.size.needsUpdate=true; }
   // pájaros (de día, sin tormenta)
-  const birdK=day>.35 && W.storm<.3 && W.rain<.5 && !under; let bi=0;
+  const birdK=day>.35 && W.storm<.3 && W.rain<.5 && !under; let bi=0, bd=1e9;
   if(birdK){ for(const F of flocks){
       if(!F.on || F.c.distanceTo(_bp.set(px,0,pz))>220){ F.on=true; F.c.set(px+(Math.random()-.5)*160,0,pz+(Math.random()-.5)*160); }
       F.a+=F.w*dt; F.ph+=dt; const hx=F.c.x+Math.cos(F.a)*F.r, hz=F.c.z+Math.sin(F.a)*F.r, hy=Math.max(F.h,terrainH(hx,hz)+20), dir=Math.atan2(-Math.sin(F.a)*Math.sign(F.w),Math.cos(F.a)*Math.sign(F.w));
-      const fx=Math.sin(dir), fz=Math.cos(dir);
+      const fx=Math.sin(dir), fz=Math.cos(dir); { const d=Math.hypot(hx-cam.x,hy-cam.y,hz-cam.z); if(d>30 && !enVista(hx,hy,hz,20+d*.3)) continue; bd=Math.min(bd,d); }   // v318: la parvada que no se ve, no se arma
       for(let k=0;k<F.n && bi<BIRD_N;k++,bi++){ const row=Math.ceil(k/2), side=k%2?1:-1, bx=hx-fx*row*1.6+fz*side*row*1.3, bz=hz-fz*row*1.6-fx*side*row*1.3, by=hy+Math.sin(F.ph*.7+k)*.4;
         _be.set(0,dir,.2*Math.sign(F.w)); _bq.setFromEuler(_be); _bmx.compose(_bp.set(bx,by,bz),_bq,_bs.set(1,1,1)); birdBody.setMatrixAt(bi,_bmx);   // (se ladea tantito hacia la vuelta)
         // v313: aletea desde el hombro y a ratos planea con las alas quietas; la puntita va atrasada (ifl) y la colita sube y baja
@@ -54408,6 +54458,7 @@ function ambientUpdate(dt,t){ if(SP.on || ULTRA) { if(ULTRA) try{ jumpFish.forEa
         PJ.body.attributes.iw.setX(bi,.14*Math.sin(fp-1.2)*(1-gl)+.04*gl); PJ.wr.attributes.ifl.setX(bi,Math.cos(fp)*(1-gl)*.8); PJ.wl.attributes.ifl.setX(bi,-Math.cos(fp)*(1-gl)*.8);
         for(const s of [-1,1]){ _bmw.makeRotationZ(s*flap).premultiply(_cm2.makeTranslation(s*PJ.H.x,PJ.H.y,PJ.H.z)); _bmw.premultiply(_bmx); (s>0?birdWing:birdWingL).setMatrixAt(bi,_bmw); }
       } } }
+  if(bi){ const G=bd>42?PJ.lej:PJ.cer; if(birdBody.geometry!==G[0]){ birdBody.geometry=G[0]; birdWing.geometry=G[1]; birdWingL.geometry=G[2]; } }
   birdBody.count=birdWing.count=birdWingL.count=bi; birdBody.visible=birdWing.visible=birdWingL.visible=bi>0; if(bi){ birdBody.instanceMatrix.needsUpdate=birdWing.instanceMatrix.needsUpdate=birdWingL.instanceMatrix.needsUpdate=true; PJ.body.attributes.iw.needsUpdate=PJ.wr.attributes.ifl.needsUpdate=PJ.wl.attributes.ifl.needsUpdate=true; }
   // peces que brincan (cerca del agua)
   fishNext-=dt;
@@ -56144,7 +56195,7 @@ function update(dt,t){ SP.rep=SP.on && state==='play'?(SP.rep|0)+1:0; const enIs
   pierPose(t,dt);
   trPose(t,dt); labPose(); hiYo(dt); baYo(); atYo();   // (v318: trepar las redes del Laberinto)
   if(PBALL.fly.length || PBALL.splats.length) paintTick(dt);   // v201: globos de pintura
-  { const fb=typeof FREE!=='undefined' && FREE.on && !FREE.play && !!(FREE.sel || FREE.del || FREE.paint); crossEl.hidden = !(state==='play' && !player.mg && (camMode==='first' || bowHeld() || fb)) || crossCovered(); crossEl.classList.toggle('aim-hi', fb && camMode!=='first' && !bowHeld()); }   // v224: en el Modo libre, el puntero dice dónde va la pieza   // v224: en el Modo libre, el puntero dice dónde va la pieza
+  { const fb=typeof FREE!=='undefined' && FREE.on && !FREE.play && !!(FREE.sel || FREE.del || FREE.paint); const h=!(state==='play' && !player.mg && (camMode==='first' || bowHeld() || fb)) || crossCovered(), a=fb && camMode!=='first' && !bowHeld(); if(crossEl.hidden!==h) crossEl.hidden=h; if(crossEl._a!==a) crossEl.classList.toggle('aim-hi', crossEl._a=a); }   /* (v318: solo cuando cambia; antes la página revisaba sus estilos en cada cuadro) */   // v224: en el Modo libre, el puntero dice dónde va la pieza   // v224: en el Modo libre, el puntero dice dónde va la pieza
   const fwd=Math.sin(player.diveAngle)*.85;
   blob.position.set(player.pos.x+Math.sin(player.facing)*fwd, player.groundY+.06, player.pos.z+Math.cos(player.facing)*fwd);
   blob.visible = !player.inWater && !player.swim && !player.car && !player.ac && !pgPose;
@@ -56307,7 +56358,7 @@ const FPA={lvl:0, n:0, late:0, prev:0, upAt:0, wait:20000};
 try{ const q=String(localStorage.getItem('mundoPelucheRitmo')||'').split(':'); if(q[0]===String(SCRHZ.v) && +q[1]>0 && +q[1]<9){ FPA.lvl=+q[1]|0; FPA.upAt=performance.now()+45000; } }catch(e){}
 function fpaGuarda(){ try{ localStorage.setItem('mundoPelucheRitmo',SCRHZ.v+':'+FPA.lvl); }catch(e){} }   // v317
 function fpsCapNow(){ const v=settings.fpsCap; if(v==='free') return 0; if(v==='auto'){ const L=capList(), c=L[Math.min(FPA.lvl,L.length-1)]; return c>=(SCRHZ.v||60) ? 0 : c; } const n=+v; return n>0 ? n : 0; }
-function fpsAuto(n){ if(settings.fpsCap!=='auto' || document.hidden || state!=='play'){ FPA.prev=0; return; } const L=capList(); if(FPA.lvl>=L.length) FPA.lvl=L.length-1;
+function fpsAuto(n){ if(settings.fpsCap!=='auto' || document.hidden || state!=='play' || QUI.d){ FPA.prev=0; return; } const L=capList(); if(FPA.lvl>=L.length) FPA.lvl=L.length-1;
   const iv=1000/L[FPA.lvl]; if(FPA.prev){ const d=n-FPA.prev; if(d<250){ FPA.n++; if(d>iv*1.5) FPA.late++; } } FPA.prev=n;
   if(FPA.n>=Math.max(45,L[FPA.lvl]*3)){ const f=FPA.late/FPA.n; FPA.n=FPA.late=0;
     if(f>.25 && FPA.lvl<L.length-1){ FPA.lvl++; FPA.upAt=n+FPA.wait; FPA.wait=Math.min(FPA.wait*2,160000); fpaGuarda(); }   // muchos cuadros tarde: más abajo
@@ -56495,7 +56546,7 @@ function lejosBegin(){ const now=performance.now(), cam=camera, cp=cam.position;
     const M=FPSD.on, t0=M?performance.now():0; let fu=false; try{ fu=icvCheck(cam); if(fu) icvFull(true); }catch(e){}   // v279: la cámara ya no ve lo que se escogió (brincó, giró rápido): ese cuadro, todas las cercanas
     const ch=scene.children; let A=null; if(VIVO.on) try{ A=vvLista(cam,ch,cam.position.y<CAVE_TOP,fu); }catch(e){ if(!VIVO.err){ VIVO.err=1; console.warn('lista viva',e); } LEJOS.P=null; }
     if(A) scene.children=A; VIVO.marca=!!A && cam.position.y>=CAVE_TOP; UMW.skip=true; const t1=M?performance.now():0; try{ rr(sc,cam); } finally{ UMW.skip=false; VIVO.marca=false; scene.children=ch; areaCullEnd(); if(fu) icvFull(false); }
-    if(M){ const t2=performance.now(), D=FPSD.D; D[0]+=t1-t0; D[1]+=ICS.tb-t1; D[2]+=ICS.ts-ICS.tb; D[3]+=t2-ICS.ts; } }; }
+    if(M){ const t2=performance.now(), D=FPSD.D; D[0]+=t1-t0; const mide=(a,b)=>b>a?b-a:0; D[1]+=mide(t1,ICS.tb); D[2]+=mide(ICS.tb,ICS.ts); D[3]+=mide(ICS.ts,t2); } }; }
 
 // ---------- Calidad Máxima ----------
 const VS_HP='\n#ifdef HIGH_PRECISION\n#define HPS highp\n#else\n#define HPS mediump\n#endif\n';   // (si el teléfono no tiene «highp», lo mejor que tenga)
@@ -56534,10 +56585,10 @@ function fxAniso(){ const a=renderer.capabilities.getMaxAnisotropy(); if(a<=1) r
   // lim = hasta aquí todo queda nítido; las muestras que caen en algo de cerca no se usan (así el peluche no deja un borde embarrado)
   FX.mMov=mk(VS_HP+`uniform sampler2D tSrc; uniform HPS sampler2D tDep; uniform mat4 M, P, PI; uniform float k, mx, asp, lim; varying vec2 vUv;
     float lejos(vec2 u){ return 1.0/max(PI[2][3]*(texture2D(tDep,u).r*2.0-1.0)+PI[3][3],1e-6); }
-    void main(){ vec4 c=texture2D(tSrc,vUv); vec4 v=PI*vec4(vec3(vUv,texture2D(tDep,vUv).r)*2.0-1.0,1.0); vec3 p=v.xyz/v.w; float z=-p.z, f=smoothstep(lim,lim*1.7+1.5,z);
+    void main(){ vec4 c=texture2D(tSrc,vUv); vec4 v=PI*vec4(vec3(vUv,texture2D(tDep,vUv).r)*2.0-1.0,1.0); vec3 p=v.xyz/v.w; float z=-p.z, f=smoothstep(lim,lim*1.3+.7,z);
       vec4 q=P*(M*vec4(p,1.0)); vec2 d=q.w>0.01 ? (vUv-(q.xy/q.w*0.5+0.5))*k*f : vec2(0.0); float l=length(d*vec2(asp,1.0)), n=min(max(l-0.0012,0.0),mx);
       if(n>0.0){ d*=n/l; float r=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))), w=1.0;
-        for(int i=0;i<MOV_N;i++){ vec2 u=clamp(vUv+d*((float(i)+r)/float(MOV_N)-0.5),0.001,0.999); float a=step(lim,lejos(u)); c+=texture2D(tSrc,u)*a; w+=a; } c/=w; }
+        for(int i=0;i<MOV_N;i++){ vec2 u=clamp(vUv+d*((float(i)+r)/float(MOV_N)-0.5),0.001,0.999); float a=step(lim,lejos(u)); c+=max(vec4(0.0),texture2D(tSrc,u))*a; w+=a; } c/=w; }
       gl_FragColor=c; }`, {tSrc:{value:null}, tDep:{value:null}, M:{value:new THREE.Matrix4()}, P:{value:null}, PI:{value:null}, k:{value:1}, mx:{value:.05}, asp:{value:1}, lim:{value:5}}); FX.mMov.defines={MOV_N:9};
   FX.mv={t:0, S:null, fp:null, q:new THREE.Quaternion(), r:new THREE.Vector3(), a:new THREE.Quaternion(), b:new THREE.Vector3(), c:new THREE.Vector3(), si:false};
   // juntar todo y pasarlo a la pantalla
@@ -56566,6 +56617,7 @@ function fxAniso(){ const a=renderer.capabilities.getMaxAnisotropy(); if(a<=1) r
 function fxElige(){ const b=gv('bloom'), r=gv('rayos')==='si'; FX.b=b; FX.r=r; FX.hdr=b!=='no'||r; FX.c=gv('color')==='viv'; FX.o=gv('orilla')==='si';
   FX.mov=gv('mov'); FX.pide=!ULTRA && (FX.hdr || FX.mov!=='no'); FX.on=FX.pide && fxSupported(); if(!FX.on) FX.hdr=false;
   const D=FX.mComp.defines, nb=b!=='no'?1:0, nr=r?1:0; if(D.FX_B!==nb || D.FX_R!==nr){ D.FX_B=nb; D.FX_R=nr; FX.mComp.needsUpdate=true; }
+  const nm=FX.mov==='fuerte'?16:10; if(FX.mMov.defines.MOV_N!==nm){ FX.mMov.defines.MOV_N=nm; FX.mMov.needsUpdate=true; }   // (más barrido pide más muestras, si no se ven rayitas)
   const U=FX.mComp.uniforms; U.sat.value=FX.c?1.12:1; U.con.value=FX.c?.1:0; U.vig.value=FX.o?.18:0; FX.mDown.uniforms.thr.value=FX.thr-(b==='fuerte'?.1:0); }
 function fxTarget(w,h,o){ const t=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType, format:THREE.RGBAFormat, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:!!o, stencilBuffer:false}); t.texture.generateMipmaps=false; return t; }
 function fxSize(w,h){ FX.w=w; FX.h=h; FX.sam=gv('borde')==='no'?0:renderer.getPixelRatio()>=1.75?2:4; FX.bo=gv('borde');   // v306: con muchos píxeles (pantallas finas) basta suavizado x2: x4 a pantalla completa pesaba mucho
@@ -56580,7 +56632,7 @@ function fxMueve(S,cam){ const m=FX.mv, n=performance.now(), dt=n-m.t, esp=S===s
   const D=m.c.length(), fp=camMode==='first' || D<1.2, veh=!!(player.car||player.ac||esp&&!SP.on); if(fp) m.c.set(0,0,0); let si=false;
   if(m.S===S && m.fp===fp && dt>3 && dt<140 && state==='play'){ const g=2*Math.acos(Math.min(1,Math.abs(m.q.dot(m.a)))), av=m.b.copy(m.c).sub(m.r).length();
     if(g<1 && av<Math.max(6,D*.9) && (g>.0012 || av>D*.004)){ si=true; const U=FX.mMov.uniforms, f=FX.mov==='fuerte'; m.q.invert(); U.M.value.makeRotationFromQuaternion(_fxQ.copy(m.q).multiply(m.a)); m.b.applyQuaternion(m.q); U.M.value.setPosition(m.b); m.q.invert();
-      U.P.value=cam.projectionMatrix; U.PI.value=cam.projectionMatrixInverse; U.k.value=(f?2.6:1.2)*16.7/Math.max(dt,8); U.mx.value=f?.12:.055; U.asp.value=FX.w/FX.h; U.lim.value=fp?(veh?4:1.7):D*1.15+(veh?3.5:1.3); } }
+      U.P.value=cam.projectionMatrix; U.PI.value=cam.projectionMatrixInverse; U.k.value=(f?5.4:2.3)*16.7/Math.max(dt,8); U.mx.value=f?.26:.11; U.asp.value=FX.w/FX.h; U.lim.value=fp?(veh?3.4:1.2):D*1.03+(veh?3:.8); } }
   m.q.copy(m.a); m.r.copy(m.c); m.t=n; m.S=S; m.fp=fp; return m.si=si; }
 const _fxQ=new THREE.Quaternion();
 function fxPass(m,out){ FX.quad.material=m; renderer.setRenderTarget(out); renderer.render(FX.scene,FX.cam); }
@@ -57212,6 +57264,16 @@ async function gxBusca(){ if(GXT.on) return; if(!gxtLugar()){ flashNote('Hazlo a
   ov=onlineCard(h+'<button class="btn" data-q="">Dejar como estaba</button></div>');
   ov.querySelectorAll('[data-q]').forEach(e=>e.onclick=()=>{ const q=e.dataset.q; onlineClose(); if(!q) return; if(q==='ultra'){ ui('optUltra').onclick(); return; } settings.gx={}; set('quality',q); flashNote(I18N.t('Listo: Calidad')+' '+N(q)); }); }
 ui('optBusca').onclick=()=>gxBusca();
+// ---------------- v318: EL MUNDO DESCANSA ----------------
+// Dibujar el mundo es lo más pesado. Con el mapa abierto no se ve nada de él: no se dibuja. En la pausa está quieto: se queda la última imagen (se repasa cada segundo; con amigos, 10 veces
+// por segundo, porque ellos sí se mueven). Detrás de una ventana (Opciones, inventario, tiendas…, que lo tapan a medias), unas 20 veces por segundo. La lógica del juego sigue igual.
+// Si algo dibujó en la pantalla mientras tanto (preparar una pieza, una foto), se vuelve a dibujar: si no, quedaría en blanco (QUI.fr).
+const QUI={d:false, t:0, re:4, fr:-1, vt:-1e9, v:false, L:['controls','options','lgOv','saveOv','mapList','freeStart','mgq','mp','fishOv','cpuOv','fbOv','bbOv','libOv','bbSt','plStk','plFoto','bbTr','bbMy','inv','cofreOv','pfStart','dwOv','diagOv','installOv','freeClearOv']};
+function quiVelo(n){ if(n-QUI.vt>200){ QUI.vt=n; QUI.v=QUI.L.some(id=>{ const e=document.getElementById(id); return !!e && !e.hidden; }); } return QUI.v; }
+function quiDescansa(){ const n=performance.now(); let d=false; if(state==='play' && VIEW.map && !mapWrap.hidden) d=true; else if(QUI.re>0) QUI.re--; else if(renderer.info.render.frame!==QUI.fr) d=false;
+  else if(state==='pause') d=n-QUI.t<(mp.room || (FB.M&&FB.M.net) || (BBM.on&&BBM.net) ? 100 : 1000); else if(quiVelo(n)) d=n-QUI.t<45; if(!d) QUI.t=n; return QUI.d=d; }
+function quiDespierta(){ QUI.re=4; QUI.vt=-1e9; }
+addEventListener('resize',quiDespierta); document.addEventListener('visibilitychange',quiDespierta);
 function frame(){
   requestAnimationFrame(frame); if(GXT.on) return; if(GW.open && state!=='play') gwClose();   // (GXT: mientras se prueba el teléfono, el juego espera)
   { const cap=fpsCapNow(), n=performance.now(); if(cap){ const iv=1000/cap, tol=Math.min(4,iv*.25); if(n<capLast-tol) return; capLast=Math.max(capLast+iv, n-tol); } fpsAuto(n); }   // ritmo parejo: lleva la cuenta de cuándo toca el siguiente cuadro (así 90 en una pantalla de 120 da 90 exactos)   // ritmo parejo de 30 (por tiempo: si el equipo no llega a 60, ya no baja a 15)
@@ -57237,10 +57299,10 @@ function frame(){
   if(state!=='pause') frame.lo=(frame.lo||8)*.96+Math.min(60,performance.now()-p0)*.04;   // v318: cuánto tarda la lógica (para «Buscar los mejores ajustes»)
   if(resPend){ resPend=false; renderer.setPixelRatio(gxPR()*resScale); resize(); }   // v306: el cambio de resolución, justo antes de dibujar (así no se ve negro)
   if(state==='play'||state==='menu'){ if(state==='play'){ stnAdelanta(); adelanta(); } if(POCO.q.length){ const mu=state==='menu' || VIEW.map || !!SP.jump || !!player.rk || (SP.on && (!!SP.anim || STN.near==='y')); conTurno(pocoMin(mu),pocoMax(mu),pocoTick); } }   // v317: lo pesado, poquito a poco
-  renderer.info.reset();
+  renderer.info.reset(); QUI.d=false;
   try{ stadSoloTick(); }catch(e){ STAD.solo=false; BBS.solo=false; }   // v281: con la cámara dentro del estadio se dibuja solo el estadio
   GXF.m=0;
-  if(glbSync()) glbRender(dt); else if(HAD.on) hadRender(dt); else if(VE.ed) vehRender(dt); else if(shopOpen() || CR.open) renderStudio(dt); else { const S=SP.on&&state!=='menu'?spaceScene:scene, R=()=>{ GXF.m=1; if(vsOn()) vsRender(S,camera); else if(FX.on) fxRender(S,camera); else renderer.render(S,camera); }; if(S===scene && arcQuieto()){ GXF.m=1; /* (v318: jugando en el arcade, lo de atrás no cambia) */ } else if(S===scene && CDJ.solo) cdjSoloRender(R); else if(S===scene && STAD.solo) stadSoloRender(R); else if(S===scene && STN.solo) stnSoloRender(R); else if(S===spaceScene && PCV.in) pcvSoloRender(R); else R(); }   // v262: estilos visuales
+  if(glbSync()) glbRender(dt); else if(HAD.on) hadRender(dt); else if(VE.ed) vehRender(dt); else if(shopOpen() || CR.open) renderStudio(dt); else { const S=SP.on&&state!=='menu'?spaceScene:scene, R=()=>{ GXF.m=1; if(vsOn()) vsRender(S,camera); else if(FX.on) fxRender(S,camera); else renderer.render(S,camera); }; if(quiDescansa()){ GXF.m=1; } else { if(S===scene) try{ lejosVe(); }catch(e){ if(!window.__lveE){ window.__lveE=1; console.warn('lejos Error',e); } } if(S===scene && arcQuieto()){ GXF.m=1; /* (v318: jugando en el arcade, lo de atrás no cambia) */ } else if(S===scene && CDJ.solo) cdjSoloRender(R); else if(S===scene && STAD.solo) stadSoloRender(R); else if(S===scene && STN.solo) stnSoloRender(R); else if(S===spaceScene && PCV.in) pcvSoloRender(R); else R(); } QUI.fr=renderer.info.render.frame; }   // v262: estilos visuales
   if(GXF.q || GXF.v) gxMarco();
   if(pf){ const p2=performance.now(); fpsLogic+=p1-p0; fpsDraw+=p2-p1; fpsCalls+=renderer.info.render.calls; fpsTris+=renderer.info.render.triangles;
     if(raw<2 && raw*1000>(frame.wst||0)){   /* v223: más de 2 s es que el juego estuvo en pausa o en segundo plano */ frame.wst=raw*1000; frame.wsl=p1-p0>p2-p1?'lógica':'dibujo'; } }   // v222: el peor cuadro (y qué lo frenó más)
@@ -57253,7 +57315,7 @@ function frame(){
       while(W.length && wn-W[0][2]>30000) W.shift(); let wb=null; for(let i=0;i<W.length;i++) if(!wb || W[i][0]>=wb[0]) wb=W[i];
       const wms=wb?Math.round(wb[0]):0, wago=wb?Math.round((wn-wb[2])/1000):0;
       const t2=Math.round(n/fpsTime)+' FPS'+(resScale<.99?` · ${Math.round(resScale*100)}%`:'')+` · lógica ${(fpsLogic/n).toFixed(0)} · dibujo ${(fpsDraw/n).toFixed(0)} ms\n${Math.round(fpsCalls/n)} dib · ${Math.round(fpsTris/n/1000)}k ▲ · peor ${wms} ms${wms>50?' ('+wb[1]+')':''}${wago>=1?' hace '+wago+' s':''}`+fpsdTxt(n,fpsLogic+fpsDraw); if(fpsEl.textContent!==t2) fpsEl.textContent=t2; } fpsFrames=0; fpsTime=0; fpsLogic=fpsDraw=fpsCalls=fpsTris=0; frame.wst=0; }
-  libTermina(); if(state==='play') autoResolution(raw); if(FPSD.on) fpsdFin(raw);
+  libTermina(); if(state==='play' && !QUI.d) autoResolution(raw);   /* (descansando no cuenta: parecería que el teléfono va sobrado) */ if(FPSD.on) fpsdFin(raw);
 }
 show('menu'); setCam(settings.startCam); applySettings(); applySettings.ready=true;
 try{ const gl=renderer.getContext(), ext=gl.getExtension('WEBGL_debug_renderer_info'); const nm=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER); ui('gpuName').textContent=I18N.t('Tu equipo:')+' '+String(nm).slice(0,60)+' · '+I18N.t('núcleos:')+' '+(navigator.hardwareConcurrency||'?'); }catch(e){}
