@@ -10102,11 +10102,11 @@ function deepFloorAt(px,pz){ const D=deepFloor.userData, st=D.S/D.N*4, cx=Math.r
   if(cx===D.cx && cz===D.cz) return; D.cx=cx; D.cz=cz;
   const geo=deepFloor.geometry, pos=geo.attributes.position, col=geo.attributes.color, B=D.base, c=new THREE.Color();
   const SH=deepFloorAt.C||(deepFloorAt.C=[hexLin('#5f7f97'),hexLin('#3f5672'),hexLin('#2c3a55')]);
-  const band=D.S/D.N*2.2;
+  const band=D.S/D.N*2.2; D.ve=false;
   for(let i=0;i<pos.count;i++){ const x=cx+B[i*3], z=cz+B[i*3+2], inM=meshCovers(x,z);
     // v192: donde ya hay malla de la isla (todo el cuadro de ±E), este piso se va muy hondo: antes quedaba 1.5 m bajo el pasto y
     // sus cuadros grandes se asomaban entre las lomas (manchas azules) y en celulares se "peleaba" con el suelo (cosas recortadas, sombras)
-    if(inM && meshCovers(x-band,z-band) && meshCovers(x+band,z-band) && meshCovers(x-band,z+band) && meshCovers(x+band,z+band)){ pos.setXYZ(i, x, ABYSS_Y-60, z); col.setXYZ(i,0,0,0); continue; }
+    if(inM && meshCovers(x-band,z-band) && meshCovers(x+band,z-band) && meshCovers(x-band,z+band) && meshCovers(x+band,z+band)){ pos.setXYZ(i, x, ABYSS_Y-60, z); col.setXYZ(i,0,0,0); continue; } D.ve=true;
     const h=terrainExact(x,z); pos.setXYZ(i, x, h-(inM?1.2:.12), z);
     c.copy(SH[0]).lerp(SH[1], smooth(-46,-170,h)).lerp(SH[2], smooth(-185,-200,h)); col.setXYZ(i,c.r,c.g,c.b); }
   pos.needsUpdate=true; col.needsUpdate=true; geo.computeVertexNormals(); }
@@ -10869,7 +10869,13 @@ function marCerca(x,z,r){ const C=MAR_C; if(Math.abs(x-C.x)<12 && Math.abs(z-C.z
   for(let j=Math.floor((z-k-R.y)/w);j<=(z+k-R.y)/w;j++) for(let i=Math.floor((x-k-R.x)/w);i<=(x+k-R.x)/w;i++) if(C.M[j*B+i]){ const cx=Math.max(R.x+i*w,Math.min(x,R.x+(i+1)*w))-x, cz=Math.max(R.y+j*w,Math.min(z,R.y+(j+1)*w))-z; if(cx*cx+cz*cz<k*k) return C.si=true; } return C.si=false; }
 // antes de dibujar la isla: el mar y su fondo si hay agua cerca, y las 3 islas de lejos si están hacia donde miras (con la capa 0, para no pisar a quien usa «visible»)
 const _ljF=new THREE.Vector3(); const capaPon=(o,si)=>{ if(o && !!(o.layers.mask&1)!==si) si?o.layers.enable(0):o.layers.disable(0); };
-function lejosVe(){ if(SP.on) return; eyeManda(); const c=camera, tv=Math.tan(c.fov*Math.PI/360), th=tv*c.aspect, F=_ljF.set(0,0,-1).applyQuaternion(c.quaternion), h=Math.hypot(F.x,F.z), hf=Math.atan(th*Math.sqrt(1+tv*tv))+.1, mar=marCerca(c.position.x,c.position.z,Math.round(c.far*Math.sqrt(1+tv*tv+th*th))); capaPon(seaSurface,mar); capaPon(deepFloor,mar);
+const SMB={f:0, x:0, y:0, z:0, a:0, q:0, r:new Map(), n:0, no:0};
+function sombraToca(){ const S=SMB, p=player.pos, now=performance.now(); let mueve=!settings.shadows || state!=='play' || !sun.shadow.map || !player.grounded || !!(player.car||player.ac||player.pg||player.mg||player.tramp||player.balloon||player.dive||player.swim) || player.waveUntil>now/1000 || Math.abs(p.x-S.x)+Math.abs(p.y-S.y)+Math.abs(p.z-S.z)>.004 || Math.abs(player.facing-S.a)>.004;
+  if(!mueve) for(const [k,r] of mp.remotes){ const o=r.obj.position, dx=o.x-p.x, dz=o.z-p.z; if(dx*dx+dz*dz>900) continue; const q=S.r.get(k); if(!q || Math.abs(q[0]-o.x)+Math.abs(q[1]-o.y)+Math.abs(q[2]-o.z)>.004){ S.r.set(k,[o.x,o.y,o.z]); mueve=true; } }
+  if(!mueve) for(const c of cars){ if(!(Math.abs(c.v||0)>.2)) continue; const dx=c.x-p.x, dz=c.z-p.z; if(dx*dx+dz*dz<1600){ mueve=true; break; } }
+  S.x=p.x; S.y=p.y; S.z=p.z; S.a=player.facing; if(mueve) S.q=now; if(S.r.size>40) S.r.clear();
+  if(now-S.q<350){ S.f=0; S.n++; return true; } if(++S.f&1){ S.no++; return false; } S.n++; return true; }   // (un ratito después de moverte también va completa)
+function lejosVe(){ if(SP.on) return; eyeManda(); const c=camera, tv=Math.tan(c.fov*Math.PI/360), th=tv*c.aspect, F=_ljF.set(0,0,-1).applyQuaternion(c.quaternion), h=Math.hypot(F.x,F.z), hf=Math.atan(th*Math.sqrt(1+tv*tv))+.1, mar=marCerca(c.position.x,c.position.z,Math.round(c.far*Math.sqrt(1+tv*tv+th*th))); capaPon(seaSurface,mar); capaPon(deepFloor,mar && deepFloor.userData.ve);
   const Mi=DI2.mirror, todas=h<.79 || !!(Mi && Mi.glass.material===Mi.live);
   for(const L of [WI,JI,DI]){ if(!L.far) continue; const dx=L.x-c.position.x, dz=L.z-c.position.z, d=Math.hypot(dx,dz); capaPon(L.far, todas || d<1500 || Math.acos(Math.max(-1,Math.min(1,(dx*F.x+dz*F.z)/(d*h))))<hf+Math.asin(1150/d)); } }
 function updateSea(dt,px,pz){
@@ -11151,7 +11157,7 @@ function instanced(geo, mat, items, set, opts={}){
     where[i]=[key,b.length]; b.push({m:_o.matrix.clone(), p:_o.position.clone(), s:Math.max(_o.scale.x,_o.scale.y,_o.scale.z), nr:opts.near?(opts.near(it)||0):0});
   });
   if(!geo.boundingSphere) geo.computeBoundingSphere();
-  const gr=geo.boundingSphere ? geo.boundingSphere.radius : 1, meshes=new Map();
+  const gr=geo.boundingSphere ? geo.boundingSphere.radius : 1, meshes=new Map(), lejos=new Map();
   buckets.forEach((list,key)=>{
     const g=shareGeo(geo);   // v200: antes geo.clone() (una copia completa por zona)
     const c=new THREE.Vector3(); list.forEach(e=>c.add(e.p)); c.multiplyScalar(1/list.length);
@@ -11159,13 +11165,14 @@ function instanced(geo, mat, items, set, opts={}){
     g.boundingSphere=new THREE.Sphere(c, r+.5);
     const m=new THREE.InstancedMesh(g,mat,list.length); list.forEach((e,i)=>m.setMatrixAt(i,e.m));
     const loSrc=opts.lo||(geo===sphereG?sphereLo:geo===cylG?cylLo:null);   // v145: o la que mande quien llama   // de lejos: la misma figura con menos caras
-    if(loSrc){ const gl=shareGeo(loSrc); gl.boundingSphere=g.boundingSphere; INST_LOD.push({m, hi:g, lo:gl}); }
+    if(loSrc && !opts.corte){ const gl=shareGeo(loSrc); gl.boundingSphere=g.boundingSphere; INST_LOD.push({m, hi:g, lo:gl}); }
     m.frustumCulled=true;   // la esfera de arriba envuelve todo el grupo: si no se ve, no se dibuja (three.js lo apaga por defecto en grupos)
     m.castShadow=opts.shadow!==false; m.receiveShadow=true; scene.add(m); meshes.set(key,m);
     { const n=list.length, X=new Float32Array(n), Y=new Float32Array(n), Z=new Float32Array(n), R=new Float32Array(n), gx=gr+geo.boundingSphere.center.length();   // v220: para dibujar solo las de cerca
-      list.forEach((e,i)=>{ X[i]=e.p.x; Y[i]=e.p.y; Z[i]=e.p.z; R[i]=gx*e.s; }); let NR=null; if(opts.near){ NR=new Float32Array(n); list.forEach((e,i)=>{ NR[i]=e.nr; }); } const rec=icullAdd(m,X,Y,Z,R,NR); if(opts.hideEmpty) rec.hideEmpty=true; }
+      list.forEach((e,i)=>{ X[i]=e.p.x; Y[i]=e.p.y; Z[i]=e.p.z; R[i]=gx*e.s; }); let NR=null; if(opts.near){ NR=new Float32Array(n); list.forEach((e,i)=>{ NR[i]=e.nr; }); } const rec=icullAdd(m,X,Y,Z,R,NR); if(opts.hideEmpty) rec.hideEmpty=true;
+      if(loSrc && opts.corte){ const gl=shareGeo(loSrc); gl.boundingSphere=g.boundingSphere.clone(); const m2=new THREE.InstancedMesh(gl,mat,n); list.forEach((e,i)=>m2.setMatrixAt(i,e.m)); m2.frustumCulled=true; m2.castShadow=m.castShadow; m2.receiveShadow=true; scene.add(m2); lejos.set(key,m2); const r2=icullAdd(m2,X,Y,Z,R,null); r2.hideEmpty=true; rec.DM=r2.Dm=opts.corte; } }   // v318: corte = hasta cuántos metros va la figura completa; de ahí en adelante, la sencilla
   });
-  return { meshes:[...meshes.values()], setColorAt(i,col){ const [k,j]=where[i], m=meshes.get(k), ic=m.userData.ic; if(ic && ic.grabbed) icullColor(ic,j,col); else m.setColorAt(j,col); } };
+  return { meshes:[...meshes.values(),...lejos.values()], setColorAt(i,col){ const [k,j]=where[i]; for(const m of [meshes.get(k),lejos.get(k)]){ if(!m) continue; const ic=m.userData.ic; if(ic && ic.grabbed) icullColor(ic,j,col); else m.setColorAt(j,col); } } };
 }
 // ---------- v220: de cada grupo de copias (hojas, troncos, rocas, flores…) solo se mandan a dibujar las de cerca ----------
 // three.js dibuja TODAS las copias de un grupo aunque estén a 300 m, detrás de la niebla (el teléfono igual las calcula).
@@ -11202,11 +11209,11 @@ function icullApply(r,cx,cy,cz,R0){ if(r.arv){ if(!r.l) arvElige(r.arv,cx,cy,cz,
   if(!r.grabbed){ r.grabbed=true; if(m.instanceColor && !r.C) r.C=m.instanceColor.array.slice(0,N*3); }
   let n=0, ns=0, nv=0, same=!r.dirty; const idx=r.idx, f=r.full, sh=ICS.on && m.castShadow, vc=ICV.on;
   if(!f || (()=>{ const dx=f.center.x-cx, dy=f.center.y-cy, dz=f.center.z-cz, L=R0+f.radius; return dx*dx+dy*dy+dz*dz<=L*L; })()){
-    const X=r.X, Y=r.Y, Z=r.Z, RR=r.R, NR=r.NR;   // (v277: NR = hasta dónde se dibuja esa copia; el relleno de los bosques solo de cerca)
+    const X=r.X, Y=r.Y, Z=r.Z, RR=r.R, NR=r.NR, DC=r.DM||r.Dm||0, DL=!!r.Dm;   // (v277: NR = hasta dónde se dibuja esa copia; el relleno de los bosques solo de cerca)
     let B=ICS.b1; if(B.length<N){ B=ICS.b1=new Int32Array(N+1024); ICS.b2=new Int32Array(N+1024); ICS.b3=new Int32Array(N+1024); } const B2=ICS.b2, B3=ICS.b3;
     const tx=ICS.tx, ty=ICS.ty, tz=ICS.tz, lx=ICS.lx, ly=ICS.ly, lz=ICS.lz, a0=ICS.a0, a1=ICS.a1, H=ICS.H;
     const vx=ICV.x, vy=ICV.y, vz=ICV.z, rx=ICV.rx, ry=ICV.ry, rz=ICV.rz, ux=ICV.ux, uy=ICV.uy, uz=ICV.uz, bx=ICV.bx, by=ICV.by, bz=ICV.bz, hc=ICV.hc, hs=ICV.hs, vcs=ICV.vc, vsn=ICV.vs, tol=ICV.tol, near2=ICV.near*ICV.near; let nx=0;
-    for(let i=0;i<N;i++){ const dx=X[i]-cx, dy=Y[i]-cy, dz=Z[i]-cz, L=(NR!==null && NR[i]>0 && NR[i]<R0 ? NR[i] : R0)+RR[i]; if(dx*dx+dy*dy+dz*dz>L*L) continue;
+    for(let i=0;i<N;i++){ const dx=X[i]-cx, dy=Y[i]-cy, dz=Z[i]-cz, L=(NR!==null && NR[i]>0 && NR[i]<R0 ? NR[i] : R0)+RR[i], D2=dx*dx+dy*dy+dz*dz; if(D2>L*L) continue; if(DC>0){ const q=DC+RR[i]; if(D2>q*q!==DL) continue; }
       if(sh){ const ex=X[i]-tx, ey=Y[i]-ty, ez=Z[i]-tz, a=ex*lx+ey*ly+ez*lz, rr=RR[i];   // v278: ¿su sombra cae en el cuadro de sombras alrededor del peluche? esas van primero
         if(a>a0-rr && a<a1+rr){ const q=H+rr; if(ex*ex+ey*ey+ez*ez-a*a<q*q){ B[ns++]=i; continue; } } }
       if(vc){ const wx=X[i]-vx, wy=Y[i]-vy, wz=Z[i]-vz, d2=wx*wx+wy*wy+wz*wz;   // v279: ¿queda frente a la cámara (con margen)? lo de atrás y los lados no se manda a dibujar
@@ -11251,7 +11258,7 @@ function icsUpdate(){ const on=!!(renderer.shadowMap.enabled && sun.castShadow &
   if(on!==ICS.on || (on && (moved || turned))){ ICS.on=on; ICS.tx=T.x; ICS.ty=T.y; ICS.tz=T.z; ICS.lx=lx; ICS.ly=ly; ICS.lz=lz;
     const h=Math.max(Math.abs(c.left),Math.abs(c.right),Math.abs(c.top),Math.abs(c.bottom)), M=7; ICS.a0=D-c.far-M; ICS.a1=D-c.near+M; ICS.H=h*1.4143+M; ICULL.dirty=true; } }   // (si el peluche se movió 3 m o el sol giró ~2°, se vuelven a escoger)
 { const SM=renderer.shadowMap, R=SM.render;
-  SM.render=function(lights,sc,cam){ if(ICS.med && sc===scene) ICS.ts=performance.now(); if(sc!==scene || !ICS.on) return R.call(this,lights,sc,cam); const L=ICULL.KL||ICULL.L, O=ICS.off; let k=0;
+  SM.render=function(lights,sc,cam){ if(SM.autoUpdate===false && !SM.needsUpdate) return; if(ICS.med && sc===scene) ICS.ts=performance.now(); if(sc!==scene || !ICS.on) return R.call(this,lights,sc,cam); const L=ICULL.KL||ICULL.L, O=ICS.off; let k=0;
     for(let i=0;i<L.length;i++){ const r=L[i], m=r.m; if(r.ns>=0 && r.ns<m.count && m.castShadow && m.visible){ r.pc=m.count; if(r.ns===0) m.castShadow=false; else m.count=r.ns; O[k++]=r; }
       if(r.arv && r.l===0 && m.castShadow && m.visible && r.arv.L[1]){ r.gs=m.geometry; m.geometry=r.arv.L[1].m.geometry; } }   // v317
     const PB=[]; for(const o of [plush,...[...mp.remotes.values()].map(r=>r.obj)]){ const b=o && o.userData && o.userData.body; if(b && b.geometry===FJ_GEO.body){ b.geometry=fjBodyGeoLo(); PB.push(b); } }   // v318: la sombra de los peluches, con su figura sencilla
@@ -12373,7 +12380,7 @@ function mesCollide(p,dt){ if(!mesNear(p.x,p.z) || player.pg) return;
         const d=R+t*M.S+.5+1.6*tp+3.2*tp*tp+led; P.push(M.x+c*d,y,M.z+s*d); U.push(f*R/9,(y-base+5)/26); col.set(j===0?'#d8d1dc':'#ffffff'); C.push(col.r,col.g,col.b); } }
     for(let i=0;i<N;i++) for(let j=0;j<Mr;j++){ const a=i*(Mr+1)+j, b=a+Mr+1; I.push(a,b,a+1, b,b+1,a+1); }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setAttribute('color',new THREE.Float32BufferAttribute(C,3)); g.setIndex(I); g.computeVertexNormals();
-    const m=new THREE.Mesh(g,wm); m.receiveShadow=true; m.userData.noCol=true; scene.add(m); M.wall=m; }
+    const m=new THREE.Mesh(g,wm); m.receiveShadow=true; m.userData.noCol=true; scene.add(...(M.wall=trocea(m,120))); }
   // v276: bordillo de piedra en la orilla de arriba: tapa la unión del pasto con la pared (antes se veía un hueco y parpadeaba); se corta donde llegan la escalera y los puentes
   { const N=ULTRA?200:360, PR=[[-1.15,-.35],[-.95,.24],[-.75,.32],[.55,.32],[.8,.22],[.95,-.05],[.95,-.55]], P=[], U=[], C=[], I=[], c1=new THREE.Color(), c2=new THREE.Color(), W=new THREE.Color('#ffffff');
     const ring=(f,cl)=>{ const R=mesRim(f), c=Math.cos(f), s=Math.sin(f), b0=P.length/3; PR.forEach(([o,y],k)=>{ P.push(M.x+c*(R+o),top+y,M.z+s*(R+o)); U.push(f*R/2,k*.3); c2.copy(cl); if(k>=2&&k<=4) c2.lerp(W,.35); C.push(c2.r,c2.g,c2.b); }); return b0; };
@@ -12382,7 +12389,7 @@ function mesCollide(p,dt){ if(!mesNear(p.x,p.z) || player.pg) return;
       const a=ring(fa,c1), b=ring(fb,c1); for(let k=0;k<PR.length-1;k++) I.push(a+k,b+k,a+k+1, b+k,b+k+1,a+k+1);
       if(mesCurbCut((fa-Math.PI*2/N+fa)/2)) cap(fa,c1,1); if(mesCurbCut((fb+fb+Math.PI*2/N)/2)) cap(fb,c1,-1); }   // (tapitas donde se corta)
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setAttribute('color',new THREE.Float32BufferAttribute(C,3)); g.setIndex(I); g.computeVertexNormals();
-    const m=new THREE.Mesh(g,DES_FVC); m.receiveShadow=true; m.userData.noCol=true; scene.add(m); M.curb=m; }
+    const m=new THREE.Mesh(g,DES_FVC); m.receiveShadow=true; m.userData.noCol=true; scene.add(...(M.curb=trocea(m,120))); }
   // 2) la escalera de piedra (del lado del centro de la isla): 50 escalones de 40 cm
   { const f=M.acc[0], n=50, run=.6, L=n*run, w=1.7; M.stair={f, L};
     for(let k=0;k<n;k++){ const v0=L-(k+1)*run-.6, y=base+(k+1)*M.H/n; fbox(f,-w,w,v0,v0+run,base-1.2,y,y,k%2?'#e9d3c4':'#e2d6ee'); }
@@ -12471,7 +12478,7 @@ function mesCollide(p,dt){ if(!mesNear(p.x,p.z) || player.pg) return;
     if(T){ const cr=MES_SHAPE.arbol[2]*T.s, tt=mushTop(T.by,T.s,'arbol'); c.tx=T.tx; c.tz=T.tz; c.th=tt.top-MES_SHAPE.arbol[3]*T.s*.22; }   // (el trampolín junto a un hongo «árbol» te sube a su sombrero)
     zoHongoPon(x,y,z,s,kind,b?1:pal,rot); });
   // juntar en una pieza lo fijo (subidas, mirador y barandales); los demás hongos van en ARV (v316)
-  const big=new THREE.Mesh(desMerge(parts),MES_GMAT); big.castShadow=true; big.receiveShadow=true; big.userData.noCol=true; scene.add(big);
+  const big=new THREE.Mesh(desMerge(parts),MES_GMAT); big.castShadow=true; big.receiveShadow=true; big.userData.noCol=true; scene.add(...(M.gordos=trocea(big,45)));   // v318: 81 mil triángulos en una sola pieza de 226 m: ahora en trozos
   const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.Float32BufferAttribute(prisms.P,3)); pg.setAttribute('normal',new THREE.Float32BufferAttribute(prisms.N,3)); pg.setAttribute('uv',new THREE.Float32BufferAttribute(prisms.U,2)); pg.setAttribute('color',new THREE.Float32BufferAttribute(prisms.C,3)); pg.setIndex(prisms.I); pg.computeBoundingSphere();
   { const m=new THREE.Mesh(pg,DES_FVC); m.castShadow=true; m.receiveShadow=true; m.userData.noCol=true; scene.add(m); }
   // v277: relleno de cerca de la Meseta: el doble de hongos medianos y grandes; solo se dibujan a tu alrededor (más lejos los tapa la neblina)
@@ -12773,7 +12780,7 @@ const FOR_FX={bridges:[], flames:[], t:0};
     const cross=[]; for(let i=4;i<n-4;i++){ if(NV_PATH(Pt[i][0],Pt[i][1])<3 && !cross.some(c=>Math.abs(c-i)<8)) cross.push(i); } cross.push(Math.floor(n*.55), Math.floor(n*.8));
     F.stones=[]; cross.forEach(i=>{ const a=Pt[i-1], b=Pt[i+1], dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz)||1; for(let k=-2;k<=2;k++){ const x=Pt[i][0]-dz/l*k*1.9, z=Pt[i][1]+dx/l*k*1.9, top=S.L[i]+.32; SP.push([sph,x,top-.95,z,.8,.98,.72,0,k,0,['#b9b2a6','#c9c2b6','#a8a196'][(k+5)%3]]); obstacles.push({x,z,r:.78,top,walk:true}); F.stones.push({x,z,top}); } });
     for(let i=2;i<n-2;i+=3){ const a=Pt[i-1], b=Pt[i+1], dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz)||1; for(const sd of [-1,1]){ if(rlHash(i,sd+7)<.35) continue; const o=hw+.3+rlHash(i,sd+9)*1.4, x=Pt[i][0]-dz/l*o*sd, z=Pt[i][1]+dx/l*o*sd, sc=.35+rlHash(i,sd+11)*.6; SP.push([sph,x,terrainH(x,z)+sc*.2,z,sc*1.2,sc*.6,sc,0,i,0,['#b9b2a6','#c9c2b6','#a8a196'][i%3]]); } }
-    for(let k=0;k<SP.length;k+=400){ const m=new THREE.Mesh(desMerge(SP.slice(k,k+400)),DES_FVC); m.receiveShadow=true; m.castShadow=true; m.userData.noCol=true; scene.add(m); } }
+    if(SP.length){ const m=new THREE.Mesh(desMerge(SP),DES_FVC); m.receiveShadow=true; m.castShadow=true; m.userData.noCol=true; scene.add(...(F.matitas=trocea(m,110))); } }
   // 5) el claro con la fogata: piedras en círculo, leña, fuego que se mueve y troncos para sentarse
   { const C=F.fire, y=terrainH(C.x,C.z), P=[]; for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; P.push([sph,C.x+Math.cos(a)*1.25,y+.12,C.z+Math.sin(a)*1.25,.34,.24,.3,0,a,0,['#a8a196','#c9c2b6'][k%2]]); }
     for(let k=0;k<4;k++){ const a=k*.8; P.push([cyl,C.x,y+.25+k*.06,C.z,.14,1.6,.14,0,a,Math.PI/2,BARK2]); }
@@ -19677,6 +19684,10 @@ function msKey(sig){ let h=2166136261, h2=5381; for(let i=0;i<sig.length;i++){ c
 function msCacheGet(sig){ if(typeof WeakRef==='undefined') return null; const [h,s]=msKey(sig), L=MS_CACHE.get(h); if(!L) return null; for(const e of L) if(e.s===s){ const g=e.r.deref(); if(g) return g; } return null; }
 function msCachePut(sig,g){ if(typeof WeakRef==='undefined') return; const [h,s]=msKey(sig); let L=MS_CACHE.get(h); if(!L) MS_CACHE.set(h,L=[]); for(let i=L.length-1;i>=0;i--) if(!L[i].r.deref()) L.splice(i,1); L.push({s, r:new WeakRef(g)}); }
 // Une en una sola malla todas las piezas fijas que comparten material (mucho más ligero de dibujar)
+// v318: parte una malla grande en cuadros de CE metros: los mismos puntos y triángulos, pero lo que queda fuera de la vista o de la sombra no se dibuja
+function trocea(m,CE){ const g=m.geometry, P=g.attributes.position, I=g.index.array, B=new Map(), L=[]; for(let i=0;i<I.length;i+=3){ const a=I[i], k=Math.floor(P.getX(a)/CE)*4096+Math.floor(P.getZ(a)/CE); let b=B.get(k); if(!b) B.set(k,b=[]); b.push(I[i],I[i+1],I[i+2]); }
+  for(const ix of B.values()){ const q=new THREE.BufferGeometry(), bx=new THREE.Box3(), v=new THREE.Vector3(); for(const n in g.attributes) q.setAttribute(n,g.attributes[n]); q.setIndex(P.count>65535?new THREE.Uint32BufferAttribute(ix,1):new THREE.Uint16BufferAttribute(ix,1)); for(const i of ix) bx.expandByPoint(v.fromBufferAttribute(P,i)); q.boundingBox=bx; q.boundingSphere=bx.getBoundingSphere(new THREE.Sphere());
+    const o=new THREE.Mesh(q,m.material); o.castShadow=m.castShadow; o.receiveShadow=m.receiveShadow; o.renderOrder=m.renderOrder; Object.assign(o.userData,m.userData,{noBatch:true}); L.push(o); } return L; }
 function mergeStatic(parent){ deUna(mergeStaticG(parent)); }
 function* mergeStaticG(parent){   // v318: por partes, para lo que se arma mientras juegas (las islas)
   const groups=new Map(); let ps=1; for(let q=parent,k=0;q&&k<64;q=q.parent,k++) ps*=Math.max(q.scale.x,q.scale.y,q.scale.z);   // v200: el tamaño de todo el grupo
@@ -39166,12 +39177,12 @@ function gpLlena(R,d0,px,pz){ const [m0,m1]=GP.L, W=[[m0,0],[m1,0]]; for(const w
   GP.n=0; for(const [m,n] of W){ m.count=n; m.visible=n>0; GP.n+=n; if(!n) continue; m.instanceMatrix.needsUpdate=true; mpUR(m.instanceMatrix,n*16); const t=m.geometry.attributes.iT; t.needsUpdate=true; mpUR(t,n*3); } }
 function gpQuita(){ if(!GP.L) return; for(const m of GP.L){ scene.remove(m); m.geometry.dispose(); m.dispose(); } GP.L=null; GP.T.clear(); GP.q=''; GP.x=1e6; GP.n=0; }
 function gpTick(){ const D=ULTRA?null:GP.D[gv('pasto')]; if(!D){ gpQuita(); return; } const [R,ps,d0]=D, p=player.pos;
-  if(GP.q!==gv('pasto')){ gpQuita(); GP.q=gv('pasto'); GP.R.value=R; const M=GP.mat||(GP.mat=gpMat()); GP.L=[0,1].map(l=>{ const c0=Math.PI*(l?R*R:d0*d0)/(ps*ps), cap=Math.ceil(c0*1.05)+40, g=arGeo('pasto',l,0); g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6); g.setAttribute('iT',new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3)); g.attributes.iT.setUsage(THREE.DynamicDrawUsage); const m=new THREE.InstancedMesh(g,M,cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled=false; m.castShadow=false; m.receiveShadow=true; m.matrixAutoUpdate=false; m.count=0; m.visible=false; m.userData={noCol:true, noBatch:true, noSlim:true, cap}; scene.add(m); return m; }); }
+  if(GP.q!==gv('pasto')){ gpQuita(); GP.q=gv('pasto'); GP.R.value=R; const M=GP.mat||(GP.mat=gpMat()); GP.L=[0,1].map(l=>{ const c0=Math.PI*(l?R*R:d0*d0)/(ps*ps), cap=Math.ceil(c0*(R>25?1.16:1.05))+40, g=arGeo('pasto',l,0); g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e6); g.setAttribute('iT',new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3)); g.attributes.iT.setUsage(THREE.DynamicDrawUsage); const m=new THREE.InstancedMesh(g,M,cap); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled=false; m.castShadow=false; m.receiveShadow=true; m.matrixAutoUpdate=false; m.count=0; m.visible=false; m.userData={noCol:true, noBatch:true, noSlim:true, cap}; scene.add(m); return m; }); }
   const y0=terrainH(p.x,p.z), fuera=p.y<y0-1.5 || p.y>y0+28 || p.y>STN_Y-60 || (typeof FREE!=='undefined' && FREE && FREE.on); if(fuera){ if(GP.L[0].visible||GP.L[1].visible) for(const m of GP.L) m.visible=false; GP.x=1e6; return; }
   GP.C.value.set(p.x,p.z); const i0=Math.floor((p.x-R)/GP_T), i1=Math.floor((p.x+R)/GP_T), j0=Math.floor((p.z-R)/GP_T), j1=Math.floor((p.z+R)/GP_T); let mejor=null, bd=1e9;
   for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++){ const k=i*100003+j; let t=GP.T.get(k); if(!t) GP.T.set(k,t=gpCuadro(i,j,ps)); if(!t.listo){ const dx=(i+.5)*GP_T-p.x, dz=(j+.5)*GP_T-p.z, d=dx*dx+dz*dz; if(d<bd){ bd=d; mejor=t; } } }
   const mv=Math.hypot(p.x-GP.x,p.z-GP.z); let hay=false; if(mejor){ const t0=performance.now(); if(gpArma(mejor,t0+(mv>20?4:.9))) hay=true; GP.ms=performance.now()-t0; }
-  if(mv>1.2 || hay){ GP.x=p.x; GP.z=p.z; gpLlena(R,d0,p.x,p.z); if(GP.T.size>420) for(const [k,t] of GP.T) if(Math.abs((t.i+.5)*GP_T-p.x)>R+40 || Math.abs((t.j+.5)*GP_T-p.z)>R+40) GP.T.delete(k); } }
+  const paso=R>25?2.4:1.2; if(mv>paso || hay){ GP.x=p.x; GP.z=p.z; gpLlena(R>25?R+1.2:R,d0,p.x,p.z); if(GP.T.size>420) for(const [k,t] of GP.T) if(Math.abs((t.i+.5)*GP_T-p.x)>R+40 || Math.abs((t.j+.5)*GP_T-p.z)>R+40) GP.T.delete(k); } }
 // ======================================================================================
 // ---------- v316 ronda 6 (ideas de Roger): DESIERTO, MESETA CHAMPIÑÓN, SUELO, PLAYA E INVIERNO con más detalle ----------
 // ======================================================================================
@@ -47702,7 +47713,7 @@ const VDEC={board:null, boardT:0, boardKey:''};
     if(bulbs[i].length) instanced(sphereLo, m, bulbs[i], (o,[x,y,z])=>{ o.position.set(x,y,z); o.scale.setScalar(.17); }, {shadow:false, chunk:220, hideEmpty:true}); });
 
   BX.push(...VBLK);   // (con los bloques de los minijuegos)
-  const L=instanced(rbox, new THREE.MeshStandardMaterial({roughness:.7}), BX, (o,[x,y,z,sx,sy,sz,ry])=>{ o.position.set(x,y,z); o.scale.set(sx,sy,sz); o.rotation.y=ry; }, {chunk:240, hideEmpty:true, lo:new THREE.BoxGeometry(1,1,1)});   // (de lejos, cubitos sencillos)
+  const L=instanced(rbox, new THREE.MeshStandardMaterial({roughness:.7}), BX, (o,[x,y,z,sx,sy,sz,ry])=>{ o.position.set(x,y,z); o.scale.set(sx,sy,sz); o.rotation.y=ry; }, {chunk:240, hideEmpty:true, lo:new THREE.BoxGeometry(1,1,1), corte:55});   // (de lejos, cubitos sencillos)
   { const c=new THREE.Color(); BX.forEach((b,i)=>L.setColorAt(i,c.set(b[7]).convertSRGBToLinear())); L.meshes.forEach(m=>{ if(m.instanceColor) m.instanceColor.needsUpdate=true; m.userData.noCol=true; }); }   // (los choques ya están puestos a mano: así es igual en todos lados)
   // cubos de letras (ABC y 123): 6 cubos distintos, cada cara con su letra
   { const cv=document.createElement('canvas'); cv.width=cv.height=512; const g=cv.getContext('2d'), CH='ABCDEFGHIJKLMNOP', cs=128, CF=CanvasRenderingContext2D.prototype.fillText;
@@ -57584,7 +57595,7 @@ function frame(){
   renderer.info.reset(); QUI.d=false;
   try{ stadSoloTick(); }catch(e){ STAD.solo=false; BBS.solo=false; }   // v281: con la cámara dentro del estadio se dibuja solo el estadio
   GXF.m=0;
-  if(glbSync()) glbRender(dt); else if(HAD.on) hadRender(dt); else if(VE.ed) vehRender(dt); else if(shopOpen() || CR.open) renderStudio(dt); else { const S=SP.on&&state!=='menu'?spaceScene:scene, R=()=>{ GXF.m=1; LS.on=FELT_V.vivo && state==='play'; if(vsOn()) vsRender(S,camera); else if(FX.on) fxRender(S,camera); else renderer.render(S,camera); LS.on=false; }; if(quiDescansa()){ GXF.m=1; } else { try{ jpTick(); }catch(e){ JP.on=false; console.warn('piezas Error',e); } if(S===scene) try{ lejosVe(); }catch(e){ if(!window.__lveE){ window.__lveE=1; console.warn('lejos Error',e); } } if(S===scene && arcQuieto()){ GXF.m=1; /* (v318: jugando en el arcade, lo de atrás no cambia) */ } else if(S===scene && CDJ.solo) cdjSoloRender(R); else if(S===scene && STAD.solo) stadSoloRender(R); else if(S===scene && STN.solo) stnSoloRender(R); else if(S===spaceScene && PCV.in) pcvSoloRender(R); else R(); LS.on=false; if(LS.q.length) lsTick(); } QUI.fr=renderer.info.render.frame; }   // v262: estilos visuales
+  if(glbSync()) glbRender(dt); else if(HAD.on) hadRender(dt); else if(VE.ed) vehRender(dt); else if(shopOpen() || CR.open) renderStudio(dt); else { const S=SP.on&&state!=='menu'?spaceScene:scene, R=()=>{ GXF.m=1; LS.on=FELT_V.vivo && state==='play'; const SM0=renderer.shadowMap, sa=SM0.autoUpdate; if(S===scene && sa && !SM0.needsUpdate) SM0.autoUpdate=sombraToca(); try{ if(vsOn()) vsRender(S,camera); else if(FX.on) fxRender(S,camera); else renderer.render(S,camera); }finally{ SM0.autoUpdate=sa; } LS.on=false; }; if(quiDescansa()){ GXF.m=1; } else { try{ jpTick(); }catch(e){ JP.on=false; console.warn('piezas Error',e); } if(S===scene) try{ lejosVe(); }catch(e){ if(!window.__lveE){ window.__lveE=1; console.warn('lejos Error',e); } } if(S===scene && arcQuieto()){ GXF.m=1; /* (v318: jugando en el arcade, lo de atrás no cambia) */ } else if(S===scene && CDJ.solo) cdjSoloRender(R); else if(S===scene && STAD.solo) stadSoloRender(R); else if(S===scene && STN.solo) stnSoloRender(R); else if(S===spaceScene && PCV.in) pcvSoloRender(R); else R(); LS.on=false; if(LS.q.length) lsTick(); } QUI.fr=renderer.info.render.frame; }   // v262: estilos visuales
   if(GXF.q || GXF.v) gxMarco();
   if(pf){ const p2=performance.now(); fpsLogic+=p1-p0; fpsDraw+=p2-p1; fpsCalls+=renderer.info.render.calls; fpsTris+=renderer.info.render.triangles;
     if(raw<2 && raw*1000>(frame.wst||0)){   /* v223: más de 2 s es que el juego estuvo en pausa o en segundo plano */ frame.wst=raw*1000; frame.wsl=p1-p0>p2-p1?'lógica':'dibujo'; } }   // v222: el peor cuadro (y qué lo frenó más)

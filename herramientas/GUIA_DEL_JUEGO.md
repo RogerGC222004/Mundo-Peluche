@@ -1877,6 +1877,15 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
       - Mar: `dibujosIsla` prepara su dibujo unos segundos después de cargar.
       - Medido en la computadora, el peor cuadro: Selva 231 → 54 ms, Invierno 97 → 54, Bosque 54 → 22, Meseta 50 → 25, subir al espacio 53 → 31, estación 47 → 24.
 
+    - **Ronda 4 de optimización de la 318 (26 dic, `test_v318_sombras`): sombras a medio ritmo y piezas pesadas.**
+      - `sombraToca` decide si la sombra del sol se rehace en este cuadro. Va en **todos** si caminas, brincas, saludas, manejas, nadas, estás en un juego, o si un amigo (a menos de 30 m) o un coche (a menos de 40 m) se mueve. Si no, un cuadro sí y otro no, aunque gires la cámara. Si agregas algo rápido que haga sombra junto al jugador, súmalo ahí.
+      - **Copias con dos figuras por distancia:** `instanced(…, {lo, corte})`: hasta `corte` metros va la figura completa y de ahí en adelante la sencilla, **copia por copia** (`DM` y `Dm` en `icullApply`). La usan los bloques del Valle (108 triángulos de cerca, 12 de lejos). Sin `corte`, `lo` cambia al grupo entero, como antes.
+      - `trocea(malla, metros)`: parte una malla enorme en cuadros que **comparten los mismos puntos**; así se deja de dibujar y sombrear lo que no se ve. La usan las subidas y barandales de la Meseta (`MES.gordos`, 81 mil triángulos en una sola pieza de 226 m), su muro y su orilla, y las piedras del bosque (`FOR.matitas`).
+      - Pasto de Alta y Máxima: se vuelve a mandar cada 2.4 m en vez de 1.2, con un poquito de margen para que nunca falte un manojo.
+      - `deepFloor` (el fondo hondo) solo se dibuja si alrededor hay mar sin piso de la isla (`userData.ve`).
+      - Para saber qué se dibuja sin verse: `medidas/analisis_318/tapado.py` (le pregunta a la tarjeta de video objeto por objeto).
+      - Medido en Baja, 6 lugares × 4 vistas: triángulos 287 mil → 226 mil (−21 % sobre la ronda 3). Misma imagen.
+
 ## 26. Pendientes conocidos (al 22 dic 2026)
 - **APK de prueba de un borrador (v315, idea de Roger):** **solo cuando Roger la pida** (22 dic: lo normal es probar en el artefacto de claude.ai). `git push -f origin borrador:prueba-apk` arma «Peluche Prueba» (`.github/workflows/app-prueba.yml`): una app aparte, con su propio progreso, sin anuncios y con la llave de prueba. No crea Release. El APK sale en la rama `apk-listo`; se baja de ahí. Desde esta sesión no se pueden borrar ramas (error 403): se quedan y cada armado nuevo las reemplaza; Roger las puede borrar en GitHub.
 - **Superficies de los planetas (idea de Roger, 21 dic):** ✅ las 3 rondas: lo hueco y las colisiones (sección 18, «Lo sólido»), los lagos de agua y lodo, y los otros 5 líquidos (sección 18, «Lagos de verdad»; 22 dic). **Falta que Roger las pruebe en el Huawei.** Ideas para sugerir después: piedras que se asomen del líquido (hoy en los lagos no crece nada sólido, solo hojas) y sonido de la orilla.
