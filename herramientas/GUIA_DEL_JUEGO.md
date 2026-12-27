@@ -591,6 +591,8 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 
 ### Feria (cerca del castillo)
 - 7 juegos (sección 16). De noche se prende con foquitos. Los demás jugadores se ven sentados en los paseos.
+- **Cómo luce (v319, idea de Roger; en borrador, 27 dic):** todo de cojín y peluche. Arco con columnas de dulce y estrellas, cerca de rollos de colores, postes de bastón con focos, bancas de tres cojines, racimos de globos, puesto de Algodón de azúcar y de Palomitas con su figura de ojitos arriba (**ahora dan la cara a la feria**; antes el mostrador quedaba viendo a la cerca), Canasta con rampa y tablero de cojín, Bateo con jaula de postes y un **robot lanzador**, Baile con dos bocinas con ojitos (son sólidas), Topos con topitos de casco y su huerto, Hockey con mesa de patas torneadas, **Rueda de la fortuna** con flor de ojitos al centro y canastillas con sombrilla, y **Carrusel** con caballito, conejo, elefante y león (dos de cada uno). Los juegos, medidas y premios son los mismos.
+- Código de lo que se ve: `minis_e` en el taller; sitios `f_cerca`, `f_arco`, `f_canasta`… (`mijJuego`), piezas `mijRollo`, `mijTablero`, `mijToldo`, `mijCartel`, `mijMontura`, `mijNoria`, `mijCanastilla`. Lo que se mueve se guarda en `FER` y sus copias siguen a sus grupos con `mijSigue`. Cada juego es un sitio aparte para no dibujar lo que queda a tu espalda.
 - Código: `FAIR`, `MINIS`, `endMini`.
 
 ### Parque de juegos y trampolín
