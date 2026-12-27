@@ -1,0 +1,14 @@
+// v318 ronda 5: el arranque del juego por partes. node --expose-internals partes.js archivo.html modo salida.html
+// modo «mide»: anota cuánto tarda cada instrucción suelta (window.__TP). modo «pon»: el arranque se vuelve una función por partes (un descanso posible antes de cada instrucción que hace algo)
+const fs=require('fs'), acorn=require('internal/deps/acorn/acorn/dist/acorn'), [,,F,MODO,SAL,CUR]=process.argv; let T=fs.readFileSync(F,'utf8');
+let best=[0,0]; const re=/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g; let m; while((m=re.exec(T))) if(m[1].length>best[1]-best[0]) best=[m.index+m[0].indexOf('>')+1, m.index+m[0].indexOf('>')+1+m[1].length];
+const S=T.slice(best[0],best[1]), A=acorn.parse(S,{ecmaVersion:2022,allowReturnOutsideFunction:true,locations:true});
+let M=null; for(const n of A.body) if(n.type==='ExpressionStatement' && n.expression.type==='AssignmentExpression' && /__mpMain/.test(S.slice(n.expression.left.start,n.expression.left.end))) M=n.expression.right; if(!M) throw 'no está __mpMain';
+// ¿hace algo de verdad? (las funciones, los números y las listas sueltas no cuentan)
+const quieto=n=>{ if(!n) return true; switch(n.type){ case 'FunctionDeclaration': case 'ClassDeclaration': case 'EmptyStatement': return true; case 'VariableDeclaration': return n.declarations.every(d=>quieto(d.init)); case 'Literal': case 'Identifier': case 'ArrowFunctionExpression': case 'FunctionExpression': case 'TemplateLiteral': return true; case 'UnaryExpression': return quieto(n.argument); case 'BinaryExpression': case 'LogicalExpression': return quieto(n.left)&&quieto(n.right); case 'MemberExpression': return true; case 'ArrayExpression': return n.elements.every(quieto); case 'ObjectExpression': return n.properties.every(p=>quieto(p.value)); case 'ConditionalExpression': return quieto(n.consequent)&&quieto(n.alternate); } return false; };
+const B=M.body.body, E=[]; let k=0, ul=-9;
+if(MODO==='mide'){ B.forEach((n,i)=>{ if(n.type!=='FunctionDeclaration') E.push([n.start,'__tp('+n.loc.start.line+');']); }); E.push([M.body.end-1,'__tp(-1);']); }
+else { const C=JSON.parse(fs.readFileSync(CUR,'utf8')).curva, FI=M.body.loc.end.line, f=x=>{ let i=0; while(i<C.length-1 && C[i+1][0]<=x) i++; const a=C[i], b=C[i+1]||[1,1]; return a[1]+(b[1]-a[1])*Math.min(1,Math.max(0,(x-a[0])/Math.max(1e-6,b[0]-a[0]))); };   // (la curva: qué parte del tiempo va en cada línea, medida con «mide» y medidas/analisis_318/partes_mide.py)
+  for(const n of B){ if(quieto(n)) continue; const l=n.loc.start.line; if(l<ul+4) continue; ul=l; E.push([n.start,'yield '+f(l/FI).toFixed(3).replace(/^0/,'')+'; ']); k++; } }
+E.sort((a,b)=>a[0]-b[0]); const tr=[]; let u=0; for(const [a,t] of E){ tr.push(S.slice(u,a),t); u=a; } tr.push(S.slice(u)); let R=tr.join('');
+fs.writeFileSync(SAL,T.slice(0,best[0])+R+T.slice(best[1])); console.log(JSON.stringify({n:E.length,partes:B.length}));

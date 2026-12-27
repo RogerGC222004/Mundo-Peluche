@@ -1,0 +1,7 @@
+exec(open('/home/claude/trabajo/an/base.py').read())
+J=r"""(()=>{ const H=new Map(), B=new Set(), T=new Map(); let tot=0, dup=0; const h=a=>{ const u=new Uint32Array(a.buffer.slice(a.byteOffset,a.byteOffset+(a.byteLength>>2<<2))); let x=2166136261, y=5381; for(let i=0;i<u.length;i++){ x=Math.imul(x^u[i],16777619); y=(Math.imul(y,33)+u[i])|0; } return x+'_'+y+'_'+a.byteLength; };
+ const G=new Set(); scene.traverse(o=>{ const g=o.geometry; if(!g||G.has(g)) return; G.add(g); for(const [n,a] of [...Object.entries(g.attributes),['index',g.index]]){ if(!a||a.isInterleavedBufferAttribute) continue; const r=a.array; if(B.has(r)) continue; B.add(r); const k=(g._ln||o._ln||'?').split('<').slice(0,2).join('<')+' '+n, e=T.get(k)||[0,0,0,0]; e[0]++; e[1]+=r.byteLength; tot+=r.byteLength; const q=h(r); if(H.has(q)){ e[2]++; e[3]+=r.byteLength; dup+=r.byteLength; } else H.set(q,1); let c=true; if(n!=='index'&&r.length>30){ const s=a.itemSize; for(let i=s;i<r.length&&c;i++) if(r[i]!==r[i%s]) c=false; if(c){ e[4]=(e[4]||0)+r.byteLength; } } T.set(k,e); } }); return JSON.stringify([tot/1e6,dup/1e6,[...T].sort((a,b)=>b[1][1]-a[1][1]).slice(0,45).map(([k,e])=>[k,e[0],(e[1]/1e6).toFixed(2),'rep',e[2],(e[3]/1e6).toFixed(2),'parejo',((e[4]||0)/1e6).toFixed(2)].join(' '))]); })()"""
+async def m():
+  async with async_playwright() as p:
+    b,pg,ev=await abrir(p,sys.argv[1],w=500,h=230); r=json.loads(await ev(J)); print(r[0],r[1]); [print(x) for x in r[2]]; await b.close()
+asyncio.run(m())
