@@ -213,7 +213,7 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
     5. **Las comprueba:** mide cada una de verdad y la corrige, y luego la juega unos segundos a su ritmo en los dos lugares (`gxtJuega`); de ahí salen los FPS que enseña («60 FPS parejos» o «80 a 120»).
     6. **Nada se guarda hasta que escoges** (`GXT.on` detiene guardar, mandar tu lugar a la sala, medir la pantalla y descansar; el estado es 'prueba', así no cuentan misiones ni tiempo). Al terminar, cancelar o salir del juego todo vuelve a como estaba. Al escoger, los ajustes de antes se quedan en `mundoPelucheAjustesAntes` y aparece **Regresar a mis ajustes de antes** (`optAntes`).
     7. En ultra ligero solo prueba la Nitidez, la distancia y el ritmo; si le sobra, sugiere quitar el modo. Si ni lo más ligero llega a 26 FPS, sugiere prenderlo. Solo al aire libre en la isla o desde el menú (`gxtLugar`).
-  - Pruebas: test_v318_graficos; la búsqueda de ajustes, test_v319_ajustes.
+  - Pruebas: test_v318_graficos; la búsqueda de ajustes, test_v319_ajustes; los premios, test_v319_premios.
 ### Estilos visuales (solo cambian cómo lo ves tú)
 | Estilo | Ajustes propios |
 |---|---|
@@ -260,9 +260,9 @@ Las monedas se guardan en `mundoPelucheMonedas`. En la v124 los precios se multi
 ### Premios por jugar
 | Juego | Premio |
 |---|---|
-| Minijuegos grandes con jugadores | 1er lugar: 2 × (14 + 3 × jugadores) · 2º: 20 · 3º: 14 · los demás: 8 |
-| Minijuegos grandes contra la CPU | Lo mismo × 0.35 (fácil), × 0.5 (normal) o × 0.7 (difícil); mínimo 3 |
-| Minijuegos grandes tú solo | Según tu marca, hasta 30; +5 si rompes tu récord. «¡Al número!» tú solo: 2 por acierto |
+| Minijuegos grandes con jugadores (v319: el doble que antes) | 1er lugar: 4 × (14 + 3 × jugadores) · 2º: 40 · 3º: 28 · los demás: 16 |
+| Minijuegos grandes contra la CPU | Lo mismo × 0.35 (fácil), × 0.5 (normal) o × 0.7 (difícil); mínimo 6 |
+| Minijuegos grandes tú solo | Según tu marca, hasta 60; +10 si rompes tu récord. «¡Al número!» tú solo: 4 por acierto |
 | Juegos de la feria | Canasta: 1 por canasta (+3 con 10 y +3 con 15) · Bateo: tus puntos (+4 con 8 golpes) · Baile: puntos ÷ 9 · Topos: golpes × 0.6 · Hockey: ganar 12, empatar 6, perder 4 (si el rival se va: 6 / 3) · Rueda de la fortuna y Carrusel: son paseos, sin monedas |
 | Partido de fútbol o de béisbol | Ganar 80 · empatar 50 · perder 30 |
 
@@ -272,6 +272,8 @@ Ver la sección 14: peces (Tortu y Gavin), minerales y cosas del espacio (Topo y
 ### Anuncios con premio
 - **Nunca sale un anuncio solo**: solo si alguien toca un botón ▶. **Máximo 30 al día** (`ADS.MAX`).
 - **«▶ ¿El doble?»** sale en todos lados donde ganas monedas, sin límite aparte: dentro del aviso de monedas (dura 30 s, con ✕; un toque no lo quita) o dentro de la ventana de resultados (dice «✓ Doblado» al usarlo). Los demás avisos duran 10 s y se quitan con un toque.
+- **Desde la v319 (Roger, 27 dic) también:** boletos en la tarjeta del **Arcade** y del **Boliche** y en las **10 estrellas** del Laberinto (`bolDoble`; lo del anuncio **no cuenta para los 150 del día**), el premio del **Modo fiesta** (en la tarjeta del podio, una vez por partida) y las **ventas sueltas** («Vender 1», «Vender 5»…) desde 20 monedas (`vendeSuelto`; por menos solo estorbaría). No sale en canastas, campana, garra ni mostrador (dan muy poquito o ahí se gastan).
+- **Balance de la economía (v319, calculado con los tiempos del código):** pescar grandes ≈ 7,500 monedas por hora (se dejó igual), mina completa ≈ 2,500 a 3,000 antes de subir los minerales a 2.5 veces, huerto 450 a 540. Boletos: un premio de cada uno y los 12 peluches cuestan unos 2,000 (2 semanas con el tope, 1 si se dobla todo).
 - **En la tienda:** 1 anuncio por cada 100 monedas del precio (máximo 4) para ropa, mascotas, piezas de casitas y de coches, tablas de surf y motos. **Sin anuncios:** picos de la mina, casas listas y semillas.
 - Al entrenar en los estadios: «▶ Ver un video para ×2» lo que subiste.
 - En la web no hay anuncios de verdad: en su lugar sale un «ratito de juego» (`ADS`, v178). Para probar los de prueba: `?anuncios=prueba` o 5 toques a la versión en el menú. En la app los anuncios son **de verdad desde la v313** (`pruebas:false` en `app/config.json`; con `true` se apagan). Ver la sección 23.
@@ -862,7 +864,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
   | Pollito cruzacaminos (2) | 1 | Banquito de huevo | Tocar = brincar; la palanca, a los lados y atrás. Calles, ríos con donas y troncos, botones de +2; la vista avanza poquito a poco | 1 cada 8 pasos |
   - **Marcador en vivo (idea de Roger):** con amigos, a la derecha y **fuera de la pantalla del juego**: color, nombre y puntos de cada quien; el que va mejor sube al primer lugar con coronita y tu renglón va resaltado. En Carreritas dice la vuelta (o el tiempo al llegar) y en Burbujas qué tan lleno va cada quien. En las de equipo, arriba va el total. Jugando solo no sale (`arcMarca`, `G.marca`).
   - **Con amigos (sin bots):** si hay alguien más en Mundo Peluche, el primero espera **15 s** (o toca «¡Ya!») y los demás se sientan para unirse; todos empiezan juntos y ven a los demás y sus puntos. Si no hay nadie, empieza de una vez. Tus amigos te ven sentado jugando.
-  - **Boletos:** solo se ganan jugando (ni monedas ni dinero). De 1 a 15 por partida, **máximo 150 al día**. Al terminar, la vista baja a la ranura y sale la tira boleto por boleto, se dobla en el piso y la tomas con «Tomar boletos». Son **tuyos desde que termina la partida**: los demás ven tu tira apagadita con tu nombre y sin botón. Si te vas o cierras el juego, se suman solos. Tu total sale arriba, solo adentro de Mundo Peluche. Se usan en la garra y en el Mostrador de premios (Descanso).
+  - **Boletos:** solo se ganan jugando (ni monedas ni dinero; desde la v319 se pueden doblar con un anuncio). De 1 a 15 por partida, **máximo 150 al día** (sin contar lo doblado). Al terminar, la vista baja a la ranura y sale la tira boleto por boleto, se dobla en el piso y la tomas con «Tomar boletos». Son **tuyos desde que termina la partida**: los demás ven tu tira apagadita con tu nombre y sin botón. Si te vas o cierras el juego, se suman solos. Tu total sale arriba, solo adentro de Mundo Peluche. Se usan en la garra y en el Mostrador de premios (Descanso).
   - **Récord** por máquina (en Carreritas, uno por pista), guardado con tus boletos.
   - **Rendimiento:** el minijuego se dibuja en un lienzo de 720 × 480 encima de la pantalla; en calidad Mínima y ultra ligero lo de atrás se queda quieto mientras juegas (**0 dibujos de 3D**). El salón completo: 22 a 27 dibujos (las máquinas van en 3 grupos para no dibujar las de atrás de ti).
   - Código: `AJ` (los minijuegos, sin nada de 3D: `nuevo`, `paso`, `dibuja`, `red`, `oye`), `ARC_M` (máquinas; **el orden no se cambia, va en línea**), `ARC_L` (asientos), `ARC_S` (postura y ranura), `ARC_H` (figuras), `BOL`, `bolAparta`, `bolToma`, `arcTira`, `ARC.def` (la partida), `arcSienta`, `arcQuieto`. Prueba: test_v318_arcade.
@@ -1023,16 +1025,16 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 
 | Mineral | Piso desde | Venta |
 |---|---|---|
-| Carbón | 1 | 1 |
-| Cobre | 1 | 2 |
-| Hierro | 2 | 3 |
-| Plata | 2 | 5 |
-| Oro | 3 | 8 |
-| Amatista | 3 | 10 |
-| Esmeralda | 4 | 10 |
-| Rubí | 4 | 12 |
-| Diamante | 5 | 18 |
-| Cristal arcoíris | 5 | 45 |
+| Carbón | 1 | 3 |
+| Cobre | 1 | 5 |
+| Hierro | 2 | 8 |
+| Plata | 2 | 13 |
+| Oro | 3 | 20 |
+| Amatista | 3 | 25 |
+| Esmeralda | 4 | 25 |
+| Rubí | 4 | 30 |
+| Diamante | 5 | 45 |
+| Cristal arcoíris | 5 | 110 |
 
 - Los picos **no** se consiguen con anuncios.
 - Código: `ME`, `CV`, `ORES`, `PICKS`, `mine`, `mineBuyPick`, `CV_VEINS`, `MVT`.
@@ -1544,7 +1546,7 @@ Tablero por turnos para 2 a 8 peluches (personas y bots), estilo «fiesta de tab
 | 🎨 Pinta el piso (30 s, de la isla) | Rodillo en las manos; pintas la arena (24×24 cuadritos) de tu color; 5 cubetas que pintan un círculo de ~3 m | joystick | % pintado |
 | 🟫 Plataformas flotantes (30 s, de la isla) | Dos pisos de baldosas (arriba a 4.6 m); la que pisas se pone roja y se cae a los 1.6 s; de arriba caes al de abajo; del de abajo al pasto = fuera | joystick y Saltar | segundos (+0.5 si sigues arriba) |
 
-- **Final:** 🏆 Rey de los minijuegos y 🪙 Más monedas juntadas (+1 Botón dorado cada uno; empates, todos), podio con los 3 primeros y **premio en monedas de verdad por turno**: 1º 12 · 2º 8 · 3º 6 · los demás 4 (×turnos; 10 turnos = 120/80/60/40). **Contra puros bots:** la mitad y solo las primeras 3 partidas del día (`localStorage` `mundoPelucheFiestaBots`); con 2 o más personas, completo siempre.
+- **Final:** 🏆 Rey de los minijuegos y 🪙 Más monedas juntadas (+1 Botón dorado cada uno; empates, todos), podio con los 3 primeros y **premio en monedas de verdad por turno**: 1º 24 · 2º 16 · 3º 12 · los demás 8 (×turnos; 10 turnos = 240/160/120/80; v319: el doble que antes). **Contra puros bots:** la mitad y solo las primeras 3 partidas del día (`localStorage` `mundoPelucheFiestaBots`); con 2 o más personas, completo siempre.
 
 ### Cómo está hecho (código)
 - Zona aparte en **x −6400, z −6400, a y 40** (`PF.X/Z/Y`; dentro del rango que aceptan las presencias). Se arma la primera vez (`pfBuild`): tablero de fieltro (un cojín de 3 m sentado en la pradera), casillas (`PF_TILES`, un `InstancedMesh` por tipo), caminito, adornos y la **arena** de minijuegos (`PF_ARENA`, 52 m al sur, también sentada en la pradera). v307–v308 flotaba sobre el mar con un cono de tierra abajo y una red rosa 12 m abajo; v309 los quitó. Al entrar se reinicia su medida de `AREA` (si no, se medía en el origen y no se dibujaba).
