@@ -1,7 +1,7 @@
 # v319 (Roger, 27 dic): los minijuegos, la feria y las islas de alrededor, de cojín y peluche. Todo se arma sin errores, en pocos dibujos y sin pasarse de triángulos
 import os,json,sys
 AQ=os.path.dirname(os.path.abspath(__file__)); _s=open(os.path.join(AQ,'test_v318_ligero.py')).read(); _s=_s.replace("await pg.wait_for_timeout(2500)","await pg.wait_for_function('window.__LD&&__LD.done',timeout=240000); await pg.wait_for_timeout(1200)"); exec(_s[:_s.index('async def m():')])
-Q=sys.argv[1] if len(sys.argv)>1 else 'min'; ISL={'w':12}
+Q=sys.argv[1] if len(sys.argv)>1 else 'min'; ISL={'w':12,'j':26}
 async def m():
   async with async_playwright() as p:
     b,pg,ev,errs=await abre(p,{'quality':Q})
