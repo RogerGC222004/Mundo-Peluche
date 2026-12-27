@@ -35,7 +35,7 @@ async def m():
       ui('optPxSize').querySelector('[data-v="0"]').click(); ui('optPxFilter').querySelector('[data-v="3"]').click();
       const sv=JSON.parse(localStorage.getItem('mundoPelucheOpciones')||'{}'); out.push(sv.vstyle, sv.pxSize, sv.pxFilter, ui('optPxFilter').querySelectorAll('button').length);
       V('neon').click(); out.push(settings.vstyle, ui('optPxRow1').hidden, V('neon').getAttribute('aria-pressed'));
-      ui('resetOptions').click(); out.push(settings.vstyle); settings.vstyle='mejor'; applySettings(); out.push(V('mejor').hidden, settings.vstyle); return out; })()""")
+      ui('resetOptions').click(); document.querySelector('#onlineOv .re-si').click(); out.push(settings.vstyle); settings.vstyle='mejor'; applySettings(); out.push(V('mejor').hidden, settings.vstyle); return out; })()""")
     ok(r[-2:]==[False,'mejor'], '1z v304: «Peluche mejorado» ya sale en Ajustes y si lo eliges se queda %s'%r[-2:])
     ok(r[0]==['peluche','mejor','pixel','cari','neon','crayon'] and r[1]=='peluche' and r[2] and r[3], '1a «Estilo visual» tiene Peluche, Peluche mejorado, Pixel art, Caricatura, Neón y Crayones; empieza en Peluche y sin las opciones de pixel %s'%r[:4])
     ok(r[4]=='pixel' and not r[5] and not r[6] and r[7]=='2' and r[8]=='0', '1b al escoger Pixel art salen «Tamaño de los cuadritos» (Grandes) y «Filtro del pixel art» (Natural) %s'%r[4:9])
@@ -46,14 +46,14 @@ async def m():
 
     r=await ev("""(()=>{ settings.vstyle='neon'; VSX.can=false; openOptions(); const B=k=>ui('optVStyle').querySelector('[data-v="'+k+'"]'); const o=[B('cari').classList.contains('off') && B('crayon').classList.contains('off'), B('neon').getAttribute('aria-disabled'), B('pixel').classList.contains('off'), B('peluche').getAttribute('aria-pressed'), ui('optVNote').hidden];
       settings.vstyle='peluche'; syncOptionsUI(); B('neon').click(); o.push(settings.vstyle, ui('optVNote').hidden, ui('optVNote').textContent.trim()); B('pixel').click(); o.push(settings.vstyle);
-      VSX.can=null; syncOptionsUI(); o.push(B('neon').classList.contains('off')); ui('resetOptions').click(); optionsEl.hidden=true; return o; })()""")
+      VSX.can=null; syncOptionsUI(); o.push(B('neon').classList.contains('off')); ui('resetOptions').click(); document.querySelector('#onlineOv .re-si').click(); optionsEl.hidden=true; return o; })()""")
     ok(r[0] and r[1]=='true' and not r[2] and r[3]=='true' and r[4], '1f en un teléfono que no puede, Caricatura, Neón y Crayones salen apagados (y se ve Peluche escogido) %s'%r[:5])
     ok(r[5]=='peluche' and r[6]==False and r[7]=='Tu teléfono no puede mostrar este estilo' and r[8]=='pixel' and r[9]==False, '1g al tocarlos sale el aviso «%s» y no cambia; Pixel art sí se puede; en un teléfono normal no salen apagados %s'%(r[7],r[5:]))
 
     r=await ev("""(async()=>{ openOptions(); const o=[ui('optCrRow').hidden, settings.crTrazo]; ui('optVStyle').querySelector('[data-v="crayon"]').click(); o.push(settings.vstyle, ui('optCrRow').hidden, ui('optPxRow1').hidden, [...ui('optCrTrazo').querySelectorAll('button')].map(b=>b.textContent.trim()));
       ui('optCrTrazo').querySelector('[data-v="2"]').click(); const sv=JSON.parse(localStorage.getItem('mundoPelucheOpciones')||'{}'); o.push(sv.vstyle, sv.crTrazo);
-      I18N.set('en'); await new Promise(f=>setTimeout(f,400)); o.push([...ui('optCrTrazo').querySelectorAll('button')].map(b=>b.textContent.trim()), ui('optCrRow').querySelector('label').textContent.trim(), ui('optVStyle').querySelector('[data-v="crayon"]').textContent.trim()); I18N.set('es');
-      ui('resetOptions').click(); o.push(settings.vstyle, settings.crTrazo); optionsEl.hidden=true; return o; })()""")
+      I18N.set('en'); await new Promise(f=>setTimeout(f,400)); o.push([...ui('optCrTrazo').querySelectorAll('button')].map(b=>b.textContent.trim()), ui('optCrRow').querySelector('label').firstChild.textContent.trim(), ui('optVStyle').querySelector('[data-v="crayon"]').textContent.trim()); I18N.set('es');
+      ui('resetOptions').click(); document.querySelector('#onlineOv .re-si').click(); o.push(settings.vstyle, settings.crTrazo); optionsEl.hidden=true; return o; })()""")
     ok(r[0] and r[1]=='0' and r[2]=='crayon' and not r[3] and r[4] and r[5]==['Crayón suave','Crayón fuerte','Dibujo de niño'], '1h al escoger Crayones sale «Tipo de trazo» (Crayón suave, Crayón fuerte, Dibujo de niño); la de pixel no %s'%r[:6])
     ok(r[6]=='crayon' and r[7]=='2' and r[8]==['Soft crayon','Bold crayon',"Kid's drawing"] and r[9]=='Stroke type' and r[10]=='Crayons' and r[11]=='peluche' and r[12]=='0', '1i se guarda el trazo; en inglés %s / %s / %s; «Restablecer» regresa a Peluche %s'%(r[8],r[9],r[10],r[6:8]+r[11:]))
 

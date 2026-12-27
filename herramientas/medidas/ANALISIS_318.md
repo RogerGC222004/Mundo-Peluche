@@ -1,0 +1,17 @@
+# Análisis de rendimiento de la 318 (26 dic 2026)
+Pedido de Roger: lo más completo posible, sin que se vea peor. **Solo se midió: el juego no cambió.** Computadora de trabajo, sin tarjeta de video: sirve para comparar, no son los FPS de un teléfono.
+134 escenas (44 lugares, 18 minijuegos contra la CPU, 10 lugares de Mundo Peluche, estadios, mina, Modo libre, Modo fiesta, espacio, estación, 28 biomas, ventanas y 8 amigos) en ultra ligero, Baja y Máxima. Programas y datos en `analisis_318/` (`proto.py` arma una copia de prueba con las ideas; `comp.py` compara la imagen punto por punto).
+
+## Lo que se encontró, de más a menos
+1. **Con el mapa abierto se sigue dibujando todo el mundo 3D detrás, y el mapa lo tapa por completo.** Baja: 194 ms por cuadro; sin el mundo, 1. Ultra: 23.4 y 0.4. En la pausa nada se mueve y también se dibuja (181 → 0.1; 21.4 → 0). Opciones e inventario igual, con el fondo a medias.
+2. **Tu peluche es un tercio de los dibujos** (promedio de 11 lugares): Baja 40 de 114 (cuerpo y sombra), ultra 19 de 58. Cada amigo suma unos 24 en Baja (8 amigos: 183 → 374).
+3. **Cosas que se dibujan siempre, se vean o no** (Baja, por cuadro): isla de lejos 56 mil triángulos (la mitad es mar plano), 3 islas lejanas 31 mil, mar 28 mil (aunque estés en el bosque), 14 pájaros 33 mil, fondo del mar 6 mil; en el inicio, ojitos de animalitos 74 mil. Copia de prueba con 6 arreglos: **374 → 242 mil triángulos (−35 %)** en 16 vistas; cambia 0.1 % de los puntos o menos, salvo los pájaros, que necesitan una figura sencilla bien hecha (hasta 2 %). El tiempo de pintar baja 6 %: en la compu manda el costo de cada punto.
+4. **Tirones con culpable:** `desAnimalGeo` arma los 7 animales del desierto cada vez que pide uno (335 ms en total; una vez, 72) a los 5 s de empezar; `forAnimalGeo` igual con 4. Isla Selva: 231 ms en un cuadro (`arvArma`). Islas lejanas: 10 a 15 cuadros seguidos de 40 a 97 ms (`wiBuildGen`, `jiBuildGen`, `diBuildGen`, y sus mapas `jiMapImage`, `diMapImage`). Primer planeta: 165 ms (`adMolde`, `crPiel`, `crTela`). Esperar a que la tarjeta termine un dibujo nuevo: 20 a 60 ms (`getProgramParameter`; `prepPrimer` no pregunta antes `isReady`). Subir hojas grandes de Mundo Peluche: 13 a 32 ms. Foto de cada amigo: `readRenderTargetPixels` detiene todo hasta terminar de dibujar. Meterse al mar: 58 ms (`tubeTick`). `stnBuildNpc` 49 ms.
+5. **Piezas pesadas en un lugar:** Meseta, una sola pieza de 81 mil triángulos que se dibuja otra vez en la sombra (162 mil); bloques del Valle 105 mil y 34 mil de sombra; pasto en Alta y Máxima se vuelve a mandar completo (hasta 0.5 MB por cuadro).
+6. **Sombras:** 5 a 20 % del trabajo por cuadro del procesador si se hacen un cuadro sí y uno no.
+7. **Carga (compu):** 22 s; un tramo de 10 s sin soltar el hilo (suelo 1.6 s, primer cuadro 1.7, animalitos 0.5, mapa 0.4).
+8. **Memoria al empezar (Baja):** figuras 111 MB (compactas 73; 19 repetidos) y lienzos de letreros 72 MB, muchos de lugares que no has visitado. Después de recorrer todo: figuras 190 e imágenes 174.
+9. **En sala:** cada envío mide 1.4 KB, 10 a 15 por segundo, y casi todo es lo mismo del envío anterior (coches, aviones, puertas).
+
+## Medido y sin ganancia que valga la pena
+Luces de mentiritas (0 %), sombras con menos muestras al principio (−1 %), faros de los coches como luz fija (−3 %), tareas de cada segundo, guardado, avisos y menús (menos de 0.3 ms). Modo libre: los bloques se juntan solos (300 bloques: 55 dibujos).

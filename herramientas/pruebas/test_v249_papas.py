@@ -41,7 +41,7 @@ async def m():
     await ev(H); await pg.wait_for_timeout(1500)
 
     # A
-    r=await ev(r"""(async()=>{ ui('options').hidden=false; parSync(); await __W(); const g=ui('papTime').closest('.opt-group');
+    r=await ev(r"""(async()=>{ ui('options').hidden=false; opTab('papas'); parSync(); await __W(); const g=ui('papTime').closest('.op-p');
       const pr=id=>[...ui(id).querySelectorAll('button')].find(b=>b.getAttribute('aria-pressed')==='true').dataset.v;
       return {papas:/Para papás/.test(g.textContent), txt:ui('papTime').textContent, rest:pr('papRest'), lim:pr('papLimit'), ads:ui('papAds').getAttribute('aria-checked'), adsOk:ADS.ok()}; })()""")
     ok(r['papas'] and r['txt'].startswith('Hoy:') and 'Últimos 7 días' in r['txt'], '⏱️ en Para papás se ve el tiempo jugado («%s»)'%r['txt'])

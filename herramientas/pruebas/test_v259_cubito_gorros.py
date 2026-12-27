@@ -30,8 +30,8 @@ async def m():
       const slots=[...new Set(A.map(it=>it.slot))].sort(), hs=[...new Set(G.map(it=>it.slot))]; const cats=SHOP_CATS.filter(c=>c.av==='k').map(c=>c.name);
       wardrobe.eq={body:'av_cubo'}; shopCat='kaccesorios'; let chips=0; try{ openShop(); renderShop(); chips=document.querySelectorAll('#shopFilters [data-as], [data-as]').length; closeShop&&closeShop(); }catch(e){ console.warn(e); }
       return [G.length, A.length, same(G,CG), same(A,CA), slots, hs, cats, G.filter(it=>it.price===0).length, chips]; })()""")
-    ok(r[0]==111 and r[1]==110 and r[2] and r[3] and r[4]==['kacb','kacc','kacf','kach','kacn'] and r[5]==['khat'] and 'Gorros' in r[6] and 'Accesorios' in r[6] and r[8]>=5,
-       'tienda: 111 gorros (v291: con el de hongo brillante) y 110 accesorios como los del Chibi (mismo nombre, precio, tipo y lugar; %s gratis), un accesorio por lugar %s, filtro por lugar (%s botones)'%(r[7],r[4],r[8]))
+    ok(r[0]==113 and r[1]==110 and r[2] and r[3] and r[4]==['kacb','kacc','kacf','kach','kacn'] and r[5]==['khat'] and 'Gorros' in r[6] and 'Accesorios' in r[6] and r[8]>=5,
+       'tienda: 113 gorros (v318: con los 2 premios de Mundo Peluche) y 110 accesorios como los del Chibi (mismo nombre, precio, tipo y lugar; %s gratis), un accesorio por lugar %s, filtro por lugar (%s botones)'%(r[7],r[4],r[8]))
     # 2. todos los tipos tienen su forma
     r=await ev("""(()=>{ const H=new Set(SHOP.filter(it=>it.cat==='kgorros').map(it=>it.hk)), A=new Set(SHOP.filter(it=>it.cat==='kaccesorios').map(it=>it.ak));
       const has=k=>!!(CB_ACCH[k]||CB_ACCC[k]||CB_ACCP[k]||CB_ACCS[k]||CB_ACCM[k]); return [H.size, A.size, [...H].filter(k=>!CB_HAT[k]), [...A].filter(k=>!has(k))]; })()""")

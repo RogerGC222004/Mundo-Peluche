@@ -4,7 +4,7 @@
 
 **Hecha sobre:** la v294 (publicada el 6 de diciembre de 2026) y puesta al día hasta la **v315 (en borrador, 21 dic 2026)**. Los números se sacaron del juego mismo (sus listas internas, leídas en el navegador) y del código. Lo que viene de notas viejas y no se pudo volver a medir dice «(según notas)».
 
-**Última revisión completa contra el juego: 21 dic 2026 (v315 en borrador).** Última versión publicada en la web y en las descargas de la app: la **314** (19–20 dic 2026).
+**Última revisión completa contra el juego: 21 dic 2026 (v315 en borrador).** Última versión publicada en la web y en las descargas de la app: la **318** (27 dic 2026), que trae Mundo Peluche, más opciones gráficas y seis rondas de optimización.
 
 **Cómo se mantiene al día (regla de Roger, 21 dic 2026):** esta guía es el cuaderno de notas: lo que no está escrito aquí se olvida y puede causar un error. **Todo** lo que se agregue, cambie o quite se anota en la sección que le toca, **en el mismo guardado (commit)**, también los arreglos chicos; no basta con la lista de pendientes. Si se quita algo, también se anota (o se borra lo que ya no es cierto). Antes de guardar se corre `python3 herramientas/revisar_guia.py`: avisa si cambió el juego y no la guía, si la guía nombra algo que ya no existe, o si sus **números** (totales, precios, ventas, límites del día, logros, misiones, tamaños del espacio, claves de la sala y del código de progreso) no coinciden con el juego: para eso lo abre con `test_guia_numeros` (28; idea del 21 dic 2026). Si se agrega un renglón a la tabla de la sección 1, hay que agregarlo también en esa prueba; si no, avisa. No revisa textos, estadios, tiempos del Modo fiesta ni rendimiento. Si algo de aquí contradice al juego, gana el juego: corrige la guía.
 
@@ -51,7 +51,7 @@
 | Cosa | Cuántas | Notas |
 |---|---|---|
 | Avatares (tipos de cuerpo) | 4 | Frijolito, Chibi, Amigurumi, Cubito (gratis) |
-| Artículos en la tienda (en total) | 3,973 | Contando los de los 4 avatares, gestos, pinturas, pantallas de carga, perfil, objetos especiales, trajes, cohetes y naves (no cuenta las 24 mascotas) |
+| Artículos en la tienda (en total) | 3,981 | Contando los de los 4 avatares, gestos, pinturas, pantallas de carga, perfil, objetos especiales, trajes, cohetes y naves (no cuenta las 24 mascotas) |
 | Mascotas | 24 | 22 con monedas (240 a 720) y 2 con estrellas fugaces |
 | Objetos especiales | 18 | Arco, bandera, linterna, jetpack, goggles de buzo y 13 más |
 | Gestos | 13 | 2 gratis |
@@ -69,12 +69,14 @@
 | Minijuegos del Modo fiesta | 12 | 9 para todos y 3 de duelo (sección 20b) |
 | Naves espaciales | 8 | Además del cohete y sus 4 colores |
 | Juegos de la feria | 7 | Canasta, Bateo, Baile, Topos, Hockey, Rueda de la fortuna, Carrusel |
+| Máquinas del arcade (Mundo Peluche) | 10 clases, 14 máquinas y 30 asientos | Torre, Nave, Estambres, Burbujas, Carreritas, Ratoncito, Pastelería, Rompecojines, Canica y Pollito (v318, en borrador) |
+| Boliche, garra y premios (Mundo Peluche) | 8 pistas, 4 garras con 12 peluches y 12 premios | Más 8 mesas (32 asientos) para comer pizza y malteada (v318, en borrador) |
 | Estadios | 2 | Fútbol (11 contra 11) y béisbol (14 por equipo) |
-| Lugares de viaje rápido | 43 | En el mapa |
+| Lugares de viaje rápido | 44 | En el mapa |
 | Islas flotantes | 6 | Jardín, Granja, Gran Árbol, Hongos, Nubes, Tesoro |
 | Islas lejanas | 3 | Invierno, Selva Aventura, Dulce |
 | Vecindarios (casitas) | 3 | Hasta 3 casitas tuyas |
-| Piezas de la casita | 779 | Jardín 333, Casa 296, Construir 150 |
+| Piezas de la casita | 801 | Jardín 333, Casa 318 (22 solo salen en la garra y el mostrador de Mundo Peluche, v318), Construir 150 |
 | Piezas de vehículos (taller) | 364 | En 10 grupos; hasta 3 vehículos tuyos |
 | Cuerpos de las criaturas de los planetas | 31 | 14 terrestres, 9 aéreos y 8 marinos (la medusa vuela y también nada; v316); de 1 a 10 especies por planeta |
 | Biomas de planetas | 28 | + el planeta Isla Peluche y la Luna Neón (v296, bioma propio) |
@@ -171,13 +173,14 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
 ### Opciones (en el orden en que salen)
 | Grupo | Opciones |
 |---|---|
-| Idioma | Español / English (se guarda; si no hay, el del teléfono: es* → español, otro → inglés) |
-| Pantalla | Pantalla completa · Campo de visión (65 de fábrica) · **Calidad** (Mínima, Baja, Media, Alta, Máxima) · **Estilo visual** · Otros jugadores sencillos · Modo ultra ligero · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Sombras · Clima · Distancia de visión (190 de fábrica; de 30 a 300 m, y hasta 200 en Mínima y ultra ligero: v317, antes 100) |
-| Audio | Silenciar todo · Volumen general (80) · Música (60) · Efectos (80) |
-| Controles | Sensibilidad de la cámara · Invertir eje vertical · Cámara al empezar (3ª o 1ª persona) · Correr siempre · Botones en pantalla |
-| Para papás | Sección 23 |
-| Interfaz | Balanceo al caminar · Ver mi nombre · Mostrar coordenadas · Mostrar FPS · Empezar en pantalla completa · Mostrar ayudas en pantalla |
+| **General** | Idioma (se guarda; si no hay, el del teléfono: es* → español, otro → inglés) · Consejos en pantalla (Las primeras veces, Siempre, Nunca) · Volver a ver los consejos · Clima · Avisar cambios del clima · Ver mi nombre · Pantalla completa y Empezar en pantalla completa (**solo en la página web**) · Restablecer opciones |
+| **Imagen** | Estilo visual (y los ajustes de Pixel art o Crayones, solo con su estilo) · Brillo (50 a 150 %) · Campo de visión (65 de fábrica) · Sombras (No, Sencillas, Finas, Muy finas) · Balanceo al caminar · **Más ajustes:** Colores, Resplandor, Rayos de sol, Orillas oscuras, Desenfoque de movimiento |
+| **Rendimiento** | Buscar los mejores ajustes · **Calidad** (Mínima, Baja, Media, Alta, Máxima) · Modo ultra ligero · Qué tan lejos se ve (antes «Distancia de visión»; 190 de fábrica; de 30 a 300 m, y hasta 200 en Mínima y ultra ligero) · Resolución automática · Límite de FPS (Automático, 60, 30, Libre; solo ofrece los que le quedan parejos a tu pantalla) · Otros jugadores sencillos · Mostrar FPS · **Más ajustes:** Nitidez, Detalle de lejos, Pasto y plantas, Animales y criaturas, Agua, Brillos de los materiales, Texturas, Bordes suaves |
+| **Sonido** | Silenciar todo · Volumen general (80) · Música (60) · Efectos (80) |
+| **Controles** | Botones en pantalla · Sensibilidad de la cámara · Cámara al empezar (3ª o 1ª persona) · Correr siempre · Invertir eje vertical |
+| **Papás y ayuda** | Para papás (sección 23) · Ayuda: Enviar comentarios, Califica, Mostrar coordenadas (solo en la web) |
 
+- **Las Opciones en 6 pestañas (v318, idea de Roger, 26 dic; antes una sola página larga):** pestañas a la izquierda, explicaciones siempre a la vista y «Listo» fijo arriba (`opTab`, `OPT`). Abre en General y luego en la última que usaste. Cada opción conserva su código; solo cambió de lugar. «Restablecer» pregunta y no toca los botones acomodados, el idioma ni lo de papás (`optDeFabrica`). En la app, y en la página instalada, no salen las de pantalla completa porque ya llenan la pantalla solas (`OPT.fs`). **Regla:** el juego es solo horizontal; no dedicarle tiempo al vertical. Los textos nuevos de esta pantalla van también en inglés en la primera lista. Prueba: test_v318_opciones.
 - **Calidad de fábrica: Baja.** Mínima y Baja son para teléfonos lentos; Máxima tiene efectos de luz (si el teléfono no puede, avisa).
 - **Qué esconde Mínima** (`DECOR`, v317b): solo los adornos del fondo del mar (algas, corales, estrellas, rocas y el cofre hundido). Antes la lista empezaba en las flores y se llevaba por error lo construido después: la pirámide y el camello del desierto, el hongo gigante de la Meseta, los puentes y la fogata del bosque (con sus choques puestos).
 - **El dedo que mueve la cámara** se junta (`miraJunta`) y se aplica una vez por cuadro (`miraYa`).
@@ -190,6 +193,20 @@ Código: `COS`, `COS_B`, `COS_COL`, `COS_FAB`, `COS_IMG`, `COS_CSS`, `state`, `s
 - **Sin trabones al llegar a lugares nuevos (v306, calidad Media o más):** cada ~2 s se revisa el mundo por pedacitos (`texIANormStep`, 1200 piezas cada 0.15 s): pone los relieves de IA de uno en uno, prepara la forma de dibujar de lo que cambió o se armó después de la carga (`texIAPrecAdd`/`texIAPrecStep`, con una copia en una escena aparte), sube las imágenes a la tarjeta de una en una (`texIAUpStep`) y «termina» las formas ya preparadas (`prgStep`). Antes todo eso pasaba la primera vez que algo salía en pantalla (al meterte al mar: ~20 imágenes y 2-3 formas de golpe = medio segundo congelado).
 - En la app de Play no salen «Copiar ubicación», «Mostrar coordenadas» ni el diagnóstico.
 
+- **Consejos en pantalla (v318, idea de Roger, 26 dic; antes «Mostrar ayudas en pantalla», que en el teléfono solo quitaba los avisos del clima):** los avisos que explican cómo hacer algo (lista `CONS_L`: 44, por cómo empieza su texto; `consDe`) salen **las primeras 3 veces** (de fábrica, `CONS_N`), **siempre** o **nunca** (`settings.cons`, `consVa`). La cuenta se guarda en `mundoPelucheConsejos`; «Volver a verlos» la borra (`consCero`). **Salen siempre:** boletos, monedas, salas, por qué algo no se puede y lo urgente (el remolino). Los avisos del clima van en `settings.wxMsg`. Quien tenía apagadas las ayudas empieza con las dos cosas apagadas. **Regla:** un aviso nuevo que explique cómo hacer algo se agrega a `CONS_L`. Los textos en inglés de los ajustes van en la primera lista de traducciones, porque esa pantalla se traduce al abrir. Prueba: test_v318_consejos.
+- **Ajustes gráficos uno por uno (v318, idea de Roger, 26 dic): «Más ajustes» en Imagen y Rendimiento** (cerrado de fábrica). La Calidad sigue mandando: `GX_D` dice qué trae cada nivel y `settings.gx` guarda **solo lo que la persona cambió**; `gv('clave')` contesta lo que toca. Si algo es distinto a su nivel, junto a Calidad dice «Personalizada»; al escoger un nivel todo se acomoda. Quien no toca nada ve lo mismo que antes. En ultra ligero solo cuenta la nitidez.
+  - **Nitidez** (×0.5 a ×2, `gxPR`): multiplica la de su nivel, sin pasar de la pantalla; dice cuántos puntos dibuja. La resolución automática baja desde ahí.
+  - **Brillo** (`gxLienzo`): en todos los estilos; no depende de la Calidad. En 100 % no cuesta nada.
+  - **Resplandor** (No, Suave, Fuerte) y **Rayos de sol**: antes iban en paquete y solo en Máxima; ahora en cualquier nivel (`fxElige`, `FX`). Rayos solos cuestan 4 pasadas; con resplandor, 16.
+  - **Colores** (Naturales, Vivos) y **Orillas oscuras**: si van solos los pone la página (filtro del lienzo y `gxOr`), casi gratis. Estos cuatro solo se ven con Peluche y Peluche mejorado.
+  - **Sombras** (No, Sencillas, Finas, Muy finas): antes era sí o no; en Mínima viene en No, pero ya se pueden prender. Quien las tenía apagadas las sigue teniendo apagadas.
+  - **Detalle de lejos** (`ARV.D`, `AD_D`, `FDO_D`, `AREA_SM_K`, `QT_K`, ojitos) y **Pasto y plantas** (`GP`, `ZP`, `MT_VE`, `FDO_V`, `QT_DECO`): cinco pasos, uno por nivel (Muy poco, Poco, Normal, Mucho, Todo). Cambian al momento.
+  - **Animales y criaturas** (Pocos 0.55, Normal 1, Muchos 1.5; `gxAnim`): los de los planetas al llegar; los de la isla (animalitos, gaviotas, pingüinos, búhos, selva, meseta) al volver a abrir.
+  - **Agua** (Sencilla, Completa): ondas, brillitos, olitas de los planetas y sustancias.
+  - **Brillos de los materiales** (`LUZ_SEN`): Sencillos usa la misma luz ligera del ultra ligero, sin quitar nada más. **Texturas** (Chicas, Completas; solo Peluche mejorado). **Bordes suaves**. Estos tres, y los animales de la isla, piden volver a abrir: sale el botón «Abrir de nuevo» (`GXB` = con qué se abrió).
+  - **Desenfoque de movimiento** (No, Suave, Fuerte; apagado en todos los niveles; `fxMueve`, `FX.mMov`): al girar la cámara, cada punto se barre según qué tan lejos está. Se cuenta **respecto a tu peluche**, así él y lo que está junto a él quedan nítidos. Parado o caminando derecho no se hace nada (no cuesta). Dura lo mismo a 30 que a 60 cuadros por segundo. **Más notorio desde el 26 dic (pedido de Roger):** Suave barre lo que giras en 2.3 cuadros (tope: 11 % de la pantalla) y Fuerte en 5.4 (tope: 26 %), con 10 y 16 muestras (`MOV_N`), y empieza más cerca del peluche (`U.lim`). Con saltos de lugar o trabones no se pone. Solo Peluche y Peluche mejorado. Si el teléfono no puede leer la profundidad, se queda sin él (`FX.deNo`).
+  - **Buscar los mejores ajustes** (botón «Probar», `gxBusca`): pone la cámara en un mismo punto de la isla, mira en 8 direcciones y mide cuánto tarda en dibujarse cada nivel (`gxtMide`, `gxtVuelta`), más lo que tarda la lógica (`frame.lo`). Propone el más fluido (llega a 60) y el más bonito (parejo a 30) (`gxtElige`); si ni Mínima llega, el ultra ligero. Enseña los cuadros por segundo aproximados. Mientras mide, el juego espera (`GXT.on`), y **nada se guarda hasta que escoges**. Solo al aire libre en la isla o desde el menú (`gxtLugar`).
+  - Prueba: test_v318_graficos.
 ### Estilos visuales (solo cambian cómo lo ves tú)
 | Estilo | Ajustes propios |
 |---|---|
@@ -302,7 +319,7 @@ Detalles de los avatares:
 | Arriba | Sudaderas 61 · Camisas 64 · Suéteres 64 | 100 (4 gratis) | 100 (4 gratis) | 140 (44 gratis) |
 | Abajo | — | 100 (4 gratis) | 100 (4 gratis) | 140 (44 gratis) |
 | Zapatos | Zapatos 62 · Calcetines 58 | 100 (4 gratis) | 100 (4 gratis) | 120 (24 gratis) |
-| Gorros | Gorras 87 (2 solo se ganan) | 111 (4 gratis y 1 que solo se gana) | 111 (igual) | 111 (igual) |
+| Gorros | Gorras 89 (4 solo se ganan) | 113 (4 gratis y 3 que solo se ganan) | 113 (igual) | 113 (igual) |
 | Accesorios | Gafas 56 · Guantes 59 | 110 (4 gratis) | 110 (4 gratis) | 110 (4 gratis) |
 | Especial | Colores especiales 48 · Texturas 49 | — | — | Estilo (2) |
 
@@ -313,7 +330,7 @@ Detalles de los avatares:
 | Sudaderas (Frijolito) | 50–100 |
 | Camisas | 30–80 |
 | Suéteres | 55–100 |
-| Gorras | 35–150 (las 2 de 0 no se venden: solo se ganan) |
+| Gorras | 35–150 (las 4 de 0 no se venden: solo se ganan) |
 | Guantes | 20–75 |
 | Calcetines | 15–40 |
 | Zapatos | 25–90 |
@@ -321,7 +338,7 @@ Detalles de los avatares:
 | Colores especiales (neón, etc.) | 75–200 |
 | Texturas (metálico, oro, brillantina, galaxia…) | 100–190 |
 
-- Piezas que **solo se ganan** (no se compran): el **Gorro de hongo brillante** (uno por avatar; premio raro de los cofres de las cuevas de los planetas; en el Frijolito tiene su propio tipo `mushglow`, aparte de los gorros de hongo de siempre `mushroom`) y la **Corona de caramelo dorada** (los 10 dulces escondidos de la Isla Dulce).
+- Piezas que **solo se ganan** (no se compran): la **Gorra del arcade** (120 boletos) y la **Corona de Mundo Peluche** (220 boletos), del Mostrador de premios (v318; con una compra sirven para los 4 avatares); el **Gorro de hongo brillante** (uno por avatar; premio raro de los cofres de las cuevas de los planetas; en el Frijolito tiene su propio tipo `mushglow`, aparte de los gorros de hongo de siempre `mushroom`) y la **Corona de caramelo dorada** (los 10 dulces escondidos de la Isla Dulce).
 - Hay 18 piezas «de dulce» (marcadas `dulce`): ropa con tema de la Isla Dulce.
 - En la tienda: «✨ Nuevo», «Lo mío», «Me alcanza», tocar para probarse, fotos 3D sin fondo de cada prenda, y botones ▶ para conseguirla con anuncios.
 
@@ -522,7 +539,7 @@ Código: `PU`, `espPie` y `espJet` (lo que de verdad funciona: mano o puesto), `
 Solo el dueño los abre. «Sacar todo» / «Guardar todo»; mantener presionado pasa todos los de un tipo. Lo que no cupo al cambiar al inventario nuevo (v262) quedó en un «cofre grande de regalo».
 
 ### Mapa
-- Botón fijo 🗺️. Usa toda la pantalla. Los botones dorados son para **viajar** (43 lugares); los muy juntos se agrupan con un número (tocarlo acerca).
+- Botón fijo 🗺️. Usa toda la pantalla. Los botones dorados son para **viajar** (44 lugares); los muy juntos se agrupan con un número (tocarlo acerca).
 - Al viajar (`teleportTo`) te bajas solo de todo: globo, cohete, avión, camello/juegos del parque, minijuego, arco, y desde v306 también del **coche** (sin animación), la **caña de pescar** se guarda y se corta la **subida al trampolín**. Si agregas algo nuevo en lo que el avatar «queda subido», agrégalo también ahí (prueba `test_v306_viajar`).
 - «Más»: tus casitas, la leyenda y tus banderas. «🌌 Espacio»: mapa del espacio, y «🌙 Lunas ▾»: las dos lunas (sección 18). «📖 Fichas»: el Libro de planetas.
 - En el Modo libre es «Mapa de tu planicie» (tocar = ir ahí).
@@ -570,7 +587,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 ### Parque de juegos y trampolín
 - Arena con relieve, **columpios, resbaladilla, pasamanos, animales con resorte y sube y baja** (el sube y baja se mueve solo con 2 personas, con la misma hora para todos).
 - **Trampolín gigante** con red, postes acolchados y puerta de cremallera (se abre y cierra desde adentro, o desde afuera si no hay nadie; de fábrica abierta). Mantén «Saltar» al caer para ir más alto; puedes pasar por encima de la red.
-- Código: `PARK`, `TR`, `PG_KINDS` (swing, slide, bars, ride, see…).
+- Código: `PARK`, `TR`, `PG_KINDS` (swing, slide, bars, ride, see… y `cjt`, las resbaladillas de Mundo Peluche).
 
 ### Pista de carreras y coches
 - **5 coches** para manejar (Acelerar, Frenar, Luces, Claxon; puertas que se abren). Ya no hay vueltas cronometradas: se maneja libre por toda la isla (su código, `lapCheck`, ya se quitó).
@@ -813,6 +830,124 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 - Aquí están **¡A dibujar!, Carritos chocones, Escondidas, ¡Al número! y Canasta de frutas**, cada uno decorado con bloques. También el aeropuerto tiene este estilo.
 - Código: `VALLE`, `valleIn`, `valleDecor`, `VBLK`, `valleBoardDraw`.
 
+### Mundo Peluche: la zona de juegos bajo techo (v318, idea de Roger; en borrador, 25 dic)
+- Edificio cerrado de **300 × 300 m, de tamaño real** (lo de adentro mide lo mismo que por fuera), 22 m de alto y sin ventanas, detrás de la plaza del Valle (lugar «A» que escogió Roger). Camino blanco propio desde la plaza y punto para viajar en el mapa.
+- **Por fuera:** colcha de cuadritos con costuras, carretes de hilo en las esquinas, un botón enorme en el techo (se puede aterrizar y caminar ahí) y un **osito gigante** que abraza el letrero, con sus patitas a los lados de la puerta. De noche brilla un poquito.
+- **La entrada:** dos puertas que se abren solas y **nunca están abiertas a la vez**; en medio, el cojín enorme «¡Bienvenid@!» (atrás dice «¡Vuelve pronto!») con marco, focos y un osito y una conejita que saludan; se rodea por los lados. Paredes acolchadas, piso de colores, farolitos y globos (v318). Mientras cruzas se apaga la isla y se prende el salón (idea de Roger: como es cerrado, solo existe un lado). Los postes de dulce no dejan pasar coches; en patineta o vehículo te bajas solo.
+- **Sala principal** (rehecha en la v318): peluche gigante de una sola piel con los brazos arriba, moño, gorrito, panza cosida con corazón y ojos de frijolito, sobre un escenario de 3 escalones con focos y un tapete de arcoíris; 4 peluches sentados (pato, gatito, elefante y conejo), móvil de estrellas, corazones, lunas y nubes, techo de carpa, paredes con capitoné y cojines con figuras, 2 pares de **bandas que te llevan** (5 m/s, una de ida y otra de vuelta), 22 pufs, 10 paletas de remolino, 10 torres de regalos y 6 ramos de globos. **Un camino de color en el piso lleva a cada puerta**, y cada puerta tiene su arco de dulce con focos, su letrero, su figura arriba (trampolín, pelotas, palanca, castillo, pino, pizza, patín, nota) y la pared de su color alrededor. De regreso, los salones dicen «Sala principal» (antes decían «Salir a la isla», y no era cierto). 8 puertas de salones: todas abiertas (v318): Trampolines, Pelotas, Arcade, Laberinto, Boliche, Descanso y, al fondo, Pista de hielo y Salón de baile.
+- **Trampolines** (izquierda): 20 camas, 3 pistas largas, 6 súper (las de estrella: hasta ~11 m), paredes moradas y azules que rebotan, 3 torres (5, 9 y 13 m; la de en medio trae otra súper arriba) y la **campana** en la más alta. Mantener Saltar = más alto. Cuentan para el logro Saltarín.
+- **Canastas** (al fondo de Trampolines): 6 aros a distinta altura. «Agarrar balón», «Lanzar balón» y sale una **barra de fuerza** que sube y baja; «¡Soltar!» cuando esté en lo verde (la zona cambia con la distancia). El balón va **hacia donde miras**, con una ayuda de unos 4° (v318, idea de Roger; antes apuntaba solo y entraba hasta 30° chueco). **1 boleto** de cerca y **2** desde más de 12 m; ya no hay puntos y el aviso dice «+2 boletos». Los boletos salen en la **cajita con ojos del carrito de esa canasta**. Tocar la campana da **5**, en el muñequito con campana en la cabeza y letrero, junto a la torre roja (es el único). Código: `cdjMira`, `cdjTira`, `cdjBarra`, `cdjFzZ`, `cdjEncesta`, `cdjBalonM` (el dibujo del balón: dos líneas cruzadas y dos curvas), `rmCajita`. Claves de boletos: 900 y 901 campana, 902 a 909 Boliche, 910 a 915 carritos. Prueba: test_v318_canastas.
+- **Pelotas** (derecha): alberca de 56 × 72 m con playita para entrar y salir caminando, 6 donas para brincar, fuente de pelotas y **6 resbaladillas** (3 rectas, 2 de caracol y la ancha de 10 m de alto) desde dos terrazas; se suben por rampas y bajas **solo con el botón** «Bajar por la resbaladilla» (v318, idea de Roger; antes arrancaban solas; un tope invisible evita que te caigas por la orilla). Adentro se camina más despacio, las pelotas se hacen a un lado y salpican al caer. «Agarrar pelotita» y «Lanzar pelotita».
+- **En línea:** tus amigos se ven en todo el lugar, también en las resbaladillas, con lo que traen en la mano y sus tiros.
+- **Rendimiento:** en ultra ligero, 23 a 29 dibujos adentro contra ~52 en el Valle. Un salón solo se ve si estás en él o su puerta está abierta. En la alberca solo hay pelotas de verdad cerca de ti (8 a 20 m según la calidad); más lejos es un dibujo.
+- **Arcade** (v318, izquierda en medio; salón de 78 × 88 m, moradito y con tubos de luz): **14 máquinas de 10 clases, con 30 asientos**. Caminas a un asiento y sale «Jugar»: tu avatar se sienta, la vista se acerca sola hasta quedar en **primera persona centrada en la pantalla** (con su marco alrededor), 3, 2, 1 y a jugar. Con la ✕ sales cuando quieras (si ya llevabas puntos, te dan tus boletos).
+  | Máquina | Jugadores | Asiento | Cómo se juega | Boletos |
+  |---|---|---|---|---|
+  | Torre de peluches (2) | 1 | Banquito alto | Tocas para soltar el peluche del gancho y «Girar» lo voltea. 8 formas, con **gravedad de verdad** (se recargan, se resbalan). Si uno cae de la base, se acaba (idea de Roger: nada de cortar peluches) | 2 + ¾ por peluche |
+  | Nave de botones (2) | 1 | Cabina de cohete con sillón | Palanca. Botones dorados (rosa = 5), racha x2 y x3, imán y escudo; bolas de estambre cada vez más rápidas; 3 vidas | 1 cada 14 botones |
+  | Estambres enredados | 1 a 4 | Mesa de 4 lados con 4 banquitos | Palanca. Tu bolita deja su hilo y crece con cada botón (el dorado vale 3); si chocas con un hilo, vuelves a salir chiquito. 90 s | 1 cada 5 botones, + lugar |
+  | Burbujas de colores | 1 a 4 | 4 pufs | Tocas hacia dónde lanzar; 3 iguales truenan y lo que queda suelto se cae. Baja una fila cada vez más seguido. Las tronadas de 6 o más les mandan filas a los demás. Gana el último en pie | 1 cada 260 puntos, + lugar |
+  | Carreritas | 1 a 4 | 4 cochecitos con volante | Palanca hacia dónde ir; acelera solo. 3 pistas al azar, 3 vueltas, turbos y charcos de miel; el pasto frena | Según el tiempo, + lugar |
+  | Ratoncito quesero | 1 a 4 | Mesa de 4 lados con bancos de queso | Palanca. Laberinto distinto cada vez; el queso grande asusta a los 4 gatitos de estambre y te los puedes comer (10, 20, 30…). Solo: 3 vidas y más queso al terminar. Con amigos: 90 s; si te atrapan sueltas hasta 12 de queso y cualquiera lo recoge | 1 cada 45 (28 con amigos), + lugar |
+  | Pastelería en frenesí | 1 a 4 en equipo | Isla con 4 banquitos de cupcake | Palanca. Tocas un ingrediente y lo llevas a la mesa que lo pide, en orden (pan, crema, fruta). 3 clientes con paciencia, 100 s. 5 por ingrediente y 20 por pastel | Según el total del equipo |
+  | Rompecojines | 1 a 2 en equipo | 2 sillones de cojín | Deslizas el dedo (o la palanca). Premios: más ancha, más lento, +50 y tres bolitas (solo). Con amigo, él cuida el lado de enfrente y cada quien se ve abajo; 3 bolitas entre los dos | 1 cada 180 (230 en equipo) |
+  | Canica saltarina (2) | 1 | De pie, frente a una mesa inclinada | Botones ◀ ▶ o tocar cada lado. 3 estambres que rebotan, 3 campanitas (todas = todo vale más, hasta x5), 3 botones arriba (los 3 = canica protegida) y un gatito que se la come (500). 3 canicas | 1 cada 2,600 |
+  | Pollito cruzacaminos (2) | 1 | Banquito de huevo | Tocar = brincar; la palanca, a los lados y atrás. Calles, ríos con donas y troncos, botones de +2; la vista avanza poquito a poco | 1 cada 8 pasos |
+  - **Marcador en vivo (idea de Roger):** con amigos, a la derecha y **fuera de la pantalla del juego**: color, nombre y puntos de cada quien; el que va mejor sube al primer lugar con coronita y tu renglón va resaltado. En Carreritas dice la vuelta (o el tiempo al llegar) y en Burbujas qué tan lleno va cada quien. En las de equipo, arriba va el total. Jugando solo no sale (`arcMarca`, `G.marca`).
+  - **Con amigos (sin bots):** si hay alguien más en Mundo Peluche, el primero espera **15 s** (o toca «¡Ya!») y los demás se sientan para unirse; todos empiezan juntos y ven a los demás y sus puntos. Si no hay nadie, empieza de una vez. Tus amigos te ven sentado jugando.
+  - **Boletos:** solo se ganan jugando (ni monedas ni dinero). De 1 a 15 por partida, **máximo 150 al día**. Al terminar, la vista baja a la ranura y sale la tira boleto por boleto, se dobla en el piso y la tomas con «Tomar boletos». Son **tuyos desde que termina la partida**: los demás ven tu tira apagadita con tu nombre y sin botón. Si te vas o cierras el juego, se suman solos. Tu total sale arriba, solo adentro de Mundo Peluche. Se usan en la garra y en el Mostrador de premios (Descanso).
+  - **Récord** por máquina (en Carreritas, uno por pista), guardado con tus boletos.
+  - **Rendimiento:** el minijuego se dibuja en un lienzo de 720 × 480 encima de la pantalla; en calidad Mínima y ultra ligero lo de atrás se queda quieto mientras juegas (**0 dibujos de 3D**). El salón completo: 22 a 27 dibujos (las máquinas van en 3 grupos para no dibujar las de atrás de ti).
+  - Código: `AJ` (los minijuegos, sin nada de 3D: `nuevo`, `paso`, `dibuja`, `red`, `oye`), `ARC_M` (máquinas; **el orden no se cambia, va en línea**), `ARC_L` (asientos), `ARC_S` (postura y ranura), `ARC_H` (figuras), `BOL`, `bolAparta`, `bolToma`, `arcTira`, `ARC.def` (la partida), `arcSienta`, `arcQuieto`. Prueba: test_v318_arcade.
+- **Laberinto** (v318, derecha en medio): estructura de **48 × 56 m y 4 pisos** dentro de su salón. **Se explora libremente** (idea de Roger); el reloj solo si tocas «⏱️ Contrarreloj» en la entrada.
+  | Piso | Alto | Qué hay |
+  |---|---|---|
+  | 1 · Túneles | 0 m | Laberinto de tela de 12 × 14 cuartitos de 4 m (siempre el mismo; `LAB.seed`), con caminos sin salida y 4 colores por zona para orientarse. La salida es una rampa al fondo |
+  | 2 · Costales y redes | 4.8 m | 10 costales que se balancean (te empujan), bosquecito de costales quietos, 3 lomas de red y un rincón para curiosear; al final, la red gigante |
+  | 3 · Puentes | islas a 12 m, red a 9.6 m | 6 puentes que se mueven y un disco que gira. Si te caes, hay una red abajo y una red para trepar de regreso al inicio de ese tramo |
+  | La cima | 16.2 m | Mirador con el botón rojo y la resbaladilla larga (85 m) hasta la entrada |
+  - **Trepar:** caminas hacia una red y subes solo; si sueltas la palanca te quedas agarrado, y hacia atrás te sueltas.
+  - **3 resbaladillas:** la de la cima y dos de salida (pisos 2 y 3), para irse cuando uno quiera. Solo bajas si tocas el botón (idea de Roger).
+  - **Contrarreloj:** 3, 2, 1 en la entrada y para al tocar el botón de la cima; se guarda tu mejor tiempo. La ✕ lo cancela y sigues explorando; también se cancela al salir del salón. Mientras corre, no se usan objetos especiales. (El jugador automático de la prueba tarda 1:40.)
+  - **10 estrellas escondidas** (4, 3, 2 y 1 por piso), guardadas; las que ya tienes se ven grises. Al juntar las 10: **50 boletos, una sola vez** (no cuentan para el tope del día). El contador sale arriba.
+  - Lo que se mueve va con la hora, así tus amigos y tú lo ven casi igual. Rendimiento: 39 a 45 dibujos con sombras y 71 mil triángulos en todo el salón.
+  - Código: `LAB`, `LAB_D` (lo guardado), `LAB_RES`, `labPiso`, `labChoca`, `labMueve`, `labTrepa`, `labTick`, `labAcciones`, `labHaz`. Prueba: test_v318_laberinto.
+- **Boliche** (v318, izquierda al frente; salón de 78 × 63 m): **8 pistas** de 20 m con canales, pinos y bolas. Te acercas a una pista y sale «🎳 Jugar boliche».
+  - **Cómo se juega:** con la palanca te mueves a los lados, un toque (o «¡Listo!») elige la dirección de la flecha que va y viene, y otro toque la fuerza (la flecha crece y se pone verde en la zona buena, de 50 a 93%; con más de 93% la bola se va chueca, y muy despacio los pinos no se tiran entre sí). La cámara sigue la bola hasta los pinos.
+  - **Partida:** 10 cuadros con las reglas de verdad (chuza, media chuza y hasta 3 tiros en el cuadro 10; lo más alto es 300). La tabla de arriba muestra cada cuadro y el total. «Bandas» levanta los bordes para que la bola no se vaya al canal.
+  - **Con amigos:** hasta 4 en la misma pista por turnos; te unes mientras nadie pase del segundo cuadro («Partida en curso» después). Cada quien calcula el mismo tiro en su teléfono, así todos ven rodar la misma bola y caer los mismos pinos.
+  - **Boletos:** 1 + 1 por cada 15 puntos (máximo 15) y 2 más si ganas a tus amigos; salen en la maquinita de cada pista. Si te sales con 4 tiros o más, también te tocan. Guarda tu **récord**.
+  - Código: `BOC` (medidas), `BP` (pistas), `boTiro` (la física, siempre igual con la misma semilla), `boVa`, `boCuadros`, `boTotal`, `BOC.def` (la partida), `boTurno`, `boFase`, `boTabla`, `boTick`, `jugTarjeta` (tarjeta de resultados). Prueba: test_v318_boliche.
+- **Descanso** (v318, derecha al frente; salón de 78 × 63 m): **8 mesas con sombrilla y 4 bancos cada una (32 asientos)**. **Pizza y malteada gratis:** se las pides al **osito chef** en la barra (🍕 o 🥤); va al horno o a la máquina, la prepara y te la da en una **charola** que llevas en las manos. Una pizza trae 3 rebanadas (12 mordidas) y la malteada 10 sorbos; puedes traer las dos. Te sientas y cada toque es una mordida o un sorbo; si se acaba, le pides más. Si sales del Descanso, la comida se queda ahí. Todos ven al chef trabajar, tu charola y lo que comes.
+  - **Garra de peluches** (4 máquinas, una persona a la vez en cada una): **20 boletos por intento** (dos letreros amarillos en cada máquina). **Se cobran hasta que tocas «¡Bajar!»**: si te sales antes o se acaban los 25 s, no pagas nada (Roger; antes cobraba al empezar). Mueves la garra con la palanca y tocas «¡Bajar!»; si el círculo está **verde, siempre lo agarra** (nada de suerte). Hay **12 peluches**: osito, conejito, gatito, elefantito, pingüinito, pollito, ranita, zorrito, dragoncito, pulpito, ratoncito y unicornio. La primera vez queda en tu casita (Editar mi casita → Casa); si ya lo tenías, te regresa **10 boletos**. Cada máquina tiene 11 de los 12.
+  - **Mostrador de premios:** la **conejita** cuenta tus boletos en su máquina (vuelan hasta ahí y el número baja), va por el premio a su repisa y te lo entrega; lo levantas y sale «¡Es tuyo!». El premio es tuyo desde que tocas «Canjear», aunque te vayas a medias. «🎁 Ver premios» abre la ventana con los 12 premios, tu colección de la garra y tus boletos. Solo se consiguen aquí:
+  | Premio | Boletos | Dónde se usa |
+  |---|---|---|
+  | Globo de estrella | 40 | Casita |
+  | Banderines de fiesta | 50 | Casita |
+  | Tapete de arcoíris | 60 | Casita |
+  | Puf de botón | 70 | Casita (te sientas) |
+  | Lámpara de estrella | 90 | Casita (se prende) |
+  | Reloj de osito | 100 | Casita |
+  | Gorra del arcade | 120 | Ropa, los 4 avatares, una vez |
+  | Sillón de peluche | 150 | Casita (te sientas) |
+  | Pino de boliche gigante | 180 | Casita |
+  | Corona de Mundo Peluche | 220 | Ropa, los 4 avatares, una vez |
+  | Máquina de arcade mini | 300 | Casita (se prende) |
+  | Osito gigante | 400 | Casita |
+
+  - Los premios de la casita se pueden canjear las veces que quieras. Son piezas con `shell` (empieza con «pm» en las de la garra y con «mo_» en las del mostrador): el editor solo las enseña si las tienes y no salen en la tienda.
+  - Código: `PREM_P`, `PREM_M`, `PREM_I0`, `premCj` (los hace en 3D para el salón), `premDibujo` (su dibujito), `MOS`, `MOS.def` (la mesa), `GAR`, `GAR.def`, `garAnda`, `garPremio`, `mosAbre`, `mosCanjea`, `mosTick`. Prueba: test_v318_boliche.
+- **Pista de hielo** (v318, puerta azul del fondo a la izquierda; salón de 69 × 78 m): pista de **54 × 50 m** con esquinas redondas, barda acolchada y una entrada al frente. Cae nievecita y hay pinos nevados y copos gigantes.
+  - **Patines gratis:** salen solos al pisar el hielo y se quitan al salir (los 4 avatares; no cambian tu ropa). Se avanza hasta 1.45 veces más rápido, pero **tardas en arrancar, girar y frenar**; si sueltas la palanca sigues deslizándote.
+  - Te inclinas en las vueltas, la **barda te rebota**, al **saltar das un giro**, y quedan **rayitas en el hielo** de todos (se borran en 38 s).
+  - **2 rampas** (si vas rápido, vuelas unos 2 m) y **12 conos** que se tiran y regresan solos a los 6.5 s (cada teléfono mueve los suyos). No da boletos ni monedas.
+  - **El pingüino** del puesto (⛸ «Escoger patines») te da **8 colores** y dos tipos: **normales** (rápidos y resbalosos) y **para aprender** (doble navaja: arrancan y frenan mejor, pero van más despacio). Se guarda en el teléfono y tus amigos ven tu color.
+  - Código: `HI` (medidas, rampas, conos), `hiSd` (distancia a la barda), `hiPisa`, `hiPose`, `hiYo`, `hiRemota`, `hiPies` (los patines), `hiLinea`, `hiConos`, `hiTick`, `rmSalon2` (paredes, techo y piso de los dos salones), `juLetrero`. Prueba: test_v318_hielo_baile.
+- **Salón de baile** (v318, puerta rosa del fondo a la derecha; mismo tamaño, moradito): pista de **144 losetas** (41 × 41 m) que cambian con la música; la que pisas se prende blanca. Bola de espejos con lucecitas que giran, bocinas con ojitos que laten, letreros de luz con forma y un osito con audífonos.
+  - **3 canciones propias**, hechas con sonidos del juego: «Brinco de peluche» (120 golpes por minuto), «Luna de algodón» (112) y «Confeti» (128). Duran 60 s cada una y van con la hora, así **todos oyen la misma**. Usan el volumen de Música; adentro se calla la música de siempre.
+  - **El osito de la música** (🎵 «Pedir una canción», frente al escenario): escoges una de las 3 y **la oyen todos** durante 60 s; después sigue la de siempre. Para pedir otra hay que esperar 30 s.
+  - **5 bailes gratis** con «💃 Bailar» y «💃 Otro baile»: Brinquitos, Robot, Meneo, Olas y Palmas, al ritmo de la canción. Al caminar o saltar se termina. Si un amigo cercano baila otro, sale «💃 Bailar igual».
+  - **Dos o más con el mismo baile o el mismo gesto** en la pista por poco más de un segundo: confeti y «¡Todos juntos!». Se repite cada 6 s.
+  - Código: `BA` (medidas y estado), `BA_S` (canciones), `baAhora` (qué golpe va), `baPaso` y `baMusica` (el sonido), `baPosa` (los bailes), `baLuces`, `baConfeti`, `baTick`, `baAcciones`. Prueba: test_v318_hielo_baile.
+- **Los que atienden** (v318, idea de Roger: que tengan un propósito): osito chef, conejita, pingüino y osito de la música. Cuerpo con brazos aparte, saludan con la mano y un globito de texto cuando te acercas, y caminan a brinquitos detrás de su mostrador. Código: `AT`, `atCuerpo`, `atNuevo`, `atDi` (el globito), `atIr`, `atPon`, `chefTick`, `conejaTick`, `pinguTick`, `djTick`, `COM` (lo que llevas), `PRZ` (el premio en camino), `PAT` (tus patines), `baPedida` (la canción pedida), `atElige` (la ventana). Prueba: test_v318_atienden.
+- **Carteles de indicaciones** (v318, idea de Roger; iguales a los de los minijuegos de afuera): **19 carteles dobles** (dibujo + indicaciones), uno por cada clase de máquina del Arcade (10), Boliche, Garra, Mostrador, mesas, Canastas y campana, Pelotas, Laberinto, Hielo y Baile. Dicen cómo se juega, cuántos caben y, en un boleto de color, **cuántos boletos ganas** (amarillo), **cuestan** (rosa) o que es solo por diversión (verde). Los del Arcade enseñan una escena de verdad del juego. Cerca de uno sale «📖 Leer el cartel» y se abre en grande.
+  - **Tablero de la plaza** (idea de Roger: enfrente del peluche gigante, de 10 × 5.5 m, con focos, globos, una estrella y dos peluches a los lados; se lee en grande con «📖 Leer el cartel»): plano con los 8 salones numerados, qué da cada uno y el máximo de 150 boletos al día.
+  - Rendimiento: la madera va en la figura de cada salón; el dibujo fino solo existe en los **6 más cercanos** (a menos de 26 m) y se recicla.
+  - Si cambia lo que da un juego, hay que cambiar también su cartel (`KTL_T`). Código: `KTL` (dónde van), `KTL_T` (los textos), `KTL_D` (dibujos), `ktlPinta`, `ktlTick`, `ktlAbre`, `ktlTablero`. Prueba: test_v318_carteles.
+- **Revisión completa de la estructura** (v318, la pidió Roger): marcos en las 10 puertas para que no se vean rendijas; paredes de 2 m de grueso para no hundirse en lo acolchado; ya no se atraviesan los arcos, las patas y la parte baja de las resbaladillas, los lados de las rampas de Pelotas, los carritos de balones, los pufs de la entrada, los pinos ni los montones de nieve; al ir al menú desde un juego (también los de la feria) se cierra el juego; y en inglés una letra suelta no se traduce en los letreros. Prueba: test_v318_estructura.
+- **Modelos nuevos de adentro** (v318, lo pidió Roger: «absolutamente todo lo que hay dentro»; un lugar por ronda). **Hechos los 9 lugares** (rondas 3 a 9, 25 dic): sala principal y entrada, Descanso, Arcade, Boliche, Laberinto, Trampolines, Pelotas, Pista de hielo y Salón de baile.
+  - `rmPiel`: peluche de **una sola piel** hecho en el teléfono (bolitas y tubos que se funden; poco a poco para no trabar). `rmPeluche`: peluche sentado (oso, conejo, gato, pato, elefante). `rmPared`: pared vestida completa. `RT`: hoja de 16 telas (loseta, cojín, capitoné, figuras cosidas, lunares, rayas, camino, madera, tejido, gajo). También `rmCaja`, `rmPad`, `rmPuf`, `rmPaleta`, `rmRegalos`, `rmGlobo`, `rmFarol`, `rmEstrella`, `rmCorazon`, `rmLuna`, `rmNube`, `rmPuerta` y `rmSombra` (sombrita suave en el piso; la sala y la entrada ya no usan la sombra del sol, solo tu avatar).
+  - Para que pese menos: la sala se parte en 4 zonas (`RM_SEC`) y no se dibuja lo que queda a tu espalda; lo menudo (vivos, moños, nubecitas) va en cuadros de 44 m que solo se ven de cerca (`rmCerca`: 40 m en Mínima, 54 en las demás); las 20 hojas de las puertas son 2 figuras repetidas (`rmHojas`).
+  - Medido: en Mínima, sala 17 a 38 dibujos y 84 a 147 mil triángulos (antes 53 y 100 mil siempre), entrada 25 y 42 mil; en Baja, sala 31 a 52 y 108 a 185 mil contando sombras (antes 66 y 141 mil), entrada 37 y 63 mil. Prueba: test_v318_sala.
+  - **Descanso rehecho** (v318, ronda 4): paredes con cojines de pizza, malteada y cereza cosidas, techo de telas y piso de losetas rosa y crema; **horno iglú** acolchado con ojos, lumbre y chimenea; toldo de rayas, 3 máquinas de malteada con carita, repisa, y pizzas y malteadas de muestra en las orillas de la barra (la parte de en medio, donde sirve el chef, queda libre); mesas redondas con **mantel de cuadritos**, sombrilla inflada, tapete y banquitos de cojín; **garras** redondeadas con postes de dulce, estrella arriba y la garra con ojos; mostrador con vitrina de cojines y máquina de boletos con carita; malteada gigante con ojos y rebanada gigante inclinada. **Chef, conejita y osito de la música de una sola piel** (`atCuerpo`), con mandil y panza de parche cosido (`rmParche`).
+  - Los 12 peluches de la garra y los premios de la vitrina son de una sola piel (`premPielG`, `premUno`). En la casita siguen con las figuras de los muebles.
+  - Piezas nuevas para reusar: `rmMesa`, `rmCocina`, `rmGarra`, `rmMostrador`, `rmMalteada`, `rmToro`, `rmTira`, `rmParche`. La hoja de telas `RT` ahora tiene 6 renglones (`RT_R`): se agregaron rebanada, malteada, cereza y cuadritos, y sobran 4 lugares para los otros salones.
+  - Medido de cerca: Descanso en Mínima 18 a 38 dibujos y 60 a 124 mil triángulos (antes 26 a 41 y 98 a 120 mil); en Baja 30 a 51 y 82 a 167 mil (antes 40 a 57 y 163 a 187 mil). Los peluches de las garras solo se dibujan si las ves. Prueba: test_v318_descanso.
+  - **Arcade rehecho** (v318, ronda 5): sigue moradito y de noche, con paredes acolchadas (palancas, controles y boletos cosidos), rieles con tubos de luz, estrellas y techo de carpa. Cada máquina tiene cachetes redondos, marco acolchado, capitoné al frente y su adorno nuevo: osito y conejita sentados (Torre), cohete de gajos con sillón de piloto (Nave), bola de estambre con agujas (Estambres), arco de burbujas con ojitos, karts de una sola piel con volante y el trofeo con ojos (Carreritas), queso con hoyos y su ratón (Ratoncito), pastel de 3 pisos con betún que escurre (Pastelería), cojines apilados con ojos (Rompecojines), canica de remolino (Canica) y pollito en su cascarón (Pollito). Asientos nuevos, columnas de dulce con lámpara de hongo, palanca y control gigantes colgados. Las pantallas, los asientos y las ranuras de boletos no se movieron.
+  - Medido: Arcade en Mínima 15 a 38 dibujos y 38 a 174 mil triángulos (antes 11 a 29 y 59 a 134 mil); en Baja 27 a 50 y 74 a 200 mil (antes 26 a 45 y 161 a 258 mil). Desde la puerta en Baja: 239 mil (antes 345 mil). Prueba: test_v318_arcade2.
+  - Piezas nuevas para reusar: `rmCarpa` (techo), `rmSentado`, `rmPalanca`, `rmBoton`, `rmCojin`, `rmMarco`, `rmBetun`, `rmFpol`; `arcN` y `arcJunta` arman una máquina con su tela y lo menudo aparte.
+  - **Boliche rehecho** (v318, ronda 6): paredes acolchadas naranja, crema y turquesa con pinos y bolas cosidos, y techo de telas. Pistas de tablitas con canales redondos y orillas de cojín; entre pistas, tapete de lunares. Fachada de cojines con cada número en su aro con focos, cortinita arriba de los pinos, cornisa dorada y letrero con estrellas. Pinos gigantes con rayas, moño o gorrito y bolas gigantes con ojos (también sobre la cornisa); estante con 28 bolas. El **regreso de las bolas** es un mueble acolchado con una boca con ojos. El **muñequito de los boletos** es de una sola piel (`rmTiquetero`) y es el mismo en las canastas y la campana de Trampolines. Las medidas de las pistas y el cálculo de los tiros no cambiaron.
+  - Arreglado: los pinos gigantes estaban metidos a la mitad en la pared.
+  - Medido: Boliche en Mínima 17 a 39 dibujos y 48 a 110 mil triángulos (antes 10 a 29 y 57 a 79 mil); en Baja 30 a 53 y 74 a 144 mil (antes 26 a 45 y 120 a 143 mil). Los pinos y las bandas solo se dibujan si los ves. Prueba: test_v318_boliche2.
+  - Piezas nuevas para reusar: `boBola` (bola con remolino), `boPino` (con moño o gorrito). La hoja `RT` ahora tiene 7 renglones (pino y bola; quedan 3 lugares).
+  - **Laberinto rehecho** (v318, ronda 7): **los caminos, pisos, redes y puentes son exactamente los mismos** (lo revisa la prueba). Túneles de cojines con figuras cosidas, techo que baja en curva a los lados y piso de losetas; redes de cuerda torcida; costales de gajos con cintas y **ojitos** (`labCostal`); puentes de cojín con botones; disco de carpa de circo; lomas e islas acolchadas; postes de caramelo con estrella; banderines redondos; **dos torres con techito** en la entrada; reloj con ojitos en el Contrarreloj; cima con letrero dorado, globos y osito con su globo de estrella; oso y conejita gigantes de una sola piel. Las resbaladillas (también las de Pelotas) tienen orillas gorditas, un aro con estrella arriba y patas de caramelo.
+  - Arreglado: los postes de las esquinas se asomaban dentro de los túneles (se movieron 24 cm hacia afuera).
+  - Medido: Laberinto en Mínima 19 a 41 dibujos y 87 a 189 mil triángulos (antes 12 a 31 y 63 a 146 mil); en Baja 37 a 55 y 113 a 222 mil (antes 28 a 46 y 126 a 214 mil). Prueba: test_v318_laberinto2.
+  - **Trampolines rehecho** (v318, ronda 8): paredes azul, naranja y amarillo, carpa amarilla, dos escalones de cojín, plataforma de losetas azules y camas con **resortes en la orilla**, tejido y marco acolchado (`rmMarcoCama`, `rmCamaTela`). Torres de cojines apilados con ojitos (`rmTorre`), campana con bandas y moño, canastas con **tablero de orejitas**, red cruzada y balones con sus líneas; en la pared del fondo, el rodillo que rebota ahora sí se ve.
+  - **Pelotas rehecho** (v318, ronda 8): paredes rosa, durazno y lila, carpa rosa, terrazas con frentes de cojines con figuras, subidas forradas, **donas con glaseado y chispitas** (`rmDona`) y la fuente: columna de caramelo con ojitos y un plato de flor (`rmFuentePel`).
+  - Arreglado: en las esquinas de Trampolines y de la terraza de Pelotas había una **pared invisible** (el carrete gigante de afuera se metía adentro); ahora solo choca por fuera. Al hundirse una cama ya no se asoma el piso.
+  - Medido: en Mínima, Trampolines 12 a 32 dibujos y 49 a 124 mil triángulos (antes 8 a 28 y 27 a 102 mil) y Pelotas 29 a 42 y 82 a 140 mil (antes 22 a 31 y 72 a 122 mil); en Baja, Trampolines 22 a 45 y 57 a 147 mil (antes 21 a 41 y 60 a 140 mil) y Pelotas 35 a 72 y 83 a 199 mil (antes 36 a 58 y 141 a 222 mil). Prueba: test_v318_brincos2.
+  - **Pista de hielo rehecha** (v318, ronda 9): paredes celeste, blanco y lila con copos cosidos, carpa celeste, barda de cojines con tope amarillo y rodillo de nieve, postes de caramelo en la entrada, rampas de cojín, conos con ojitos (`rmConito`), mostrador y repisas con botitas redondas, **pinitos de peluche con nieve y esferas** (`rmPinito`), copos de tela colgados, serie de foquitos y un **muñeco de nieve** con sombrero, bufanda y manoplas (`rmMuneco`; choca). **El pingüino ya es de una sola piel** (`pinguHaz`), con carita blanca, orejeras y bufanda.
+  - **Salón de baile rehecho** (v318, ronda 9): moradito y de noche como el Arcade, con notas cosidas, letreros de luz con forma de nota, estrella, corazón y rayo (`rmNeon`), estrellas de luz colgadas, losetas con brillo al centro, escenario y mesa de música acolchados, discos con surcos, **bocinas con ojos y orejitas**, letrero de la canción con focos y barra con malteadas.
+  - Medido: en Mínima, Hielo 25 a 36 dibujos y 73 a 132 mil triángulos (antes 19 a 28 y 55 a 115 mil) y Baile 19 a 36 y 36 a 107 mil (antes 14 a 30 y 18 a 88 mil); en Baja, Hielo 31 a 51 y 101 a 175 mil (antes 33 a 45 y 103 a 171 mil) y Baile 31 a 48 y 60 a 130 mil (antes 30 a 43 y 47 a 116 mil). Prueba: test_v318_fondo2.
+  - Piezas nuevas para reusar: `rmBarra` (mostrador), `rmSalon2` (un salón completo vestido), `rmPerfil` (rodillos y escalones), `rmOjosEn`, `rmEstrePar`, `rmCopo`, `rmNieve`. La hoja `RT` ya tiene copo y nota; queda 1 lugar.
+- **Piezas huecas o mal pegadas, corregidas** (v318, reportes de Roger con 5 fotos): placa curva en el muñequito de los boletos (`rmPlaca`, `rmBocaCurva`), respaldos con cojín redondeado (`rmRespaldo`: Rompecojines, Nave y Carreritas; el de Rompecojines es más delgado para no tocar al que se sienta), trofeo cerrado, burbujas que apenas se tocan con el brillo a ras (`rmBrillo`), queso de una sola pieza con hoyos hundidos (`rmQueso`) y control colgado con la cruz pegada. Un detector que mira a la altura del peluchito en todos los salones encontró más: lámparas de hongo, palanca colgada, islas y techitos del Laberinto, muñeco de nieve, orillas de la barda del hielo y la figura de la puerta de Trampolines (`rmTapa`). **Regla:** toda pieza que se vea desde abajo va cerrada.
+- **Nombres repetidos (v318, 26 dic):** la función que retira el premio del mostrador se llama `atPremioFuera`; se llamaba igual que `preFuera`, la que suelta lo preparado de un planeta, y la tapaba. **Regla:** ninguna función del juego puede repetir nombre; el armado lo revisa y se detiene.
+- **Entrar y salir sin tirones ni brincos de luz** (v318, reporte de Roger): la luz de adentro entra poco a poco (`CDJ.k` sigue a la cámara, sin saltos). A media puerta el sol se apaga poquito a poco, cambia de lugar y vuelve a prenderse; desde ahí el edificio deja de hacerse sombra a sí mismo. Las piezas de cada lugar se mandan a la tarjeta de una en una **antes** de abrir su puerta (`cdjPrepara`, `cdjPrima`: entrada y sala al llegar, cada salón a 48 m, la isla antes de salir). Antes: sala 3.3 MB en un cuadro; ahora, abrir una puerta manda menos de 0.3 MB.
+  - **Piso de colores de afuera** (`cdjTapete`): ya se pisa a su altura (antes el peluchito se hundía 30 cm) y tiene una orilla acolchada con subida suave. Prueba: test_v318_entrada.
+- Código: `CDJ` (coordenadas propias u, v con `cdjU`, `cdjV`, `cdjX`, `cdjZ`), `CDJ_LUG` (los lugares: se corren sin figura para los choques y con figura al armarse), `cdjArma`, `cdjPide`, `cdjTick`, `cdjGround`, `cdjCollide`, `cdjClampCam`, `cdjSoloRender`, `cdjSky`, `cdjRebota`, `CDJ_RES`, `cdjReserva` (los adornos del Valle que ya no van ahí). Prueba: test_v317_juegos.
+
 ### Desierto Canela
 - **Dunas** suaves en hileras, **arena de verdad** (granitos, brillitos, ondas de viento, granitos que vuelan con ráfagas), **huellas** y te hundes un poco.
 - **~1,000 cactus de peluche** con carita **y sonrisa** (3 tipos, rehechos en la v316: alto con brazos, redondito y **nopal con tunas**), cactus de muchos dedos (218), **magueyes** (266), cactus chiquitos y arbustos secos (v316; ver «Desierto, Meseta, suelo, playa e invierno»), **oasis** con palmeras, **ruinas**, **pirámide** de 18 escalones con túnel y cuarto: **cofre de 100 monedas al día**.
@@ -979,7 +1114,7 @@ El viaje rápido a ellas se abre después de llegar la primera vez en barco. Se 
 | 0 | Plataformas flotantes | Playa, sobre el mar | 5 pisos de baldosas; la que pisas se pone roja y cae en 1.5 s; si caes llegas al piso de abajo; al agua, fuera. Gana quien aguante | ✓ (cuánto aguantas) |
 | 1 | Papa caliente | Playa (orilla nueva) | Explota a los 20 s; tócale a otro para pasarla (no se la regresas luego luego). Al quedar fuera ves la partida | — |
 | 2 | Rebote sobre pelotas | Playa, sobre el mar | Plataforma redonda; empuja a los demás al agua | — |
-| 3 | Carrera de obstáculos | Playa, sobre el agua | Camino de piezas, barredoras, pistones; llega primero | ✓ (tiempo) |
+| 3 | Carrera de obstáculos | Playa, sobre el agua | Camino de piezas, barredoras, pistones; llega primero. Si te caes al agua quedas fuera (último lugar). Prueba con 3 jugadores: test_race_mp | ✓ (tiempo) |
 | 4 | Laberinto | Prado cerca del castillo | De setos, nuevo cada partida; busca el arco ¡SALIDA!; solo en 1ª persona | ✓ (tiempo) |
 | 5 | Carritos chocones | Valle | Aguja al frente y **5 globos** atrás; pícale los globos a los demás; Turbo cada 2 s; gana el último con globos (o el que tenga más a los 3 min) | — |
 | 6 | Banda en el aire | Prado del centro (muy alto) | El piso corre hacia atrás cada vez más rápido; esquiva huecos y pasa por las aberturas de los muros | ✓ (cuánto aguantas) |
@@ -1328,7 +1463,7 @@ Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `NB`, `STY`, `
 - **3 vecindarios × 4 terrenos.** En la placa de un terreno libre cargas tu casita; si alguien ya cargó la suya ahí, buscas otro. Todos ven las casas de la sala.
 - **Casita inicial gratis** (6 × 5 cuadros, puerta, ventanas y techo de dos aguas).
 - **Editor** (vista desde arriba): pisos, muros, puertas, ventanas, techos, remates, escaleras y pisos de arriba. Herramientas: deshacer/rehacer (30 pasos), arrastrar para poner varias, **rellenar** un cuarto cerrado con piso, **pintar** (300 materiales: 100 de muros, 100 de pisos y 100 de techos), mover, esconder el techo, caminar adentro y fantasmas de ayuda (dónde cabe cada pieza).
-- **779 piezas** en 3 pestañas: **Construir** (150; 15 a 75 monedas), **Casa** (296; muebles, cocina y baño, diversión, decoración, cositas para las mesas, adornos para la ventana, cofres) y **Jardín** (333; cercas, suelos, plantas y árboles, luces, patio). Precios de 0 a 100 por pieza.
+- **801 piezas** en 3 pestañas: **Construir** (150; 15 a 75 monedas), **Casa** (318, 22 de ellas solo con boletos en Mundo Peluche, v318; muebles, cocina y baño, diversión, decoración, cositas para las mesas, adornos para la ventana, cofres) y **Jardín** (333; cercas, suelos, plantas y árboles, luces, patio). Precios de 0 a 100 por pieza.
 - **Casas listas** para comprar (se arman con piezas normales; **sin anuncios**). **3 diseños** guardados por jugador.
 - **Usar tu casa:** sentarte, acostarte, bañarte, leer; prender tele, lámpara y cocina; abrir refri, ventanas y puertas.
 - **Timbre** (al dueño le suena), **candado** (solo tú abres las puertas), **me gusta** (+5 monedas al dueño, 1 por persona al día), **la casa más querida** de cada vecindario en el letrero del cruce, **ocultar casas** (solo tú dejas de verlas), lista de casas en el mapa.
@@ -1583,7 +1718,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
 
 - Todo se guarda en el dispositivo (`localStorage`, claves `mundoPeluche…`). Copia de seguridad automática en el mismo dispositivo. (`mundoPelucheNitidez`, v317, es del equipo: no viaja en el código.)
 - **Mi progreso:** «🔑 Tu código» (empieza con `MP1-`, comprimido) para pasarlo a otro teléfono; «📥 Cargar un código» **se une** con lo que ya tienes. En claude.ai también hay **nube** (un documento privado por persona).
-- Lo que viaja en el código (`SAVE_KEYS`, 34): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293).
+- Lo que viaja en el código (`SAVE_KEYS`, 36): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos, Lab (v318).
 - **Cómo se unen dos teléfonos** (`mergeSaves`, arreglado en v293; antes en un teléfono nuevo se perdían varias cosas):
   | Qué | Cómo se une |
   |---|---|
@@ -1593,6 +1728,8 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
   | Récords de Tú solo (`SoloRec`) | el mejor: en carrera y laberinto el tiempo más corto; en los demás, el más alto |
   | Récord de ¡Al número! (`NumRec`) | el más alto |
   | Conchas (`Conchas`) | lo mayor de cada concha; las que ya recogiste hoy, las de este teléfono |
+  | Boletos de Mundo Peluche (`Boletos`) | el total más alto, lo ganado hoy más alto, el mejor récord de cada juego (con el boliche) y los peluches de la garra de los dos |
+  | El Laberinto (`Lab`) | las estrellas de los dos y el tiempo más corto |
   | De la ropa (`Ropa`) | todo lo comprado de los dos; perfil (marco, letra, franja), foto, stickers pegados y cohete de colores del teléfono que ya tenía ropa; stickers comprados: lo mayor de cada uno |
 - Un código viejo (sin esas cosas) sigue funcionando: lo que no trae, no se borra.
 - Lo que es de cada dispositivo a propósito: opciones para papás, tiempo jugado, idioma, avisos ya vistos, cofres y límites del día.
@@ -1619,6 +1756,12 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `vehPresence` (vehículos) | vh vs vp |
 | `wiPresence` (Isla Invierno) | wsn sb sbh |
 | `numPresence` (¡Al número!) | nbh nbt |
+| `cdjPresence` (Mundo Peluche: lo que traes en la mano y tu último tiro) | cjh cjt |
+| `arcPresence` (el arcade: tu máquina, asiento y partida, y tus boletos sin recoger) | cja cjb |
+| `boPresence` (el boliche: tu pista, tu tiro y tus puntos) | cjl |
+| `mosPresence` (el Descanso: tu asiento y lo que comes, y la garra que mueves) | cjs cjg |
+| `baPresence` (el Salón de baile: el baile que haces) | cjd |
+| `atPresence` (lo que le pediste al chef y llevas, tus patines y tu canción) | cjc cjp cjm |
 | `drPresence` (cosas en el piso) | dr pk dg |
 | `seaPresence` (mar) | js tq tqc tqg |
 | `fbPresence` (fútbol) | fbm fbp ffb |
@@ -1704,6 +1847,58 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 18. **Dos que usan la misma figura:** antes de soltar (`dispose`) la figura de una foto, revisar que nadie la tenga puesta. Las criaturas la marcan con `F.vivo`; los animalitos, con `userData.petShared`.
 
 ---
+
+    - **Ronda 1 de optimización de la 318 (26 dic, `test_v318_ligero`): lo que no se ve, no se dibuja.**
+      - **El mundo descansa (`QUI`, `quiDescansa`, `quiVelo`).** Con el mapa abierto no se dibuja nada del mundo (lo tapa todo). En la pausa queda la última imagen: se repasa una vez por segundo (con amigos o jugando en línea, 10 veces). Detrás de una ventana que lo tapa a medias (la lista `QUI.L`), unas 20 veces por segundo. **La lógica del juego no se detiene.** Si algo cambia lo que se ve mientras descansa, llamar `quiDespierta()`. Si otra cosa dibuja en la pantalla (preparar una pieza, una foto), se vuelve a dibujar solo (`QUI.fr`). Una ventana nueva que tape el juego se agrega a `QUI.L`.
+      - Esos cuadros no cuentan para la resolución ni el ritmo automáticos.
+      - **El mar (`marCorte`)**: de su disco de 1,500 m solo se dibuja el pedazo hacia donde miras (16 rebanadas angostas, 16 anchas y una completa; lo de 45 m a la redonda siempre va entero). El mar, el fondo profundo y las islas lejanas se apagan si no pueden verse (`lejosVe`, `marMapa`, `marCerca`).
+      - **Montañas e islas de lejos (`lejosJunta`)**: los cuadritos planos y del mismo color se juntan en uno más grande; misma forma, sin rendijas.
+      - **Pájaros**: a más de 42 m usan su figura ligera (`PJ_LJ`, de `modelos/lejos.py`) y la parvada fuera de la vista no se arma (`enVista`).
+      - **Ojitos de los animalitos de la isla (`eyeReparte`, `eyeManda`)**: completos de cerca, sencillos de lejos (`EYE_L`), y fuera de la vista nada. Se reparten justo antes de dibujar, con la cámara de ese cuadro.
+      - La sombra de tu peluche usa la figura sencilla del cuerpo (`fjBodyGeoLo`).
+      - Animales del desierto y del bosque (`desAnimalGeo`, `forAnimalGeo`): cada uno arma solo sus piezas (antes cada animal armaba las de todos).
+      - **Puntitos negros en las orillas:** con el suavizado de bordes, en la orilla de una pieza los datos por punto se calculan tantito afuera de ella y podían salir negativos (un puntito negro que parpadeaba, y el desenfoque de movimiento lo arrastraba en una rayita). Todo dato por punto que se multiplique o vaya a una potencia o exponencial debe llevar su tope: `max(…, 0.0)` o `clamp`.
+      - Para comparar dos versiones punto por punto: `medidas/analisis_318/comp.py`.
+
+    - **Ronda 2 de optimización de la 318 (26 dic, `test_v318_avatar`): los peluches en pocos dibujos (`JP`).** Un peluche con ropa son hasta 50 piezas, y cada una era un dibujo y otro para su sombra. Ahora se juntan en una sola figura con huesitos: **cada pieza de siempre es un hueso**.
+      - Las piezas siguen vivas y se mueven igual (poses, gestos, ropa…): nadie tiene que saber que están juntadas. No se dibujan porque están en la capa 30 (`JP.L`); en su lugar se dibuja la figura (`JpFig`), que cuelga del peluche en un grupo que **no aparece al recorrer sus piezas** con `traverse`.
+      - Las telas iguales de distinto color van juntas (color en cada punto, `FELT_VA`). Una pieza escondida se encoge a nada. Lo transparente, lo que ya tiene huesos y lo que lleva su propio `onBeforeRender` se dibuja como siempre.
+      - `jpTick` corre antes de dibujar. Si algo cambia (ropa, tela, color, forma, algo que se quita), se suelta en ese mismo cuadro (`jpSuelta`) y se vuelve a juntar medio segundo después, de a poco. **Manchado o mojado no se junta** (cada pieza lleva su mancha). Lo que cambia a cada rato queda marcado (`jpNo`) y no se junta más.
+      - De lejos y en la sombra usa la figura sencilla del cuerpo: es la misma malla con otro pedazo (`jpD`: `cer`, `lej`, `som`).
+      - Quien vaya a cambiarle la ropa o tomarle una foto llama `jpCambia(peluche)`. Los sencillos (`SPL`) no se juntan así: ya iban en copias. `JP.on=false` lo apaga todo (para comparar).
+      - Medido: 5 amigos distintos frente a ti, 428 → 215 dibujos; tú con ropa, unos 90 menos en Baja con sombra y 45 en ultra ligero. Misma imagen punto por punto.
+
+    - **Ronda 3 de optimización de la 318 (26 dic, `test_v318_tirones`): nada grande de golpe.** Lo que se armaba completo en un solo cuadro (islas, planetas, fotos, árboles de cada zona) ahora va por pedacitos.
+      - **Las figuras se arman por partes.** Las funciones que hacen formas (`ad…`, `mk…`, criaturas, árboles) son generadoras: se escriben como siempre y en la construcción `herramientas/partes/taller.js` les pone los descansos (90 funciones, 386 figuras; las 1,674 formas salen idénticas). `herramientas/partes/genera.js` hace lo mismo con los armadores de las islas Invierno, Selva y Dulce y con `mergeStaticG`. Si necesitas la figura **ya**, `deUna(…)` la termina de una vez.
+      - **Dibujos nuevos sin congelar (`LS`):** mientras juegas, si a algo le falta su forma de dibujarse, se empieza a preparar y **ese objeto espera sin dibujarse** unos cuadros en lugar de detener el juego. `lsLista` dice si ya está; los que ya se conocen quedan en `LS.v`. `prepDibujo` también espera a que estén listos antes de mostrar.
+      - Las pruebas corren en un navegador que no prepara dibujos por su lado; `test_v318_sombreadores` imita a los teléfonos que sí (uno tras otro, con retraso) y revisa que jugando no se use ninguno a medias. Solo lo enorme (más de 25 m) se dibuja sin esperar, porque esconderlo se notaría.
+      - `FELT_V`: la tela de fieltro de cada color se prepara cuando se usa por primera vez (`feltYa`), y todo queda vivo al terminar de cargar.
+      - Animales: el peso de su piel se calcula antes y por partes (`aniPrevio`, `critPesosG`). Árboles: `arvFiguras`/`arvListo`; al llegar de un salto (`ARV.ya`) se arman en el momento.
+      - Imágenes grandes (400 mil puntos o más): `prepTexG` las sube con `createImageBitmap`. Fotos de tus amigos: se leen sin detener el juego (`PH_L`, `phLeeLuego`).
+      - Mar: `dibujosIsla` prepara su dibujo unos segundos después de cargar.
+      - Medido en la computadora, el peor cuadro: Selva 231 → 54 ms, Invierno 97 → 54, Bosque 54 → 22, Meseta 50 → 25, subir al espacio 53 → 31, estación 47 → 24.
+
+    - **Ronda 4 de optimización de la 318 (26 dic, `test_v318_sombras`): sombras a medio ritmo y piezas pesadas.**
+      - `sombraToca` decide si la sombra del sol se rehace en este cuadro. Va en **todos** si caminas, brincas, saludas, manejas, nadas, estás en un juego, o si un amigo (a menos de 30 m) o un coche (a menos de 40 m) se mueve. Si no, un cuadro sí y otro no, aunque gires la cámara. Si agregas algo rápido que haga sombra junto al jugador, súmalo ahí.
+      - **Copias con dos figuras por distancia:** `instanced(…, {lo, corte})`: hasta `corte` metros va la figura completa y de ahí en adelante la sencilla, **copia por copia** (`DM` y `Dm` en `icullApply`). La usan los bloques del Valle (108 triángulos de cerca, 12 de lejos). Sin `corte`, `lo` cambia al grupo entero, como antes.
+      - `trocea(malla, metros)`: parte una malla enorme en cuadros que **comparten los mismos puntos**; así se deja de dibujar y sombrear lo que no se ve. La usan las subidas y barandales de la Meseta (`MES.gordos`, 81 mil triángulos en una sola pieza de 226 m), su muro y su orilla, y las piedras del bosque (`FOR.matitas`).
+      - Pasto de Alta y Máxima: se vuelve a mandar cada 2.4 m en vez de 1.2, con un poquito de margen para que nunca falte un manojo.
+      - `deepFloor` (el fondo hondo) solo se dibuja si alrededor hay mar sin piso de la isla (`userData.ve`).
+      - Para saber qué se dibuja sin verse: `medidas/analisis_318/tapado.py` (le pregunta a la tarjeta de video objeto por objeto).
+      - Medido en Baja, 6 lugares × 4 vistas: triángulos 287 mil → 226 mil (−21 % sobre la ronda 3). Misma imagen.
+
+    - **Ronda 5 de optimización de la 318 (26 dic, `test_v318_carga`): la carga por partes y menos memoria.**
+      - **El arranque completo (`window.__mpMain`) es una función por partes.** Al final de la construcción, `herramientas/partes/partes.js` pone un `yield .123;` antes de cada instrucción suelta que hace algo (unos 1,250); el número es el avance de la barra, según `partes_t.json` (qué parte del tiempo va en cada línea; se mide con `partes.js mide` y `medidas/analisis_318/partes_mide.py`).
+      - Cada 160 ms se le devuelve el turno al teléfono. Mientras se arma (`__LD.arma`), los toques, las teclas, el giro de la pantalla y los relojes (`setTimeout`, `setInterval`, `requestAnimationFrame`) **esperan**, porque sus funciones todavía no existen completas; al terminar se entregan. En las pruebas automáticas (`navigator.webdriver`) se arma de corrido, salvo que la prueba ponga `window.__porPartes=true`.
+      - Si algo de arriba del archivo debe correr cuando ya existe todo, va en `warmUp` o en `pocoPide`; una promesa puede contestar a medio armar.
+      - **Letreros que se pintan cuando hacen falta:** `letrero(ancho, alto, pinta, [clave, pintaIA, escala])` (o `lienzoLuego`, si tú decides cuándo repintar con `lienzoNuevo`). Su lienzo nace al subirlo a la tarjeta o al acercarte (`letrerosTick`) y se suelta después; el idioma, la letra y el estilo de texturas lo repintan solos. Lo usan `textTex`, los terrenos, las flechas y carteles del Valle y `jiSign`. Para saber quién es su imagen **sin obligarlo a pintarse**: `imgDe(t)`, `imgTxt(t)`, `ltrDe(t)`; no leas `t.image` en repasos de todo el mundo.
+      - `geoComparte`: al terminar de armar, las figuras quietas iguales (`userData.quieta`, las de `mergeStatic`) comparten sus puntos. **No modifiques los puntos de una figura de `mergeStatic` después de la carga.**
+      - Los carteles de «¿Cómo se juega?» a más de 160 m vuelven a su dibujo chiquito (`__lejos`).
+      - Medido en Baja: el tramo más largo sin contestar bajó de 9.9 s a 1.4–3 s; lienzos al empezar 78 → 51 MB y después de recorrer todo 155 → 106 MB; figuras 113 → 102 MB.
+    - **Ronda 6 de optimización de la 318 (26 dic, `test_v318_sala`): en sala se manda solo lo que cambió.**
+      - `sendPresence` sigue armando todo; `lobbyRoom` compara con lo último que mandó y envía solo lo distinto. **Lo que ya no aplica va en `null`** (así se borra del otro lado). Va completo al entrar, al volver a conectarse, después de un error y cada 12 s.
+      - En la versión web, el anfitrión (`net_peer.js`) también reparte solo los cambios (mensaje `d`) a quien avisó que los entiende (`d:1` en su primer mensaje). A las versiones anteriores les sigue mandando todo (`u`): se puede jugar mezclado.
+      - Medido caminando: de 1,424 a 58 letras por envío.
 
 ## 26. Pendientes conocidos (al 22 dic 2026)
 - **APK de prueba de un borrador (v315, idea de Roger):** **solo cuando Roger la pida** (22 dic: lo normal es probar en el artefacto de claude.ai). `git push -f origin borrador:prueba-apk` arma «Peluche Prueba» (`.github/workflows/app-prueba.yml`): una app aparte, con su propio progreso, sin anuncios y con la llave de prueba. No crea Release. El APK sale en la rama `apk-listo`; se baja de ahí. Desde esta sesión no se pueden borrar ramas (error 403): se quedan y cada armado nuevo las reemplaza; Roger las puede borrar en GitHub.

@@ -33,6 +33,9 @@ async def m():
     # 2. desde el espacio: la esfera negra brilla con sus rayitas de colores
     a=json.loads(await ev("""JSON.stringify((()=>{ const v=new THREE.Vector3(.35,.55,.75).normalize(); enterSpace('fly',{at:NEON.c.clone().addScaledVector(v,NEON.R+9000), dir:v.clone().negate(), noFade:true}); __run(3);
       const m=NEON.mesh&&NEON.mesh.material; return {mesh:!!NEON.mesh, em:!!(m&&m.emissiveMap), ei:m?m.emissiveIntensity:0, calls:__draw()}; })())"""))
+    for _ in range(60):   # v318: los planetas de alrededor se arman por partes y esperan a que su dibujo esté listo (hay que dejar respirar al navegador)
+      if await ev("__run(.4); !!(HOME.mesh && HOME.mesh.visible)"): break
+      await pg.wait_for_timeout(120)
     ok(a['mesh'] and a['em'] and a['ei']>=1 and a['calls']<120, 'desde el espacio: la luna negra brilla con sus rayitas', a)
     # 3. caminar en ella: suelo con las líneas de luz, sin lagos, sus adornos, la isla en el cielo y la nave nodriza dando vueltas
     a=json.loads(await ev("""JSON.stringify((()=>{ enterSpace('walk',{P:NEON, d:new THREE.Vector3(.3,.8,.5).normalize(), noFade:true}); __run(6); const S=SURF.S;

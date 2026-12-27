@@ -14,7 +14,7 @@ def ok(c,t,x=''):
 async def m():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":780,"height":360}, locale='es-MX'); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.add_init_script("localStorage.clear(); window.__autoListo=1; localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, hints:false, weather:false}));")
+    await pg.add_init_script("localStorage.clear(); window.__autoListo=1; localStorage.setItem('mundoPelucheEcon124','1'); localStorage.setItem('mundoPelucheOpciones', JSON.stringify({quality:'low', qDef:1, cons:'siempre', wxMsg:false, weather:false}));")
     async def route(r):
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=html.encode(), content_type="text/html; charset=utf-8")
       elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
@@ -83,8 +83,11 @@ async def m():
       __run(120,()=>{ state='play'; pits[BBM.inn+(BBM.top?'T':'B')]=BBM.pit; return !BBM.fast || BBM.ph==='end'; }); const o={pits, job:bbmMyJob(), ph:BBM.ph, inn:BBM.inn, top:BBM.top};
       if(BBM.ph!=='end'){ BBM.teams[0].runs=1; BBM.teams[1].runs=3; BB_FX.score=[1,3]; BBM.teams[0].line=[0,0]; BBM.teams[1].line=[1,1,1]; bbmOut(); bbmOut(); bbmOut(); __run(6,()=>{ state='play'; return BBM.ph==='end'; }); }
       o.fin=BBM.ph; o.sc=BB_FX.score.slice(); return JSON.stringify(o); })()"""))
-    await pg.wait_for_timeout(2200)
-    co=json.loads(await ev("JSON.stringify(__coins)"))
+    import time as _t; _t0=_t.time()
+    for _ in range(20):   # (con el navegador muy ocupado, el reloj de 1.6 s de las monedas llega tarde)
+      await pg.wait_for_timeout(500); co=json.loads(await ev("JSON.stringify(__coins)"))
+      if co: break
+    print('  monedas a los %.1f s'%(_t.time()-_t0), await ev("JSON.stringify([BBM.on,BBM.ph,BBM.coins,document.hidden])"))
     sc=e['sc']; esp=80 if sc[1]>sc[0] else 50 if sc[1]==sc[0] else 30
     ok(e['pits'].get('1B')=='LI' and e['pits'].get('2B')=='LR1' and (e['ph']=='end' or (e['job']=='pitch' and e['inn']==3 and e['top']==False and e['pits']['3B']=='LC')),
        'en 3 entradas lanzan LI (1ª), LR (2ª) y LC (3ª): «Adelantar» para cuando le toca al cerrador', e)

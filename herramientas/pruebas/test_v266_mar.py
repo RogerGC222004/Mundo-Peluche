@@ -96,7 +96,7 @@ async def m():
     ok(r[0]==2 and r[1] and r[2]<-20 and r[3] and r[4] and 0<r[5]<1.5 and r[6]==0, '6 una mamá ballena y su bebé nadan del lado derecho de la tienda de Tortu, salen a respirar y echan agua %s'%r)
 
     # 7. adornos de conchas para la casita
-    r=await ev("""(()=>{ const D=DECO.filter(d=>d.shell); const K=HK_BY['d'+DECO.indexOf(D[0])]; invAdd('cc:perla',1); const n0=invCount('cc:perla'); const i=INV.findIndex(S=>S&&S.k==='cc:perla'); shlToHouse(i); const id=DECO.findIndex(d=>d.shell==='perla');
+    r=await ev("""(()=>{ const D=DECO.filter(d=>d.shell && !/^(pm\\d|mo_)/.test(d.shell)); const K=HK_BY['d'+DECO.indexOf(D[0])]; invAdd('cc:perla',1); const n0=invCount('cc:perla'); const i=INV.findIndex(S=>S&&S.k==='cc:perla'); shlToHouse(i); const id=DECO.findIndex(d=>d.shell==='perla');
       return [D.length, D.every(d=>!d.price), edList(true).some(K=>K.shell), H_SMALL.has('Concha con perla'), n0-invCount('cc:perla'), HS.inv['d'+id+':0']]; })()""")
     ok(r==[12,True,False,True,1,1], '7 las conchas se vuelven adornos de tu casita (no se compran: salen de tu inventario) %s'%r)
 
