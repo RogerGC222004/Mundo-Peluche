@@ -1,0 +1,46 @@
+# v319: manda el juego a itch.io cada vez que se publica (rama main).
+# APAGADO hasta que existan las dos cosas (Settings → Secrets and variables → Actions):
+#  - Secreto  BUTLER_API_KEY : la clave de itch.io (solo aquí; nunca en el código ni en un chat).
+#  - Variable ITCH_DESTINO   : usuario/juego, como salen en la dirección de la página (https://usuario.itch.io/juego).
+# Sin ellas solo arma el .zip, que queda para descargar en la página de esta corrida.
+name: itch.io
+on:
+  push:
+    branches: [main]
+    paths: ['fuente/**', 'herramientas/itch.js', 'herramientas/build.js', 'herramientas/net_peer.js', '.github/workflows/itch.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: itch
+  cancel-in-progress: true
+jobs:
+  itch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Librerías (three.js, PeerJS y letras, para que vayan dentro del juego)
+        working-directory: app
+        run: npm install --no-audit --no-fund --ignore-scripts
+      - name: Armar la versión de itch.io
+        run: node herramientas/itch.js mundo-peluche-itch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mundo-peluche-itch
+          path: mundo-peluche-itch
+          retention-days: 14
+      - name: Mandar a itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_DESTINO: ${{ vars.ITCH_DESTINO }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ] || [ -z "$ITCH_DESTINO" ]; then echo "::notice::Envío apagado: faltan BUTLER_API_KEY o ITCH_DESTINO"; exit 0; fi
+          case "$ITCH_DESTINO" in *[!a-z0-9_/-]*|*/*/*) echo "ITCH_DESTINO debe ser usuario/juego"; exit 1;; */*) ;; *) echo "ITCH_DESTINO debe ser usuario/juego"; exit 1;; esac
+          curl -fsSL --retry 3 -o /tmp/butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -qo /tmp/butler.zip -d /tmp/butler; chmod +x /tmp/butler/butler
+          v=$(grep -oP "const GAME_VERSION='\K[0-9]+" fuente/mundo-peluche.html)
+          /tmp/butler/butler push mundo-peluche-itch "$ITCH_DESTINO:html5" --userversion "$v"
