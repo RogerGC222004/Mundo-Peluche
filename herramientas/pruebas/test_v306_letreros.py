@@ -49,7 +49,7 @@ async def m():
     a=json.loads(await ev("JSON.stringify((()=>{ "+K+" const pg=WI2.peng[0]&&WI2.peng[0].G.children[0], F=FR.meshes; const on={plat:key(PLAT.meshes[0].material), dol:key(SEAL.I.dol.material), uv:!!SEAL.I.dol.geometry.attributes.uv, gull:key(GULLS.I.b.material), guv:!!GULLS.I.b.geometry.attributes.uv, peng:pg?key(pg.material):'-', nar:key(F[1].material[0]), fre:key(F[4].material[0]), hoja:key(F[4].material[1]), gr:F[1].geometry.groups.length};"
       "  texIASet(false); const off={plat:!!PLAT.meshes[0].material.map, dol:!!SEAL.I.dol.material.map, gull:!!GULLS.I.b.material.map, peng:pg?pg.material===DES_FVC:false, nar:!!F[1].material[0].map}; texIASet(true); return {on, off, back:pg?key(pg.material):'-'}; })())"))
     o,f=a['on'],a['off']
-    ok(o['plat']=='felt' and not f['plat'], 'Plataformas flotantes: baldosas con tela de fieltro de IA (y como antes sin el estilo) %s'%a)
+    ok(o['plat']=='felt' and f['plat'], 'Plataformas flotantes: baldosas con tela de fieltro de IA (y sin el estilo, con su cojincito dibujado: v319) %s'%a)
     ok(o['dol']=='mar_piel' and o['uv'] and not f['dol'], 'delfines, ballenas y tortugas de la orilla con piel lisa de IA %s'%a)
     ok(o['gull']=='felt' and o['peng']=='is_plumas' and f['peng'] and a['back']=='is_plumas', 'gaviotas de fieltro (las nuevas de v313 son de la misma tela que los animalitos) y pingüinos con plumas de IA; sin el estilo, los pingüinos vuelven a su fieltro %s'%a)
     ok(o['nar']=='is_naranja' and o['fre']=='is_fresa' and o['hoja']=='' and o['gr']==2 and not f['nar'], 'Canasta de frutas: naranja y fresa con su cáscara de IA solo en la fruta (hojitas y rabito como antes) %s'%a)

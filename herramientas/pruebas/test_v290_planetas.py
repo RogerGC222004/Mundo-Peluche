@@ -49,7 +49,7 @@ async def m():
       SP.q.setFromUnitVectors(new THREE.Vector3(0,1,0),fw.clone().addScaledVector(u,-3).normalize()); SP.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),2.2)); keys.KeyW=true; let lo=1e9; const vs=[];
       __run(40,i=>{ lo=Math.min(lo,SP.nearD); if(i%40===0) vs.push([Math.round(SP.nearD),Math.round(SP.speed)]); });
       keys.KeyW=false; const cu=new THREE.Vector3(0,0,1).applyQuaternion(SP.q), nose=new THREE.Vector3(0,1,0).applyQuaternion(SP.q), U=up(), w=U.clone().addScaledVector(nose,-U.dot(nose)).normalize();
-      return {lo:Math.round(lo*10)/10, vs, alt:Math.round(SP.nearD), sp:Math.round(SP.speed), lvl:+cu.dot(w).toFixed(2), acts:spaceActions().map(a=>a&&a.label), calls:__draw(), hud:ui('spTxt').textContent}; })())"""))
+      return {lo:Math.round(lo*10)/10, vs, alt:Math.round(SP.nearD), sp:Math.round(SP.speed), lvl:+cu.dot(w).toFixed(2), acts:spaceActions().map(a=>a&&a.label), calls:__draw(), hud:(()=>{ const pn=performance.now, L=[]; for(let k=0;k<3;k++){ performance.now=()=>k*3000+9; renderSpaceHud(true); L.push(ui('spTxt').textContent); } delete performance.now; if(performance.now!==pn) performance.now=pn; return L.join(' | '); })()}; })())"""))
     ok(a['lo']>=2.5 and a['alt']<350 and a['sp']<=80 and a['lvl']>.9 and a['acts'][0]=='Aterrizar' and '⬆' in a['hud'] and a['calls']<200,
        'en la atmósfera: abajo vas despacio, el cohete no se mete al suelo, se endereza solito, sale «Aterrizar» y la barra dice tu altura', a)
     # 5. aterrizar donde quieras

@@ -60,7 +60,7 @@ async def m():
     ok(r[0]=='🤖 Jugar contra la CPU' and r[1] and r[2]==[2,1,True], 'tú solo: desde la placa «Jugar contra la CPU» → «Solo yo»; empiezas arriba de las casillas %s'%r[2])
     ok(r[3][1][0]==2 and r[3][3][0]==2 and r[3][5][0]==3 and r[3][5][1]<1.5 and r[4], 'aciertas 2 rondas (sigues arriba), en la 3ª fallas y caes a las pelotitas (y te quedas en la piscina) %s'%r[3])
     ok('🔢' in r[3][0] and 'Aciertos: 0' in r[3][0] and 'Aciertos: 2' in r[3][4], 'el letrero de arriba enseña la operación y tus aciertos «%s» · «%s»'%(r[3][0],r[3][4]))
-    ok(r[5][0]=='¡Récord nuevo!' and 'Aciertos: 2' in r[5][1] and r[5][2]=='+4' and r[6]=='2' and r[7]==-1, 'al final: %s · «%s» · %s monedas; se guarda el récord (%s) y sales de la partida'%(r[5][0],r[5][1],r[5][2],r[6]))
+    ok(r[5][0]=='¡Récord nuevo!' and 'Aciertos: 2' in r[5][1] and r[5][2]=='+8' and r[6]=='2' and r[7]==-1, 'al final: %s · «%s» · %s monedas; se guarda el récord (%s) y sales de la partida'%(r[5][0],r[5][1],r[5][2],r[6]))
     # 4. desde la piscina nadie llega a las casillas; agarrar y lanzar pelotitas (no suben más que las casillas)
     r=await ev("""(()=>{ const A=AR_SPOTS[NUMI], w=arW(A,2,-3,0); player.pos.set(w.x,NUMG.h+.05,w.z); player.vel.set(0,0,0); __run(.5); let top=0;
       __run(3,i=>{ if(i%6===0){ player.vy=14; player.grounded=false; } top=Math.max(top,player.pos.y); }); __run(1.5);
