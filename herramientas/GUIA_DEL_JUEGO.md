@@ -1440,6 +1440,8 @@ Código: `MINIS`, `FAIR`, `endMini`.
     | Comidas | 1–3 y 1 | 2–4 y 1–2 | 5–6 y 3–8 |
     | Todo el cuadro, promedio | 104 y 134 (antes 101 y 136) | 136 y 236 (antes 118 y 176) | 200 y 470 (antes 180 y 305) |
 
+    **Con las 5 rondas (28 dic; 10 tipos, 4 lados), contra la 318 publicada:** Mínima 98 → 113 dibujos y 143 → 164 mil triángulos; Baja 127 → 143 y 210 → 266; Alta 203 → 225 y 393 → 642. La memoria al ir de planeta en planeta (15 seguidos) crece igual o menos que en la 318.
+
     En Mínima sale casi igual que antes porque las figuras de lejos son muy sencillas y ya no se dibuja lo que tapa la curva. El trabajo del procesador al caminar es chico: 0.2 ms en Mínima, 0.7 en Baja y 1.9 en Alta, solo cada 2 m que avanzas. Falta sentirlo en el Huawei y en el Doogee.
   - Pruebas: `test_v320_planetas` (galleta y roca a fondo y los 28 tipos por encima), `test_v320_amigas` y `test_v320_lugares`.
 - **Boca de las cuevas (v316):** entras en cuanto pisas su orilla; a veces el borde de piedra te detenía a un paso.
@@ -1882,7 +1884,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
 
 - Todo se guarda en el dispositivo (`localStorage`, claves `mundoPeluche…`). Copia de seguridad automática en el mismo dispositivo. (`mundoPelucheNitidez`, v317, es del equipo: no viaja en el código.)
 - **Mi progreso:** «🔑 Tu código» (empieza con `MP1-`, comprimido) para pasarlo a otro teléfono; «📥 Cargar un código» **se une** con lo que ya tienes. En claude.ai también hay **nube** (un documento privado por persona).
-- Lo que viaja en el código (`SAVE_KEYS`, 38): Amigas (tus criaturas, v320), Lugares (los que encontraste en los planetas, v320), Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos, Lab (v318).
+- Lo que viaja en el código (`SAVE_KEYS`, 38): Amigas (tus criaturas, v320), Lugares (los que encontraste; v320), Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos, Lab (v318).
 - **Cómo se unen dos teléfonos** (`mergeSaves`, arreglado en v293; antes en un teléfono nuevo se perdían varias cosas):
   | Qué | Cómo se une |
   |---|---|
