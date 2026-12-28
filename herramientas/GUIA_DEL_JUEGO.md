@@ -129,7 +129,27 @@ Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
 
 - En coche: Acelerar, Frenar, Luces (la palanca gira). En avión o helicóptero: más potencia/subir y menos potencia/bajar.
 - Todos los botones se mueven y cambian de tamaño en **Opciones → Botones en pantalla** (21 elementos: palanca, Gestos, Saludar, Tirarse, Saltar, Luces, Frenar, Acelerar, botones del vehículo, barra de objetos, Acción 1 a 5, Pausa y Cambiar cámara). «Restablecer» regresa al acomodo de fábrica (el de v277). Desde la v316 ahí mismo se escogen los **colores** (ver «Controles de costura»); «Colores de fábrica» los regresa sin mover nada.
-- Hay teclas de computadora (WASD, Shift, Espacio, E/R, 1–5, M, V, P/Esc), pero **Roger decidió que el juego es solo para teléfono**: no se agregan controles de computadora nuevos salvo que él lo pida.
+- **En computadora (v319, 27 dic; Roger: «hacer que el juego sea jugable en PC»):** antes era solo para teléfono; ahora es **teléfono y computadora** (para la web y itch.io). Solo cambia si `isTouch` es falso; en el teléfono todo queda igual. El código está en `pcTecla`, `pcTick`, `pcPide`, `pcClic` y `PC`.
+
+| Tecla | Qué hace |
+|---|---|
+| WASD o flechas, Shift, Espacio, Q | Caminar, correr, saltar (o subir), tirarse (o bajar) |
+| E · R · Y · U | Los botones de acción, en ese orden (cada uno dice su tecla). La cuarta (`act4`) solo sale en computadora |
+| Clic con el ratón atrapado | Usar lo que traes en la mano (lanzar, picar, batear) o el único botón del jueguito |
+| 1–5 · I · N | Objetos de la barra · inventario · mapa |
+| T · G · V · M · F | Gestos · saludar · cámara · silenciar · pantalla completa |
+| Tab | Soltar el ratón y volver a atraparlo |
+| X | Salir del jueguito; en los minijuegos grandes, estadios y espacio se presiona dos veces |
+| P · Esc | Pausar y quitar la pausa; Esc también cierra la tarjeta que esté encima |
+| O · B · Supr | En el Modo libre: objetos, pintar y quitar |
+| 1, 2, 3… · N | En el Modo fiesta: escoger el botón de abajo · ver el tablero |
+| J · U · K · Shift | Fútbol: pase, pase largo, tiro, correr. Béisbol: J, I, L, K |
+| H · L · K · J | Vehículos: claxon, luces, sirena, especial |
+
+  - **El ratón se suelta solo** cuando hay algo que tocar (`PC_SEL`: tarjetas, mapa, ruedita, arcade, topos, dibujar, editores) y se vuelve a atrapar al cerrarlo. `PC.jue` marca que lo soltó el juego, para que no se confunda con Esc (que sí pausa). **Una ventana nueva con botones debe llevar una clase de `PC_SEL`**; si no, el ratón se queda atrapado y no se puede tocar.
+  - **Arcade:** Espacio y S sueltan en la torre (W gira), Espacio brinca con el pollito, A/D o flechas mueven las paletas; en burbujas y rompecojines se apunta con el ratón sin apretar. En los topos, X es un hoyo: se sale con Retroceso o la ✕.
+  - Al cambiar de ventana se sueltan todas las teclas. Ctrl+R, Ctrl+C y parecidas son del navegador.
+  - **Falta (ronda 2):** la tecla en cada botón, cartel e instrucción. **Ronda 3:** el `.zip` y el envío automático a itch.io.
 
 ### Al abrir el juego
 - Pantalla de carga «Cosiendo la isla…» con tu peluchito que brinca (de tu color), la pantalla de carga que escogiste y un consejo que cambia cada 4 s. Si algo falla: «¡Ups! Algo se descosió» y «Volver a intentar».
@@ -2053,4 +2073,4 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
 - **Errores de la revisión del 5 dic:** arreglados en la v293 (código de progreso, barrida del fútbol, pose en la casita, gorros de hongo, destello al llegar, globo de pintura y Pogo, inglés, 5 pruebas). El código que ya no se usaba (`dustPuff`, actualizador viejo de puertas, `lapCheck`) se quitó en la v295; la prueba de meteoritos se arregló (ahora espera hasta 8 ciclos) y «Pausa» en inglés no era error (sí dice «Pause»).
 - **Ideas guardadas (no hacer sin el «listo» de Roger):** extras de las cuevas (lucecita, murciélagos, cristales musicales, eco, cuevas en el Libro), los 6 personajes de Roger (Sukia, Yukina, Midnight, Roger, Maori, Marie), códigos secretos para cosméticos, colaboraciones con creadores (después de producción), Google Play Juegos (guardado en la nube), crayones de verdad, botón de salto (área más grande).
-- **Decisiones que no se vuelven a proponer:** premios por calificar, cambiar el día/noche, versiones tipo 1.0.0, controles de computadora nuevos.
+- **Decisiones que no se vuelven a proponer:** premios por calificar, cambiar el día/noche, versiones tipo 1.0.0. (Los controles de computadora sí se hacen desde la v319: Roger cambió esa decisión el 27 dic.)
