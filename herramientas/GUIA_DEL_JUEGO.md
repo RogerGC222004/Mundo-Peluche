@@ -149,7 +149,10 @@ Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
   - **El ratón se suelta solo** cuando hay algo que tocar (`PC_SEL`: tarjetas, mapa, ruedita, arcade, topos, dibujar, editores) y se vuelve a atrapar al cerrarlo. `PC.jue` marca que lo soltó el juego, para que no se confunda con Esc (que sí pausa). **Una ventana nueva con botones debe llevar una clase de `PC_SEL`**; si no, el ratón se queda atrapado y no se puede tocar.
   - **Arcade:** Espacio y S sueltan en la torre (W gira), Espacio brinca con el pollito, A/D o flechas mueven las paletas; en burbujas y rompecojines se apunta con el ratón sin apretar. En los topos, X es un hoyo: se sale con Retroceso o la ✕.
   - Al cambiar de ventana se sueltan todas las teclas. Ctrl+R, Ctrl+C y parecidas son del navegador.
-  - **Falta (ronda 2):** la tecla en cada botón, cartel e instrucción. **Ronda 3:** el `.zip` y el envío automático a itch.io.
+  - **La tecla a la vista (ronda 2, 27 dic):** `pcPinta` (5 veces por segundo, solo en computadora) pone una marquita con la tecla debajo de cada botón visible (`pcMarcas`: Pausa, Mapa, cámara, mochila, ✕, jueguitos, Modo libre, Modo fiesta, notas y ruedita) y, donde no hay botones en pantalla, una lista a la derecha (`pcLeyenda`: estadios y minijuegos grandes siempre; coche, vehículos y cohete, 16 segundos). Es una capa aparte (`#pcTk`, `#pcLey`): no cambia los botones.
+  - **Textos según el dispositivo:** en el código se escribe siempre el texto **de teléfono** (palanca, «Toca…»). `I18N.pc({...})` guarda la frase de computadora de cada uno; lo que no está ahí pasa por reglas (`pcEs`: «Toca» → «Haz clic en», «pellizca» → rueda, dedo → ratón), sin tocar los «te toca» ni «toca a otro jugador». **Al agregar una instrucción nueva con palanca o botones, agregar su frase de computadora (es y en).** Ningún cartel de teléfono menciona teclas.
+  - La ruedita se escoge con 1 a 9 y las notas de la cajita y la trompetita con 1 a 8.
+  - **Falta la ronda 3:** el `.zip` y el envío automático a itch.io.
 
 ### Al abrir el juego
 - Pantalla de carga «Cosiendo la isla…» con tu peluchito que brinca (de tu color), la pantalla de carga que escogiste y un consejo que cambia cada 4 s. Si algo falla: «¡Ups! Algo se descosió» y «Volver a intentar».
