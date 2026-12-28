@@ -79,7 +79,8 @@
 | Piezas de la casita | 801 | Jardín 333, Casa 318 (22 solo salen en la garra y el mostrador de Mundo Peluche, v318), Construir 150 |
 | Piezas de vehículos (taller) | 364 | En 10 grupos; hasta 3 vehículos tuyos |
 | Cuerpos de las criaturas de los planetas | 31 | 14 terrestres, 9 aéreos y 8 marinos (la medusa vuela y también nada; v316); de 1 a 10 especies por planeta |
-| Comidas de los planetas (v320) | 8 | 4 en galleta y 4 en roca; no se venden |
+| Comidas de los planetas (v320) | 86 | 4 en galleta, 4 en roca y 3 en cada uno de los otros 26 tipos; no se venden |
+| Tipos de lugares en los planetas (v320) | 4 | Aldea de peluches, ruinas antiguas, templo del corazón y juguete gigante |
 | Criaturas amigas que caben en tu lista (v320) | 60 | Una a la vez contigo |
 | Biomas de planetas | 28 | + el planeta Isla Peluche y la Luna Neón (v296, bioma propio) |
 | Formas de planeta | 12 | Redondo, grumoso, cuadrado, aplastado, de huevo, con picos, de gota, de cacahuate, de estrella, y desde la v291 diamante, dado y nube |
@@ -278,6 +279,7 @@ Las monedas se guardan en `mundoPelucheMonedas`. En la v124 los precios se multi
 | Aurora en un planeta (quedarte quieto 5 s) | 30 | 3 al día |
 | Cofres de las cuevas de los planetas | 20–60 (+ a veces estrella, geoda o gorro) | 5 al día |
 | Cofres de los techos de la Luna Neón | 20–60 (+ a veces estrella o geoda) | 5 al día |
+| Cofres de los lugares de los planetas (v320) | 25–55 (+ 1 a 3 comidas de ese planeta y a veces una estrella fugaz) | 5 al día |
 | Los 10 dulces escondidos (Isla Dulce) | 5 por cada uno; al juntarlos todos, 100 + Corona de caramelo dorada | Una vez |
 | A alguien le gustó tu casita | 5 | 1 por persona al día |
 | Imán o aspiradora del vehículo | 1 por moneda encontrada | Hasta 10 al día |
@@ -317,6 +319,7 @@ Ver la sección 14: peces (Tortu y Gavin), minerales y cosas del espacio (Topo y
 | Cofres de cuevas en planetas | 5 en total |
 | Monedas del imán/aspiradora del vehículo | 10 |
 | Cofres de los techos de la Luna Neón | 5 en total |
+| Cofres de los lugares de los planetas (v320) | 5 en total |
 | Cofres fijos de la isla | 1 cada uno |
 
 Código: `addCoins`, `coinNote`, `adOffer`, `adDoubleBtn`, `ADS`, `shopAdMini`, `arResult`, `cpuCoinK`, `endMini`, `fbEndResult`, `bbmEndFx`, `openChest`, `wrkOpen`, `jiChestOpen`, `tutEnd`, `hOwnerLikes`, `BOT` (botellas), `EV` (eventos), `PCV` (cuevas).
@@ -1328,9 +1331,9 @@ Código: `MINIS`, `FAIR`, `endMini`.
   - **Solo existe mientras vas sumergido:** arriba no cuesta nada. Abajo se dibuja menos que en tierra (Baja: ~120 mil triángulos y 65 dibujos; en tierra, ~235 mil y 130), porque lo que tapa el color del líquido ya no se dibuja (`QT.nf`).
   - **Goggles de buzo:** ver sección 7. Van en la presencia como `bz` (solo cuando los traes puestos).
   - Código: `LV_T` (`vi`, `vg` = hasta dónde se ve sin y con goggles; `bz` = cómo se bucea lo que no es agua), `lvPaso`, `lvNada`, `lvCamHondo`, `lvOscuro`, `lvLuces`; `ADM` (los moldes del fondo por líquido; para agregar uno: su molde en `.m` y su nombre en un renglón de `.rin`), `FDO`, `fdoCelda`, `fdoTick`, `fdoSol`; `BZ`, `bzPon`, `bzTick`, `uwVe`. Pruebas: test_v316_buceo (23) y test_v316_marinas (17).
-- **PLANETAS CON VIDA (v320, ideas de Roger del 27 dic: «los planetas se ven muy vacíos, son todo un terreno plano sin nada vistoso»; en el borrador de la 320, ronda 1).** El plan: 1) la muestra en **galleta y roca** ✅ · 2) domesticar criaturas dándoles de comer y montarlas ✅ · 3) llamarlas en otros planetas y en la isla, y que los amigos las vean ✅ · 4) los demás tipos de planeta · 5) más cosas en el cielo y lugares por descubrir. La 319 se quedó aparte, en su borrador.
+- **PLANETAS CON VIDA (v320, ideas de Roger del 27 dic: «los planetas se ven muy vacíos, son todo un terreno plano sin nada vistoso»; rondas 1 a 5).** El plan: 1) la muestra en **galleta y roca** ✅ · 2) domesticar criaturas dándoles de comer y montarlas ✅ · 3) llamarlas en otros planetas y en la isla, y que los amigos las vean ✅ · 4) los demás tipos de planeta ✅ · 5) más cosas en el cielo y lugares por descubrir ✅.
   - **Planetas vecinos en el cielo (idea de Roger; en todos los planetas y en la Luna de queso; no en asteroides ni en la Luna Neón, que ya muestran los suyos):** desde el suelo se ven los planetas **de verdad** que hay alrededor, en su lugar y con su tamaño, su forma, sus mares, su orilla, sus cimas y su anillo. Si caminas mucho se van metiendo detrás del horizonte. Con cielo de color se ven pálidos (como la luna de día: su luz se suma a la del cielo, nunca se ven más oscuros) y donde no hay cielo, vivos. La luz les da por el mismo lado que a ti. Los más grandes son figuras (4 en Mínima, 8 en Baja, 10 en Media, 12 en Alta, 14 en Máxima) en **un solo dibujo**, con el color en sus puntos; los demás, bolitas (30 a 140) en otro. Miden hasta 15 o 20 grados: la mitad de los planetas tiene un vecino de 11 o más. No salen en cuevas ni bajo el agua. Se calculan una vez por planeta, de a poquito, con la pantalla tapada al llegar. Código: `VEC`, `vecinosG` (la lista `P.vec`, del más grande al más chico), `vecArma`, `vecMat`, `vecTick`; `plaDatos` = de qué es, dónde está y cuánto mide el planeta de una casilla **sin crearlo** (`planetAt` sale de ahí; los planetas son exactamente los mismos de antes).
-  - **Regiones con cosas enormes (`RGN_T`):** galleta y roca se reparten en regiones de casi 1 km; cada planeta tiene su propio reparto y a veces le falta alguna. Cada región lleva cosas **enormes** (20 a 110 m, una cada ~430 m: siempre hay algo en el horizonte) y **grupos** de cosas medianas (2 a 25 m) con claros en medio. Reemplazan a los monumentos naturales en esos dos tipos.
+  - **Regiones con cosas enormes (`RGN_T`, los 28 tipos):** el planeta se reparte en regiones de casi 1 km; cada planeta tiene su propio reparto y a veces le falta alguna. Cada región lleva cosas **enormes** (20 a 110 m, una cada ~430 m: siempre hay algo en el horizonte) y **grupos** de cosas medianas (2 a 25 m) con claros en medio. Reemplazan a los monumentos naturales (los de piedra siguen saliendo, repartidos en sus regiones). La **Luna de queso se queda como estaba** (`rgnT` le dice que no).
 
     | Planeta | Región | Enorme | En grupos |
     |---|---|---|---|
@@ -1345,14 +1348,46 @@ Código: `MINIS`, `FAIR`, `endMini`.
     | Roca | bolas | mesa, columnas de seis lados | rocas redondas, lajas |
     | Roca | musgal | círculo, mesa, geoda | bonsáis, lajas, pilares |
 
+    **Los otros 26 tipos (ronda 4, 28 dic).** Aquí, todo junto por planeta: lo enorme sale del mismo adorno en grande (10 m o más) o de una figura nueva (28 figuras nuevas en `MO_F`).
+
+    | Planeta | Regiones | Cosas enormes y en grupos | Comidas |
+    |---|---|---|---|
+    | Pastel | fiesta, donas, merengues, velas | pastel de pisos, pastelote, vela, dona, torre de macarrones, rebanada, fresa, paleta | cerezas de betún, velitas dulces, panquecitos silvestres |
+    | Helado | copas, conos, paletas, nevado | copa de helado, montaña de helado con jarabe, vasito, cono de tres bolas, cono caído, paleta de hielo, sándwich de helado | bolitas de helado, conitos silvestres, cerezas heladas |
+    | Chocolate | fuentes, tabletas, cacaotal, trufas | fuente de chocolate, taza de chocolate, fresa con chocolate, tableta, barquillos, árbol de cacao, pila de trufas, trufa | granos de cacao, trufas, fresas con chocolate |
+    | Gomita | ositos, aros, gelatinas, corazones | osito de goma, gelatina gigante, aro de goma, gusanito de goma, botellita, corazones | gomitas de frutas, aritos ácidos, corazones de goma |
+    | Algodón de azúcar | feria, bosque de algodón, remolinos | carpa de feria, máquina de algodón, árbol de algodón, cono de algodón, remolino, bolsa de algodón | copos de algodón de azúcar, moras azules, violetas dulces |
+    | Pan | trigal, panadería, desayuno | molino de viento, hogaza, concha, cuernito, baguette, hotcakes, pan tostado | bollitos, gotas de mermelada, trigo dorado |
+    | Malvavisco | campamento, nevada blandita, emparedados | fogata, brocheta de malvaviscos, castillo de malvavisco, muñeco de malvavisco, galleta con malvavisco, taza con malvaviscos, malvavisco torcido | malvaviscos tostados, nubecitas de azúcar, galletas de campamento |
+    | Caramelo | arbolitos, bastones, mentas, paletas | árbol de caramelos, dulcero de vidrio, bastones, arco de bastones, menta, dulce envuelto, paleta, pirulín | mentas, perlas de azúcar, pirulís de colores |
+    | Queso | agujeros, ruedas, fondue | cuña de queso, cubo de queso, torre de queso con agujeros, rueda de queso, olla de fondue, quesillo | cubitos de queso, uvas de queso, aceitunas |
+    | Sandía | sandiar, rebanadas, día de campo | sandía entera, casa sandía, rebanada, media luna de sandía, cubeta | semillas dulces, rebanaditas de sandía, flores de sandía |
+    | Bosque | robledal, pinar, honguera, pradera | árbol gigante con puerta, tocón, aguja de piedra, roca, hongos, tronco, círculo de piedras, arco, roble | fresas del bosque, zarzamoras, setas tostadas |
+    | Otoño | arboleda, calabazar, hojarasca | roble rojo, tocón, casa calabaza, espantapájaros, montón de hojas, arco | calabacitas dulces, bellotas, manzanitas rojas |
+    | Flores | girasoles, jardín, lavanda, margaritas | girasol, colmena, maceta, regadera, rosal, tulipanes, margaritas, arco | bolitas de polen, gotas de néctar, pétalos dulces |
+    | Pantano | sauces, manglar, carnívoras | sauce, casa sobre pilotes, mangle, planta carnívora, hongo | bayas de pantano, semillas de nenúfar, honguitos verdes |
+    | Arena | saguaros, pirámides, cañones, nopalera | saguaro, arco, aguja de piedra, pirámide de escalones, costillas de un fósil, mesa de piedra, piedra en equilibrio, nopal, biznaga | tunas, dátiles, flores de cactus |
+    | Hielo | castillos de hielo, campo de cristales, pinos nevados, cubos | castillo de hielo, iglú, témpano, cristales, muñeco de nieve, aguja de piedra, cubos de hielo | bayas heladas, carámbanos dulces, raspados de fresa |
+    | Playa | palmeras, castillos de arena, sombrillas | faro, arco, palmera, castillo de arena, cubeta con pala, sombrilla, pelota de playa, cocos | coquitos, algas dulces, galletas de estrella |
+    | Agua | arrecife, naufragio, perlas, palmeral | coral, coral de cuernos, barco hundido, ancla, almeja con perla, faro, arco | perlas saladas, algas rizadas, coral dulce |
+    | Hongos | hongos gigantes, aldea de hongos, campanitas | torre de hongos, hongo gigante, casa hongo, campanitas, morilla, hongo de repisa | champiñones, esporas brillantes, trufas moradas |
+    | Lava | volcanes, columnas, nidos, bosque de brasas | volcancito, arco de lava, columnas de seis lados, huevo, árbol quemado, agujas, aguja de piedra | chilitos picantes, brasas dulces, carbón de azúcar |
+    | Nubes | castillos de nube, arcoíris, noche de estrellas | castillo de nube, escalera de nubes, arcoíris, globos, luna, nube con estrellas | copos de nube, estrellitas dulces, gotas de arcoíris |
+    | Luciérnagas | árboles de luz, faroles, hongos de luz | árbol de luz, piedra de luz, farol, frasco de luciérnagas, hongo de luz, cristales | bayas de luz, néctar brillante, honguitos de luz |
+    | Cristal | racimos, geodas, jardín de cristal, obeliscos | cristales gigantes, racimo, geoda, anillo de cristal, flor de cristal, árbol de cristal, obelisco, círculo de piedras | gemas de azúcar, flores de cristal, lunitas de miel |
+    | Metal | fábrica, engranajes, tuberías | robot medio enterrado, torre de reloj, engranes, resorte, antena, tubería, llave | tuercas saladas, tornillos de regaliz, gotas de aceite dulce |
+    | Tela | costurero, cojines, campamento de telas | carrete de hilo, botón, dedal, cojines, oso de peluche sentado, corazón de tela, tipi de telas, alfiletero | pompones de azúcar, botones de galleta, fresas de fieltro |
+    | Juguetes | bloques, estación, juguetería | torre de bloques, castillo de bloques, tren, cohete de juguete, oso de peluche sentado, patito, aros, trompo | canicas de caramelo, dados de azúcar, trompitos de chocolate |
+
+    - En código, cada renglón se escribe corto con `rgT` y `rgL` («peso figura mínimo máximo», separados con |); un punto adelante quiere decir «el adorno de ese planeta, en grande»: esas figuras se crean solas y miden 10 m con tamaño 1 (`MO_ME` = sus medidas; `MO_SO` = las blanditas que solo chocan en su centro). `SVI_P` = los colores del suelo de cada planeta («pasto@nieve»).
     - Son sólidas (tú, la cámara y el cohete chocan), iguales para todos y con versión sencilla de lejos. No van en lo hondo del agua (algunas sí en lo bajito, como islotes), en laderas empinadas ni junto a cuevas; los adornos y las criaturas las esquivan (`moEn`).
     - Lo que tapa la curva del planeta no se dibuja. Las figuras se van armando mientras te acercas en el cohete (`moPrepara`).
     - Código: `rgnEn` (qué región toca en una dirección), `rgnCasilla`, `rgnPon` (la pone en el suelo o decide que ahí no cabe), `rgnCerca` (recorre lo cercano), `rgnJunta` (lo que se ve); las figuras nuevas están en `MO_F` ([radio, figura, alto, cuánto se puede quedar sin enterrar]) y usan el mismo motor que los monumentos (`MO`, `moTick`, `moSol`, `moChoca`); `moDe` = una figura que ya existía, más grande; `RGN_V`, `RGN_NR` y `RGN_FA` = hasta dónde se buscan, desde dónde van con detalle y a cuántas veces su alto se dejan de ver.
     - **Para otro tipo de planeta:** sus figuras en `MO_F`, su renglón en `RGN_T` y las telas en `MO_EX`. Lo demás (suelo vivo, aterrizar con vista, nada encimado) sale solo.
-  - **Suelo vivo (`SVI`):** cositas de verdad por todo el suelo alrededor de ti, según la región. **Galleta:** pasto de glaseado, flores de betún, bastoncitos, perlas de dulce, chispas, gotas de chocolate, galletitas y migas. **Roca:** pasto, piedritas, lajas, cristalitos, musgo, florecitas, suculentas y rocas chicas. El color del pasto y del musgo cambia de un planeta a otro (6 y 4 combinaciones). Crecen en manchones, siguen la ladera, se mecen con el viento y se hacen a un lado cuando pasas. No chocan ni salen en el agua. Hasta dónde se ven: 12 m en Mínima, 20 en Baja, 27 en Media, 35 en Alta y 48 en Máxima, con el ajuste «Pasto y plantas» (`gv('pasto')`); en la orilla crecen y se achican, sin aparecer de golpe. Solo existen a pie (o volando bajito). Código: `SVI_M` (las figuras), `SVI_K` (sus colores), `SVI_R`, `SVI_D` y `SVI_N` (hasta dónde, qué tan tupido y hasta dónde con detalle), `sviCasilla`, `sviTick`, `sviMat`. La tela pintada de galleta y de roca ya no lleva manchotas: motitas finas y chispitas.
+  - **Suelo vivo (`SVI`):** cositas de verdad por todo el suelo alrededor de ti, según la región: en los 26 tipos nuevos, además del pasto y las flores del color de cada planeta, hojas, cubitos, honguitos, estrellitas, conchas, botones, tuercas, semillas, brasas, copos, flamas, espigas, juncos, lucecitas, algas, aros, corazones, helechos y piedritas. **Galleta:** pasto de glaseado, flores de betún, bastoncitos, perlas de dulce, chispas, gotas de chocolate, galletitas y migas. **Roca:** pasto, piedritas, lajas, cristalitos, musgo, florecitas, suculentas y rocas chicas. El color del pasto y del musgo cambia de un planeta a otro (6 y 4 combinaciones). Crecen en manchones, siguen la ladera, se mecen con el viento y se hacen a un lado cuando pasas. No chocan ni salen en el agua. Hasta dónde se ven: 12 m en Mínima, 20 en Baja, 27 en Media, 35 en Alta y 48 en Máxima, con el ajuste «Pasto y plantas» (`gv('pasto')`); en la orilla crecen y se achican, sin aparecer de golpe. Solo existen a pie (o volando bajito). Código: `SVI_M` (las figuras), `SVI_K` (sus colores), `SVI_R`, `SVI_D` y `SVI_N` (hasta dónde, qué tan tupido y hasta dónde con detalle), `sviCasilla`, `sviTick`, `sviMat`. La tela pintada de galleta y de roca ya no lleva manchotas: motitas finas y chispitas.
   - **Aterrizar con buena vista:** en esos planetas el cohete busca, a menos de 75 m de donde ibas a bajar (150 si viajas desde el libro a un planeta sin bandera), un lugar plano y seco desde el que se vea algo grande y, si se puede, un planeta vecino. Al bajarte, la cámara ya mira hacia allá, un poquito hacia arriba, y tu cohete queda a un lado. Viajar a una bandera te deja en la bandera, solo que mirando hacia lo bonito. Código: `vistaEn`, `vistaCerca`, `rkVista`.
-  - **Comidas de los planetas (idea de Roger; 8):** matitas repartidas por el suelo, siempre en el mismo lugar para todos. **Galleta:** moras de azúcar, galletitas de mantequilla (crecen como flores), malvaviscos silvestres (como hongos) y gotas de caramelo (cuelgan de una ramita). **Roca:** cristal dulce, nueces de piedra, setas de granito y musgo esponjoso. Botón **«Juntar moras de azúcar»** a menos de 2.3 m: da 1 o 2, la mata queda vacía y vuelve a dar en 10 minutos (cada quien junta las suyas). Van al inventario en montones (`cm:mora`), se ven en la mano y **no se venden**: son para alimentar a las criaturas (ronda 2). La ficha del planeta en el libro dice qué comidas da. Código: `CMI_T` (las comidas y sus matas), `CMI`, `cmiCasilla`, `cmiTick`, `cmiAction`, `cmiJunta`, `cmiMano`.
-  - **Antojo de cada especie (idea de Roger):** a cada especie le toca una comida al azar, siempre la misma para todos. 1 de cada 5 se le antoja algo que **crece en otro tipo de planeta**. Sale con su dibujito en la ficha de la especie, ya que la descubriste: «Antojo: nueces de piedra · crece en planetas de roca». Por ahora solo en planetas que ya tienen comidas (galleta y roca); al agregar más tipos, los antojos pueden cambiar, así que conviene tenerlos todos antes de publicar. Código: `spAntojo`, `spAntojoEl`.
+  - **Comidas de los planetas (idea de Roger; 86: 4 de galleta, 4 de roca y 3 de cada uno de los otros 26 tipos, en la tabla de arriba):** matitas repartidas por el suelo, siempre en el mismo lugar para todos. **Galleta:** moras de azúcar, galletitas de mantequilla (crecen como flores), malvaviscos silvestres (como hongos) y gotas de caramelo (cuelgan de una ramita). **Roca:** cristal dulce, nueces de piedra, setas de granito y musgo esponjoso. Botón **«Juntar moras de azúcar»** a menos de 2.3 m: da 1 o 2, la mata queda vacía y vuelve a dar en 10 minutos (cada quien junta las suyas). Van al inventario en montones (`cm:mora`), se ven en la mano y **no se venden**: son para alimentar a las criaturas (ronda 2). La ficha del planeta en el libro dice qué comidas da. Las matas son de 8 formas (mata, flor, hongo, rama, roseta, tallo, nido y roca) y cada comida tiene su figura, su dibujito y su color. Código: `CMI_T` (las comidas y sus matas), `CMI_MAS` (las 78 de la ronda 4), `CMI_IT` (la figura de la comida), `CMI_PL` (la de la mata), `CMI_SVG` (el dibujito), `cmiManoG` (en la mano), `CMI`, `cmiCasilla`, `cmiTick`, `cmiAction`, `cmiJunta`, `cmiMano`.
+  - **Antojo de cada especie (idea de Roger):** a cada especie le toca una comida al azar, siempre la misma para todos. 1 de cada 5 se le antoja algo que **crece en otro tipo de planeta**. Sale con su dibujito en la ficha de la especie, ya que la descubriste: «Antojo: nueces de piedra · crece en planetas de roca». En los 28 tipos. Los antojos se sortean entre todas las comidas: agregar o quitar una comida (o un tipo) después de publicar los cambia, así que mejor no hacerlo. Código: `spAntojo`, `spAntojoEl`.
   - **CRIATURAS AMIGAS (idea de Roger; rondas 2 y 3, 28 dic; `test_v320_amigas`):** domesticar a las criaturas de los planetas, montarlas y llevarlas contigo a otros planetas y a la isla.
     - **Se acercan:** con una comida de planeta en la mano, las especies a las que les gusta van hacia ti (las que andan en el suelo o vuelan, a menos de 26 m; las marinas, a menos de 64 m, y se asoman a la superficie si no estás buceando). Botón **«Darle moras de azúcar»**.
     - **Corazones de tela** arriba de ella: 3 las chiquitas, 4 las medianas y 5 las grandes (`amgFalta`). Su **antojo** llena 2 y brinca de gusto; otra comida de su planeta llena 1; lo que no le gusta **no se lo come** (no lo pierdes) y hace una cara chistosa: le dan vueltas los ojos. Mientras la alimentas se queda contigo.
@@ -1374,6 +1409,25 @@ Código: `MINIS`, `FAIR`, `endMini`.
     - **Se guarda** en `mundoPelucheAmigas` (va en el código de progreso como `Amigas`; al pasar a otro teléfono se juntan las de los dos).
     - Código: `AMG` (todo), `amgTick` (después de acomodar tu avatar), `amgSigue`, `amgLleva`, `amgPinta`, `amgAtrae`, `amgDar`, `amgProbo`, `amgAmiga`, `amgAcc` (el botón), `amgLista` y `amgNomAbre` (las ventanas), `amgAmigos` (las de la sala; va después de mover a los amigos). `AMG.F` = las figuras que andan contigo: `crSuelta` no las tira al irte del planeta.
     - En la ficha de cada especie, junto a su antojo, dice si puedes correr, volar o nadar con ella.
+  - **LUGARES POR DESCUBRIR (ronda 5, 28 dic; `test_v320_lugares`):** más o menos uno cada 1.5 km, siempre en el mismo lugar para todos, en los 28 tipos. Se reconocen desde lejos por un **globo con corazón amarrado a 42 m de alto**.
+
+    | Lugar | Qué tiene |
+    |---|---|
+    | Aldea de peluches (4 de cada 10) | 5 o 6 casitas en círculo viendo al centro (cabañitas de fieltro; de jengibre en galleta, hongos, iglús, casas sandía, calabazas, sobre pilotes o tipis según el planeta), un pozo, 3 faroles y 4 o 5 peluchitos saludando |
+    | Ruinas antiguas | columnas, columnas caídas, muros, un arco roto y al centro la estatua de un peluche gigante |
+    | Templo del corazón | se entra y se camina adentro: escalones, 8 columnas, techo de colores y el cofre frente al altar del corazón; 2 estatuas en la entrada |
+    | Juguete gigante | un oso, robot, pato, cohete o trompo de 10 a 25 m medio enterrado, con peluchitos mirándolo |
+
+    - La primera vez que llegas sale su nombre («¡Encontraste un lugar!») y queda en la ficha del planeta: «Lugares encontrados».
+    - **Cofre de tela** en cada uno: 25 a 55 monedas (con «¿El doble?»), 1 a 3 comidas de ese planeta y a veces una estrella fugaz. Se llena otra vez al día siguiente; **5 cofres de lugares al día** (aparte de los 5 de cuevas). Queda abierto y vacío. Cada quien abre los suyos.
+    - Todo es sólido. En su terreno no crecen adornos ni caen otras cosas. No van en el agua, junto a cuevas ni en laderas.
+    - Los peluchitos de las aldeas son figuras quietas que se mecen con el viento (no hablan).
+    - Se guarda en `mundoPelucheLugares` (en el código de progreso, `Lugares`; se juntan los de los dos teléfonos).
+    - Código: `LUG`, `lugCasilla` (dónde y qué lleva; es la capa 2 de `rgnCerca`), `lugDe`, `lugEn` y `lugPisa` (si un punto cae en un lugar), `lugTick`, `lugAcc`, `lugAbre`, `lugArma` (sus figuras se arman de a poquito cuando hay uno a la vista). Las casas de cada planeta, en `LUG_CASA`.
+  - **Cielo (ronda 5):**
+    - **Nubes de tela:** pasan despacito (2.2 m/s) sobre los planetas con aire, del color de su cielo, de 95 a 190 m arriba del suelo. Van con el reloj: todos ven las mismas. 8 en Mínima, 13 en Baja, 18 en Media, 24 en Alta y 32 en Máxima, en un solo dibujo. No salen en cuevas, bajo el agua ni donde no hay cielo. Código: `NUB`, `nubTick`, `nubGeo`.
+    - **El anillo de tu planeta:** si tiene anillo (1 de cada 5), cruza el cielo como un arco enorme, con sus franjas, su hueco y la sombra que le hace el planeta. Desde el ecuador se ve como una línea delgada y hacia los polos se va metiendo en el horizonte. Un dibujo. Código: `ANI`, `aniTick`.
+    - **Más auroras:** antes en hielo, nubes y luciérnagas; ahora también en cristal, helado, metal, algodón de azúcar y agua, cada uno con su color (`EV_AURC`). El premio no cambia: 30 monedas y 3 al día.
   - **Los tipos de planeta en inglés:** en la ficha y en los avisos salían en español («galleta»); ya dicen «cookie», «rock», «swamp»…
   - **Las seis caras:** los planetas se reparten en casillas por caras de un cubo. Todo lo nuevo usa `caraCel` y `faceDir` (casillas casi del mismo tamaño) y en la orilla de una cara pasa a la de al lado. Con `evCell` las casillas de las esquinas salen hasta 5 veces más chicas y lo del otro lado de la orilla desaparece: no usarlo para cosas que se ven de lejos.
   - **Lo que cuesta (medido el 28 dic en la compu, 4 planetas y 4 lados; dibujos y miles de triángulos por cuadro):**
@@ -1387,7 +1441,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
     | Todo el cuadro, promedio | 104 y 134 (antes 101 y 136) | 136 y 236 (antes 118 y 176) | 200 y 470 (antes 180 y 305) |
 
     En Mínima sale casi igual que antes porque las figuras de lejos son muy sencillas y ya no se dibuja lo que tapa la curva. El trabajo del procesador al caminar es chico: 0.2 ms en Mínima, 0.7 en Baja y 1.9 en Alta, solo cada 2 m que avanzas. Falta sentirlo en el Huawei y en el Doogee.
-  - Prueba: `test_v320_planetas` (31).
+  - Pruebas: `test_v320_planetas` (galleta y roca a fondo y los 28 tipos por encima), `test_v320_amigas` y `test_v320_lugares`.
 - **Boca de las cuevas (v316):** entras en cuanto pisas su orilla; a veces el borde de piedra te detenía a un paso.
 - **Pisas lo que ves (v315):** el suelo se dibuja con cuadritos de varios metros, y antes se pisaba la fórmula exacta: entre punto y punto quedabas hasta 1 m arriba o abajo de lo dibujado (en Baja, el peluche flotaba o la cámara se metía bajo el suelo). Ahora `surfMalla` busca el triangulito que está debajo de ti y todo se apoya ahí: tú, la cámara, los adornos, las criaturas, el cohete, las banderas, las vetas y los eventos (lo que se puso antes de que se armara el suelo se vuelve a sentar solo, `surfSienta`). **Para decidir dónde va algo que debe ser igual para todos se sigue usando la fórmula** (`surfSR`, `evDry`, `dryNear`): lo dibujado cambia con la calidad de cada teléfono.
 - **Otros arreglos de la v315:** en Mínima, algunos planetas tenían sus lagos solo pintados en el suelo (ya tienen su líquido); la niebla de los planetas es del mismo color que su cielo (salía más oscura); de lejos, los lagos se pintan del color que tienen de cerca (`liqF`); las lucecitas, copos y polvo del aire se ven encima del lago (antes el lago las tapaba); en Caricatura, Neón y Crayones ya no se marcan las orillas del fondo del lago, sino la del agua; y al llegar a pie junto a un lago el cohete se estaciona del lado seco.
@@ -1489,7 +1543,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
 | Evento | Qué pasa | Límite |
 |---|---|---|
 | Volcán | Lanza **piedras de volcán** (se venden en 25) | 15 al día |
-| Aurora | Quédate quieto 5 s debajo: 30 monedas | 3 al día (no dentro de cuevas) |
+| Aurora (8 tipos de planeta, ver `EV_AURC`) | Quédate quieto 5 s debajo: 30 monedas | 3 al día (no dentro de cuevas) |
 | Géiseres | Te lanzan por el aire | — |
 | Lluvia de meteoritos | Cada hora; deja **fragmentos de meteorito** (35) | 15 al día |
 | Planeta dorado | Uno al día (cambia a tu medianoche): aterriza y ganas 200 | 1 al día |
@@ -1828,7 +1882,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
 
 - Todo se guarda en el dispositivo (`localStorage`, claves `mundoPeluche…`). Copia de seguridad automática en el mismo dispositivo. (`mundoPelucheNitidez`, v317, es del equipo: no viaja en el código.)
 - **Mi progreso:** «🔑 Tu código» (empieza con `MP1-`, comprimido) para pasarlo a otro teléfono; «📥 Cargar un código» **se une** con lo que ya tienes. En claude.ai también hay **nube** (un documento privado por persona).
-- Lo que viaja en el código (`SAVE_KEYS`, 36): Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos, Lab (v318).
+- Lo que viaja en el código (`SAVE_KEYS`, 38): Amigas (tus criaturas, v320), Lugares (los que encontraste en los planetas, v320), Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos, Lab (v318).
 - **Cómo se unen dos teléfonos** (`mergeSaves`, arreglado en v293; antes en un teléfono nuevo se perdían varias cosas):
   | Qué | Cómo se une |
   |---|---|
@@ -1840,6 +1894,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
   | Conchas (`Conchas`) | lo mayor de cada concha; las que ya recogiste hoy, las de este teléfono |
   | Boletos de Mundo Peluche (`Boletos`) | el total más alto, lo ganado hoy más alto, el mejor récord de cada juego (con el boliche) y los peluches de la garra de los dos |
   | El Laberinto (`Lab`) | las estrellas de los dos y el tiempo más corto |
+  | Criaturas amigas (`Amigas`) | todas, sin repetir (hasta 60); la que va contigo, la de este teléfono |
   | De la ropa (`Ropa`) | todo lo comprado de los dos; perfil (marco, letra, franja), foto, stickers pegados y cohete de colores del teléfono que ya tenía ropa; stickers comprados: lo mayor de cada uno |
 - Un código viejo (sin esas cosas) sigue funcionando: lo que no trae, no se borra.
 - Lo que es de cada dispositivo a propósito: opciones para papás, tiempo jugado, idioma, avisos ya vistos, cofres y límites del día.
