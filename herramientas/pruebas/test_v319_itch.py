@@ -31,7 +31,11 @@ async def m():
       ev=lambda s: f.evaluate('s=>__T.ev(s)',s); await pg.wait_for_timeout(3000); ok(await ev("state")=='menu','abre en el cuadro ('+nom+')')
       ok(await ev("ui('installBtn').hidden && ui('copyLocBtn').hidden && !settings.coords"),'sin instalar ni herramientas de prueba')
       await f.click('#playBtn'); await pg.wait_for_timeout(500); await f.click('#soloBtn'); await pg.wait_for_timeout(2500); ok(await ev("state==='play' && !!document.pointerLockElement"),'atrapa el ratón dentro del cuadro')
-      z=await ev("player.pos.z"); await pg.keyboard.down('KeyW'); await pg.wait_for_timeout(5000); await pg.keyboard.up('KeyW'); a=await ev("player.pos.z"); await pg.keyboard.press('Space'); await pg.keyboard.press('ArrowDown'); ok(abs(a-z)>.3 and await pg.evaluate('scrollY')==0,'se camina con el teclado y la página no se desliza',[z,a])
+      z=await ev("player.pos.z"); await pg.keyboard.down('KeyW'); 
+      for _ in range(12):   # (sin tarjeta gráfica cada cuadro tarda: se espera a que avance)
+        await pg.wait_for_timeout(2500)
+        if abs(await ev("player.pos.z")-z)>.35: break
+      await pg.keyboard.up('KeyW'); a=await ev("player.pos.z"); await pg.keyboard.press('Space'); await pg.keyboard.press('ArrowDown'); ok(abs(a-z)>.3 and await pg.evaluate('scrollY')==0,'se camina con el teclado y la página no se desliza',[z,a])
       await pg.keyboard.press('KeyM'); await pg.wait_for_timeout(1500); ok(await ev("!mapWrap.hidden && !document.pointerLockElement"),'M abre el mapa'); await pg.keyboard.press('KeyM')
       if not sb: ok(await ev("(async()=>{ const r=await fetch('texturas-ia-isla-sd.json'); return r.ok && Object.keys(await r.json()).length>0; })()"),'encuentra sus texturas')
       if not sb: await pg.screenshot(path='/tmp/itch.png')
