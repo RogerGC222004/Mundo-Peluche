@@ -53,7 +53,7 @@ async def m():
     ok(len(r)==2 and all(e[1]==0 and e[2] for e in r), 'lejos del castillo los bombones de los portales no se dibujan %s'%r)
     # 5. los carteles de instrucciones: 2 dibujos cada uno
     r=await ev("""(()=>{ const out=[]; scene.traverse(o=>{ if(o.isMesh && o.material && o.material.map && o.material.map.__paint && o.parent && o.parent!==scene) out.push(o.parent.children.filter(c=>c.isMesh).length); }); return [out.length, [...new Set(out)]]; })()""")
-    ok(r[0]>=20 and r[1]==[2], 'los %s carteles de instrucciones son de 2 dibujos (madera + dibujo) %s'%(r[0],r))
+    ok(r[0]>=20 and r[1]==[1], 'los %s carteles de instrucciones son de 1 dibujo (el marco va en su lugar: v319) %s'%(r[0],r))
     # 6. ultra ligero: tu peluche sencillo de lejos, detallado si acercas la cámara
     r=await ev(W%("{ const x=PG.x+6, z=PG.z+10; player.pos.set(x,groundAt(x,z,99)+.05,z); } camDist=5.5;","plush.userData.body.geometry===FJ_GEO.lo"))
     r2=await ev(W%("camDist=2.4;","plush.userData.body.geometry===FJ_GEO.body"))
