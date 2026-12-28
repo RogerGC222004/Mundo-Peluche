@@ -80,6 +80,7 @@
 | Piezas de vehículos (taller) | 364 | En 10 grupos; hasta 3 vehículos tuyos |
 | Cuerpos de las criaturas de los planetas | 31 | 14 terrestres, 9 aéreos y 8 marinos (la medusa vuela y también nada; v316); de 1 a 10 especies por planeta |
 | Comidas de los planetas (v320) | 8 | 4 en galleta y 4 en roca; no se venden |
+| Criaturas amigas que caben en tu lista (v320) | 60 | Una a la vez contigo |
 | Biomas de planetas | 28 | + el planeta Isla Peluche y la Luna Neón (v296, bioma propio) |
 | Formas de planeta | 12 | Redondo, grumoso, cuadrado, aplastado, de huevo, con picos, de gota, de cacahuate, de estrella, y desde la v291 diamante, dado y nube |
 | Líquidos de los planetas | 7 | Agua, leche, espeso, slime, lodo, lava y mercurio |
@@ -1327,7 +1328,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
   - **Solo existe mientras vas sumergido:** arriba no cuesta nada. Abajo se dibuja menos que en tierra (Baja: ~120 mil triángulos y 65 dibujos; en tierra, ~235 mil y 130), porque lo que tapa el color del líquido ya no se dibuja (`QT.nf`).
   - **Goggles de buzo:** ver sección 7. Van en la presencia como `bz` (solo cuando los traes puestos).
   - Código: `LV_T` (`vi`, `vg` = hasta dónde se ve sin y con goggles; `bz` = cómo se bucea lo que no es agua), `lvPaso`, `lvNada`, `lvCamHondo`, `lvOscuro`, `lvLuces`; `ADM` (los moldes del fondo por líquido; para agregar uno: su molde en `.m` y su nombre en un renglón de `.rin`), `FDO`, `fdoCelda`, `fdoTick`, `fdoSol`; `BZ`, `bzPon`, `bzTick`, `uwVe`. Pruebas: test_v316_buceo (23) y test_v316_marinas (17).
-- **PLANETAS CON VIDA (v320, ideas de Roger del 27 dic: «los planetas se ven muy vacíos, son todo un terreno plano sin nada vistoso»; en el borrador de la 320, ronda 1).** El plan: 1) la muestra en **galleta y roca** ✅ · 2) domesticar criaturas dándoles de comer y montarlas · 3) llamarlas en otros planetas y en la isla, y que los amigos las vean · 4) los demás tipos de planeta · 5) más cosas en el cielo y lugares por descubrir. La 319 se quedó aparte, en su borrador.
+- **PLANETAS CON VIDA (v320, ideas de Roger del 27 dic: «los planetas se ven muy vacíos, son todo un terreno plano sin nada vistoso»; en el borrador de la 320, ronda 1).** El plan: 1) la muestra en **galleta y roca** ✅ · 2) domesticar criaturas dándoles de comer y montarlas ✅ · 3) llamarlas en otros planetas y en la isla, y que los amigos las vean ✅ · 4) los demás tipos de planeta · 5) más cosas en el cielo y lugares por descubrir. La 319 se quedó aparte, en su borrador.
   - **Planetas vecinos en el cielo (idea de Roger; en todos los planetas y en la Luna de queso; no en asteroides ni en la Luna Neón, que ya muestran los suyos):** desde el suelo se ven los planetas **de verdad** que hay alrededor, en su lugar y con su tamaño, su forma, sus mares, su orilla, sus cimas y su anillo. Si caminas mucho se van metiendo detrás del horizonte. Con cielo de color se ven pálidos (como la luna de día: su luz se suma a la del cielo, nunca se ven más oscuros) y donde no hay cielo, vivos. La luz les da por el mismo lado que a ti. Los más grandes son figuras (4 en Mínima, 8 en Baja, 10 en Media, 12 en Alta, 14 en Máxima) en **un solo dibujo**, con el color en sus puntos; los demás, bolitas (30 a 140) en otro. Miden hasta 15 o 20 grados: la mitad de los planetas tiene un vecino de 11 o más. No salen en cuevas ni bajo el agua. Se calculan una vez por planeta, de a poquito, con la pantalla tapada al llegar. Código: `VEC`, `vecinosG` (la lista `P.vec`, del más grande al más chico), `vecArma`, `vecMat`, `vecTick`; `plaDatos` = de qué es, dónde está y cuánto mide el planeta de una casilla **sin crearlo** (`planetAt` sale de ahí; los planetas son exactamente los mismos de antes).
   - **Regiones con cosas enormes (`RGN_T`):** galleta y roca se reparten en regiones de casi 1 km; cada planeta tiene su propio reparto y a veces le falta alguna. Cada región lleva cosas **enormes** (20 a 110 m, una cada ~430 m: siempre hay algo en el horizonte) y **grupos** de cosas medianas (2 a 25 m) con claros en medio. Reemplazan a los monumentos naturales en esos dos tipos.
 
@@ -1352,6 +1353,27 @@ Código: `MINIS`, `FAIR`, `endMini`.
   - **Aterrizar con buena vista:** en esos planetas el cohete busca, a menos de 75 m de donde ibas a bajar (150 si viajas desde el libro a un planeta sin bandera), un lugar plano y seco desde el que se vea algo grande y, si se puede, un planeta vecino. Al bajarte, la cámara ya mira hacia allá, un poquito hacia arriba, y tu cohete queda a un lado. Viajar a una bandera te deja en la bandera, solo que mirando hacia lo bonito. Código: `vistaEn`, `vistaCerca`, `rkVista`.
   - **Comidas de los planetas (idea de Roger; 8):** matitas repartidas por el suelo, siempre en el mismo lugar para todos. **Galleta:** moras de azúcar, galletitas de mantequilla (crecen como flores), malvaviscos silvestres (como hongos) y gotas de caramelo (cuelgan de una ramita). **Roca:** cristal dulce, nueces de piedra, setas de granito y musgo esponjoso. Botón **«Juntar moras de azúcar»** a menos de 2.3 m: da 1 o 2, la mata queda vacía y vuelve a dar en 10 minutos (cada quien junta las suyas). Van al inventario en montones (`cm:mora`), se ven en la mano y **no se venden**: son para alimentar a las criaturas (ronda 2). La ficha del planeta en el libro dice qué comidas da. Código: `CMI_T` (las comidas y sus matas), `CMI`, `cmiCasilla`, `cmiTick`, `cmiAction`, `cmiJunta`, `cmiMano`.
   - **Antojo de cada especie (idea de Roger):** a cada especie le toca una comida al azar, siempre la misma para todos. 1 de cada 5 se le antoja algo que **crece en otro tipo de planeta**. Sale con su dibujito en la ficha de la especie, ya que la descubriste: «Antojo: nueces de piedra · crece en planetas de roca». Por ahora solo en planetas que ya tienen comidas (galleta y roca); al agregar más tipos, los antojos pueden cambiar, así que conviene tenerlos todos antes de publicar. Código: `spAntojo`, `spAntojoEl`.
+  - **CRIATURAS AMIGAS (idea de Roger; rondas 2 y 3, 28 dic; `test_v320_amigas`):** domesticar a las criaturas de los planetas, montarlas y llevarlas contigo a otros planetas y a la isla.
+    - **Se acercan:** con una comida de planeta en la mano, las especies a las que les gusta van hacia ti (las que andan en el suelo o vuelan, a menos de 26 m; las marinas, a menos de 64 m, y se asoman a la superficie si no estás buceando). Botón **«Darle moras de azúcar»**.
+    - **Corazones de tela** arriba de ella: 3 las chiquitas, 4 las medianas y 5 las grandes (`amgFalta`). Su **antojo** llena 2 y brinca de gusto; otra comida de su planeta llena 1; lo que no le gusta **no se lo come** (no lo pierdes) y hace una cara chistosa: le dan vueltas los ojos. Mientras la alimentas se queda contigo.
+    - **Ya son amigos:** sale una tarjeta con su foto para ponerle nombre (viene uno sugerido). La criatura se queda donde estaba y en el planeta sigue viviendo la misma cantidad.
+    - **Montarla («Montar a Churrito»):** las de tamaño 0.75 o más (`amgMonta`). Vas sentado en su lomo o en su cabeza (el lugar se mide en su cuerpo: `amgAsiento`), con las piernas a los lados.
+
+      | Clase | Cómo se mueve | Velocidad corriendo (a pie, 7.5 m/s) |
+      |---|---|---|
+      | Terrestre | Corre, brinca casi al doble y en el agua nada contigo encima, sin hundirse | 12.7 m/s |
+      | Aérea | «Saltar» sube, «Tirarse» baja y si sueltas se queda a esa altura; nunca toca el suelo ni el agua. Hasta 45 m en los planetas y 13 m en la isla (lo mismo que la mochila cohete) | 14.6 m/s |
+      | Marina | Solo en el agua: nada y bucea al doble. Al salir del agua te bajas | 11.4 m/s |
+
+    - **Las chiquitas** no se montan: te siguen y las acaricias («Acariciar a…», salen corazoncitos).
+    - **Las marinas fuera del agua** van flotando a tu lado dentro de su **burbuja**, más chiquitas si son grandes; al llegar a algo hondo se meten a nadar solas.
+    - **Te sigue** a tu lado (no atrás, para no tapar la vista), con sus propios pasos, alas o aletas; si te quedas quieto, pasea a tu alrededor. Las medidas de siempre: una criatura amiga mide de 0.38 a 2.8 (`amgTalla`; las montables, mínimo 0.95).
+    - **«Mis criaturas»** (botón en el inventario): hasta 60, con su foto, su especie, su planeta y lo que puedes hacer con ella; «Llamar» o «Que descanse», «Nombre» y «Dejar libre» (pregunta antes). **Una a la vez.**
+    - **Dónde no va:** minijuegos, estadios, Mundo Peluche, la mina, la estación, cuevas, vehículos y el Modo libre. Te espera y aparece al salir. En la Luna de queso y la Luna Neón sí puedes llevarla, pero las criaturas propias de esas lunas no se domestican.
+    - **En sala:** tus amigos la ven con su nombre y contigo arriba. Solo viaja cuál es, su nombre, su tamaño y si vas montado (`cy`); cada teléfono calcula cómo sigue a su dueño.
+    - **Se guarda** en `mundoPelucheAmigas` (va en el código de progreso como `Amigas`; al pasar a otro teléfono se juntan las de los dos).
+    - Código: `AMG` (todo), `amgTick` (después de acomodar tu avatar), `amgSigue`, `amgLleva`, `amgPinta`, `amgAtrae`, `amgDar`, `amgProbo`, `amgAmiga`, `amgAcc` (el botón), `amgLista` y `amgNomAbre` (las ventanas), `amgAmigos` (las de la sala; va después de mover a los amigos). `AMG.F` = las figuras que andan contigo: `crSuelta` no las tira al irte del planeta.
+    - En la ficha de cada especie, junto a su antojo, dice si puedes correr, volar o nadar con ella.
   - **Los tipos de planeta en inglés:** en la ficha y en los avisos salían en español («galleta»); ya dicen «cookie», «rock», «swamp»…
   - **Las seis caras:** los planetas se reparten en casillas por caras de un cubo. Todo lo nuevo usa `caraCel` y `faceDir` (casillas casi del mismo tamaño) y en la orilla de una cara pasa a la de al lado. Con `evCell` las casillas de las esquinas salen hasta 5 veces más chicas y lo del otro lado de la orilla desaparece: no usarlo para cosas que se ven de lejos.
   - **Lo que cuesta (medido el 28 dic en la compu, 4 planetas y 4 lados; dibujos y miles de triángulos por cuadro):**
@@ -1855,6 +1877,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `fbPresence` (fútbol) | fbm fbp ffb |
 | `bbnPresence` (béisbol) | bbm bbp bbf |
 | `minePresence` (mina) | mi |
+| `amgPres` (v320, tu criatura amiga: especie, nombre, tamaño y si vas montado) | cy |
 | Capa de red | rm |
 
    `s` = nadando: en la isla y, desde la v315, también en los lagos de los planetas (ahí la escribe `SP.sw`).
