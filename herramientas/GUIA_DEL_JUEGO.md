@@ -136,13 +136,13 @@ Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
 | WASD o flechas, Shift, Espacio, Q | Caminar, correr, saltar (o subir), tirarse (o bajar) |
 | E · R · Y · U | Los botones de acción, en ese orden (cada uno dice su tecla). La cuarta (`act4`) solo sale en computadora |
 | Clic con el ratón atrapado | Usar lo que traes en la mano (lanzar, picar, batear) o el único botón del jueguito |
-| 1–5 · I · N | Objetos de la barra · inventario · mapa |
-| T · G · V · M · F | Gestos · saludar · cámara · silenciar · pantalla completa |
+| 1–5 · I · M | Objetos de la barra · inventario · mapa (M también lo cierra) |
+| T · G · V · N · F | Gestos · saludar · cámara · silenciar · pantalla completa |
 | Tab | Soltar el ratón y volver a atraparlo |
 | X | Salir del jueguito; en los minijuegos grandes, estadios y espacio se presiona dos veces |
 | P · Esc | Pausar y quitar la pausa; Esc también cierra la tarjeta que esté encima |
 | O · B · Supr | En el Modo libre: objetos, pintar y quitar |
-| 1, 2, 3… · N | En el Modo fiesta: escoger el botón de abajo · ver el tablero |
+| 1, 2, 3… · M | En el Modo fiesta: escoger el botón de abajo · ver el tablero |
 | J · U · K · Shift | Fútbol: pase, pase largo, tiro, correr. Béisbol: J, I, L, K |
 | H · L · K · J | Vehículos: claxon, luces, sirena, especial |
 

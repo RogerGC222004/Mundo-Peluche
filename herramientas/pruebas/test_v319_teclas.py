@@ -23,10 +23,11 @@ async def m():
     await J("window.requestAnimationFrame=f=>{ if(f!==frame) setTimeout(()=>f(performance.now()),5); return 1; }; window.__n=async n=>{ for(let i=0;i<n;i++){ const t=clock.elapsedTime+=.033; update(.033,t); await new Promise(r=>setTimeout(r,2)); } }; window.__tc=(u,v,y=0)=>{ player.pos.set(cdjX(u,v),CDJ.y+y+.05,cdjZ(u,v)); player.vel.set(0,0,0); player.vy=0; }; return 1")
     J1=['play',True,'']; ok(await S()==J1,'al jugar, el ratón queda atrapado')
     r=[]
-    for a,c in [('KeyT','KeyT'),('KeyN','Escape'),('KeyI','Escape')]:
+    for a,c in [('KeyT','KeyT'),('KeyM','KeyM'),('KeyI','Escape')]:
       await K.press(a); await cap(300); q=await S(); await K.press(c); await cap(600); r.append([q,await S()])
     ok(all(q[0]=='play' and not q[1] and z==J1 for q,z in r),'gestos, mapa e inventario sueltan el ratón, no pausan y al cerrar lo atrapan',r)
     await ev("mosAbre();1"); await cap(400); q=await S(); await K.press('Escape'); await cap(600); ok(q==['play',False,'premV'] and await S()==J1,'una tarjeta (premios) suelta el ratón y Esc la cierra sin pausar',q)
+    a=await ev('settings.muted'); await K.press('KeyN'); q=await ev('settings.muted'); await K.press('KeyN'); ok(a!=q and a==await ev('settings.muted'),'N silencia y activa el sonido')
     await K.press('Tab'); await cap(300); q=await S(); await K.press('Tab'); await cap(500); ok(q==['play',False,''] and await S()==J1,'Tab suelta y atrapa el ratón')
     await K.press('KeyP'); await cap(600); q=await S(); await K.press('KeyP'); await cap(500); q2=await S(); await ev("Document.prototype.exitPointerLock.call(document);1"); await cap(700); q3=await S(); await K.press('Escape'); await cap(500); ok(q[0]=='pause' and q2==J1 and q3[0]=='pause' and (await S())[0]=='play','P y Esc pausan y quitan la pausa',[q,q2,q3])
     await K.down('KeyW'); a=await ev("keys.KeyW"); await ev("dispatchEvent(new Event('blur'));1"); c=await ev("keys.KeyW"); await K.up('KeyW'); y=await ev("yaw"); await ev("dispatchEvent(new MouseEvent('mousemove',{movementX:120,movementY:0}));1"); await J("miraYa(); return 1"); ok(a and not c and abs(await ev("yaw")-y)>.05,'al cambiar de ventana se sueltan las teclas; el ratón mira')
