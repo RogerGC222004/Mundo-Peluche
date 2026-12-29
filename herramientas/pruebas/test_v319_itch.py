@@ -12,7 +12,7 @@ async def m():
   ok(len(L)<1000 and T<500e6 and max(map(os.path.getsize,L))<200e6,'cabe en los límites de itch.io (1,000 archivos, 500 MB, 200 MB cada uno)',[len(L),round(T/1e6,1)]); ok(not any(x in h for x in ('serviceWorker.register','rel="manifest"','src="/','href="/')),'sin instalación ni rutas que empiecen con /')
   async with async_playwright() as p:
     for nom,sb in (('normal',''),('sin poder guardar','sandbox="allow-scripts allow-pointer-lock allow-popups"')):
-      b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={'width':1200,'height':760},locale='en-US'); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pide=[]
+      b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--js-flags=--expose-gc"]); pg=await b.new_page(viewport={'width':1200,'height':760},locale='en-US'); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pide=[]
       async def route(r):
         u=r.request.url
         if u.startswith('https://pagina.test'): await r.fulfill(body=f'<body style="margin:0;height:1500px"><iframe id=j {sb} allow="{A}" allowfullscreen width=1100 height=620 src="https://juego.test/html/123/index.html"></iframe>',content_type='text/html')
@@ -28,7 +28,7 @@ async def m():
         f=next((q for q in pg.frames if 'juego.test' in q.url),None)
         if f and await f.evaluate('!!window.__T'): break
         await pg.wait_for_timeout(500)
-      ev=lambda s: f.evaluate('s=>__T.ev(s)',s); await pg.wait_for_timeout(3000); ok(await ev("state")=='menu','abre en el cuadro ('+nom+')')
+      ev=lambda s: f.evaluate('async s=>{ const r=await __T.ev(s); if(window.gc) gc(); return r; }',s); await pg.wait_for_timeout(3000); ok(await ev("state")=='menu','abre en el cuadro ('+nom+')')
       ok(await ev("ui('installBtn').hidden && ui('copyLocBtn').hidden && !settings.coords"),'sin instalar ni herramientas de prueba')
       await f.click('#playBtn'); await pg.wait_for_timeout(500); await f.click('#soloBtn'); await pg.wait_for_timeout(2500); ok(await ev("state==='play' && !!document.pointerLockElement"),'atrapa el ratón dentro del cuadro')
       z=await ev("player.pos.z"); await pg.keyboard.down('KeyW'); 
