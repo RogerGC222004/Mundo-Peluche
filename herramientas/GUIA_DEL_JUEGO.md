@@ -81,7 +81,7 @@
 | Cuerpos de las criaturas de los planetas | 31 | 14 terrestres, 9 aéreos y 8 marinos (la medusa vuela y también nada; v316); de 1 a 10 especies por planeta |
 | Comidas de los planetas (v320) | 86 | 4 en galleta, 4 en roca y 3 en cada uno de los otros 26 tipos; no se venden |
 | Tipos de lugares en los planetas (v320) | 4 | Aldea de peluches, ruinas antiguas, templo del corazón y juguete gigante |
-| Criaturas amigas que caben en tu lista (v320) | 60 | Una a la vez contigo |
+| Criaturas amigas que caben en tu lista (v320) | 60 | Hasta 3 a la vez contigo (`AMG_JUNTAS`; v321, en borrador; en la 320 publicada, una) |
 | Biomas de planetas | 28 | + el planeta Isla Peluche y la Luna Neón (v296, bioma propio) |
 | Formas de planeta | 12 | Redondo, grumoso, cuadrado, aplastado, de huevo, con picos, de gota, de cacahuate, de estrella, y desde la v291 diamante, dado y nube |
 | Líquidos de los planetas | 7 | Agua, leche, espeso, slime, lodo, lava y mercurio |
@@ -536,8 +536,18 @@ Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTR
   - **Parado:** si solo volteas, no se mueven. Si quedan fuera de tu vista, al ratito (como 2 segundos y medio) se ponen donde las ves, a un lado del centro, y te miran.
   - **Caminando en 1ª persona:** van tantito adelante y a un lado, sin taparte el centro. **En 3ª:** a tu lado.
   - **Al dar la vuelta** te acompañan por el lado que les queda más cerca, sin cruzarse; igualan tu velocidad (antes las lentas se quedaban).
-  - **Acariciar:** ahora también a las de la tienda (botón «Acariciar a Pío» cuando estás parado junto a ella: corazones y brinquitos; `acoAcaricia`) y a las criaturas que se montan (sale junto a «Montar a…»; `acoMimo`).
-  - **Mascota y criatura juntas:** cada una de un lado y, si te quedas quieto, a ratos se juntan a jugar y salen corazones (`acoJuntas`).
+  - **Acariciar:** ahora también a las de la tienda (botón «Acariciar a Pío» cuando estás parado junto a ella: corazones y brinquitos) y a las criaturas que se montan (sale junto a «Montar a…»). Es a la que apuntas (`acoMimo`).
+  - **Varias juntas (ronda 8, idea de Roger; `test_v321_tres`):** tus criaturas (hasta 3) y tu mascota de la tienda, cada una en su lugar (`acoLugares`, `acoSitio`):
+
+    | Lugar | En 3ª persona | En 1ª persona |
+    |---|---|---|
+    | 0 y 1 | una a cada lado de ti | adelante a la izquierda y adelante a la derecha |
+    | 2 y 3 | atrás de la 0 y atrás de la 1, un poco más afuera | más adelante, entre la de su lado y el centro |
+
+    - **Se reparten** para caminar lo menos posible: si una queda más cerca del lugar de otra, lo intercambian en vez de cruzarse.
+    - **No se enciman:** se usa su tamaño de verdad, con alas, picos y cola (`acoFig`, `acoMide`; antes el juego creía que el murciélago medía la tercera parte de lo que abren sus alas). `acoHue` calcula el hueco entre dos y `acoSepara` las hace a un lado si se acercan de más, también de la que montas.
+    - Si te quedas quieto, a ratos dos se juntan a jugar y salen corazones (`acoJuntas`, `acoJuego`).
+    - La pelota la trae cualquiera (se escoge según dónde cae) y ahora se alcanza a ver que la atrapa y te la trae.
 
 Código: `PETS`, `PET_BY` (aquí se ajustan los precios ×0.6 de la lista original), `pets`, `petFollow`, `makePetInst`, `parsePet`, `googlyEyes`.
 
@@ -1408,6 +1418,9 @@ Código: `MINIS`, `FAIR`, `endMini`.
       | Marina | Solo en el agua: nada y bucea al doble. Al salir del agua te bajas | 11.4 m/s |
 
     - **Las chiquitas** no se montan: te siguen y las acaricias («Acariciar a…», salen corazoncitos).
+    - **Montas a la que apuntas (v321, ronda 8, idea de Roger; en borrador; `amgApunta`):** con varias contigo, el botón es de la que quede más cerca del centro de la pantalla, en 1ª y 3ª persona. Basta con apuntar cerca y no brinca de una a otra por moverte poquito. Si no apuntas a ninguna, la más cercana (a 2.6 m de su cuerpo). Lo mismo para acariciar, y también cuenta tu mascota de la tienda.
+      - **Se resalta** con un contorno celeste como el de los planetas al ir en cohete, que sigue su forma (alas, cuernos, cola) y se mueve con ella. Sale y se quita junto con su botón; solo una a la vez; no sale mientras vas montado. Dentro de su bola de agua el contorno va en ella, no en la bola, y es blanco porque el celeste se perdía. Su nombre se ve un poquito más grande. En Mínima, solo la línea, sin brillo. Código: `CTO`, `ctoArma`, `ctoMascota`, `ctoVe`, `ctoTick`.
+      - Si está lejitos, llega contigo en un instante en vez de aparecer de golpe. Las otras te siguen; si vuelas a más de 30 m, las que no vuelan te esperan abajo.
     - **Bien agarrado (v321, idea de Roger; en borrador, 28 dic; `test_v321_montar`; `mtaMide`, `mtaPone`, `crPunto`).** Antes el asiento era un punto fijo: su cuerpo se dobla al moverse y quedabas despegado, con las manos en el aire. Ahora:
       - El asiento, las manos y los pies se calculan sobre su cuerpo de verdad (con cuernos, caparazón y flores), para cada especie, tamaño y avatar. En cada cuadro esos puntos se doblan con ella: `crPunto` hace la misma cuenta que la tarjeta de video. **Si se cambia el sombreador de `crMat`, hay que cambiar `crPunto`** (la prueba avisa).
       - **Dos posturas que se mezclan según la velocidad:** erguido (despacio) e inclinado (rápido). Voladoras: acostado hacia adelante, abrazándola, con las piernas atrás. Terrestres: a caballo, agachado al correr, con rebote al brincar y caer. Marinas: acostado y con las piernas estiradas, aleteando; en la superficie, sentado. Se inclina solo hasta donde no atraviesa lo que ella tenga enfrente.
@@ -1416,11 +1429,12 @@ Código: `MINIS`, `FAIR`, `endMini`.
     - **Cómo se mueve (v321, idea de Roger; en borrador; `AMG_MA`, `amgManeja`, `amgLadea`, `amgSubeBaja`):** agarra velocidad y frena poco a poco, da la vuelta en curva (más abierta mientras más rápido va) y se inclina; las voladoras suben o bajan la nariz y, en picada, agarran vuelo y luego planean. **En 1ª persona ella y la vista giran exactamente juntas** (antes ella iba atrasada y se sentía como espejo); parado puedes voltear unos 43° a cada lado sin que gire (`AMG_CUELLO`). En la isla, por arriba de los estadios y de Mundo Peluche se pasa volando, sin bajar adentro (`AMG_TECHO`).
     - **Las marinas fuera del agua** van en su **bola de agua** (v321, idea de Roger; en borrador; antes una burbuja que parecía de jabón). Es agua por completo: celeste, orillas más claras, centro más oscuro, ondas, luz que se mueve y burbujitas que suben. Se estira hacia atrás al avanzar, se bambolea al frenar y gotea; al entrar o salir de algo hondo salpica. **La criatura conserva su tamaño de verdad** (idea de Roger) y la bola se hace a su medida (`amgBola`), así que las grandes van más separadas de ti. En **Alta y Máxima** dobla de verdad lo que se ve a través (`bolaCopia`; si el teléfono no puede, se apaga sola); en Mínima va sin gotas, burbujitas ni luz. Se prepara junto con la criatura, antes de verse (`amgEsc`), para que no dé un tirón la primera vez. Medido en la compu: ir montado cuesta 0.19 ms por cuadro en total y la bola 0.005. Código: `amgBurbuja`, `bolaPone`, `bolaGota`.
     - **Te sigue** donde la puedas ver (sección 8, «Se dejan ver»), con sus propios pasos, alas o aletas; en 3ª persona, si te quedas quieto, pasea a tu alrededor. Las medidas de siempre: una criatura amiga mide de 0.38 a 2.8 (`amgTalla`; las montables, mínimo 0.95).
-    - **«Mis criaturas»** (botón en el inventario): hasta 60, con su foto, su especie, su planeta y lo que puedes hacer con ella; «Llamar» o «Que descanse», «Nombre» y «Dejar libre» (pregunta antes). **Una a la vez.**
+    - **«Mis criaturas»** (botón en el inventario): hasta 60, con su foto, su especie, su planeta y lo que puedes hacer con ella; «Llamar» o «Que descanse», «Nombre» y «Dejar libre» (pregunta antes). **Hasta 3 a la vez** (v321, idea de Roger; en borrador): con 3 contigo, al llamar a otra pregunta cuál descansa. Si haces una amiga nueva y ya llevas 3, descansa la primera que llamaste.
     - **Dónde no va:** minijuegos, estadios, Mundo Peluche, la mina, la estación, cuevas, vehículos y el Modo libre. Te espera y aparece al salir. En la Luna de queso y la Luna Neón sí puedes llevarla, pero las criaturas propias de esas lunas no se domestican.
-    - **En sala:** tus amigos la ven con su nombre y contigo arriba. Solo viaja cuál es, su nombre, su tamaño y si vas montado (`cy`); cada teléfono calcula cómo sigue a su dueño.
-    - **Se guarda** en `mundoPelucheAmigas` (va en el código de progreso como `Amigas`; al pasar a otro teléfono se juntan las de los dos).
-    - Código: `AMG` (todo), `amgTick` (después de acomodar tu avatar), `amgSigue`, `amgLleva`, `amgPinta`, `amgAtrae`, `amgDar`, `amgProbo`, `amgAmiga`, `amgAcc` (el botón), `amgLista` y `amgNomAbre` (las ventanas), `amgAmigos` (las de la sala; va después de mover a los amigos). `AMG.F` = las figuras que andan contigo: `crSuelta` no las tira al irte del planeta.
+    - **En sala:** tus amigos la ven con su nombre y contigo arriba. Solo viaja cuál es, su nombre, su tamaño y si vas montado (`cy`; las otras dos, en `cz`); cada teléfono calcula cómo siguen a su dueño. De cada amigo ves las 3 de cerca y solo una de lejos (a más de 30 m); en Mínima, una por amigo. Las tuyas las ves siempre todas.
+    - **Se guarda** en `mundoPelucheAmigas` (va en el código de progreso como `Amigas`; al pasar a otro teléfono se juntan las de los dos). Desde la 321, `es` dice cuáles van contigo; `e` sigue siendo la primera, para que una versión anterior la pueda leer.
+    - **Cuánto cuestan las 3** (medido en la compu, en la isla): 0.018 ms por cuadro de cálculos (una sola, 0.007) y unos 27 dibujos más que sin ninguna, contando el contorno.
+    - Código: `AMG` (todo; `E` = las que llamaste, `V` = las que andan contigo, `A` = la que montas, `ap` = a la que apuntas), `amgTick` (después de acomodar tu avatar), `amgSigue`, `amgLleva`, `amgPinta`, `amgAtrae`, `amgDar`, `amgProbo`, `amgAmiga`, `amgAcc` (el botón), `amgLista` y `amgNomAbre` (las ventanas), `amgAmigos` (las de la sala; va después de mover a los amigos). `AMG.F` = las figuras que andan contigo: `crSuelta` no las tira al irte del planeta.
     - En la ficha de cada especie, junto a su antojo, dice si puedes correr, volar o nadar con ella.
   - **LUGARES POR DESCUBRIR (ronda 5, 28 dic; `test_v320_lugares`):** más o menos uno cada 1.5 km, siempre en el mismo lugar para todos, en los 28 tipos. Se reconocen desde lejos por un **globo con corazón amarrado a 42 m de alto**.
 
@@ -1456,7 +1470,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
     **Con las 5 rondas (28 dic; 10 tipos, 4 lados), contra la 318 publicada:** Mínima 98 → 113 dibujos y 143 → 164 mil triángulos; Baja 127 → 143 y 210 → 266; Alta 203 → 225 y 393 → 642. La memoria al ir de planeta en planeta (15 seguidos) crece igual o menos que en la 318.
 
     En Mínima sale casi igual que antes porque las figuras de lejos son muy sencillas y ya no se dibuja lo que tapa la curva. El trabajo del procesador al caminar es chico: 0.2 ms en Mínima, 0.7 en Baja y 1.9 en Alta, solo cada 2 m que avanzas. Falta sentirlo en el Huawei y en el Doogee.
-  - Pruebas: `test_v320_planetas` (galleta y roca a fondo y los 28 tipos por encima), `test_v320_amigas`, `test_v320_lugares` y, para la 321, `test_v321_montar` (37), `test_v321_planeta` (19) y `test_v321_compas` (37).
+  - Pruebas: `test_v320_planetas` (galleta y roca a fondo y los 28 tipos por encima), `test_v320_amigas`, `test_v320_lugares` y, para la 321, `test_v321_montar` (37), `test_v321_planeta` (19) y `test_v321_compas`, `test_v321_tres` (37).
 - **Boca de las cuevas (v316):** entras en cuanto pisas su orilla; a veces el borde de piedra te detenía a un paso.
 - **Pisas lo que ves (v315):** el suelo se dibuja con cuadritos de varios metros, y antes se pisaba la fórmula exacta: entre punto y punto quedabas hasta 1 m arriba o abajo de lo dibujado (en Baja, el peluche flotaba o la cámara se metía bajo el suelo). Ahora `surfMalla` busca el triangulito que está debajo de ti y todo se apoya ahí: tú, la cámara, los adornos, las criaturas, el cohete, las banderas, las vetas y los eventos (lo que se puso antes de que se armara el suelo se vuelve a sentar solo, `surfSienta`). **Para decidir dónde va algo que debe ser igual para todos se sigue usando la fórmula** (`surfSR`, `evDry`, `dryNear`): lo dibujado cambia con la calidad de cada teléfono.
 - **Otros arreglos de la v315:** en Mínima, algunos planetas tenían sus lagos solo pintados en el suelo (ya tienen su líquido); la niebla de los planetas es del mismo color que su cielo (salía más oscura); de lejos, los lagos se pintan del color que tienen de cerca (`liqF`); las lucecitas, copos y polvo del aire se ven encima del lago (antes el lago las tapaba); en Caricatura, Neón y Crayones ya no se marcan las orillas del fondo del lago, sino la del agua; y al llegar a pie junto a un lago el cohete se estaciona del lado seco.
@@ -1955,6 +1969,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `bbnPresence` (béisbol) | bbm bbp bbf |
 | `minePresence` (mina) | mi |
 | `amgPres` (v320, tu criatura amiga: especie, nombre, tamaño y si vas montado) | cy |
+| `amgPres2` (v321, las otras dos que llevas) | cz |
 | Capa de red | rm |
 
    `s` = nadando: en la isla y, desde la v315, también en los lagos de los planetas (ahí la escribe `SP.sw`).
