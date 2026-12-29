@@ -8,6 +8,20 @@
 
 **Cómo se mantiene al día (regla de Roger, 21 dic 2026):** esta guía es el cuaderno de notas: lo que no está escrito aquí se olvida y puede causar un error. **Todo** lo que se agregue, cambie o quite se anota en la sección que le toca, **en el mismo guardado (commit)**, también los arreglos chicos; no basta con la lista de pendientes. Si se quita algo, también se anota (o se borra lo que ya no es cierto). Antes de guardar se corre `python3 herramientas/revisar_guia.py`: avisa si cambió el juego y no la guía, si la guía nombra algo que ya no existe, o si sus **números** (totales, precios, ventas, límites del día, logros, misiones, tamaños del espacio, claves de la sala y del código de progreso) no coinciden con el juego: para eso lo abre con `test_guia_numeros` (28; idea del 21 dic 2026). Si se agrega un renglón a la tabla de la sección 1, hay que agregarlo también en esa prueba; si no, avisa. No revisa textos, estadios, tiempos del Modo fiesta ni rendimiento. Si algo de aquí contradice al juego, gana el juego: corrige la guía.
 
+**Modelo y esfuerzo (regla de Roger, 29 dic 2026):** cada vez que se vaya a modificar algo del juego, primero se le sugiere a Roger el modelo y el nivel de esfuerzo según la tarea, y se espera su «listo». Opus 5.6 es más lento: se deja para lo que lo necesita.
+
+| Tarea | Modelo | Esfuerzo |
+|---|---|---|
+| Modelos 3D y pulido visual | Opus 5.6 | Extra alto |
+| Errores difíciles, rendimiento y multijugador | Opus 5.6 | Alto |
+| Funciones nuevas grandes | Opus 5.6 | Alto |
+| Funciones medianas (un botón, una ventana, un objeto de la tienda) | Sonnet 5.6 | Alto |
+| Cambios chicos (números, colores, posiciones) | Sonnet 5.6 | Medio |
+| Publicar, correr pruebas, actualizar esta guía | Sonnet 5.6 | Medio |
+| Textos de novedades, notas de Play, traducciones | Sonnet 5.6 | Medio |
+| Platicar ideas y hacer planes | Sonnet 5.6 | Medio |
+| Preguntas rápidas (Haiku no se usa para cambiar el juego) | Haiku 5.5 | El normal |
+
 **Regla de nombres (v309, Roger):** nunca se nombran otros juegos, empresas ni marcas (ni sus personajes o términos) en el juego, el código, sus notas, esta guía, el ESTADO, los mensajes de commit ni las notas de la tienda. Si algo se inspira en otro juego, se describe con palabras generales (por ejemplo, «cámara de juego de tablero»).
 
 **Cómo leer los nombres en el código:** al final de cada parte va «Código:» con las palabras para buscarla en `fuente/mundo-peluche.html` (por ejemplo `DES`, `desUpdate`).
