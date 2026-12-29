@@ -14282,6 +14282,8 @@ function strikeLightning(){
   sky.thunderAt=performance.now()+d/340*1000; sky.thunderPow=Math.max(.35,1.2-d/220);
 }
 function blendWeather(out,a,b,k){ for(const key of ['cov','rain','snow','storm','fog','wind']) out[key]=a[key]+(b[key]-a[key])*k; }
+// v322: en el espacio (y en la estación) no llega el clima de la isla: ni aviso, ni lluvia, ni nieve, ni truenos, ni viento
+function climaLejos(){ return SP.on || player.pos.y>STN_Y-40; }
 function updateSky(dt){
   const now=Date.now()/1000, fe=GXT.foto?{p:.18,w:'clear'}:freeEnvSky();   // v216: en tu planicie puedes fijar la hora, el clima y el tinte del cielo
   // Hora: 0 = amanecer, .25 = mediodía, .5 = atardecer, .75 = medianoche
@@ -14293,8 +14295,8 @@ function updateSky(dt){
   const slot=Math.floor(now/WEATHER_SLOT), into=now-slot*WEATHER_SLOT, wa=fe&&fe.w?fe.w:weatherOfSlot(slot), wb=fe&&fe.w?fe.w:weatherOfSlot(slot+1);
   const kb=sm(WEATHER_SLOT-90, WEATHER_SLOT, into);
   blendWeather(weatherNow, WEATHERS[wa], WEATHERS[wb], kb); weatherNow.id=kb>.5?wb:wa;
-  const W=weatherNow, under=typeof underwaterView!=='undefined' && underwaterView;
-  if(W.id!==sky.shownWeather){ if(sky.shownWeather && state==='play' && settings.wxMsg) flashNote(WEATHER_MSG[W.id]); sky.shownWeather=W.id; }
+  const W=weatherNow, under=typeof underwaterView!=='undefined' && underwaterView, esp=climaLejos();
+  if(W.id!==sky.shownWeather){ if(sky.shownWeather && state==='play' && settings.wxMsg && !esp) flashNote(WEATHER_MSG[W.id]); sky.shownWeather=W.id; }
   // ¿Cuánto es de día?
   const day=sm(-.12,.18,sunDir.y), dusk=Math.exp(-Math.pow(sunDir.y/.14,2))*(1-W.cov*.8);
   sky.dayK=day;
@@ -14355,7 +14357,7 @@ function updateSky(dt){
   if(!rainFx || rainFx.q!==settings.quality){ if(rainFx){ scene.remove(rainFx.mesh, snowFx.mesh); rainFx.mesh.geometry.dispose(); snowFx.mesh.geometry.dispose(); } buildPrecip(); }
   const cx=camera.position.x, cy=camera.position.y, cz=camera.position.z, windX=W.wind*4, windZ=W.wind*1.5;
   roofFrame(now);
-  const nr=Math.round(rainFx.n*W.rain); rainFx.mesh.visible=nr>0 && !under;
+  const nr=esp?0:Math.round(rainFx.n*W.rain); rainFx.mesh.visible=nr>0 && !under;
   if(rainFx.mesh.visible){ const d=rainFx.d, a=rainFx.pos, vy=22, len=.9;
     const cov=precipCovers(cx,cy,cz,PRECIP_BOX);
     for(let i=0;i<nr;i++){ d[i*3]+=windX*dt; d[i*3+1]-=vy*dt; d[i*3+2]+=windZ*dt; if(d[i*3+1]<0) d[i*3+1]+=PRECIP_H;
@@ -14364,7 +14366,7 @@ function updateSky(dt){
       a[i*6]=x; a[i*6+1]=y; a[i*6+2]=z; a[i*6+3]=x-windX/vy*len; a[i*6+4]=y+len; a[i*6+5]=z-windZ/vy*len; }
     rainFx.mesh.geometry.setDrawRange(0,nr*2); rainFx.mesh.geometry.attributes.position.needsUpdate=true;
     rainFx.mesh.material.color.copy(_c1.set(0x5d6b80).lerp(_c2.set(0xc4d2e6),day)); }
-  const ns=Math.round(snowFx.n*Math.max(W.snow,peakSnow(),wiSnowK()));   // v139: en la Isla Invierno siempre nieva un poquito
+  const ns=esp?0:Math.round(snowFx.n*Math.max(W.snow,peakSnow(),wiSnowK()));   // v139: en la Isla Invierno siempre nieva un poquito
   snowFx.mesh.visible=ns>0 && !under;   // v186: esta parte se había quedado dentro del comentario y la nieve no se veía
   if(snowFx.mesh.visible){ const d=snowFx.d, a=snowFx.pos, t=now%1000;
     const cov=precipCovers(cx,cy,cz,SNOW_BOX);
@@ -14375,10 +14377,10 @@ function updateSky(dt){
     snowFx.mesh.material.color.copy(_c1.set(0x8a93a8).lerp(_c2.set(0xffffff),day)); }
   try{ wxTick(dt,fe,now,W); }catch(e){ if(!WX.err2){ WX.err2=1; console.warn('clima',e); } }   // v254: la nieve se junta y lo mojado se moja
   // Rayos y truenos
-  if(W.storm>.6){ sky.nextBolt-=dt; if(sky.nextBolt<=0){ sky.nextBolt=5+Math.random()*12; strikeLightning(); } } else sky.nextBolt=3+Math.random()*5;
+  if(esp) sky.thunderAt=sky.flash=sky.flash2=0; if(W.storm>.6 && !esp){ sky.nextBolt-=dt; if(sky.nextBolt<=0){ sky.nextBolt=5+Math.random()*12; strikeLightning(); } } else sky.nextBolt=3+Math.random()*5;
   if(sky.boltT>0){ sky.boltT-=dt; bolt.material.opacity=Math.min(1,sky.boltT*8); if(sky.boltT<=0) bolt.visible=false; }
   if(sky.thunderAt && performance.now()>=sky.thunderAt){ sky.thunderAt=0; audio.thunder(sky.thunderPow); }
-  audio.weather((under?0:W.rain)*(1-.85*CDJ.k), (W.wind*(1-W.fog*.5)+W.storm*.3)*(1-.9*CDJ.k));
+  if(esp) audio.weather(0,0); else audio.weather((under?0:W.rain)*(1-.85*CDJ.k), (W.wind*(1-W.fog*.5)+W.storm*.3)*(1-.9*CDJ.k));
   if(now-skyInfoT>.5 && !ui('pause').hidden){ skyInfoT=now; const tx=skyLabel(); const el=ui('skyInfo'); if(el.textContent!==tx) el.textContent=tx; }
 }
 let skyInfoT=0;
@@ -16485,7 +16487,7 @@ function stSample(S,x,z,y,H,flat,swim){ if(typeof SU==='undefined' || !SU.list.l
     if(lv<=-.03) return; if(t===1) wl=Math.max(wl,lv); stTouch(S,t,Math.min(H,lv+(swim?.25:.06)),flat || swim?1:0,lv>H*.75?1:0,t===5?suHex(5,c,255):0); };
   lay(C.t[i],C.h[i],b,C.c[i],C.pd[i]); lay(C.t2[i],C.h2[i],b+C.h[i],C.c2[i],C.pd2[i]); return wl; }
 // cada cuadro: se va secando y cayendo (según la tela); el agua lava; la miel gotea y el slime se cae a pedacitos (en el Modo libre, de verdad)
-function stDecay(S,dt,inW,real,pos,H,sub){ const A=S.A; S.H=H; const rain=weatherNow.rain>.3 && !(FREE.on && FREE.roof);
+function stDecay(S,dt,inW,real,pos,H,sub){ const A=S.A; S.H=H; const rain=weatherNow.rain>.3 && !(FREE.on && FREE.roof) && !climaLejos();
   if(inW>=0) for(let p=2;p<ST_N;p++){ if(!(A[p]>0)) continue; if(S.L[p]<=inW+.08 && S.T[p]<.05 && S.F[p]<.05) A[p]-=dt*.7; else if(inW>H*.6) A[p]-=dt*.9; }   // (el agua te lava: lo que está metido se quita rapidito)
   if(rain){ for(let p=2;p<ST_N;p++) if(A[p]>0) A[p]-=dt*.04*weatherNow.rain; if(!sub && A[1]<.6) stAdd(S,1,'T',dt*.5); }   // (la lluvia también)
   let mud=A[3]>0; for(const s of S.sp) if(s.p===3){ mud=true; break; } if(mud) S.dry=Math.min(1,S.dry+dt/70);
@@ -16577,7 +16579,7 @@ function stVxMark(V,f,p,inc,col){ V.root.updateMatrixWorld(true); const e=V.bone
     if(T[i]!==p){ T[i]=p; A[i]=0; } A[i]=Math.min(1,A[i]+inc); if(p===5) C[i]=c12; if(A[i]>V.cv[p]) V.cv[p]=A[i]; n++; }
   if(n){ V.dirty=true; V.n=Math.max(V.n,n); } return n; }
 // cada rato: se seca/se cae (según la tela), el agua lava lo que está adentro; se cuenta cuánto hay de cada sustancia
-function stVxDecay(S,dt,wl){ const V=S.vx, T=V.t, A=V.a, cv=V.cv; cv.fill(0); let n=0; const cls=S.cls, rain=weatherNow.rain>.3 && !(FREE.on && FREE.roof)?.04*weatherNow.rain:0; let e=null, P=V.P;
+function stVxDecay(S,dt,wl){ const V=S.vx, T=V.t, A=V.a, cv=V.cv; cv.fill(0); let n=0; const cls=S.cls, rain=weatherNow.rain>.3 && !(FREE.on && FREE.roof) && !climaLejos()?.04*weatherNow.rain:0; let e=null, P=V.P;
   if(wl>-1e8){ V.root.updateMatrixWorld(true); e=V.bone.matrixWorld.elements; }
   for(let i=0;i<VX_N3;i++){ let a=A[i]; if(!(a>0)) continue; const p=T[i]; let k=ST_DEC[p]*stClsK(cls,p)+(p>1?rain:0); if(p===7 && (cv[1]>.3||cv[4]>.3)) k*=.5;
     if(e && p!==1){ const x=P[i*3], y=P[i*3+1], z=P[i*3+2]; if(e[1]*x+e[5]*y+e[9]*z+e[13]<wl) k+=.75; }   // (en el agua)
@@ -17530,7 +17532,7 @@ function ctlAt(x,y){ // el de más arriba en la lista que contenga el punto (con
     const r=el.getBoundingClientRect(); if(r.width<1) continue;
     if(x>=r.left-8 && x<=r.right+8 && y>=r.top-8 && y<=r.bottom+8) return id; }
   return null; }
-yield .473; ui('editLayer').addEventListener('pointerdown',e=>{ e.preventDefault();
+yield .474; ui('editLayer').addEventListener('pointerdown',e=>{ e.preventDefault();
   const id=ctlAt(e.clientX,e.clientY); selectCtl(id); if(!id){ const m=ui('coinChip'), r=m.getBoundingClientRect(); if(COS&&COS.on&&r.width>4&&e.clientX>r.left-6&&e.clientX<r.right+6&&e.clientY>r.top-6&&e.clientY<r.bottom+6) COS.escoge('coinChip'); return; }
   const v=layoutOf(id); ui('editLayer').setPointerCapture(e.pointerId);
   editor.drag={id, pid:e.pointerId, sx:e.clientX, sy:e.clientY, x0:v.x||0, y0:v.y||0, s:v.s||1}; });
@@ -19861,7 +19863,7 @@ function* mergeStaticG(parent){   // v318: por partes, para lo que se arma mient
     parent.add(new THREE.Mesh(out,mat));
   }
 }
-yield .485; const glassMat=new THREE.MeshStandardMaterial({color:0xcfe9f7, transparent:true, opacity:.28, roughness:.2, side:THREE.DoubleSide, depthWrite:false});
+yield .514; const glassMat=new THREE.MeshStandardMaterial({color:0xcfe9f7, transparent:true, opacity:.28, roughness:.2, side:THREE.DoubleSide, depthWrite:false});
 const tireMat=felt('#3a3a42','rgba(255,255,255,.08)');
 // Luces: carcasa oscura, mica que se enciende, resplandor visible de día y haz de luz
 const lampHousingMat=felt('#34343c','rgba(255,255,255,.06)');
@@ -20585,7 +20587,7 @@ yield .541; const AIR_HEAD=Math.atan2(APU[0],APU[1]);   // mirando hacia la pist
 // Asientos (x, z locales): 0 piloto, 1 copiloto, el resto pasajeros
 // un asiento por lado y pasillo en medio: así cabe un peluche en cada uno sin encimarse con el de junto ni con la pared
 const PLANE_ROWS=10, PLANE_PITCH=1.2;
-const PLANE_SEATS=[[.55,7.35],[-.55,7.35]]; yield .541; for(let k=0;k<PLANE_ROWS;k++) [1.0,-1.0].forEach(x=>PLANE_SEATS.push([x,3.6-k*PLANE_PITCH]));
+const PLANE_SEATS=[[.55,7.35],[-.55,7.35]]; yield .542; for(let k=0;k<PLANE_ROWS;k++) [1.0,-1.0].forEach(x=>PLANE_SEATS.push([x,3.6-k*PLANE_PITCH]));
 const HELI_SEATS=[[.55,1.0],[-.55,1.0],[.62,-.95],[-.62,-.95]];   // 2 adelante y 2 atrás: cada peluche cabe completo bajo el techo
 const PLANE_WALK=[[-.15,.15,-8.2,4.4],[-1.4,1.4,4.4,6.2],[-.95,.95,6.2,7.0]], HELI_WALK=[[-1.0,1.0,-.5,.55]];
 const seatsOf=a=>a.T.kind==='plane'?PLANE_SEATS:HELI_SEATS, floorOf=a=>a.T.kind==='plane'?PL.F:HE.F;
@@ -21627,7 +21629,7 @@ yield .556; FISH_RAW.push(['Pez dorado',0,'fish','#ff9a2a','#ffd08a',0],['Mojarr
   ['Perca',1,'fish','#b8c060','#3a4a2a',0],['Trucha de arroyo',1,'fish','#8a9a7a','#ff8a6a',0],['Cangrejo de río',1,'crab','#8a4a2a','#e0a070',0],['Bagre',1,'fish','#7a6a5a','#c8b8a0',1],['Carpa koi',1,'fish','#ffffff','#ff5a3a',1],
   ['Lucio',2,'eel','#6a8a4a','#d8e0a0',1],['Pez gato gigante',2,'fish','#5a5a6a','#b0b0c0',2],['Koi dorada',2,'fish','#ffd23a','#fff3a8',3,.6]);   // (la koi dorada sale muy, muy poco)
 const FISH_PRICE=[[4,8,15,30],[20,35,60,110],[40,70,125,250]];   // v124: los grandes valen la mitad (antes daban muchísimo)
-yield .556; const FISH=FISH_RAW.map(([n,s,k,c1,c2,r,w],id)=>({id, n, s, k, c:[c1,c2], r, p:FISH_PRICE[s][r], w, fresh:id>=FISH_SEA_N}));
+yield .557; const FISH=FISH_RAW.map(([n,s,k,c1,c2,r,w],id)=>({id, n, s, k, c:[c1,c2], r, p:FISH_PRICE[s][r], w, fresh:id>=FISH_SEA_N}));
 const FISH_SPACE=[1,2,5], FISH_SIZE_N=['pequeño','mediano','grande'], FISH_SIZE_P=['Pequeños','Medianos','Grandes'], FISH_RAR_N=['común','poco común','raro','legendario'];
 
 // Peces de peluche en 3D (para la mano, el balde y cuando salen del agua) y su dibujito para el catálogo
@@ -23927,7 +23929,7 @@ yield .632; I('gorras','hn_bombero','Casco de bombero',16,{k:'fireman',c:'#c8282
 [['plateada','#d9dde3','#ff6fb5'],['dorada','#e8b52a','#4fc3f7']].forEach(([k,a,b])=>I('gorras','hn_tiara_'+k,'Tiara '+k,28,{k:'tiara',c:a,c2:b}));
 // ---- Guantes y muñecas ----
 I('guantes','gu_blancos','Guantes blancos',6,{k:'mitten',c:'#f5f1e6'});
-yield .632; I('guantes','gu_rojos','Guantes rojos',6,{k:'mitten',c:'#e5534b'});
+yield .633; I('guantes','gu_rojos','Guantes rojos',6,{k:'mitten',c:'#e5534b'});
 ['azul','celeste','verde','amarilla','naranja','rosa','morada','negra','gris','cafe','turquesa','lila'].forEach(k=>I('guantes','gu_'+slug(cmp(k)),'Guantes '+cmp(k),6,{k:'mitten',c:hx(k)}));
 I('guantes','gu_box','Guantes de box',12,{k:'boxing',c:'#d6302f'});
 [['azul','#2f6db5'],['negra','#2b2b33'],['dorada','#e8b52a']].forEach(([k,a])=>I('guantes','gub_'+k,'Guantes de box '+(k==='dorada'?'dorados':cmp(k)),12,{k:'boxing',c:a}));
@@ -23948,7 +23950,7 @@ yield .633; I('guantes','gun_dijes','Pulsera de dijes',9,{k:'charm',c:'#e8b52a'}
 [['dorados','#e8b52a','#4fc3f7'],['plateados','#d9dde3','#ff6fb5']].forEach(([n,a,b])=>I('guantes','gun_anillo_'+n,'Anillos '+n,14,{k:'rings',c:a,c2:b}));
 [['negros','#33343b','#e5534b'],['grises','#a3a8b0','#4f86c6'],['rosas','#f28bb0','#ffffff']].forEach(([n,a,b])=>I('guantes','gun_sindedos_'+n,'Guantes sin dedos '+n,6,{k:'fingerless',c:a,c2:b}));
 [['negro','#2b2b33','#3fd6ff'],['rosa','#f28bb0','#ff4fd8']].forEach(([n,a,b])=>I('guantes','gun_smart_'+n,'Reloj inteligente '+n,15,{k:'smartwatch',c:a,c2:b, desc:'La pantalla brilla de noche'}));
-yield .633; [['dorados','#e8b52a'],['plateados','#d9dde3']].forEach(([n,a])=>I('guantes','gun_brazalete_'+n,'Brazaletes '+n,9,{k:'bangle',c:a}));
+yield .634; [['dorados','#e8b52a'],['plateados','#d9dde3']].forEach(([n,a])=>I('guantes','gun_brazalete_'+n,'Brazaletes '+n,9,{k:'bangle',c:a}));
 [['azul','#2f6db5'],['roja','#e5534b']].forEach(([n,a])=>I('guantes','gun_espuma_'+n,'Mano de espuma '+n,10,{k:'foam',c:a,c2:'#ffffff'}));
 // ---- Calcetines ----
 I('calcetines','ca_blancos','Calcetines blancos',4,{k:'sock',c:'#f5f1e6'});
@@ -23990,7 +23992,7 @@ yield .635; [['negros','#1d1d22'],['rojos','#c62f3a']].forEach(([n,a])=>I('zapat
 [['celestes','#4fc3f7','#ffe14d'],['rosas','#ff6f91','#ffffff'],['negras','#33343b','#e5534b']].forEach(([n,a,b])=>I('zapatos','zn_chancla_'+n,'Chanclas '+n,5,{k:'flipflop',c:a,c2:b}));
 [['cafés','#8a5a34','#e8b52a'],['negras','#2b2b33','#e5534b'],['rosas','#f28bb0','#ffffff']].forEach(([n,a,b])=>I('zapatos','zn_vaquera_'+slug(n),'Botas vaqueras '+n,15,{k:'cowboyboot',c:a,c2:b}));
 [['rosas','#f7b6c8'],['blancas','#fbf6ee']].forEach(([n,a])=>I('zapatos','zn_ballet_'+n,'Zapatillas de ballet '+n,11,{k:'ballet',c:a}));
-yield .635; [['blancos','#f5f1e6','#3fd6ff'],['negros','#33343b','#ff4fd8']].forEach(([n,a,b])=>I('zapatos','zn_luces_'+n,'Tenis con luces '+n,16,{k:'lightup',c:a,c2:b, desc:'La suela brilla de noche'}));
+yield .636; [['blancos','#f5f1e6','#3fd6ff'],['negros','#33343b','#ff4fd8']].forEach(([n,a,b])=>I('zapatos','zn_luces_'+n,'Tenis con luces '+n,16,{k:'lightup',c:a,c2:b, desc:'La suela brilla de noche'}));
 [['lilas','#c3a9ee'],['celestes','#7cc8f0'],['cafés','#8a5a34']].forEach(([n,a])=>I('zapatos','zn_nieve_'+slug(n),'Botas de nieve '+n,13,{k:'snowboot',c:a}));
 [['rojos','#e5342b','#ffe14d'],['azules','#2f6db5','#ff9a3c']].forEach(([n,a,b])=>I('zapatos','zn_payaso_'+n,'Zapatos de payaso '+n,12,{k:'clown',c:a,c2:b}));
 I('zapatos','zp_dino','Pantuflas de dinosaurio',11,{k:'slipper',c:'#5fae4f',c2:'#f6c445',animal:'dino'});
@@ -24097,7 +24099,7 @@ yield .640; [['Clara','#fbe3d3'],['Durazno','#f3cfb3'],['Miel','#e8b896'],['Cane
   .forEach(([n,c],i)=>I('kpiel','kp_'+i,'Piel '+n.toLowerCase(),0,{free:1, c, def:i===1?1:0}));
 [['feliz','Feliz'],['sonrisota','Sonrisota'],['guino','Guiño'],['sorprendido','Sorprendido'],['enojado','Enojado tierno'],['dormilon','Dormilón'],['timido','Tímido'],['serio','Serio']]
   .forEach(([k,n],i)=>I('kcara','kf_'+k,n,0,{free:1, kface:k, def:i===0?1:0}));
-yield .640; [['corto','Corto'],['largo','Largo'],['colitas','Colitas'],['chongo','Chongo'],['despeinado','Despeinado'],['rapado','Rapado']].forEach(([k,n],i)=>I('kpelo','kh_'+k,n,0,{free:1, khs:k, kview:1, def:i===0?1:0}));
+yield .641; [['corto','Corto'],['largo','Largo'],['colitas','Colitas'],['chongo','Chongo'],['despeinado','Despeinado'],['rapado','Rapado']].forEach(([k,n],i)=>I('kpelo','kh_'+k,n,0,{free:1, khs:k, kview:1, def:i===0?1:0}));
 [['negro','#2a2228'],['café','#6b3d22'],['castaño','#9a5a30'],['rubio','#e6c068'],['pelirrojo','#c4552c'],['rosa','#f08db5'],['azul','#4f86d9'],['morado','#8e62c9'],['verde','#55b06a'],['blanco','#eceae6']]
   .forEach(([n,c],i)=>I('kcolor','kc_'+i,'Cabello '+n,0,{free:1, c, def:i===1?1:0}));
 COLS.forEach(([k,c,f,m,fp,mp])=>{ I('karriba','kt_'+k+'_c','Playera '+f+' de manga corta',0,{free:1, c, kslv:'corta', def:k==='celeste'?1:0}); I('karriba','kt_'+k+'_l','Playera '+f+' de manga larga',0,{free:1, c, kslv:'larga'});
@@ -24224,7 +24226,7 @@ yield .642; { const R='#d8394a', AZ='#4b6fb5', VE='#4fa83a', NE='#2a2226', RO='#
   [['rojos',R],['azules',AZ],['verdes',VE]].forEach(([k,c])=>Z('payaso_'+k,'Zapatos de payaso '+k,14,{sk:'payaso',c,sole:'#f6f4ef'}));
   [['verdes',VE],['rosas',RO],['amarillos',AM],['celestes',CE]].forEach(([k,c])=>Z('zueco_'+k,'Zuecos '+k,12,{sk:'zueco',c,sole:'#f6f4ef'})); }
 // v155: gorros y accesorios del Chibi (los primeros 4, gratis)
-yield .646; [['gorra','Gorra roja',0,{hk:'gorra',c:'#d8394a',c2:'#ffffff'}],['lana','Gorro de lana',0,{hk:'lana',c:'#4b6fb5',c2:'#ffffff'}],['paja','Sombrero de paja',0,{hk:'paja',c:'#e8cf8a',c2:'#d8394a'}],['boina','Boina rosa',0,{hk:'boina',c:'#f49ac1'}],
+yield .647; [['gorra','Gorra roja',0,{hk:'gorra',c:'#d8394a',c2:'#ffffff'}],['lana','Gorro de lana',0,{hk:'lana',c:'#4b6fb5',c2:'#ffffff'}],['paja','Sombrero de paja',0,{hk:'paja',c:'#e8cf8a',c2:'#d8394a'}],['boina','Boina rosa',0,{hk:'boina',c:'#f49ac1'}],
  ['corona','Corona dorada',20,{hk:'corona',c:'#f2c230'}],['bruja','Sombrero de bruja',18,{hk:'bruja',c:'#4a2d6e',c2:'#9c6ad8'}],['rana','Gorro de rana',16,{hk:'rana',c:'#6cbf5a',c2:'#ffffff'}],
  ['fiesta','Gorrito de fiesta',12,{hk:'fiesta',c:'#5fb4e8',c2:'#ffffff'}],['copa','Sombrero de copa',18,{hk:'copa',c:'#26232b',c2:'#c62f3a'}],['dormir','Gorrito de dormir',14,{hk:'dormir',c:'#6a8fd8',c2:'#ffffff'}]]
   .forEach(([k,n,p,o])=>I('cgorros','rg_'+k,n,p,p?o:{...o, free:1}));
@@ -25470,7 +25472,7 @@ function espBallTick(dt){ const L=ESPP.L; for(let i=L.length-1;i>=0;i--){ const 
       const st=Math.min(d,4.5*dt); b.x+=dx/d*st; b.z+=dz/d*st; b.y=espGround(b.x,b.z,Math.max(b.y,O.pos.y)+.5)+.09; }
     b.m.position.set(b.x,b.y,b.z); b.m.rotation.x+=dt*(b.st==='carry'?0:8); } }
 // --- estrellitas de la varita ---
-yield .650; const ESPS={N:160, L:[], im:null}, _esQ=new THREE.Quaternion(), _esQ2=new THREE.Quaternion(), _esZ=new THREE.Vector3(0,0,1);
+yield .651; const ESPS={N:160, L:[], im:null}, _esQ=new THREE.Quaternion(), _esQ2=new THREE.Quaternion(), _esZ=new THREE.Vector3(0,0,1);
 function espSparkInit(){ if(ESPS.im) return; const S=new THREE.Shape(); for(let i=0;i<10;i++){ const a=i/10*Math.PI*2+Math.PI/2, r=i%2?.4:1; if(i) S.lineTo(Math.cos(a)*r,Math.sin(a)*r); else S.moveTo(Math.cos(a)*r,Math.sin(a)*r); }
   const im=new THREE.InstancedMesh(new THREE.ShapeGeometry(S),new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.95, depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending}),ESPS.N);
   for(let i=0;i<ESPS.N;i++) im.setColorAt(i,_ecC.set('#ffffff')); im.count=0; im.frustumCulled=false; im.userData.noBatch=true; im.userData.noCol=true; (ESPF.on?ESPF.g:scene).add(im); ESPS.im=im; }
@@ -28362,7 +28364,7 @@ yield .674; {
 // ======================================================================================
 // ---------- 2) Caja de bateo ----------
 // ======================================================================================
-yield .681; {
+yield .682; {
   const e=boothFrame(9,-6,1,.1), g=booth(e);
   const MZ=13.5;   // máquina lanzadora
   const net=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const q=c.getContext('2d'); q.strokeStyle='rgba(40,40,40,.85)'; q.lineWidth=2; q.strokeRect(0,0,64,64); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(24,6); return t; })();
@@ -28624,7 +28626,7 @@ yield .696; {
 // ======================================================================================
 // ---------- 5) Hockey de mesa (2 jugadores reales) ----------
 // ======================================================================================
-yield .704; {
+yield .705; {
   const e=boothFrame(-3,-21,1,0), g=booth(e);   // la mesa va a lo largo del eje z del marco
   const W=.62, L=1.18, GOAL=.22, PR=.085, KR=.055, H=.86;
   fAdd(g,fBox,FM('#e8f3ff','shiny'),0,H,0,1.3,.02,2.42);
@@ -28891,7 +28893,7 @@ yield .711; const RC={L:400, Y:SEA_Y+1.0, P:[], M:[], S:[], R:[], on:-1, kv:new 
 const rcA=()=>AR_SPOTS[3];
 const rcW=(s,w,y,out)=>arW(rcA(),w,s-RC.L/2,y,out);
 const rcL=(x,z)=>{ const [du,dv]=arL(rcA(),x,z); return [dv+RC.L/2, du]; };   // [s, w]
-yield .711; (function defineRace(){ const Y=RC.Y, P=RC.P, M=RC.M, S=RC.S, R=RC.R;
+yield .712; (function defineRace(){ const Y=RC.Y, P=RC.P, M=RC.M, S=RC.S, R=RC.R;
   const box=(s0,s1,w0,w1,c,y)=>P.push({t:'b', s0,s1,w0,w1, y:y??Y, c});
   const pad=(s,w,r,c,bounce)=>P.push({t:'p', s,w,r, y:Y, c, bounce:!!bounce});
   const mov=(s,w,ls,lw,c,ax,amp,per,ph)=>M.push({s,w,ls,lw,c,ax,amp,per,ph, cs:s, cw:w, cy:Y, ps:s, pw:w, py:Y});
@@ -29224,7 +29226,7 @@ function tmRails(P){ const [u,w]=tmL(P.x,P.z); if(P.y<TM.Y-.5 || P.y>TM.Y+3 || M
 // Si estás debajo con tu canasta, la atrapas. Gana quien junte más frutas (la manzana dorada vale 3 y la sandía 2).
 // Las frutas salen de la semilla de la partida: todos ven caer las mismas frutas en el mismo lugar y al mismo tiempo.
 const FR_FALL=2400, FR_H=22, FR_R=1.25, FR_PTS=[1,1,1,1,1,1,2,3], FR_N=8;
-yield .719; const FR={gid:'', sched:[], done:null, by:null, at:null, lo:0, sc:0, el:-1, meshes:[], shadow:null, pops:[], baskets:new Map(), mine:null};
+yield .720; const FR={gid:'', sched:[], done:null, by:null, at:null, lo:0, sc:0, el:-1, meshes:[], shadow:null, pops:[], baskets:new Map(), mine:null};
 // las frutas de una partida: [cuándo sale (ms), x, z, tipo]
 function frSchedule(sd,N){ const R=mzRand((sd^0x2c1b3c6d)>>>0), A=AR_SPOTS[7], S=FRU.S-1.6, out=[]; let t=1400;
   const k=.5+.35*Math.min(12,Math.max(2,N));
@@ -58952,41 +58954,41 @@ I18N.add({"Frutas": "Fruits", "Parejas": "Pairs", "Pintado": "Painted", "¡Robo!
 pfStartBuild(); ui('pfBtn').onclick=()=>pfOpenStart();
 // v315: en el espacio la isla no se dibuja: a los pocos segundos, lo suyo que solo es dibujo (mar, peces, plantas, bichitos, banda de colores…) descansa hasta que regresas.
 // SP.rep = cuadros seguidos en el espacio (se dan 300 de margen para que los sonidos del mar se apaguen suavecito)
-function update(dt,t){ SP.rep=SP.on && state==='play'?(SP.rep|0)+1:0; const enIsla=SP.rep<300; try{ shipTickAll(dt); }catch(e){} myLabelUpdate(); try{ plateTick(dt); }catch(e){ if(!window.__plE){ window.__plE=1; console.warn('placa',e); } }
+function update(dt,t){ SP.rep=SP.on && state==='play'?(SP.rep|0)+1:0; const enIsla=SP.rep<300, lej=k=>enIsla || ((SP.rep+k)&7)===0, sol=k=>!!mp.room || lej(k); try{ shipTickAll(dt); }catch(e){} myLabelUpdate(); try{ plateTick(dt); }catch(e){ if(!window.__plE){ window.__plE=1; console.warn('placa',e); } }
   const {body}=plush.userData;
   let moving=0;
-  updateCars(dt);
-  updateAircraft(dt);
+  if(sol(0)) updateCars(dt);
+  if(sol(1)) updateAircraft(dt);
   let carPoseNow=null, acPose=null;
   if(state==='play' && player.car) carPoseNow=updateMyCar(dt);
   if(state==='play' && player.ac) acPose=updateMyAircraft(dt);
   player.acPose=acPose;
   let pgPose=null;
-  cucoUpdate(dt,t);
-  shipUpdate(dt,t);   // v138
-  wiTick(dt,t);   // v139: la Isla Invierno
-  wi2Tick(dt,t);   // v140: sus actividades
-  jiTick(dt,t);   // v141: la Isla Selva
-  ji2Tick(dt,t);   // v142: sus actividades
-  diTick(dt,t);   // v143: la Isla Dulce
+  if(sol(2)) cucoUpdate(dt,t);
+  if(sol(3)) shipUpdate(dt,t);   // v138
+  if(sol(4)) wiTick(dt,t);   // v139: la Isla Invierno
+  if(sol(4)) wi2Tick(dt,t);   // v140: sus actividades
+  if(sol(5)) jiTick(dt,t);   // v141: la Isla Selva
+  if(sol(5)) ji2Tick(dt,t);   // v142: sus actividades
+  if(sol(6)) diTick(dt,t);   // v143: la Isla Dulce
   try{ vehTick(dt); }catch(e){}   // v182: el taller de vehículos
-  di2Tick(dt,t);   // v144: sus actividades
+  if(sol(6)) di2Tick(dt,t);   // v144: sus actividades
   islandSeaDepth();   // v145: el mar de la isla donde estás (o el de la isla grande)
-  pierUpdate(dt,t);
-  trUpdate(dt,t);
-  fiUpdate(dt,t); blUpdate(dt,t); farmUpdate(dt,t); caveUpdate(dt,t); reliefUpdate(dt); desUpdate(dt); try{ mesUpdate(dt); }catch(e){ if(!window.__mesE){ window.__mesE=1; console.warn('meseta',e); } } try{ forUpdate(dt); }catch(e){ if(!window.__forE){ window.__forE=1; console.warn('bosque',e); } }
-  raceTick(dt);
+  if(sol(7)) pierUpdate(dt,t);
+  if(sol(7)) trUpdate(dt,t);
+  if(lej(0)) fiUpdate(dt,t); if(lej(1)) blUpdate(dt,t); if(lej(2)) farmUpdate(dt,t); if(lej(3)) caveUpdate(dt,t); if(lej(4)) reliefUpdate(dt); if(sol(5)) desUpdate(dt); try{ mesUpdate(dt); }catch(e){ if(!window.__mesE){ window.__mesE=1; console.warn('meseta',e); } } try{ forUpdate(dt); }catch(e){ if(!window.__forE){ window.__forE=1; console.warn('bosque',e); } }
+  if(sol(6)) raceTick(dt);
   if(state==='play' && player.pg) pgPose=updateMyPlay(dt);
   const bowMoving = state==='play' && updateMyBow(dt);
-  updatePlayground(dt);
-  updatePortals(dt);
+  if(lej(5)) updatePlayground(dt);
+  if(lej(6)) updatePortals(dt);
   chqReloj(dt); if(enIsla){ updateCritters(dt); googlyTick(dt); }   // v193: ojos saltones de los demás animalitos
   try{ batchTick(); }catch(e){ BATCH.on=false; console.warn('batch',e); }
   try{ icullTick(); }catch(e){ console.warn('icull',e); }   // v220: de cada grupo de copias, solo las de cerca
   try{ lodTick(); }catch(e){ console.warn('lod',e); }
   try{ ambientUpdate(dt,t); }catch(e){ console.warn('ambiente',e); }
   updateMinis(dt);
-  arenaUpdate(dt);
+  if(sol(7)) arenaUpdate(dt);
   try{ mgGuideTick(dt); }catch(e){ if(!window.__mggE){ window.__mggE=1; console.warn('guia',e); } }   // v280: línea guía a la placa de un minijuego
   try{ guiaTick(dt); }catch(e){ if(!window.__guiaE){ window.__guiaE=1; console.warn('guia1',e); } }   // v280: guía de la primera vez
   try{ guiaHandTick(dt); }catch(e){ if(!window.__ghE){ window.__ghE=1; console.warn('manitas',e); } }   // v280: manitas que enseñan qué tocar
@@ -59228,7 +59230,7 @@ function update(dt,t){ SP.rep=SP.on && state==='play'?(SP.rep|0)+1:0; const enIs
   if(player.fbsl) bbSlidePose(plush,player.facing,player.fbsl.t);   // v286: la barrida del fútbol
   if(plush.userData.gs) gestTick(plush,dt,moving,shopOpen()?false:gestBlocked());   // v201: gestos (v202: en la tienda es la vista previa)
   if(!spPie()){ obAfterPose(dt); itAfterPose(dt); }   // v212: tu objeto en la mano (y lo que lanzaste); v321: en un planeta, en spacePose
-  drTick(dt,t); seaTick(dt,t);   // (v266: el mar)   // v262: lo que traes en la mano y las cosas en el piso
+  drTick(dt,t); if(sol(3)) seaTick(dt,t);   // (v266: el mar)   // v262: lo que traes en la mano y las cosas en el piso
   if(FREE.on) freeTick(dt);   // v208
   plushLod(plush); if(plush.userData.tg) tongueTick(plush,dt,shopOpen()?clock.elapsedTime>SHOPG.tgUntil:tongueBlocked()); tgChip();   // v201: la lengua (y menos detalle de lejos)
   if(carPoseNow){ const w=placeInCar(plush, player.car, carPoseNow); player.pos.copy(w); }
