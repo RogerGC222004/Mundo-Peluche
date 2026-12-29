@@ -434,9 +434,9 @@ Se compran una vez, **van al inventario** y se usan **con el objeto en la mano**
 |---|---|---|
 | Bandera | 100 | Plántala y regresa ahí desde el mapa (también en planetas) |
 | Linterna | 100 | Alumbra de noche y en la mina; la luz se detiene en las paredes |
-| Arco | 150 | Te engancha a las cosas; sirve para subir a las islas flotantes (dianas rojas y blancas) |
+| Arco | 150 | Te engancha a las cosas; sirve para subir a las islas flotantes (dianas rojas y blancas). v321 (en borrador): también en cualquier planeta (sección 18) |
 | Lanzador de confeti | 150 | Lluvia de confeti en abanico |
-| Pelota para tu mascota | 150 | La lanzas y tu mascota te la trae en la boca |
+| Pelota para tu mascota | 150 | La lanzas y tu mascota te la trae en la boca. v321 (en borrador): también tu criatura, en la isla y en los planetas; si traes las dos, a veces va una y a veces la otra |
 | Bote de burbujas | 200 | 7 burbujas que se revientan al tocarlas |
 | Paraguas | 200 | Bajas planeando despacito |
 | Globo de mano | 200 | Te eleva 2.2 s y bajas flotando |
@@ -448,7 +448,7 @@ Se compran una vez, **van al inventario** y se usan **con el objeto en la mano**
 | Botas saltarinas | 300 | Modo saltarín: tus saltos son súper saltos (~4.5 m) |
 | Botas veloces | 300 | Turbo prendido o apagado, sin límite |
 | Goggles de buzo | 300 | (v316) Al comprarlos ya los traes puestos en la cabeza (sección 9). Se bajan solitos al sumergirte (mar de la isla y cualquier líquido de los planetas) y se ve mucho más lejos y menos oscuro; tus amigos te los ven puestos |
-| Botas de gecko | 400 | Caminas por paredes y techos (patitas de gecko) |
+| Botas de gecko | 400 | Caminas por paredes y techos (patitas de gecko). v321 (en borrador): trepas las cosas grandes y las laderas de cualquier planeta |
 | Jetpack | 60 estrellas fugaces (con el Michi galáctico) | Mantén «Saltar» en el aire para subir; 3.2 s de combustible que se recarga en el piso; hasta 13 m sobre el piso |
 
 - Quien jugaba antes de la v289 recibió gratis el arco, la bandera y la linterna una vez.
@@ -531,6 +531,13 @@ Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTR
   - Al cambiar de mascota se suelta también la tabla de sus huesitos (`petDispose`, `petStudio`).
   - **Cada mascota lleva su propia copia de la tela** (`wxCopia`). Las nuevas compartían la tela de los animalitos, que es la misma de las rocas y palmeras del desierto, los muelles y varias casitas; y como a las mascotas se les quita la nieve (v254), al ponerte cualquiera **todo eso dejaba de cubrirse de nieve** (y se tenía que preparar otra vez). Los ojitos saltones van sin nieve desde el principio.
   - Prueba: test_v315_revision (17).
+
+- **Se dejan ver (v321, idea de Roger; en borrador, 28 dic; `test_v321_compas`).** Antes se ponían atrás de ti y en 1ª persona casi nunca las veías. Lo mismo vale para tus criaturas amigas (`acoMeta`):
+  - **Parado:** si solo volteas, no se mueven. Si quedan fuera de tu vista, al ratito (como 2 segundos y medio) se ponen donde las ves, a un lado del centro, y te miran.
+  - **Caminando en 1ª persona:** van tantito adelante y a un lado, sin taparte el centro. **En 3ª:** a tu lado.
+  - **Al dar la vuelta** te acompañan por el lado que les queda más cerca, sin cruzarse; igualan tu velocidad (antes las lentas se quedaban).
+  - **Acariciar:** ahora también a las de la tienda (botón «Acariciar a Pío» cuando estás parado junto a ella: corazones y brinquitos; `acoAcaricia`) y a las criaturas que se montan (sale junto a «Montar a…»; `acoMimo`).
+  - **Mascota y criatura juntas:** cada una de un lado y, si te quedas quieto, a ratos se juntan a jugar y salen corazones (`acoJuntas`).
 
 Código: `PETS`, `PET_BY` (aquí se ajustan los precios ×0.6 de la lista original), `pets`, `petFollow`, `makePetInst`, `parsePet`, `googlyEyes`.
 
@@ -1392,17 +1399,23 @@ Código: `MINIS`, `FAIR`, `endMini`.
     - **Se acercan:** con una comida de planeta en la mano, las especies a las que les gusta van hacia ti (las que andan en el suelo o vuelan, a menos de 26 m; las marinas, a menos de 64 m, y se asoman a la superficie si no estás buceando). Botón **«Darle moras de azúcar»**.
     - **Corazones de tela** arriba de ella: 3 las chiquitas, 4 las medianas y 5 las grandes (`amgFalta`). Su **antojo** llena 2 y brinca de gusto; otra comida de su planeta llena 1; lo que no le gusta **no se lo come** (no lo pierdes) y hace una cara chistosa: le dan vueltas los ojos. Mientras la alimentas se queda contigo.
     - **Ya son amigos:** sale una tarjeta con su foto para ponerle nombre (viene uno sugerido). La criatura se queda donde estaba y en el planeta sigue viviendo la misma cantidad.
-    - **Montarla («Montar a Churrito»):** las de tamaño 0.75 o más (`amgMonta`). Vas sentado en su lomo o en su cabeza (el lugar se mide en su cuerpo: `amgAsiento`), con las piernas a los lados.
+    - **Montarla («Montar a Churrito»):** las de tamaño 0.75 o más (`amgMonta`). Cómo vas sentado: ver «Bien agarrado», abajo.
 
       | Clase | Cómo se mueve | Velocidad corriendo (a pie, 7.5 m/s) |
       |---|---|---|
       | Terrestre | Corre, brinca casi al doble y en el agua nada contigo encima, sin hundirse | 12.7 m/s |
-      | Aérea | «Saltar» sube, «Tirarse» baja y si sueltas se queda a esa altura; nunca toca el suelo ni el agua. Hasta 45 m en los planetas y 13 m en la isla (lo mismo que la mochila cohete) | 14.6 m/s |
+      | Aérea | «Saltar» sube, «Tirarse» baja y si sueltas se queda a esa altura; no se estrella. Hasta **300 m en los planetas y 60 m en la isla** (v321, en borrador; en la 320 publicada son 45 y 13) | 14.6 m/s (en picada, hasta 26) |
       | Marina | Solo en el agua: nada y bucea al doble. Al salir del agua te bajas | 11.4 m/s |
 
     - **Las chiquitas** no se montan: te siguen y las acaricias («Acariciar a…», salen corazoncitos).
-    - **Las marinas fuera del agua** van flotando a tu lado dentro de su **burbuja**, más chiquitas si son grandes; al llegar a algo hondo se meten a nadar solas.
-    - **Te sigue** a tu lado (no atrás, para no tapar la vista), con sus propios pasos, alas o aletas; si te quedas quieto, pasea a tu alrededor. Las medidas de siempre: una criatura amiga mide de 0.38 a 2.8 (`amgTalla`; las montables, mínimo 0.95).
+    - **Bien agarrado (v321, idea de Roger; en borrador, 28 dic; `test_v321_montar`; `mtaMide`, `mtaPone`, `crPunto`).** Antes el asiento era un punto fijo: su cuerpo se dobla al moverse y quedabas despegado, con las manos en el aire. Ahora:
+      - El asiento, las manos y los pies se calculan sobre su cuerpo de verdad (con cuernos, caparazón y flores), para cada especie, tamaño y avatar. En cada cuadro esos puntos se doblan con ella: `crPunto` hace la misma cuenta que la tarjeta de video. **Si se cambia el sombreador de `crMat`, hay que cambiar `crPunto`** (la prueba avisa).
+      - **Dos posturas que se mezclan según la velocidad:** erguido (despacio) e inclinado (rápido). Voladoras: acostado hacia adelante, abrazándola, con las piernas atrás. Terrestres: a caballo, agachado al correr, con rebote al brincar y caer. Marinas: acostado y con las piernas estiradas, aleteando; en la superficie, sentado. Se inclina solo hasta donde no atraviesa lo que ella tenga enfrente.
+      - **A la espalda (idea de Roger):** en las que van en dos patas, son más altas que largas o tienen los ojitos arriba, vas agarrado por atrás, como de caballito, con tus ojos por arriba de su cabeza (`mtaEnEspalda`, `mtaEspalda`). Su cola queda entre tus piernas. Pulpo, medusa, caracol y cubo: sentado arriba.
+      - Quietos, a ratos la acaricias con una mano. En 1ª persona, si su cabeza te tapa, ves desde un poco más arriba. Tus amigos te ven igual.
+    - **Cómo se mueve (v321, idea de Roger; en borrador; `AMG_MA`, `amgManeja`, `amgLadea`, `amgSubeBaja`):** agarra velocidad y frena poco a poco, da la vuelta en curva (más abierta mientras más rápido va) y se inclina; las voladoras suben o bajan la nariz y, en picada, agarran vuelo y luego planean. **En 1ª persona ella y la vista giran exactamente juntas** (antes ella iba atrasada y se sentía como espejo); parado puedes voltear unos 43° a cada lado sin que gire (`AMG_CUELLO`). En la isla, por arriba de los estadios y de Mundo Peluche se pasa volando, sin bajar adentro (`AMG_TECHO`).
+    - **Las marinas fuera del agua** van en su **bola de agua** (v321, idea de Roger; en borrador; antes una burbuja que parecía de jabón). Es agua por completo: celeste, orillas más claras, centro más oscuro, ondas, luz que se mueve y burbujitas que suben. Se estira hacia atrás al avanzar, se bambolea al frenar y gotea; al entrar o salir de algo hondo salpica. **La criatura conserva su tamaño de verdad** (idea de Roger) y la bola se hace a su medida (`amgBola`), así que las grandes van más separadas de ti. En **Alta y Máxima** dobla de verdad lo que se ve a través (`bolaCopia`; si el teléfono no puede, se apaga sola); en Mínima va sin gotas, burbujitas ni luz. Código: `amgBurbuja`, `bolaPone`, `bolaGota`.
+    - **Te sigue** donde la puedas ver (sección 8, «Se dejan ver»), con sus propios pasos, alas o aletas; en 3ª persona, si te quedas quieto, pasea a tu alrededor. Las medidas de siempre: una criatura amiga mide de 0.38 a 2.8 (`amgTalla`; las montables, mínimo 0.95).
     - **«Mis criaturas»** (botón en el inventario): hasta 60, con su foto, su especie, su planeta y lo que puedes hacer con ella; «Llamar» o «Que descanse», «Nombre» y «Dejar libre» (pregunta antes). **Una a la vez.**
     - **Dónde no va:** minijuegos, estadios, Mundo Peluche, la mina, la estación, cuevas, vehículos y el Modo libre. Te espera y aparece al salir. En la Luna de queso y la Luna Neón sí puedes llevarla, pero las criaturas propias de esas lunas no se domestican.
     - **En sala:** tus amigos la ven con su nombre y contigo arriba. Solo viaja cuál es, su nombre, su tamaño y si vas montado (`cy`); cada teléfono calcula cómo sigue a su dueño.
@@ -1443,7 +1456,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
     **Con las 5 rondas (28 dic; 10 tipos, 4 lados), contra la 318 publicada:** Mínima 98 → 113 dibujos y 143 → 164 mil triángulos; Baja 127 → 143 y 210 → 266; Alta 203 → 225 y 393 → 642. La memoria al ir de planeta en planeta (15 seguidos) crece igual o menos que en la 318.
 
     En Mínima sale casi igual que antes porque las figuras de lejos son muy sencillas y ya no se dibuja lo que tapa la curva. El trabajo del procesador al caminar es chico: 0.2 ms en Mínima, 0.7 en Baja y 1.9 en Alta, solo cada 2 m que avanzas. Falta sentirlo en el Huawei y en el Doogee.
-  - Pruebas: `test_v320_planetas` (galleta y roca a fondo y los 28 tipos por encima), `test_v320_amigas` y `test_v320_lugares`.
+  - Pruebas: `test_v320_planetas` (galleta y roca a fondo y los 28 tipos por encima), `test_v320_amigas`, `test_v320_lugares` y, para la 321, `test_v321_montar` (37), `test_v321_planeta` (19) y `test_v321_compas` (37).
 - **Boca de las cuevas (v316):** entras en cuanto pisas su orilla; a veces el borde de piedra te detenía a un paso.
 - **Pisas lo que ves (v315):** el suelo se dibuja con cuadritos de varios metros, y antes se pisaba la fórmula exacta: entre punto y punto quedabas hasta 1 m arriba o abajo de lo dibujado (en Baja, el peluche flotaba o la cámara se metía bajo el suelo). Ahora `surfMalla` busca el triangulito que está debajo de ti y todo se apoya ahí: tú, la cámara, los adornos, las criaturas, el cohete, las banderas, las vetas y los eventos (lo que se puso antes de que se armara el suelo se vuelve a sentar solo, `surfSienta`). **Para decidir dónde va algo que debe ser igual para todos se sigue usando la fórmula** (`surfSR`, `evDry`, `dryNear`): lo dibujado cambia con la calidad de cada teléfono.
 - **Otros arreglos de la v315:** en Mínima, algunos planetas tenían sus lagos solo pintados en el suelo (ya tienen su líquido); la niebla de los planetas es del mismo color que su cielo (salía más oscura); de lejos, los lagos se pintan del color que tienen de cerca (`liqF`); las lucecitas, copos y polvo del aire se ven encima del lago (antes el lago las tapaba); en Caricatura, Neón y Crayones ya no se marcan las orillas del fondo del lago, sino la del agua; y al llegar a pie junto a un lago el cohete se estaciona del lado seco.
@@ -1622,7 +1635,13 @@ Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `NB`, `STY`, `
 
 ---
 
-- **Objetos especiales en planetas y lunas (v301, idea de Roger, ronda 1):** botas saltarinas (súper salto; en asteroides 60 %), botas veloces (turbo), paraguas (caes despacito), globo (subes y bajas flotando; se va al tocar el piso), burbujas, confeti, varita de chispitas, cajita musical y trompetita. Su botón va en el grande (lo que traes en la mano manda; «Volver a la isla» sigue en la ✕). Los efectos van en un marco que se pone donde estás con «arriba» hacia afuera del planeta (`ESPF`, `espFrameSync`, `espL`, `espFwd`); los de tus amigos solo si están en tu mismo planeta. **Ronda 2 (también v301):** pelota (rebota y rueda sobre el suelo de verdad del planeta, con su gravedad; sin mascota regresa rodando), bumerán (va y vuelve a tu mano), brocha (huellitas pegadas al suelo; `espGround` convierte el suelo del planeta y los pisos de la Luna Neón al marco), jetpack (mantén «Saltar» en el aire; hasta 13 m; se recarga en el piso; `spJetpack`) y gecko en la Luna Neón (empujas la pared de un edificio desde afuera y te pegas; arriba/abajo y de lado; arriba del todo te subes al techo o a la cornisa del edificio escalonado; Saltar te despega; `SPG`, `spgTry`, `spgMove`). En otros planetas el gecko avisa que no hay paredes. Prueba: test_v301_especiales_planetas (6).
+- **Objetos especiales en planetas y lunas (v301, idea de Roger, ronda 1):** botas saltarinas (súper salto; en asteroides 60 %), botas veloces (turbo), paraguas (caes despacito), globo (subes y bajas flotando; se va al tocar el piso), burbujas, confeti, varita de chispitas, cajita musical y trompetita. Su botón va en el grande (lo que traes en la mano manda; «Volver a la isla» sigue en la ✕). Los efectos van en un marco que se pone donde estás con «arriba» hacia afuera del planeta (`ESPF`, `espFrameSync`, `espL`, `espFwd`); los de tus amigos solo si están en tu mismo planeta. **Ronda 2 (también v301):** pelota (rebota y rueda sobre el suelo de verdad del planeta, con su gravedad; sin mascota regresa rodando), bumerán (va y vuelve a tu mano), brocha (huellitas pegadas al suelo; `espGround` convierte el suelo del planeta y los pisos de la Luna Neón al marco), jetpack (mantén «Saltar» en el aire; hasta 13 m; se recarga en el piso; `spJetpack`) y gecko en la Luna Neón (empujas la pared de un edificio desde afuera y te pegas; arriba/abajo y de lado; arriba del todo te subes al techo o a la cornisa del edificio escalonado; Saltar te despega; `SPG`, `spgTry`, `spgMove`). Prueba: test_v301_especiales_planetas (6).
+  - **Todo lo de la mano también en los planetas (v321, idea de Roger; en borrador, 28 dic; `test_v321_planeta`).** Antes se escondía al salir de la isla y la linterna colgaba hacia abajo.
+    - **A pie:** se ven y se usan todos: linterna (alumbra hacia adelante, con su luz en el suelo), bandera (también se ve en la isla), comidas, minerales, mapa del tesoro, tus creaciones (se lanzan) y los objetos especiales, aunque no los estés usando (`manoTick`, `manoPose`, `lampPl`, `manoEsModelo`).
+    - **Montado en tu criatura:** se ve lo que traes en la mano (con la otra te agarras). Se usan burbujas, confeti, varita, cajita y trompetita (`ESP_MONTA`), y la linterna alumbra. El arco, las botas, el paraguas, el globo y el jetpack, solo a pie.
+    - **Arco en cualquier planeta** (`arcoDispara`, `arcoTick`, `arcoPega`): se clava en árboles, rocas, lugares, tu cohete, laderas, el suelo, los edificios de la Luna Neón y las paredes de las cuevas. Botones «Ir hacia allá» y «Soltar». Si llegas junto a la orilla de arriba, te subes (`solSube`). En el agua no se clava. Tus amigos ven tu flecha y tu cuerda (`arcoPres`: la posición va contada desde el centro del planeta).
+    - **Gecko en cualquier planeta** (`spgTrySol`, `spgMoveSol`): empujas algo más alto que tú y te pegas; arriba y abajo, de lado, y al llegar arriba te subes. Las laderas muy empinadas se suben caminando, a su paso. Saltar te despega.
+    - Todo usa los sólidos con los que ya chocas (`SOL`): `solEn` los busca alrededor de cualquier punto y `solCuanto` dice qué tan lejos queda el más cercano.
 
 ## 19. La casita
 
