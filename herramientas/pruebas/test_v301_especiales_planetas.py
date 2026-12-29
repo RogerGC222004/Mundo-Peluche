@@ -41,8 +41,8 @@ async def m():
       __hold('cajita'); espUse(); espPlay(3); o.cajita=[ESP.inst, ESPN.L.length>0]; espUse();
       __hold('gecko'); o.gecko=(spaceActions()[0]||{}).label||''; espUse(); o.nota=ui('toast').textContent; if(ESP.gkOn) espUse();
       exitSpace(true); __run(.5); o.isla=[ESPF.on, ESPB.im.parent===scene]; return o; })())"""))
-    ok(a['burbujas']==[True,True,True] and a.get('cerca') and a['confeti'] and a['chispitas']==[True,True] and a['cajita']==[True,True] and 'gecko' in a['gecko'].lower() and 'no hay paredes' in a['nota'] and a['isla']==[False,True],
-       'burbujas, confeti, chispitas y notitas en el planeta; el gecko avisa que en esa luna no hay paredes; de vuelta en la isla todo sale en la isla', a)
+    ok(a['burbujas']==[True,True,True] and a.get('cerca') and a['confeti'] and a['chispitas']==[True,True] and a['cajita']==[True,True] and 'gecko' in a['gecko'].lower() and 'gecko' in a['nota'].lower() and a['isla']==[False,True],
+       'burbujas, confeti, chispitas y notitas en el planeta; el gecko te dice cómo usarlo (v321: ya sirve en cualquier planeta); de vuelta en la isla todo sale en la isla', a)
     # 3. un amigo en la misma luna: ves su confeti
     a=json.loads(await ev("""JSON.stringify((()=>{ const o={}; enterSpace('walk',{P:MOON, d:new THREE.Vector3(.3,.9,.2).normalize()}); __run(1.5); __hold('confeti'); ESPC.L.length=0; const u=SP.up;
       const pr={p:[0,0,0], n:'Amigo', id:'~~esp1', sp:[2,SP.pos.x+2,SP.pos.y,SP.pos.z,1,0,0,u.x,u.y,u.z,'luna',0], eo:[0,0,0,0,0,0,1,0,0,0,0,0,0], es:'confeti'};

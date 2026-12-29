@@ -80,7 +80,7 @@ async def m():
     ok(r[1][0]=='a' and r[1][1]>3 and r[1][2]>3, '🧶 el Amigurumi también (%s piezas)'%r[1][2])
 
     # 10. tu mascota se mancha por donde camina
-    r=await ev("""(()=>{ __RES(); const id=Object.keys(PET_BY)[0]; pets.eq=id; __POOL(3,.35,0,0); player.pos.set(FREE.X-3.5,FREE.Y+.05,FREE.Z); __S(40); for(let i=0;i<90;i++){ stick.x=0; stick.y=-1; yaw=-Math.PI/2; __S(1); } stick.y=0; __S(10); const R=myPet.inst && myPet.inst.P.root; const S=R && R.userData.stn;
+    r=await ev("""(()=>{ __RES(); const id=Object.keys(PET_BY)[0]; pets.eq=id; for(const z of [-1.8,0,1.8]) __POOL(3,.35,0,z); /* (v321: tu mascota va a tu lado, ya no atrás) */ player.pos.set(FREE.X-3.5,FREE.Y+.05,FREE.Z); __S(40); for(let i=0;i<90;i++){ stick.x=0; stick.y=-1; yaw=-Math.PI/2; __S(1); } stick.y=0; __S(10); const R=myPet.inst && myPet.inst.P.root; const S=R && R.userData.stn;
         const res=[!!R, S?+S.A[3].toFixed(2):null, R?__WR(R)[0]:0]; pets.eq=null; __S(3); return res; })()""")
     ok(r[0] and r[1] is not None and r[1]>.3 and r[2]>0, '🐶 tu mascota también se embarra cuando pasa por el lodo (%s; %s piezas)'%(r[1],r[2]))
 

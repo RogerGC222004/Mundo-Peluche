@@ -8,7 +8,7 @@ exec(open('test_book_mp.py').read().split('async def m():')[0])
 page_html=page_html.replace("function wiMapDraw(g){","window.__G=s=>eval(s); function wiMapDraw(g){",1)
 async def m():
   async with async_playwright() as p:
-    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); ctx=await b.new_context(viewport={"width":640,"height":300}, locale="es-MX"); await ctx.add_init_script("window.__NOR=true; localStorage.setItem('mundoPelucheEnLinea','{\"on\":true}');")
+    b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--js-flags=--expose-gc"]); ctx=await b.new_context(viewport={"width":640,"height":300}, locale="es-MX"); await ctx.add_init_script("window.__NOR=true; localStorage.setItem('mundoPelucheEnLinea','{\"on\":true}');")
     async def route(r):
       if r.request.url.startswith("https://test.local"): await r.fulfill(body=page_html.encode(), content_type="text/html; charset=utf-8")
       elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
@@ -19,7 +19,7 @@ async def m():
     async def entra(n):
       X,ex=await open_game(ctx,n); await X.wait_for_selector('#mpCode',state='visible',timeout=120000); await X.fill('#mpCode',code,timeout=120000); await X.evaluate("document.getElementById('mpJoin').click()"); await X.wait_for_timeout(1500); return X,ex
     B,eb=await entra('Beto')
-    G=lambda P,s: P.evaluate("s=>{ try{ const v=__G(s); return JSON.stringify(v===undefined?null:v); }catch(e){ return JSON.stringify('ERR '+e); } }", s)
+    G=lambda P,s: P.evaluate("s=>{ try{ const v=__G(s); if(window.gc && (window.__gc=(window.__gc||0)+1)%8===0) gc(); return JSON.stringify(v===undefined?null:v); }catch(e){ return JSON.stringify('ERR '+e); } }", s)
     J=lambda x: json.loads(x)
     STEP="(()=>{ state='play'; let t=clock.elapsedTime; for(let i=0;i<%d;i++){ t+=.05; clock.elapsedTime=t; update(.05,t); updateRemotes(.05,t); } sendPresence(true); return 1; })()"
     async def corre(seg, pags=None, hasta=None):
