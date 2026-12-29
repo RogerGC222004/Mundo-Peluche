@@ -1899,7 +1899,7 @@ Cada uno con 3 medallas: **bronce 50, plata 150, oro 400 monedas**.
 | Viajar al espacio | 1 | 70 |
 
 ### Novedades
-- «¿Qué hay de nuevo?» sale **una vez** al abrir una versión nueva (`NEWS[GAME_VERSION]`, clave `mundoPelucheNovedades`). Solo muestra la entrada de la versión actual: si se saltan versiones, todo va en la de la que se publica. Textos cortos, en español e inglés (I18N). **Roger aprueba el texto antes de publicar.**
+- «¿Qué hay de nuevo?» sale **una vez** al abrir una versión nueva (`NEWS[GAME_VERSION]`, clave `mundoPelucheNovedades`). Solo muestra la entrada de la versión actual: si se saltan versiones, todo va en la de la que se publica. Textos cortos, en español e inglés (I18N). **Roger aprueba el texto antes de publicar.** Los de la 321 ya están en el borrador (29 dic): no salen hasta subir `GAME_VERSION`.
 - **Textos de la v315 (vistos por Roger el 22 dic; ya puestos, en los dos idiomas):** lagos que se mueven de verdad, mascotas nuevas, criaturas nuevas, peces nuevos con su foto, y el Topo, el Tucán, el Michi y las criaturas de las lunas con figura nueva; arreglos: los ojitos que se perdían (línea aprobada por Roger), ya no atraviesas los adornos, piezas de queso cerradas y pisas justo el suelo que ves.
 - **Textos de la v320 (aprobados por Roger el 28 dic a la 1:16; en los dos idiomas):** diez líneas: planetas llenos de vida, vecinos en el cielo, domesticar con comida y antojos, montar, llevarlas a otros planetas y a la isla, aldeas, ruinas y templos, jugar en computadora, modelos nuevos, el doble de monedas y minerales, y comparar ajustes con fotos.
 
