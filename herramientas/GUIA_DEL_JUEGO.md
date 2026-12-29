@@ -538,12 +538,8 @@ Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTR
   - **Al dar la vuelta** te acompañan por el lado que les queda más cerca, sin cruzarse; igualan tu velocidad (antes las lentas se quedaban).
   - **Acariciar:** ahora también a las de la tienda (botón «Acariciar a Pío» cuando estás parado junto a ella: corazones y brinquitos) y a las criaturas que se montan (sale junto a «Montar a…»). Es a la que apuntas (`acoMimo`).
   - **Varias juntas (ronda 8, idea de Roger; `test_v321_tres`):** tus criaturas (hasta 3) y tu mascota de la tienda, cada una en su lugar (`acoLugares`, `acoSitio`):
-
-    | Lugar | En 3ª persona | En 1ª persona |
-    |---|---|---|
-    | 0 y 1 | una a cada lado de ti | adelante a la izquierda y adelante a la derecha |
-    | 2 y 3 | atrás de la 0 y atrás de la 1, un poco más afuera | más adelante, entre la de su lado y el centro |
-
+    - **En 3ª persona:** una a cada lado de ti; la tercera (y la cuarta) atrás de esas, un poco más afuera.
+    - **En 1ª persona:** una adelante a la izquierda y otra adelante a la derecha; la tercera (y la cuarta) más adelante, entre la de su lado y el centro.
     - **Se reparten** para caminar lo menos posible: si una queda más cerca del lugar de otra, lo intercambian en vez de cruzarse.
     - **No se enciman:** se usa su tamaño de verdad, con alas, picos y cola (`acoFig`, `acoMide`; antes el juego creía que el murciélago medía la tercera parte de lo que abren sus alas). `acoHue` calcula el hueco entre dos y `acoSepara` las hace a un lado si se acercan de más, también de la que montas.
     - Si te quedas quieto, a ratos dos se juntan a jugar y salen corazones (`acoJuntas`, `acoJuego`).
