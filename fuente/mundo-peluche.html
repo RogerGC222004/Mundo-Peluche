@@ -10077,7 +10077,7 @@ const SEA_OPEN_MAX=2.2;
 function seaOpenK(x,z){ let s=Math.hypot(x,z)-coastRN(Math.atan2(z,x));
   for(const I of [WI,JI,DI]){ const d=Math.hypot(x-I.x,z-I.z)-540; if(d<s) s=d; }
   return SEA_OPEN_MAX*smooth(80,900,s); }
-function waveH(x,z,A,t){ let h=0; for(const [dx,dz,k,w,a,ph] of WAVES) h+=a*Math.sin(k*(dx*x+dz*z)+w*t+ph); return h*A; }
+function waveH(x,z,A,t){ let h=0; for(let i=0;i<WAVES.length;i++){ const q=WAVES[i]; h+=q[4]*Math.sin(q[2]*(q[0]*x+q[1]*z)+q[3]*t+q[5]); } return h*A; }
 function waterSurfaceY(x,z){ if(inLakeWater(x,z)) return WATER_Y+waveH(x,z,WATER.lakeA,WATER.t); const r=riverLevelAt(x,z); return r!==null ? r+waveH(x,z,WATER.lakeA,WATER.t) : SEA_Y+waveH(x,z,WATER.seaA*(1+seaOpenK(x,z)),WATER.t)+bigH(x,z); }
 // Profundidad guardada en una textura (se calcula una vez): valor = (nivel - fondo + 2) / 12
 function depthTexture(N,cx,cz,E,level,fast){
@@ -10792,7 +10792,18 @@ function sombraToca(){ const S=SMB, p=player.pos, now=performance.now(); let mue
   if(!mueve) for(const c of cars){ if(!(Math.abs(c.v||0)>.2)) continue; const dx=c.x-p.x, dz=c.z-p.z; if(dx*dx+dz*dz<1600){ mueve=true; break; } }
   S.x=p.x; S.y=p.y; S.z=p.z; S.a=player.facing; if(mueve) S.q=now; if(S.r.size>40) S.r.clear();
   if(now-S.q<350){ S.f=0; S.n++; return true; } if(++S.f&1){ S.no++; return false; } S.n++; return true; }   // (un ratito después de moverte también va completa)
-function lejosVe(){ if(SP.on) return; eyeManda(); const c=camera, tv=Math.tan(c.fov*Math.PI/360), th=tv*c.aspect, F=_ljF.set(0,0,-1).applyQuaternion(c.quaternion), h=Math.hypot(F.x,F.z), hf=Math.atan(th*Math.sqrt(1+tv*tv))+.1, mar=marCerca(c.position.x,c.position.z,Math.round(c.far*Math.sqrt(1+tv*tv+th*th))); capaPon(seaSurface,mar); capaPon(deepFloor,mar && deepFloor.userData.ve);
+// v323: el circulito de sombra bajo los peluches cuando no hay sombras de verdad (Mínima): el tuyo, los de tus amigos y las mascotas, todos en un solo dibujo
+const CIR={m:null, n:0, M:new THREE.Matrix4(), q:new THREE.Quaternion(), v:new THREE.Vector3(), s:new THREE.Vector3(), u:new THREE.Vector3(), y:new THREE.Vector3(0,1,0), N:24};
+function cirPon(x,y,z,r,alto){ if(CIR.n>=CIR.N || !(alto<7)) return; const k=1-Math.max(0,alto)/7, R=r*(.55+.45*k), g=y-terrainH(x,z), h=.35; if(Math.abs(g)<.25) CIR.u.set(terrainH(x-h,z)-terrainH(x+h,z),2*h,terrainH(x,z-h)-terrainH(x,z+h)).normalize(); else CIR.u.copy(CIR.y);   // (en una subida, acostado sobre ella)
+  CIR.m.setMatrixAt(CIR.n++,CIR.M.compose(CIR.v.set(x,y,z).addScaledVector(CIR.u,.05),CIR.q.setFromUnitVectors(CIR.y,CIR.u),CIR.s.set(R,1,R))); }
+function cirVe(){ const on=!settings.shadows && !ULTRA && state==='play'; if(!on){ if(CIR.m) CIR.m.visible=false; return; }
+  if(!CIR.m){ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), G=g.createRadialGradient(32,32,6,32,32,32); G.addColorStop(0,'rgba(30,38,18,.42)'); G.addColorStop(.6,'rgba(30,38,18,.3)'); G.addColorStop(1,'rgba(30,38,18,0)'); g.fillStyle=G; g.fillRect(0,0,64,64);
+    const T=new THREE.CanvasTexture(c); T.encoding=THREE.sRGBEncoding; const m=CIR.m=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:T, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-4}),CIR.N); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled=false; m.renderOrder=1; Object.assign(m.userData,{noCol:true,noBatch:true,sinArea:true,solo:true}); scene.add(m); }   // (solo: también dentro de los estadios y de Mundo Peluche)
+  CIR.n=0; const p=player.pos; if(plush.visible && plush.parent && !player.swim && !player.car && !player.ac && !player.rk && camMode!=='first') cirPon(p.x,player.groundY,p.z,.62,p.y-player.groundY);
+  for(const r of mp.remotes.values()) if(r.blob && r.blob.visible && r.obj.visible && r.obj.parent===scene){ const b=r.blob.position; cirPon(b.x,b.y-.06,b.z,.62,r.pos.y-b.y); }
+  const I=myPet.inst; if(I && !I.hidden && !player.swim && Math.hypot(I.x-p.x,I.z-p.z)<40) cirPon(I.x,I.y,I.z,.38,0);
+  CIR.m.count=CIR.n; CIR.m.visible=CIR.n>0; if(CIR.n) CIR.m.instanceMatrix.needsUpdate=true; }
+function lejosVe(){ if(SP.on) return; eyeManda(); cirVe(); const c=camera, tv=Math.tan(c.fov*Math.PI/360), th=tv*c.aspect, F=_ljF.set(0,0,-1).applyQuaternion(c.quaternion), h=Math.hypot(F.x,F.z), hf=Math.atan(th*Math.sqrt(1+tv*tv))+.1, mar=marCerca(c.position.x,c.position.z,Math.round(c.far*Math.sqrt(1+tv*tv+th*th))); capaPon(seaSurface,mar); capaPon(deepFloor,mar && deepFloor.userData.ve);
   const Mi=DI2.mirror, todas=h<.79 || !!(Mi && Mi.glass.material===Mi.live);
   for(const L of [WI,JI,DI]){ if(!L.far) continue; const dx=L.x-c.position.x, dz=L.z-c.position.z, d=Math.hypot(dx,dz); capaPon(L.far, todas || d<1500 || Math.acos(Math.max(-1,Math.min(1,(dx*F.x+dz*F.z)/(d*h))))<hf+Math.asin(1150/d)); } }
 function updateSea(dt,px,pz){
@@ -14082,7 +14093,7 @@ for(let i=0;i<40;i++){
   clouds.push(g); scene.add(g);
 }
 // v131: las nubes pasan por encima de las montañas (antes iban a altura fija y se metían en las laderas). Mira un poco hacia adelante porque avanzan hacia +x.
-function cloudTargetY(c){ let h=-1e9; for(const ox of [-11,0,11,22,33]) for(const oz of [-5,5]) h=Math.max(h, terrainH(c.position.x+ox, c.position.z+oz)); return Math.max(c.userData.by, h+7); }
+function cloudTargetY(c){ let h=-1e9; for(let ox=-11;ox<=33;ox+=11) for(let oz=-5;oz<=5;oz+=10) h=Math.max(h, terrainH(c.position.x+ox, c.position.z+oz)); return Math.max(c.userData.by, h+7); }
 let cloudTick=0;
 
 // ---------- Cielo: día y noche, sol, luna, estrellas y clima ----------
@@ -17017,14 +17028,13 @@ yield .470; const audio=(()=>{
   }
 
   // Una nota de caja musical: seno + armónicos que se apagan rápido
+  // v323: los 3 tonos ya van sumados en un pedacito de sonido que da la vuelta sin que se note (100, 201 y 398 vueltas completas); cada nota es ese pedacito más rápido o más lento: 1 sonido en vez de 3
+  let bellBuf=null; const BELL_N=16384;
   function bell(midi, t, vol, dur=1.6){
-    const f=mtof(midi), g=ctx.createGain();
+    if(!bellBuf){ bellBuf=ctx.createBuffer(1,BELL_N,ctx.sampleRate); const d=bellBuf.getChannelData(0), w=Math.PI*2/BELL_N; for(let i=0;i<BELL_N;i++) d[i]=Math.sin(100*w*i)+.28*Math.sin(201*w*i)+.08*Math.sin(398*w*i); }
+    const o=ctx.createBufferSource(), g=ctx.createGain(); o.buffer=bellBuf; o.loop=true; o.playbackRate.value=mtof(midi)*BELL_N/(100*ctx.sampleRate);
     g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    g.connect(musicBus);
-    [[1,1],[2.01,.28],[3.98,.08]].forEach(([mul,amp])=>{
-      const o=ctx.createOscillator(), og=ctx.createGain(); o.type='sine'; o.frequency.value=f*mul;
-      og.gain.value=amp; o.connect(og); og.connect(g); o.start(t); o.stop(t+dur+.05);
-    });
+    o.connect(g); g.connect(musicBus); o.start(t); o.stop(t+dur+.05);
   }
   function pad(midi, t, vol, dur){
     const o=ctx.createOscillator(), g=ctx.createGain(), lp=ctx.createBiquadFilter();
@@ -21012,7 +21022,7 @@ yield .548; const PG_PADS=[[0,-23,6.8],[-9,-7,4.4],[7.5,-6,5.4],[-9,8,4.2],[5,7,
   return {x,z,r,level:top+.1}; });
 function pgBump(x,z){ const d=Math.hypot(x-PG.x,z-PG.z); if(d>PG.R) return 0;
   let b=.5+.5*(.6*Math.sin(x*.35+1.3)*Math.cos(z*.29-.4)+.4*Math.sin(x*.17-z*.21+2.1));
-  b*=.35; for(const [mx,mz,r,h] of PG_MOUNDS){ const q=Math.hypot(x-PG.x-mx,z-PG.z-mz)/r; if(q<1) b+=h*(.5+.5*Math.cos(q*Math.PI)); }
+  b*=.35; for(let i=0;i<PG_MOUNDS.length;i++){ const m=PG_MOUNDS[i], q=Math.hypot(x-PG.x-m[0],z-PG.z-m[1])/m[2]; if(q<1) b+=m[3]*(.5+.5*Math.cos(q*Math.PI)); }
   return .06+b*(1-smooth(PG.R-4,PG.R,d)); }
 function sandH(x,z){ const t=terrainH(x,z); let h=t+pgBump(x,z);
   for(const p of PG_PADS){ const d=Math.hypot(x-p.x,z-p.z); if(d<p.r+1.6){ const k=1-smooth(p.r,p.r+1.6,d); h=Math.max(t+.05, h+(p.level-h)*k); } }
@@ -23517,7 +23527,7 @@ function eyeReparte(){ const n0=EYE_N; if(!n0) { if(EYE_L.w) EYE_L.w.visible=EYE
     if(d>C2){ const q=f++*16; for(let k=0;k<16;k++){ W2[q+k]=W[o+k]; Q2[q+k]=Q[o+k]; } } else { if(n!==i){ W.copyWithin(n*16,o,o+16); Q.copyWithin(n*16,o,o+16); D.copyWithin(n*16,o,o+16); } n++; } }
   EYE_N=n; EYE_L.w.count=EYE_L.p.count=f; EYE_L.w.visible=EYE_L.p.visible=f>0; if(f){ EYE_L.w.instanceMatrix.needsUpdate=EYE_L.p.instanceMatrix.needsUpdate=true; mpUR(EYE_L.w.instanceMatrix,f*16); mpUR(EYE_L.p.instanceMatrix,f*16); } }
 function eyePush(c){ if(!c.ec) return; const W=eyeWhites.instanceMatrix.array, Pp=eyePupils.instanceMatrix.array, D=eyeDomes.instanceMatrix.array, E=c.ec, o=EYE_N*16;
-  W.set(E.subarray(0,32),o); Pp.set(E.subarray(32,64),o); D.set(E.subarray(64,96),o); EYE_N+=2; }
+  for(let i=0;i<32;i++){ W[o+i]=E[i]; Pp[o+i]=E[32+i]; D[o+i]=E[64+i]; } EYE_N+=2; }   // (v323: sin crear pedazos nuevos en cada cuadro)
 yield .613; { const z=new THREE.Matrix4().makeScale(0,0,0); for(let i=0;i<critters.length*2;i++){ eyeWhites.setMatrixAt(i,z); eyePupils.setMatrixAt(i,z); eyeDomes.setMatrixAt(i,z); } }
 const _cm=new THREE.Matrix4(), _cl=new THREE.Matrix4(), _cq=new THREE.Quaternion(), _cp=new THREE.Vector3(), _cs=new THREE.Vector3(), _cv=new THREE.Vector3(), _ce=new THREE.Euler(), _cz=new THREE.Matrix4().makeScale(0,0,0);
 // camino de paseo: avanza con pausas (u' = vel·(1+sin) llega a 0 de vez en cuando)
@@ -57204,7 +57214,7 @@ function splitMulti(o){ o.userData.split=true; const g=o.geometry; if(!g.boundin
 function batchCandidate(o){ if(!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || !o.material) return false;
   const m=o.material, g=o.geometry; if(!g || !g.isBufferGeometry || g.morphAttributes && Object.keys(g.morphAttributes).length) return false;
   if(m.transparent || m.alphaTest>0 || o.frustumCulled===false || o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender) return false;
-  for(const k in g.attributes){ const a=g.attributes[k]; if(a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array || (a.normalized && (k==='normal' || (k==='color' && a.itemSize===3))))) return false; }
+  for(const k in g.attributes){ const a=g.attributes[k]; if(a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array || ((a.normalized || a.isFloat16BufferAttribute) && (k==='normal' || (k==='color' && a.itemSize===3))))) return false; }
   if(!g.attributes.position || !g.attributes.normal) return false;
   return true; }
 // Materiales que solo cambian de color: el color se guarda en cada pieza y todos se dibujan con un material común (se ve idéntico).
@@ -57249,7 +57259,7 @@ function dissolve(b){ if(!BATCH.batches.has(b)) return; BATCH.batches.delete(b);
 // La dirección de la luz de cada punto (normal) pasa de 12 bytes a 4 (el terreno, a 8) y su color de 12 a 6. Solo en lo que ya es del mundo y no cambia: lo juntado (quieta, BATCH),
 // lo fijo grande y el terreno. userData.noComp = no tocar (colores que cambian al jugar). BATCH lee estas figuras con cmpF (las regresa a números normales mientras junta).
 const CMP={n:0, b:0};
-function cmpAttr(a,k,fino){ const n=a.count, s=a.array; if(k==='color'){ for(let i=0;i<s.length;i++) if(!(s[i]>=0 && s[i]<=1)) return null; const o=new Uint16Array(n*3); for(let i=0;i<o.length;i++) o[i]=Math.round(s[i]*65535); return new THREE.BufferAttribute(o,3,true); }
+function cmpAttr(a,k,fino){ const n=a.count, s=a.array; if(k==='color'){ let f=false; for(let i=0;i<s.length;i++){ if(!(s[i]>-60000 && s[i]<60000)) return null; if(s[i]<0 || s[i]>1) f=true; } const o=new Uint16Array(n*3); if(f){ for(let i=0;i<o.length;i++) o[i]=THREE.DataUtils.toHalfFloat(s[i]); return new THREE.Float16BufferAttribute(o,3); }   /* (el terreno tiene colores más claros que 1: van con medios decimales, también 6 bytes) */ for(let i=0;i<o.length;i++) o[i]=Math.round(s[i]*65535); return new THREE.BufferAttribute(o,3,true); }
   const M=fino?32767:127, o=fino?new Int16Array(n*4):new Int8Array(n*4); for(let i=0;i<n;i++) for(let j=0;j<3;j++){ const v=s[i*3+j]; if(!(v>=-1.01 && v<=1.01)) return null; o[i*4+j]=Math.round(Math.max(-1,Math.min(1,v))*M); } return new THREE.BufferAttribute(o,4,true); }
 const cmpF=(a,k)=>{ if(a.array instanceof Float32Array) return a.array; const n=a.count, o=new Float32Array(n*3); for(let i=0;i<n;i++){ o[i*3]=a.getX(i); o[i*3+1]=a.getY(i); o[i*3+2]=a.getZ(i); } return o; };
 function compactaGeo(g,M,fino,U){ for(const k of ['normal','color']){ const a=g.attributes[k]; if(!a || !a.isBufferAttribute || a.isInstancedBufferAttribute || a.itemSize!==3 || !(a.array instanceof Float32Array) || a.usage!==THREE.StaticDrawUsage) continue; let b=M.get(a); if(b!==undefined) continue; b=cmpAttr(a,k,fino); M.set(a,b); if(!b) continue; CMP.n++; CMP.b+=a.array.byteLength-b.array.byteLength;
@@ -57538,7 +57548,8 @@ const BF_COL=['#ff8fc0','#ffd166','#7fc8f8','#c77dff','#ff9a3c','#ffffff'].map(h
 const butterflies=Array.from({length:BF_N},(_,i)=>({home:new THREE.Vector3(1e9,0,1e9), p:new THREE.Vector3(), ph:Math.random()*10, sp:.8+Math.random()*.6, k:i}));
 let bfFind=0;
 function flowerNear(px,pz){ let best=null, bd=1e9; const F=MAP.flowers;
-  for(let i=0;i<F.length;i+=1+((Math.random()*3)|0)){ const [x,z]=F[i]; const d=(x-px)*(x-px)+(z-pz)*(z-pz); if(d<bd && d>9){ bd=d; best=F[i]; } if(bd<200) break; }
+  const st=1+((Math.random()*3)|0);
+  for(let i=(Math.random()*st)|0;i<F.length;i+=st){ const q=F[i], x=q[0], z=q[1], d=(x-px)*(x-px)+(z-pz)*(z-pz); if(d<bd && d>9){ bd=d; best=F[i]; } if(bd<200) break; }
   return best && bd<35*35 ? best : null; }
 
 // ---------- cada cuadro ----------

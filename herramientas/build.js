@@ -65,5 +65,6 @@ self.addEventListener('fetch',e=>{ const r=e.request; if(r.method!=='GET') retur
       const res=await fetch(r); if(res.ok || res.type==='opaque') c.put(r,res.clone()); return res; })()); }
 });
 `);
+{ const n=h.length; h=require('./limpia.js').limpiaPagina(h); console.log('sin comentarios:', ((n-h.length)/1e6).toFixed(2)+' MB menos'); }   // v323
 fs.writeFileSync(out,h);
 console.log('ok', (h.length/1024).toFixed(0)+' KB', '· PWA', ver);

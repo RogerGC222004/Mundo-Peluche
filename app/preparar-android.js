@@ -15,6 +15,8 @@ const MF=path.join(MAIN,'AndroidManifest.xml'); let m=read(MF);
 if(!m.includes('xmlns:tools=')) m=m.replace('<manifest ','<manifest xmlns:tools="http://schemas.android.com/tools" ');
 must(m,/<application[\s\S]*?>/,'<application>');
 m=m.replace(/(<application[\s\S]*?>)/, `$1\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id"/>`);
+// v323: es un juego (Android 14 o más nuevo le da su modo de energía para jugar)
+if(!/android:appCategory=/.test(m)) m=m.replace('<application','<application\n        android:appCategory="game"');
 // juego para niños y familias: sin identificador de publicidad
 // v246: tampoco «servicio en primer plano» (lo trae WorkManager por AdMob, pero el juego no lo usa; así Play no pide declararlo)
 m=m.replace('</manifest>',['com.google.android.gms.permission.AD_ID','android.permission.ACCESS_ADSERVICES_AD_ID','android.permission.ACCESS_ADSERVICES_TOPICS','android.permission.ACCESS_ADSERVICES_ATTRIBUTION','android.permission.FOREGROUND_SERVICE']
@@ -41,6 +43,8 @@ const pkg=cap.appId, JD=path.join(MAIN,'java',...pkg.split('.')); fs.mkdirSync(J
 for(const f of fs.readdirSync(JD)) if(/^MainActivity\.(java|kt)$/.test(f)) fs.rmSync(path.join(JD,f));
 write(path.join(JD,'MainActivity.java'),`package ${pkg};
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
@@ -48,6 +52,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
@@ -102,6 +107,21 @@ public class MainActivity extends BridgeActivity {
         bridge.addWebViewListener(new WebViewListener() {
             @Override
             public void onPageLoaded(WebView w) { sendInsets(); }
+
+            // v323: con poca memoria, Android puede cerrar la parte que dibuja el juego. Antes se cerraba toda la app; ahora se vuelve a abrir sola
+            // (el progreso ya está guardado). Si pasa otra vez antes de 2 minutos, se cierra como antes, para no reiniciar sin fin.
+            @Override
+            public boolean onRenderProcessGone(WebView w, RenderProcessGoneDetail d) {
+                SharedPreferences sp = getSharedPreferences("mundo_peluche", MODE_PRIVATE);
+                long now = System.currentTimeMillis(), last = sp.getLong("cierre", 0);
+                sp.edit().putLong("cierre", now).commit();
+                if (now - last < 120000) return false;
+                Intent i = new Intent(MainActivity.this, MainActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(i);
+                finish();
+                return true;
+            }
         });
         hideBars();
         ViewCompat.requestApplyInsets(getWindow().getDecorView());
