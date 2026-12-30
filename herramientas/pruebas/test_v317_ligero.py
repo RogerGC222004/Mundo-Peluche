@@ -6,7 +6,8 @@ REAL=open('threerepo/build/three.min.js').read(); JU=open(os.environ.get('JUEGO'
 HTML='<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}</style>'+JU.replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
 RES=[]
 def ok(c,t,x=''): RES.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t, x, flush=True)
-PRE=r"""window.requestAnimationFrame=()=>0; startGame(); settings.autoRes=false; window.__F=n=>{ for(let i=0;i<n;i++){ capLast=0; frame(); } };
+# v323: la sombra guardada de lo quieto se renueva cada 0.6 s y su orilla cambia por puntitos; aquí se apaga porque se revisa que no FALTEN cosas (la sombra guardada tiene su prueba en test_v323_ritmo)
+PRE=r"""window.requestAnimationFrame=()=>0; if(typeof SQ!=="undefined") SQ.on=false; startGame(); settings.autoRes=false; window.__F=n=>{ for(let i=0;i<n;i++){ capLast=0; frame(); } };
 window.__ve=(x,z,h)=>{ player.pos.set(x,groundAt(x,z,h||99),z); player.vel.set(0,0,0); player.vy=0; player.swim=false; __F(20); };
 window.__act=()=>{ renderer.render(scene,camera); return new Set(VIVO.act); };
 /* la misma imagen dibujada con la lista cortita y recorriendo TODO (otra cámara igualita: así se dibuja como antes de la v317) */

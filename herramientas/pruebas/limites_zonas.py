@@ -2,13 +2,14 @@
 # Límite de dibujos y triángulos por zona (v323). Mide cada lugar en 4 direcciones, siempre a la misma hora del juego, y avisa si algo pesa de más.
 #   python3 limites_zonas.py          compara con limites_zonas.json (sale MAL si pasa el límite)
 #   python3 limites_zonas.py --guarda vuelve a medir y guarda los límites nuevos (solo si Roger ya aceptó el peso)
+# (lodTick: los árboles lejanos cambian a su figura sencilla cada 0.33 s; se pide el cambio antes de medir para no agarrarlo a medias)
 import asyncio, json, os, sys
 s=open('test_v320_amigas.py').read(); exec(s[:s.index("async def m():")],globals())
 AR='limites_zonas.json'; G='--guarda' in sys.argv; CALS=['min','low']
 L=['inicio','terraza','frente','pista','aero','parque','feria','muelle','mina','cohete','invierno','selva','dulce','desierto','meseta','bosque','valle','patitos','mundo','futbol','beisbol']
 MI=r"""window.LUGAR=(id)=>{ const T=TELEPORTS.find(t=>t.id===id); return id==='terraza'?[10.5,CAKE.H+.1,0]:id==='frente'?[36,.3,0]:T?[T.x,T.y!==undefined?T.y:groundAt(T.x,T.z,T.top||60)+.1,T.z]:null; };
 window.PESA=(id)=>{ const q=LUGAR(id); if(!q) return null; let c=0,t=0; player.pos.set(...q); player.vy=0; paso(20,1/20); let n=0; while(POCO.q.length && n++<400) pocoTick(200);
-  for(let k=0;k<4;k++){ player.pos.set(...q); player.vy=0; yaw=k*Math.PI/2; player.facing=yaw+Math.PI; pitch=-.15; paso(8,1/20); for(let j=0;j<6;j++){ paso(1); icullTick(); CNC.n=0; cncTick(); } try{ jpTick(); lejosVe(); }catch(e){} scene.updateMatrixWorld(); renderer.shadowMap.needsUpdate=true; renderer.info.autoReset=false; renderer.info.reset(); renderer.render(scene,camera); c=Math.max(c,renderer.info.render.calls); t=Math.max(t,renderer.info.render.triangles); renderer.info.autoReset=true; }
+  for(let k=0;k<4;k++){ player.pos.set(...q); player.vy=0; yaw=k*Math.PI/2; player.facing=yaw+Math.PI; pitch=-.15; paso(8,1/20); for(let j=0;j<6;j++){ paso(1); icullTick(); CNC.n=0; cncTick(); } try{ lodT=0; _lodP.x=1e9; lodTick(); jpTick(); lejosVe(); }catch(e){} scene.updateMatrixWorld(); renderer.shadowMap.needsUpdate=true; renderer.info.autoReset=false; renderer.info.reset(); renderer.render(scene,camera); c=Math.max(c,renderer.info.render.calls); t=Math.max(t,renderer.info.render.triangles); renderer.info.autoReset=true; }
   return [c,t]; }; GXT.foto=1; for(let i=0;i<5;i++) updateSky(.05); 1"""
 async def m():
   lim=json.load(open(AR)) if os.path.exists(AR) and not G else {}; new={}; mal=0

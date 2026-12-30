@@ -3,6 +3,7 @@
 - `../fuente/mundo-peluche.html` — el juego (fuente). Es lo que se publica como Artifact en claude.ai.
 - `build.js` + `net_peer.js` — generan la versión web (`../index.html`, con salas por PeerJS):
   `node herramientas/build.js fuente/mundo-peluche.html index.html`
+- `limpia.js` (con `lib/acorn.js`, licencia MIT) — quita los comentarios al armar la web y la app; `build.js` lo usa solo y se detiene si el programa no queda igual.
 - `web/` — íconos del juego (`icono.svg` es el original; los `.png` salen de él). Desde v125 `build.js` también escribe
   junto a `index.html` el `manifest.webmanifest`, el `sw.js` y los íconos: la versión web se puede instalar como app
   y abre sin internet (el multijugador sí necesita internet). El `sw.js` cambia de nombre de caché con cada versión.
