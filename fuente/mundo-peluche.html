@@ -10011,7 +10011,7 @@ const farFloor=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),
   new THREE.MeshStandardMaterial({color:'#2f4462', roughness:1, polygonOffset:true, polygonOffsetFactor:4, polygonOffsetUnits:8}));
 yield .231; farFloor.rotation.x=-Math.PI/2; farFloor.position.y=ABYSS_Y-8; scene.add(farFloor);
 // v191: cerca de ti, fuera de la malla de la isla grande, el fondo hondo con sus lomas, crestas y la fosa (se rehace al moverte ~100 m)
-const deepFloor=(()=>{ const N=ULTRA?24:MIN_Q?36:56, S=1500, geo=new THREE.PlaneGeometry(S,S,N,N); geo.rotateX(-Math.PI/2);
+const deepFloor=(()=>{ const N=ULTRA?24:MIN_Q?36:56, S=1500, geo=new THREE.PlaneGeometry(S,S,N,N); geo.userData.noComp=true; geo.rotateX(-Math.PI/2);
   geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array((N+1)*(N+1)*3),3));
   const m=new THREE.Mesh(geo, new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, polygonOffset:true, polygonOffsetFactor:2, polygonOffsetUnits:4}));
   m.frustumCulled=false; m.receiveShadow=true; m.userData={N, S, cx:NaN, cz:NaN, base:Float32Array.from(geo.attributes.position.array)}; scene.add(m); return m; })();
@@ -30186,7 +30186,7 @@ yield .742; (function numBuild(){ const A=AR_SPOTS[NUMI]; if(!A) return; NUM.A=A
     const cv=document.createElement('canvas'); cv.width=cv.height=512; const t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; NUM.atlas=t;
     const m=new THREE.Mesh(g,[new THREE.MeshStandardMaterial({map:t, roughness:.75}), new THREE.MeshStandardMaterial({vertexColors:true, roughness:.7})]);
     m.position.set(CX,0,CZ); m.castShadow=true; m.receiveShadow=true; m.userData.noBatch=true; m.userData.noCol=true; scene.add(m);
-    NUM.geo=g; NUM.base=pos.slice(); NUM.cen=cen; NUM.col=g.attributes.color; NUM.mesh=m;
+    NUM.geo=g; g.userData.noComp=true; NUM.base=pos.slice(); NUM.cen=cen; NUM.col=g.attributes.color; NUM.mesh=m;
     const D=numRound(1,0); numDrawAtlas(D,0); numColors(D,0); relang(()=>{ NUM.scrKey=''; }); }
   // lo quieto: paredes de la piscina, postes, orilla de las casillas y escaleras (un grupo en los ejes del minijuego: x = u, z = -v)
   const G=new THREE.Group(); G.position.set(A.center[0],0,A.center[1]); G.rotation.y=Math.atan2(-A.u[1],A.u[0]);
@@ -37212,8 +37212,22 @@ function pocoMs(mucho){ return Math.max(pocoMin(mucho),Math.min(pocoMax(mucho),L
 // adornos), ese dibujo se brinca, se manda a preparar aparte y sale unos cuadros después, cuando ya está. Lo grande (el suelo, el mar, el cielo) y tu peluche se dibujan siempre.
 // m._ls = los tipos de pieza con los que esa tela ya se dibujó (copias, huesitos, color por puntos, sombra). Solo cuenta mientras se dibuja el juego (LS.on), no en fotos ni espejos.
 yield .775; const LS={on:false, q:[], n:0, tot:0, luces:null, lt:-1e9, hayExt:null, v:new WeakSet()};   // (v: los programas que ya se sabe que están listos)
+// ---------- v323: soltar de la tarjeta de video lo que dejaste atrás ----------
+// Al visitar zonas, sus figuras e imágenes se quedaban para siempre en la tarjeta (en el Huawei, 3 GB para todo, el teléfono podía apagar los gráficos). Si juntas pasan del límite
+// (SUEL.max, en MB), se sueltan primero las que llevan más tiempo sin dibujarse (figuras 60 s, imágenes 90 s). El juego conserva su copia: al volver se suben solas.
+const SUEL={on:true, G:[], M:[], now:0, t:0, max:(navigator.deviceMemory||4)<=4?56:160, mb:0, n:0, nt:0};
+const SUEL_MAPS=['map','normalMap','emissiveMap','alphaMap','roughnessMap','bumpMap'], solViva=q=>!!(q._listeners && q._listeners.dispose && q._listeners.dispose.length);
+function solTick(dt){ SUEL.now+=dt; SUEL.t+=dt; if(!SUEL.on || SUEL.t<4 || state!=='play') return; SUEL.t=0; solRevisa(); }
+function solRevisa(){ const now=SUEL.now, A=new Map(), G=SUEL.G, C=[]; let b=0, w=0;
+  const at=g=>{ const L=Object.values(g.attributes); if(g.index) L.push(g.index); return L; }, by=a=>(a.isInterleavedBufferAttribute?a.data:a).array.byteLength;
+  for(const g of G){ if(!solViva(g)){ g._ud=undefined; continue; } G[w++]=g; for(const a of at(g)){ const u=A.get(a); if(u===undefined){ A.set(a,g._ud); b+=by(a); } else if(g._ud>u) A.set(a,g._ud); } } G.length=w;
+  const T=new Map(), M=SUEL.M; w=0; for(const m of M){ if(!solViva(m)){ m._ud=undefined; continue; } M[w++]=m; for(const k of SUEL_MAPS){ const x=m[k]; if(x && x.isTexture){ const u=T.get(x); if(u===undefined || m._ud>u) T.set(x,m._ud); } } } M.length=w;
+  const im=x=>{ const i=x.image; return i && i.width>1 && i.height>1 && !x.isRenderTargetTexture && !x.isVideoTexture && !x.isDataTexture && !x.isCompressedTexture ? i.width*i.height*(x.generateMipmaps?5.33:4) : 0; };
+  for(const x of T.keys()) if(solViva(x)) b+=im(x); SUEL.mb=b/1048576; let falta=b-SUEL.max*1048576; if(falta<=0) return;
+  for(const g of G){ let u=g._ud, s=0; for(const a of at(g)){ u=Math.max(u,A.get(a)); s+=by(a); } if(now-u>60 && s>3000) C.push([u,s,g,0]); } for(const [x,u] of T){ const s=im(x); if(s>2e5 && now-u>90 && solViva(x)) C.push([u,s,x,1]); }
+  C.sort((p,q)=>p[0]-q[0] || q[1]-p[1]); for(const [,s,x,k] of C){ if(falta<=0) break; (k?THREE.Texture:THREE.BufferGeometry).prototype.dispose.call(x); falta-=s; if(k) SUEL.nt++; else SUEL.n++; } }
 const lsTipo=(o,g)=>{ const c=g.attributes.color; return (o.isInstancedMesh?1:0)|(o.isSkinnedMesh?2:0)|(c?c.itemSize===4?12:4:0)|(o.receiveShadow?16:0)|(o.isInstancedMesh && o.instanceColor!==null?32:0); };
-{ const rb=renderer.renderBufferDirect; renderer.renderBufferDirect=function(cam,S,g,m,o,gr){ const t=lsTipo(o,g), i=t>>4, b=1<<(t&15), K=m._ls||(m._ls=[0,0,0,0]); if(!(K[i]&b)){ if(LS.on && lsEspera(cam,S,g,m,o,t)) return; K[i]|=b; m._pg=undefined; } rb.call(this,cam,S,g,m,o,gr);
+{ const rb=renderer.renderBufferDirect; renderer.renderBufferDirect=function(cam,S,g,m,o,gr){ const t=lsTipo(o,g), i=t>>4, b=1<<(t&15), K=m._ls||(m._ls=[0,0,0,0]); if(!(K[i]&b)){ if(LS.on && lsEspera(cam,S,g,m,o,t)) return; K[i]|=b; m._pg=undefined; } if(g._ud===undefined) SUEL.G.push(g); g._ud=SUEL.now; if(m._ud===undefined) SUEL.M.push(m); m._ud=SUEL.now; rb.call(this,cam,S,g,m,o,gr);
     if(m._pg===undefined || m._pv!==m.version){ const p=renderer.properties.get(m).currentProgram; m._pg=p?p.id:0; m._pv=m.version; } }; }
 // v323: lo que no es transparente se dibuja agrupado por su programa de pintado (cambiar de programa cansa al procesador). m._pg = el programa con el que se dibujó esa tela
 const ordenPg=(a,b)=>a.groupOrder-b.groupOrder || a.renderOrder-b.renderOrder || (a.material._pg||0)-(b.material._pg||0) || a.material.id-b.material.id || a.z-b.z || a.id-b.id;
@@ -57190,7 +57204,7 @@ function splitMulti(o){ o.userData.split=true; const g=o.geometry; if(!g.boundin
 function batchCandidate(o){ if(!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || !o.material) return false;
   const m=o.material, g=o.geometry; if(!g || !g.isBufferGeometry || g.morphAttributes && Object.keys(g.morphAttributes).length) return false;
   if(m.transparent || m.alphaTest>0 || o.frustumCulled===false || o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender) return false;
-  for(const k in g.attributes){ const a=g.attributes[k]; if(a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array)) return false; }
+  for(const k in g.attributes){ const a=g.attributes[k]; if(a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array || (a.normalized && (k==='normal' || (k==='color' && a.itemSize===3))))) return false; }
   if(!g.attributes.position || !g.attributes.normal) return false;
   return true; }
 // Materiales que solo cambian de color: el color se guarda en cada pieza y todos se dibujan con un material común (se ve idéntico).
@@ -57225,19 +57239,34 @@ yield .803; const _imgIds=new WeakMap(); let _imgN=0; const imgId=im=>{ let k=_i
 function sharedTexMat(m,props){ let s=BMAT.shared.get(props); if(!s){ s=m.clone(); if(s.defines && 'NO_WX' in s.defines){ s.defines=Object.assign({},s.defines); delete s.defines.NO_WX; } const t=m.map.clone(); t.repeat.set(1,1); t.offset.set(0,0); t.center.set(0,0); t.needsUpdate=true; s.map=t; texIAClone(t,m.map); s.userData={batchShared:true}; if(s.normalMap && s.normalMap.userData.texIANM){ s.normalMap=null; try{ texIANormMat(s); }catch(e){} } BMAT.shared.set(props,s); } return s; }
 function sharedMat(m,props){ let s=BMAT.shared.get(props); if(!s){ s=m.clone(); if(s.defines && 'NO_WX' in s.defines){ s.defines=Object.assign({},s.defines); delete s.defines.NO_WX; }   /* (v254: lo juntado es del mundo: sí lleva nieve) */ s.color.setRGB(1,1,1); s.vertexColors=true; s.userData={batchShared:true}; if(m.userData.feltPQ){ s.onBeforeCompile=m.onBeforeCompile; s.customProgramCacheKey=m.customProgramCacheKey; s.defines={STANDARD:'', FELT_VA:''}; } else if(m.userData.glowV){ s.onBeforeCompile=m.onBeforeCompile; s.customProgramCacheKey=m.customProgramCacheKey; } BMAT.shared.set(props,s); } return s; }
 function effVisible(o){ for(let p=o;p;p=p.parent){ if(!p.visible) return false; if(p===scene) return true; } return false; }
-function batchSig(o){ const g=o.geometry; return Object.keys(g.attributes).sort().map(k=>k+g.attributes[k].itemSize).join(',')+(g.index?'i':'n'); }
+function batchSig(o){ const g=o.geometry; return Object.keys(g.attributes).sort().map(k=>k+(k==='normal'||k==='color'?3:g.attributes[k].itemSize)).join(',')+(g.index?'i':'n'); }
 const batchNear=(a,e)=>{ for(let i=0;i<16;i++) if(Math.abs(a[i]-e[i])>(i>=12?2e-3:5e-4)) return false; return true; };   // cambios diminutos (algo que casi terminó de acomodarse) no cuentan
 const geoVer=g=>g.attributes.position.version+(g.index?g.index.version:0);
 function recSet(r,o){ r.m.set(o.matrixWorld.elements); r.lm.set(o.matrix.elements); r.mat=o.material; r.geo=o.geometry; r.ver=geoVer(o.geometry); r.vis=effVisible(o); r.own=o.visible; r.par=o.parent; r.cs=o.castShadow; r.rs=o.receiveShadow; r.ro=o.renderOrder; r.mk=matInfo(o.material).chk; }
 function dissolve(b){ if(!BATCH.batches.has(b)) return; BATCH.batches.delete(b); if(b.mesh.parent) b.mesh.parent.remove(b.mesh); b.mesh.geometry.dispose();
   for(const o of b.src){ o.layers.enable(0); vvDespierta(o); const r=BATCH.recs.get(o); if(r && r.batch===b) r.batch=null; } }
+// ---------- v323: luz y color de las figuras quietas en menos espacio ----------
+// La dirección de la luz de cada punto (normal) pasa de 12 bytes a 4 (el terreno, a 8) y su color de 12 a 6. Solo en lo que ya es del mundo y no cambia: lo juntado (quieta, BATCH),
+// lo fijo grande y el terreno. userData.noComp = no tocar (colores que cambian al jugar). BATCH lee estas figuras con cmpF (las regresa a números normales mientras junta).
+const CMP={n:0, b:0};
+function cmpAttr(a,k,fino){ const n=a.count, s=a.array; if(k==='color'){ for(let i=0;i<s.length;i++) if(!(s[i]>=0 && s[i]<=1)) return null; const o=new Uint16Array(n*3); for(let i=0;i<o.length;i++) o[i]=Math.round(s[i]*65535); return new THREE.BufferAttribute(o,3,true); }
+  const M=fino?32767:127, o=fino?new Int16Array(n*4):new Int8Array(n*4); for(let i=0;i<n;i++) for(let j=0;j<3;j++){ const v=s[i*3+j]; if(!(v>=-1.01 && v<=1.01)) return null; o[i*4+j]=Math.round(Math.max(-1,Math.min(1,v))*M); } return new THREE.BufferAttribute(o,4,true); }
+const cmpF=(a,k)=>{ if(a.array instanceof Float32Array) return a.array; const n=a.count, o=new Float32Array(n*3); for(let i=0;i<n;i++){ o[i*3]=a.getX(i); o[i*3+1]=a.getY(i); o[i*3+2]=a.getZ(i); } return o; };
+function compactaGeo(g,M,fino,U){ for(const k of ['normal','color']){ const a=g.attributes[k]; if(!a || !a.isBufferAttribute || a.isInstancedBufferAttribute || a.itemSize!==3 || !(a.array instanceof Float32Array) || a.usage!==THREE.StaticDrawUsage) continue; let b=M.get(a); if(b!==undefined) continue; b=cmpAttr(a,k,fino); M.set(a,b); if(!b) continue; CMP.n++; CMP.b+=a.array.byteLength-b.array.byteLength;
+    for(const q of (U && U.get(a)) || [g]){ if(q._listeners && q._listeners.dispose && q._listeners.dispose.length) THREE.BufferGeometry.prototype.dispose.call(q); for(const j in q.attributes) if(q.attributes[j]===a) q.attributes[j]=b; } } }   // (todas las figuras que comparten esos puntos cambian juntas; las que ya estaban en la tarjeta se vuelven a subir)
+function compactaMundo(){ const M=new Map(), U=new Map(), V=new Map(), T=new Set(), no=new Set([sphereG,sphereMidG,sphereLo,decoSphG,cylG,cylLo,SLIM.s1,SLIM.s2]); for(const L of TERRAIN_LOD){ T.add(L.hi); T.add(L.lo); }
+  for(const S of [scene,spaceScene]) S.traverse(o=>{ if(o.geometry && !V.has(o.geometry)) V.set(o.geometry,o); }); for(const g of T) if(!V.has(g)) V.set(g,null); for(const L of INST_LOD) for(const g of [L.hi,L.lo]) if(g && !V.has(g)) V.set(g,null);
+  for(const g of V.keys()) for(const k of ['normal','color']){ const a=g.attributes[k]; if(a){ let L=U.get(a); if(!L) U.set(a,L=[]); L.push(g); } }
+  for(const [g,o] of V){ const P=g.attributes.position; if(!P || P.count<60 || no.has(g) || g.userData.noComp || g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) continue; const ter=T.has(g) || (o && o.material===GROUND_MAT);
+    if(!ter){ if(!o || !o.isMesh || o.isInstancedMesh) continue; const m=o.material; if(!m || Array.isArray(m) || m.isShaderMaterial || m.transparent || !(g.userData.quieta || (o.userData.noBatch && P.count>=600)) || P.version || (g.attributes.normal && g.attributes.normal.version)) continue; }
+    compactaGeo(g,M,ter,U); } }
 function mergeInto(list,local,colored,uvBake){ const g0=list[0].geometry, names=Object.keys(g0.attributes).filter(k=>!colored||k!=='color'&&k!=='feltSpk'); let nv=0, ni=0;
   for(const o of list){ const g=o.geometry; nv+=g.attributes.position.count; ni+=g.index?g.index.count:g.attributes.position.count; }
-  const out={}; for(const k of names) out[k]=new Float32Array(nv*g0.attributes[k].itemSize); const idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
+  const out={}; const IS=k=>k==='normal'||k==='color'?3:g0.attributes[k].itemSize; for(const k of names) out[k]=new Float32Array(nv*IS(k)); const idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
   const col=colored?new Float32Array(nv*3):null, fsp=colored&&list[0].material.userData.feltPQ?new Float32Array(nv*3):null;
   let vo=0, io=0;
   for(const o of list){ const g=o.geometry, n=g.attributes.position.count, M=local?o.matrix:o.matrixWorld; _btnq.getNormalMatrix(M); const flip=M.determinant()<0;
-    for(const k of names){ const a=g.attributes[k], s=a.itemSize, src=a.array, dst=out[k];
+    for(const k of names){ const a=g.attributes[k], s=IS(k), src=k==='normal'||k==='color'?cmpF(a,k):a.array, dst=out[k];
       if(k==='position'){ for(let i=0;i<n;i++){ _btvq.fromArray(src,i*3).applyMatrix4(M); _btvq.toArray(dst,(vo+i)*3); } }
       else if(k==='normal'){ for(let i=0;i<n;i++){ _btvq.fromArray(src,i*3).applyMatrix3(_btnq).normalize(); _btvq.toArray(dst,(vo+i)*3); } }
       else if(k==='uv' && uvBake){ const t=o.material.map, rx=t.repeat.x, ry=t.repeat.y, cx=t.center.x, cy=t.center.y, ox=t.offset.x, oy=t.offset.y;
@@ -57248,7 +57277,7 @@ function mergeInto(list,local,colored,uvBake){ const g0=list[0].geometry, names=
     if(g.index){ const ia=g.index.array, c=g.index.count; for(let i=0;i<c;i+=3){ idx[io+i]=ia[i]+vo; idx[io+i+1]=ia[flip?i+2:i+1]+vo; idx[io+i+2]=ia[flip?i+1:i+2]+vo; } io+=c; }
     else { for(let i=0;i<n;i+=3){ idx[io+i]=vo+i; idx[io+i+1]=vo+(flip?i+2:i+1); idx[io+i+2]=vo+(flip?i+1:i+2); } io+=n; }
     vo+=n; }
-  const g=new THREE.BufferGeometry(); for(const k of names) g.setAttribute(k,new THREE.BufferAttribute(out[k],g0.attributes[k].itemSize)); if(col) g.setAttribute('color',new THREE.BufferAttribute(col,3)); if(fsp) g.setAttribute('feltSpk',new THREE.BufferAttribute(fsp,3)); g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere(); return g; }
+  const g=new THREE.BufferGeometry(); for(const k of names) g.setAttribute(k,new THREE.BufferAttribute(out[k],IS(k))); if(col) g.setAttribute('color',new THREE.BufferAttribute(col,3)); if(fsp) g.setAttribute('feltSpk',new THREE.BufferAttribute(fsp,3)); g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere(); compactaGeo(g,new Map(),false); return g; }
 // v220: los grupos de copias que se quedan con 0 copias (frutas que no han salido, peces que no se ven…) no se mandan a dibujar
 // (v222: una lista simple en vez de un Set: recorrer un Set en cada vuelta dejaba basura; y se revisa cada 4 cuadros)
 const IZERO={L:[], add(o){ if(!o._iz){ o._iz=true; this.L.push(o); } }};
@@ -59015,7 +59044,7 @@ I18N.add({"Frutas": "Fruits", "Parejas": "Pairs", "Pintado": "Painted", "¡Robo!
 pfStartBuild(); ui('pfBtn').onclick=()=>pfOpenStart();
 // v315: en el espacio la isla no se dibuja: a los pocos segundos, lo suyo que solo es dibujo (mar, peces, plantas, bichitos, banda de colores…) descansa hasta que regresas.
 // SP.rep = cuadros seguidos en el espacio (se dan 300 de margen para que los sonidos del mar se apaguen suavecito)
-function update(dt,t){ SP.rep=SP.on && state==='play'?(SP.rep|0)+1:0; const enIsla=SP.rep<300, lej=k=>enIsla || ((SP.rep+k)&7)===0, sol=k=>!!mp.room || lej(k); try{ shipTickAll(dt); }catch(e){} ritCuadro(); myLabelUpdate(); try{ plateTick(dt); }catch(e){ if(!window.__plE){ window.__plE=1; console.warn('placa',e); } }
+function update(dt,t){ SP.rep=SP.on && state==='play'?(SP.rep|0)+1:0; const enIsla=SP.rep<300, lej=k=>enIsla || ((SP.rep+k)&7)===0, sol=k=>!!mp.room || lej(k); try{ shipTickAll(dt); }catch(e){} ritCuadro(); solTick(dt); myLabelUpdate(); try{ plateTick(dt); }catch(e){ if(!window.__plE){ window.__plE=1; console.warn('placa',e); } }
   const {body}=plush.userData;
   let moving=0;
   if(sol(0)) updateCars(dt);
@@ -60645,7 +60674,7 @@ yield .810; frame();
     try{ wxNoObj(plush); splash.m.visible=true; renderer.compile(scene,camera); splash.m.visible=false; }catch(e){} if(cbWk) scene.remove(cbWk);   // v313: las gotitas (escondidas mientras no salpicas) también se preparan aquí
     stPrecompile(); try{ jpTick(true); }catch(e){ JP.on=false; console.warn('piezas Error',e); }   // v277: las manchas de tu peluche (si no, la primera vez que tocas el agua se traba)
     L.step('Juntando las piezas…',.72); await paint();
-    { const tb=performance.now(); try{ batchWarm(); }catch(e){ console.warn('batchWarm',e); } window.__ldBatchMs=Math.round(performance.now()-tb); }   // v221
+    { const tb=performance.now(); try{ batchWarm(); }catch(e){ console.warn('batchWarm',e); } window.__ldBatchMs=Math.round(performance.now()-tb); try{ compactaMundo(); }catch(e){ console.warn('compacta',e); } }   // v221
     try{ renderer.compile(scene,camera); }catch(e){}   // v306: también las piezas recién juntadas (sus materiales son nuevos: si no, se preparaban la primera vez que se veían)
     // v228: una vuelta con la cámara alrededor del inicio (detrás de la pantalla de carga): las imágenes y piezas que ves al aparecer ya quedan en la tarjeta de video
     try{ const cp=camera.position.clone(), cq=camera.quaternion.clone(); for(let k=0;k<4;k++){ const a=k*Math.PI/2; camera.position.set(START.x-Math.sin(a)*5, START.top+3, START.z-Math.cos(a)*5); camera.lookAt(START.x+Math.sin(a)*10, 1.5, START.z+Math.cos(a)*10); camera.updateMatrixWorld(); renderer.render(scene,camera); }
