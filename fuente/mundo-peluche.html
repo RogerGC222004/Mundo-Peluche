@@ -18868,7 +18868,7 @@ function updateRemotes(dt,t){
     if(r.mg) remoteMgPose(r,t,dt);
     remoteArenaPose(r,t,dt); houseRemotePose(r,t,dt); tblRemotePose(r,t,dt); try{ if(typeof PF!=='undefined' && PF.on) pfRemotePose(r,t,dt); }catch(e){}
     remotePierPose(r,t,dt);
-    trRemotePose(r,t,dt); hiRemota(r,t,dt); baRemota(r); atRemota(r);   // v318: patinar y bailar
+    trRemotePose(r,t,dt); rkSubeRem(r,dt); hiRemota(r,t,dt); baRemota(r); atRemota(r);   // v318: patinar y bailar
     if(!manoLejos(r)){ caveRemotePose(r,t,dt);
     obRemotePose(r,t,dt);   // v212: su objeto en la mano
     try{ espRemoteTick(r,dt); }catch(e){}   // v288: sus objetos especiales
@@ -34176,59 +34176,134 @@ yield .766; const planetDots=(()=>{ const g=new THREE.BufferGeometry(); g.setAtt
   const p=new THREE.Points(g,m); p.frustumCulled=false; spaceScene.add(p); return p; })();
 
 // ---------------- el cohete (el mismo modelo en la isla, en vuelo y estacionado en planetas) ----------------
-yield .766; const rkMats={white:new THREE.MeshStandardMaterial({color:'#f5f1e6', roughness:.35}), red:new THREE.MeshStandardMaterial({color:'#e5534b', roughness:.3}), gray:new THREE.MeshStandardMaterial({color:'#8b919c', roughness:.4, metalness:.5}),
-  glass:new THREE.MeshStandardMaterial({color:'#7fd0ff', roughness:.05, metalness:.2, emissive:'#1d4a66', emissiveIntensity:.4}), gold:new THREE.MeshStandardMaterial({color:'#f6c445', roughness:.3, metalness:.6}),
+// v323 (idea de Roger): cohete ACOLCHADO, gordito y de tela: 12 gajos inflados con sus costuras, punta con estrella, 4 aletas gorditas, ventanas redondas, puerta y escalera de cojines.
+// Todo el cuerpo es una sola figura (cada punto trae su color, como las pieles de los animalitos) y hay 3 niveles de detalle (0 fino, 1 normal, 2 sencillo). Los cohetes de colores son la misma forma con otra tela.
+const RK_DOOR_Y=7.3, RK_LADDER_Z=7.4, RK_ALTO=23.5, RK_RAN=[6.2,4.42], RK_ESL=Math.hypot(6.2,7.4-4.42), RK_ESN=16, RK_ESX=.72;   // RK_RAN: la ranura de la escalera (alto, qué tan afuera); RK_ESL: cuánto mide la escalera; RK_ESN: escalones; RK_ESX: medio ancho
+yield .766; const RKZ={P:[[1.5,2.7],[3.1,3.6],[4.3,6.2],[4.65,9.2],[4.4,12.4],[3.5,15.7],[2.15,18.4],[.95,20],[.25,20.6]], filas:[5.2,7.9,10.7,13.3,15.75], n:12, G:new Map(), S:new Map(), c:null, T:null,
+  // u, v: puntos a lo ancho de cada gajo y a lo alto de cada franja; al: puntos y orilla de las aletas; to: aros; ve: ventanas; pu: cada cuánto va una puntada (0 = sin puntadas)
+  N:[{u:[0,.06,.2,.5,.8,.94],v:[0,.08,.24,.76,.92],p:8,al:[28,4],to:[7,36],ve:[6,26],bo:[14,9],pu:1.15},{u:[0,.14,.5,.86],v:[0,.15,.5,.85],p:6,al:[20,2],to:[5,22],ve:[5,16],bo:[10,6],pu:1.8},{u:[0,.24,.76],v:[0,.5],p:3,al:[11,1],to:[3,14],ve:[3,10],bo:[7,4],pu:0}],
+  // la tela de cada cohete: cuerpo (gajo, franja), punta, aletas, aro, faldón, puerta, hilo; giro: gajos en espiral
+  C:{'':{b:(k,f)=>(k+f)%2?'#fffaf0':'#fff0d6', pn:'#ff7f9f', al:['#ff7f9f','#7cc8f5'], ar:'#ffc94a', fa:'#7cc8f5', ba:'#ff8fab', pu:'#ff7f9f', es:['#ff7f9f','#fff0d6','#7cc8f5'], hi:'#ffffff'},
+    caramelo:{b:k=>k%2?'#ff7fb0':'#ffffff', giro:.075, pn:'#ff6fa8', al:['#ffffff','#ff7fb0'], ar:'#ffffff', fa:'#ffffff', ba:'#ff6fa8', pu:'#ffffff', es:['#ff7fb0','#ffffff'], hi:'#ffd3e4'},
+    cometa:{b:(k,f)=>(k+f)%2?'#2a4fa8':'#3560c0', pn:'#7fd0ff', al:['#7fd0ff','#f6c445'], ar:'#f6c445', fa:'#7fd0ff', ba:'#2a4fa8', pu:'#7fd0ff', es:['#7fd0ff','#ffffff'], hi:'#cfe6ff', estrellas:1},
+    peluche:{b:(k,f)=>['#f6e6c6','#ecd3a4','#e6c48e','#f3dcb2'][(k*5+f*3)%4], pn:'#6cc070', al:['#6cc070','#8fd08a'], ar:'#f6c445', fa:'#6cc070', ba:'#c9955a', pu:'#6cc070', es:['#c9955a','#f3e3c3'], hi:'#a8784a'},
+    dorado:{b:(k,f)=>(k+f)%2?'#f0a41c':'#ffba38', pn:'#d98412', al:['#d98412','#eb9a1a'], ar:'#ffd65c', fa:'#d98412', ba:'#b06f0e', pu:'#ffd65c', es:['#d98412','#ffd65c'], hi:'#ffe9a0'}}};
+const _rkzA=[0,0], _rkzB=[0,0], _rkzC=[0,0], _rkzV=new THREE.Vector3(), _rkzM=new THREE.Matrix4(), _rkzX=new THREE.Vector3(), _rkzY=new THREE.Vector3(), _rkzZ=new THREE.Vector3();
+const rkMats={white:(()=>{ const m=felt('#ffffff','rgba(0,0,0,.12)'); m.vertexColors=true; m.defines={FELT_TRI:''}; return m; })(), glass:new THREE.MeshStandardMaterial({color:'#6cc3f2', roughness:.08, metalness:.1, emissive:'#1d5a86', emissiveIntensity:.35}),
   flame:new THREE.MeshBasicMaterial({color:'#ffb43c', transparent:true, opacity:.85, blending:THREE.AdditiveBlending, depthWrite:false}), flame2:new THREE.MeshBasicMaterial({color:'#fff3b0', transparent:true, opacity:.9, blending:THREE.AdditiveBlending, depthWrite:false})};
-const RK_DOOR_Y=11, RK_LADDER_Z=4.3;
-function makeRocket(){ const g=new THREE.Group(), M=rkMats;
-  const lathe=(pts,mat,seg=28)=>{ const m=new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),seg),mat); m.castShadow=true; g.add(m); return m; };
-  lathe([[0,1.2],[2.1,1.2],[2.35,2.4],[2.4,5],[2.4,15],[2.25,17]],M.white); lathe([[2.25,17],[1.7,19],[1,20.8],[.35,21.9],[0,22.1]],M.red);
-  [3.2,15.4].forEach(y=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(2.42,.16,8,32),M.red); t.rotation.x=Math.PI/2; t.position.y=y; g.add(t); });
-  // ventanas redondas
-  [[0,16.2],[Math.PI*.5,8],[Math.PI*1.5,8]].forEach(([a,y])=>{ const p=new THREE.Vector3(Math.sin(a)*2.42,y,Math.cos(a)*2.42); const r=new THREE.Mesh(new THREE.TorusGeometry(.62,.12,8,20),M.gold); r.position.copy(p); r.lookAt(p.x*2,y,p.z*2); g.add(r);
-    const gl=new THREE.Mesh(new THREE.CircleGeometry(.6,20),M.glass); gl.position.copy(p).multiplyScalar(1.004); gl.lookAt(p.x*2,y,p.z*2); g.add(gl); });
+// el contorno: a cada altura, qué tan ancho es
+function rkzF(t,o){ if(!RKZ.c) RKZ.c=new THREE.CatmullRomCurve3(RKZ.P.map(([r,y])=>new THREE.Vector3(r,y,0)),false,'centripetal'); RKZ.c.getPointAt(Math.max(0,Math.min(1,t)),_rkzV); o[0]=Math.max(0,_rkzV.x); o[1]=_rkzV.y; return o; }
+function rkzT(y){ let a=0, b=1; for(let i=0;i<22;i++){ const m=(a+b)/2; if(rkzF(m,_rkzC)[1]<y) a=m; else b=m; } return (a+b)/2; }
+function rkzN(t,o){ rkzF(t+.006,_rkzA); rkzF(t-.006,_rkzB); const x=_rkzA[1]-_rkzB[1], y=_rkzB[0]-_rkzA[0], l=Math.hypot(x,y)||1; o[0]=x/l; o[1]=y/l; return o; }
+// un punto en la piel (sin inflar), con su «afuera»
+function rkzEn(a,y,ex,p,n){ const t=rkzT(y), q=[0,0]; rkzN(t,q); rkzF(t,_rkzA); if(n) n.set(Math.sin(a)*q[0],q[1],Math.cos(a)*q[0]); return p.set(Math.sin(a)*(_rkzA[0]+q[0]*ex),_rkzA[1]+q[1]*ex,Math.cos(a)*(_rkzA[0]+q[0]*ex)); }
+// la figura se arma en listas: puntos, «afueras», colores y triángulos
+const rkzB=()=>({P:[],N:[],C:[],I:[]});
+function rkzFin(B){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(B.P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(B.N,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(B.C,3)); g.setIndex(B.I); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
+yield .766; const _y1rk=new THREE.Vector3(0,1,0), _rkzK=new THREE.Color(), _rkzNm=new THREE.Matrix3(), _rkzO=new THREE.Vector3(), _rkzQ=new THREE.Vector3();
+function rkzPon(B,g,col,M){ const p=g.attributes.position, n=g.attributes.normal, b=B.P.length/3; _rkzK.set(col); _rkzNm.getNormalMatrix(M); for(let i=0;i<p.count;i++){ _rkzO.fromBufferAttribute(p,i).applyMatrix4(M); _rkzQ.fromBufferAttribute(n,i).applyMatrix3(_rkzNm).normalize(); B.P.push(_rkzO.x,_rkzO.y,_rkzO.z); B.N.push(_rkzQ.x,_rkzQ.y,_rkzQ.z); B.C.push(_rkzK.r,_rkzK.g,_rkzK.b); }
+  const x=g.index; if(x) for(let i=0;i<x.count;i++) B.I.push(b+x.getX(i)); else for(let i=0;i<p.count;i++) B.I.push(b+i); }
+// una puntada: un cachito de hilo con el centro levantado (4 triángulos)
+function rkzPunt(B,p,n,t,l,w,col){ const b=B.P.length/3, s=_rkzX.crossVectors(t,n).normalize(), h=w*.9; _rkzK.set(col); w*=.8;
+  for(const [a,c] of [[1,1],[-1,1],[-1,-1],[1,-1]]){ B.P.push(p.x+t.x*l*a+s.x*w*c,p.y+t.y*l*a+s.y*w*c,p.z+t.z*l*a+s.z*w*c); B.N.push(n.x*.7+s.x*.7*c,n.y*.7+s.y*.7*c,n.z*.7+s.z*.7*c); B.C.push(_rkzK.r,_rkzK.g,_rkzK.b); }
+  B.P.push(p.x+n.x*h,p.y+n.y*h,p.z+n.z*h); B.N.push(n.x,n.y,n.z); B.C.push(_rkzK.r,_rkzK.g,_rkzK.b); B.I.push(b+4,b,b+3, b+4,b+3,b+2, b+4,b+2,b+1, b+4,b+1,b); }
+// puntadas a lo largo de una línea: f(t,p,n) pone el punto y su «afuera»
+function rkzHilo(B,f,n,col,l=.19,w=.06,salta){ const p=new THREE.Vector3(), q=new THREE.Vector3(), N=new THREE.Vector3(), M=new THREE.Vector3(), t=new THREE.Vector3(); for(let i=0;i<n;i++){ const k=(i+.5)/n; f(k-.002,p,M); f(k+.002,q,M); t.copy(q).sub(p).normalize(); f(k,p,N); if(salta && salta(p)) continue; rkzPunt(B,p,N,t,l,w,col); } }
+// orillas suaves: los puntos encimados comparten «afuera»
+function rkzSuave(g){ g.computeVertexNormals(); const p=g.attributes.position, n=g.attributes.normal, M=new Map(); for(let i=0;i<p.count;i++){ const k=Math.round(p.getX(i)*500)+','+Math.round(p.getY(i)*500)+','+Math.round(p.getZ(i)*500); let a=M.get(k); if(!a) M.set(k,a=[0,0,0,[]]); a[0]+=n.getX(i); a[1]+=n.getY(i); a[2]+=n.getZ(i); a[3].push(i); }
+  for(const a of M.values()){ const l=Math.hypot(a[0],a[1],a[2])||1; for(const i of a[3]) n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l); } return g; }
+// figuras planas infladas (aletas, estrellas, corazones); se guardan para no repetirlas
+const RKZ_AL=[[2.6,8.2],[4.35,7.4],[6.07,4.6],[6.56,1.2],[6.24,.2],[5.33,.3],[4.5,2.2],[3.12,3.2],[2.3,4.4]], RKZ_ALH=[[4.43,6.6],[5.66,4.5],[6.11,1.6],[5.74,1.0],[4.84,2.9],[3.94,4.0]];
+const rkzEst=(R,k=.55)=>Array.from({length:10},(_,i)=>{ const a=Math.PI/2+i*Math.PI/5, r=i%2?R*k:R; return [Math.cos(a)*r,Math.sin(a)*r]; }), rkzCor=(R,n)=>Array.from({length:n},(_,i)=>{ const t=i/n*Math.PI*2, s=Math.sin(t); return [R*.99*s*s*s,R*.062*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))]; });
+function rkzPlana(k,pts,gr,b,n,bs){ let g=RKZ.S.get(k); if(g) return g; let L=pts.map(p=>new THREE.Vector2(p[0],p[1])); if(n) L=new THREE.SplineCurve(L.concat([L[0].clone()])).getPoints(n); if(n) L.pop(); const s=new THREE.Shape(L), d=Math.max(.001,gr-2*b); g=new THREE.ExtrudeGeometry(s,{depth:d, bevelEnabled:true, bevelThickness:b, bevelSize:b*.9, bevelOffset:-b*.45, bevelSegments:bs, curveSegments:1}); g.translate(0,0,-d/2); g.deleteAttribute('uv'); rkzSuave(g); RKZ.S.set(k,g); return g; }
+const rkzGeo1=(k,f)=>{ let g=RKZ.S.get(k); if(!g) RKZ.S.set(k,g=f()); return g; };
+// poner algo pegado a la piel (z = hacia afuera)
+function rkzPega(a,y,ex,M){ rkzEn(a,y,ex,_rkzO,_rkzZ); _rkzX.set(0,1,0).cross(_rkzZ).normalize(); _rkzY.crossVectors(_rkzZ,_rkzX); return M.makeBasis(_rkzX,_rkzY,_rkzZ).setPosition(_rkzO); }
+const RKZ_VEN=[[0,13.75,1],[1.05,9.3,1],[-1.05,9.3,1],[2.35,9.3,1],[-2.35,9.3,1]], RKZ_PY=8.9, RKZ_PW=1.2, RKZ_PH=1.6;
+const rkzLibre=p=>{ const a=Math.atan2(p.x,p.z), r=Math.hypot(p.x,p.z); for(const [b,y,R] of RKZ_VEN){ let d=a-b; if(d>Math.PI) d-=Math.PI*2; if(d<-Math.PI) d+=Math.PI*2; if(Math.hypot(d*r,p.y-y)<R*1.45) return true; } return Math.abs(a)*r<1.55 && p.y>5.4 && p.y<RKZ_PY+2; };
+// arma el cohete de una tela y un nivel: {cuerpo, vidrio, puerta, escalera}
+function rkzGeo(id,l){ const key=id+'|'+l; let G=RKZ.G.get(key); if(G) return G; const Q=RKZ.N[l], S=RKZ.C[id]||RKZ.C[''], n=RKZ.n, B=rkzB(), V=rkzB(), D=rkzB(), E=rkzB(), gi=S.giro||0, TAU=Math.PI*2, M=new THREE.Matrix4(), M2=new THREE.Matrix4(), qt=new THREE.Quaternion(), eu=new THREE.Euler(), pos=(x,y,z,rx,ry,rz,sx,sy,sz)=>M2.compose(_rkzO.set(x,y,z),qt.setFromEuler(eu.set(rx||0,ry||0,rz||0)),_rkzQ.set(sx||1,sy||sx||1,sz||sx||1));
+  const T=[0,...RKZ.filas.map(rkzT),1], q=[0,0], INF=.5;
+  // cuerpo: gajos inflados; cada cojín (gajo k, franja f) es su propia malla, así su color no se mezcla con el de junto
+  const F=T.length-2, inf=x=>Math.pow(Math.max(0,Math.sin(Math.PI*x)),.42), infP=x=>inf(Math.min(.5,x*2)), pA=new THREE.Vector3(), pB=new THREE.Vector3(), pC=new THREE.Vector3(), pD=new THREE.Vector3(), nn=new THREE.Vector3();
+  const pt=(k,f,u,v,o)=>{ const t=T[f]+(T[f+1]-T[f])*v; rkzN(t,q); rkzF(t,_rkzA); const a=(k+u)/n*TAU+gi*(_rkzA[1]-9), d=(inf(u)*(f===F?infP(v):inf(v))-1)*INF*Math.min(1,_rkzA[0]/1.4), r=_rkzA[0]+q[0]*d; return o.set(Math.sin(a)*r,_rkzA[1]+q[1]*d,Math.cos(a)*r); };
+  const us=[...Q.u,1], cl=x=>Math.max(.015,Math.min(.985,x));
+  for(let k=0;k<n;k++) for(let f=0;f<=F;f++){ const vs=f===F?Array.from({length:Q.p+1},(_,i)=>i/Q.p):[...Q.v,1], b=B.P.length/3, w=us.length; _rkzK.set(f===F?S.pn:f===0?S.ba:S.b(k,f)); const c=[_rkzK.r,_rkzK.g,_rkzK.b];
+    for(const v of vs) for(const u of us){ pt(k,f,u,v,pA); const cs=u<.001 || u>.999 || v<.001 || (v>.999 && f<F);
+      if(cs){ const t=T[f]+(T[f+1]-T[f])*v; rkzN(t,q); const h=Math.hypot(pA.x,pA.z)||1; nn.set(pA.x/h*q[0],q[1],pA.z/h*q[0]); }
+      else { pt(k,f,cl(u+.03),v,pB); pt(k,f,cl(u-.03),v,pC); pB.sub(pC); pt(k,f,u,cl(v+.03),pC); pt(k,f,u,cl(v-.03),pD); pC.sub(pD); nn.crossVectors(pB,pC).normalize(); if(nn.lengthSq()<.5) nn.set(0,1,0); }
+      const s=cs?.84:1; B.P.push(pA.x,pA.y,pA.z); B.N.push(nn.x,nn.y,nn.z); B.C.push(c[0]*s,c[1]*s,c[2]*s); }
+    for(let j=0;j<vs.length-1;j++) for(let i=0;i<w-1;i++){ const a=b+j*w+i; B.I.push(a,a+1,a+w,a+1,a+w+1,a+w); } }
+  // aros, punta, tobera
+  const to=(R,g,k=Q.to)=>rkzGeo1('t'+R+'|'+g+'|'+k,()=>new THREE.TorusGeometry(R,g,k[0],k[1])), PI2=Math.PI/2; const aro=(R,g,y,c)=>rkzPon(B,to(R,g),c,pos(0,y,0,PI2));
+  aro(3.55,.34,15.72,S.ar); aro(3.95,.36,5.2,S.fa); if(l<2) aro(1.25,.42,2.75,S.ar); aro(1.5,.4,2.2,S.fa); aro(1.75,.38,1.7,S.ar); rkzPon(B,rkzGeo1('ds'+l,()=>new THREE.CircleGeometry(1.45,Q.to[1]>>1)),'#4a3440',pos(0,1.72,0,PI2));
+  const bola=rkzGeo1('bo'+l,()=>new THREE.SphereGeometry(1,Q.bo[0],Q.bo[1])); rkzPon(B,bola,S.ar,pos(0,20.7,0,0,0,0,.75,.6,.75)); rkzPon(B,rkzPlana('es'+l,rkzEst(1.35),.62,.28,0,Q.al[1]),S.ar,pos(0,22.15,0));
   // aletas
-  for(let k=0;k<4;k++){ const a=k*Math.PI/2+Math.PI/4, f=new THREE.Mesh(new THREE.BoxGeometry(.28,5,3.2),M.red); f.position.set(Math.sin(a)*3.2,2.5,Math.cos(a)*3.2); f.rotation.y=a; f.castShadow=true; g.add(f); }
-  const bell=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.6,1.4,20,1,true),M.gray); bell.position.y=.6; g.add(bell);
-  // puerta (gira sobre la bisagra)
-  const door=new THREE.Group(); door.position.set(-.75,RK_DOOR_Y+1.15,2.4); g.add(door);
-  const dp=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.3,.16),M.white); dp.position.set(.75,0,.04); door.add(dp); const dk=new THREE.Mesh(sphereG,M.gold); dk.scale.setScalar(.09); dk.position.set(1.3,0,.16); door.add(dk);
-  const frame=new THREE.Mesh(new THREE.TorusGeometry(1.0,.08,6,24),M.red); frame.scale.set(.85,1.25,1); frame.position.set(0,RK_DOOR_Y+1.15,2.42); g.add(frame);
-  // escalera y plataforma
-  const lad=new THREE.Group(); g.add(lad);
-  [-.55,.55].forEach(x=>{ const r=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,RK_DOOR_Y+1.2,8),M.gray); r.position.set(x,(RK_DOOR_Y+1.2)/2,RK_LADDER_Z); lad.add(r); });
-  for(let y=.4;y<RK_DOOR_Y;y+=.5){ const s=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1.1,6),M.gray); s.rotation.z=Math.PI/2; s.position.set(0,y,RK_LADDER_Z); lad.add(s); }
-  const plat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,2.1),M.gray); plat.position.set(0,RK_DOOR_Y,3.35); lad.add(plat);
-  [2,7].forEach(y=>{ const st=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.9,6),M.gray); st.rotation.x=Math.PI/2; st.position.set(0,y,3.35); lad.add(st); });
+  const al=rkzPlana('al'+l,RKZ_AL,1.25,.58,Q.al[0],Q.al[1]); for(let k=0;k<4;k++){ const a=Math.PI/4+k*PI2; M.makeRotationY(a-PI2); rkzPon(B,al,S.al[k%2],M); }
+  // ventanas y marco de la puerta
+  const cu=rkzGeo1('cu'+l,()=>new THREE.SphereGeometry(1,Q.ve[1],Math.max(3,Q.ve[0]>>1),0,TAU,0,PI2).rotateX(PI2)); for(const [a,y,R] of RKZ_VEN){ rkzPega(a,y,.02,M); rkzPon(B,to(R*1.12,R*.25,Q.ve),S.ar,M); rkzPon(V,cu,'#ffffff',M2.copy(M).scale(_rkzQ.set(R*1.04,R*1.04,R*.3)));
+    if(l<2) for(const [x,h] of [[-.34,.3],[-.08,.17]]){ const p=new THREE.Vector3(x*R,(.3-x*.2)*R,R*.27).applyMatrix4(M), z=new THREE.Vector3().setFromMatrixColumn(M,2), t=new THREE.Vector3(.7,.72,0).transformDirection(M); rkzPunt(B,p,z,t,h*R,.06*R,'#ffffff'); }
+    if(Q.pu) rkzHilo(B,(k,p,nm)=>{ const c=Math.cos(k*TAU), s=Math.sin(k*TAU); nm.set(0,0,1).transformDirection(M); p.set(c*R*1.12,s*R*1.12,R*.25+.01).applyMatrix4(M); },Math.round(18/Q.pu),S.hi,.13,.045); }
+  rkzPega(0,RKZ_PY,.03,M); rkzPon(B,to(1.06,.17,Q.ve),S.ar,M2.copy(M).scale(_rkzQ.set(RKZ_PW,RKZ_PH,1.35))); rkzPon(B,rkzGeo1('dp'+l,()=>new THREE.CircleGeometry(1.02,Q.ve[1])),'#6a3f52',M2.copy(M).scale(_rkzQ.set(RKZ_PW,RKZ_PH,1)));
+  if(Q.pu) rkzHilo(B,(k,p,nm)=>{ nm.set(0,0,1).transformDirection(M); p.set(Math.cos(k*TAU)*1.06*RKZ_PW,Math.sin(k*TAU)*1.06*RKZ_PH,.24).applyMatrix4(M); },Math.round(32/Q.pu),S.hi,.13,.045);
+  // la ranura por donde entra y sale la escalera (idea de Roger): marco de cojín y hueco oscuro, debajo de la puerta
+  rkzPega(0,RK_RAN[0],.05,M); rkzPon(B,rkzGeo1('rn'+l,()=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({length:24},(_,i)=>{ const a=i/24*TAU, c=Math.cos(a), s=Math.sin(a), k=Math.pow(Math.pow(Math.abs(c),7)+Math.pow(Math.abs(s),7),-1/7); return new THREE.Vector3(c*k*1.05,s*k*.47,0); }),true),l===0?40:l===1?24:14,.13,l===0?7:l===1?5:3,true)),S.fa===S.b(1,1)?S.ar:S.fa,M); rkzPon(B,rkzGeo1('rh',()=>new THREE.PlaneGeometry(2.06,.92)),'#3e2836',M);
+  // corazón y estrella cosidos al frente; el cometa lleva estrellitas por todos lados
+  const cor=()=>rkzPlana('co'+l,rkzCor(.62,l===2?14:26),.3,.13,0,Math.max(1,Q.al[1]-1)), est=()=>rkzPlana('ep'+l,rkzEst(.72),.3,.13,0,Math.max(1,Q.al[1]-1));
+  if(S.estrellas) for(const [a,y,s,c] of [[.62,12,1,0],[-.62,11.6,.75,1],[1.75,12.3,1.15,0],[-1.7,12.6,.8,1],[2.95,12,1,1],[1.75,6.7,.8,1],[-1.75,6.8,1.1,0],[3.1,8.4,1.25,0],[.95,6.4,.7,0],[-.95,6.5,.9,1],[.35,14.6,.6,1],[-2.55,12.8,.7,0],[2.5,14.6,.65,0]]) rkzPon(B,est(),c?'#ffffff':'#ffe27a',rkzPega(a,y,.05,M).scale(_rkzQ.set(s,s,1)));
+  else { rkzPon(B,cor(),id===''?'#ff7f9f':S.pn,rkzPega(.62,12,.05,M)); rkzPon(B,est(),id===''?'#7cc8f5':S.ar,rkzPega(-.62,12,.05,M)); }
+  // costuras
+  if(Q.pu){ const hi=S.hi; for(let k=0;k<n;k++) rkzHilo(B,(x,p,nm)=>{ const y=3.7+x*15.4, a=k/n*TAU+gi*(y-9); rkzEn(a,y,l?-.2:-.27,p,nm); },Math.round(38/Q.pu),hi,l?.24:.2,l?.1:.065,rkzLibre);
+    for(const [R,y] of [[3.55,15.72],[3.95,5.2]]) rkzHilo(B,(x,p,nm)=>{ nm.set(Math.sin(x*TAU),0,Math.cos(x*TAU)); p.copy(nm).multiplyScalar(R+(l?.355:.345)); p.y=y; },Math.round(54/Q.pu),hi,l?.24:.2,l?.09:.065);
+    const c=new THREE.SplineCurve(RKZ_ALH.concat([RKZ_ALH[0]]).map(p=>new THREE.Vector2(p[0],p[1]))), w=new THREE.Vector2(); for(let k=0;k<4;k++){ const a=Math.PI/4+k*PI2, ca=Math.cos(a), sa=Math.sin(a); for(const s of [-1,1]) rkzHilo(B,(x,p,nm)=>{ c.getPoint((x%1+1)%1,w); nm.set(s*ca,0,-s*sa); p.set(sa*w.x,w.y,ca*w.x).addScaledVector(nm,l?.66:.64); },Math.round(30/Q.pu),hi,l?.23:.18,l?.09:.06); } }
+  // puerta (gira en su bisagra) y escalera
+  rkzPon(D,cu,S.pu,pos(RKZ_PW,0,.06,0,0,0,RKZ_PW,RKZ_PH,.24)); rkzPon(D,cu,S.fa,pos(RKZ_PW,0,.07,0,Math.PI,0,RKZ_PW,RKZ_PH,.12)); rkzPon(D,bola,S.ar,pos(RKZ_PW*1.6,-.05,.32,0,0,0,.14)); if(Q.pu) rkzHilo(D,(k,p,nm)=>{ const x=Math.cos(k*TAU)*.8, y=Math.sin(k*TAU)*.8; nm.set(x*.2,y*.2,.95).normalize(); p.set(RKZ_PW+x*RKZ_PW,y*RKZ_PH,.07+.24*Math.sqrt(1-.64)+.01); },Math.round(26/Q.pu),S.hi,.12,.042);
+  { const a=rkEsc(0,new THREE.Vector3()), b=rkEsc(1,new THREE.Vector3()), t=b.clone().sub(a).normalize(), Q2=new THREE.Quaternion().setFromUnitVectors(_y1rk,t.clone().negate()); a.addScaledVector(t,-.35); const L=a.distanceTo(b), c=a.clone().add(b).multiplyScalar(.5), ri=rkzGeo1('ri'+l,()=>new THREE.CapsuleGeometry(.14,1,l===0?4:l===1?2:1,l===0?9:l===1?6:4)); for(const x of [-RK_ESX,RK_ESX]) rkzPon(E,ri,S.ar,M.compose(_rkzO.set(x,c.y,c.z),Q2,_rkzQ.set(1,(L-.2)/1.14,1))); }
+  const pe=rkzGeo1('pe'+l,()=>new THREE.CylinderGeometry(.1,.1,RK_ESX*2-.04,l===2?4:6,1).rotateZ(PI2)); for(let i=0;i<RK_ESN;i++){ rkEsc((i+.35)/RK_ESN,_rkzV); rkzPon(E,pe,S.es[i%S.es.length],pos(0,_rkzV.y,_rkzV.z,0,0,0,1,1,1.7)); }
+  G={cuerpo:rkzFin(B), vidrio:rkzFin(V), puerta:rkzFin(D), escalera:rkzFin(E)}; RKZ.G.set(key,G); return G; }
+// un punto de la escalera (0 = arriba, en su ranura; 1 = abajo, en el suelo)
+function rkEsc(k,o){ return o.set(0,RK_RAN[0]*(1-k)+.04,RK_RAN[1]+(RK_LADDER_Z-RK_RAN[1])*k); }
+// v323 (idea de Roger): la escalera se desliza por su ranura: se guarda al despegar y sale al aterrizar (R.es: 0 = guardada, 1 = afuera)
+function rkEscT(R,fuera,dt){ if(!R || !R.lad) return; const q=fuera?1:0; if(R.es===q && R.esL===q) return; R.es=q>R.es?Math.min(1,R.es+dt/1.05):Math.max(0,R.es-dt/1.05); R.esL=R.es===q?q:-1; const e=R.es*R.es*(3-2*R.es), d=(1-e)*1.06; R.lad.visible=R.es>.01; R.lad.position.set(0,RK_RAN[0]*d,(RK_RAN[1]-RK_LADDER_Z)*d); }
+// v323 (idea de Roger): subir de verdad: un pie en cada escalón, alternando, y las manos agarradas de los lados (una y luego la otra). q = cuántos escalones ha subido
+yield .766; const _rkP=new THREE.Vector3(), RK_TIEMPO=4.6, RK_SUBE=.86;
+function rkPieA(o,l,x,y,z){ const j=l.userData.joint; if(!j) return; const U=Math.abs(j.position.y)||.2, f=l.userData.foot, L=Math.max(.12,f?Math.abs(f.position.y):U), dy=y-l.position.y, dz=z-l.position.z, D=THREE.MathUtils.clamp(Math.hypot(dy,dz),Math.abs(U-L)+.05,U+L-.004), ac=v=>Math.acos(THREE.MathUtils.clamp(v,-1,1));
+  j.rotation.x=Math.PI-ac((U*U+L*L-D*D)/(2*U*L)); l.rotation.x=Math.atan2(-dz,-dy)-ac((U*U+D*D-L*L)/(2*U*D)); l.rotation.z=THREE.MathUtils.clamp((x-l.position.x)/.5,-.35,.35); }
+// una mano o un pie: agarrado (0 a .5 de su vuelta) o cambiándose al siguiente lugar
+const rkPaso=(q,j)=>{ const w=(q-j)/2, b=Math.floor(w), p=w-b, m=p<.5?0:THREE.MathUtils.smoothstep(p,.5,1); return [2*b+j+2*m, p<.5?0:Math.sin((p-.5)*Math.PI*2)]; };
+function rkSube(o,P,q){ const u=o.userData, ca=Math.cos(P.yaw), sa=Math.sin(P.yaw), paso=1/RK_ESN, ab=.65, a=(x,n,ex)=>{ rkEsc(1-(n+ab)*paso,_rkP); const z=_rkP.z+ex; _rkP.set(P.x+x*ca+z*sa,P.h+_rkP.y,P.z-x*sa+z*ca); return toPlush(o,_rkP,_rkP); };
+  const chibi=u.av==='c'; o.rotation.x=chibi?.38:.34; o.updateMatrixWorld(true);   // (el Chibi, de bracitos cortos, pone las manos en los escalones: idea de Roger)
+  u.legs.forEach((l,i)=>{ const [n,s]=rkPaso(q,i); const p=a(0,THREE.MathUtils.clamp(n,-.6,RK_ESN-.7),.1+s*.16); rkPieA(o,l,Math.sign(l.position.x||1)*.2,p.y+.1,p.z); });
+  const ar=u.arms, hy=ar[0].position.y; ar.forEach(b=>{ const sd=b.userData.side, [n,s]=rkPaso(q,sd>0?1:0); if(chibi){ const p=a(-sd*.24,Math.min(RK_ESN-.7,n+2),.12+s*.12); handLocal(o,sd,p.x,p.y,p.z,sd,-.6,-.1,true); return; } const alto=(hy+.2)/(RK_ESL/RK_ESN); const p=a(-sd*(RK_ESX+.03),Math.min(RK_ESN+.6,n+alto),.12+s*.14); handLocal(o,sd,p.x,p.y,p.z,sd,-.35,-.25,true); }); }
+const rkSep=o=>o.userData.av==='c'?.52:.55;   // qué tan separado de la escalera
+function rkBaja(o){ o.rotation.x=0; resetArmsIK(o); o.userData.legs.forEach(l=>{ l.rotation.z=0; }); }
+// los amigos que van subiendo (se sabe por dónde están; no manda nada nuevo a la sala)
+function rkSubeRem(r,dt){ const o=r.obj; let P=null, q=0; if(o && o.visible && !r.rk && !r.sp && o.parent===scene && !SP.on) for(const K of RKS){ const x=o.position.x-K.x, z=o.position.z-K.z; if(x*x+z*z>90) continue; const c=Math.cos(K.yaw), s=Math.sin(K.yaw), lx=x*c-z*s, lz=x*s+z*c, y=o.position.y-K.h; if(Math.abs(lx)<.4 && y>.12 && y<RK_DOOR_Y-.5 && Math.abs(lz-RK_LADDER_Z+(RK_LADDER_Z-RK_RAN[1])*y/RK_RAN[0]-.55)<.6){ P=K; q=y/RK_RAN[0]*RK_ESN; } }
+  if(P){ rkSube(o,P,q); r.trepa=true; } else if(r.trepa){ r.trepa=false; if(o) rkBaja(o); } }
+// qué nivel le toca según la calidad y lo lejos que está (el tuyo, volando, siempre con más detalle)
+const RK_NV=ULTRA||Q0==='min'?[0,0]:Q0==='low'?[0,30]:[48,120];
+function rkNivel(R,l){ if(R.nv===l && R.nvS===R.sk) return; const G=rkzGeo(R.sk||'',l); R.nv=l; R.nvS=R.sk; R.m.cuerpo.geometry=G.cuerpo; R.m.vidrio.geometry=G.vidrio; R.m.puerta.geometry=G.puerta; R.m.escalera.geometry=G.escalera; }
+function rkDet(R,mio){ if(!R || R.ship || !R.g.visible) return; const d=camera.position.distanceTo(R.g.position)*(mio?.4:1), h=R.nv===2?.92:1; rkNivel(R,d<RK_NV[0]*h?0:d<RK_NV[1]*h?1:2); }
+function makeRocket(){ const g=new THREE.Group(), M=rkMats, m={}; const malla=(k,mat,par)=>{ const q=new THREE.Mesh(undefined,mat); q.castShadow=k!=='vidrio'; q.userData.noBatch=true; q.userData.noCol=true; m[k]=q; par.add(q); return q; };
+  const cuerpo=malla('cuerpo',M.white,g); malla('vidrio',M.glass,g); const door=new THREE.Group(); rkzEn(0,RKZ_PY,.03,door.position); door.position.x-=RKZ_PW; g.add(door); malla('puerta',M.white,door); const lad=new THREE.Group(); g.add(lad); malla('escalera',M.white,lad);
   // fuego del motor
-  const flames=new THREE.Group(); flames.position.y=-.1; g.add(flames);
-  const f1=new THREE.Mesh(new THREE.ConeGeometry(1.4,6,16,1,true),M.flame); f1.rotation.x=Math.PI; f1.position.y=-3; flames.add(f1);
-  const f2=new THREE.Mesh(new THREE.ConeGeometry(.8,3.6,14,1,true),M.flame2); f2.rotation.x=Math.PI; f2.position.y=-1.8; flames.add(f2);
-  flames.visible=false;
-  const roles={white:[],red:[],gold:[]}; g.traverse(m=>{ if(m.isMesh) for(const k in roles) if(m.material===M[k]) roles[k].push(m); });   // v289: para los cohetes de colores
-  return {g, door, flames, lad, roles, sk:''}; }
+  const flames=new THREE.Group(); flames.position.y=1.5; g.add(flames);
+  const f1=new THREE.Mesh(new THREE.ConeGeometry(1.5,6.4,16,1,true),M.flame); f1.rotation.x=Math.PI; f1.position.y=-3.2; flames.add(f1);
+  const f2=new THREE.Mesh(new THREE.ConeGeometry(.9,3.8,14,1,true),M.flame2); f2.rotation.x=Math.PI; f2.position.y=-1.9; flames.add(f2);
+  flames.visible=false; g.traverse(o=>{ o.userData.noBatch=true; o.userData.noCol=true; });
+  // de qué está hecho para chocar (en los planetas): el cuerpo y las 4 aletas; no se dibuja
+  const so=new THREE.Group(); so.visible=false; g.add(so); g.userData.solido=so; const sm=(geo,x,y,z,ry)=>{ const q=new THREE.Mesh(geo,M.white); q.position.set(x,y,z); q.rotation.y=ry||0; so.add(q); }; sm(rkzGeo1('sc',()=>new THREE.CylinderGeometry(4.4,4.4,20.6,12)),0,10.3,0); const sa=rkzGeo1('sa',()=>new THREE.BoxGeometry(1.1,8,4.2)); for(let k=0;k<4;k++){ const a=Math.PI/4+k*Math.PI/2; sm(sa,Math.sin(a)*4.5,4,Math.cos(a)*4.5,a); }
+  const R={g, door, flames, lad, m, solido:so, roles:{white:[cuerpo,m.puerta,m.escalera]}, sk:'', nv:-1, es:1, esL:1}; rkNivel(R,RK_NV[1]?1:2); return R; }
 
 // ---------------- v289: cohetes de colores (se canjean con Cometín; tus amigos ven el tuyo) ----------------
-// Cada cohete guarda sus piezas por material (blanco, rojo, dorado) y se cambian por las del cohete escogido.
+// v323: misma forma acolchada; cambia el color de la tela (RKZ.C). El dorado brilla.
 const RK_SKM={};
-function rkTex(kind){ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); let rep=[3,4];
-  if(kind==='caramelo'){ g.fillStyle='#ffffff'; g.fillRect(0,0,256,256); g.fillStyle='#ff7fb0'; for(let i=-256;i<512;i+=64){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+32,0); g.lineTo(i+32+256,256); g.lineTo(i+256,256); g.closePath(); g.fill(); } rep=[4,3]; }
-  else if(kind==='cometa'){ g.fillStyle='#2a51ad'; g.fillRect(0,0,256,256); const R=rnd(31);
-    for(let i=0;i<34;i++){ const x=R()*256, y=R()*256, r=2+R()*5; g.fillStyle=R()<.3?'#ffe27a':'#ffffff'; g.beginPath(); for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, q=k%2?r*.45:r; g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q); } g.closePath(); g.fill(); } rep=[3,3]; }
-  else { g.fillStyle='#f3e3c3'; g.fillRect(0,0,256,256); const R=rnd(17); for(let i=0;i<2600;i++){ g.fillStyle=R()<.5?'rgba(255,255,255,.18)':'rgba(120,90,50,.10)'; g.fillRect(R()*256,R()*256,1+R()*2,1); }   // fieltro con costuras
-    g.strokeStyle='#b8925c'; g.lineWidth=3; g.setLineDash([9,7]); for(const x of [62,190]){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,256); g.stroke(); } g.beginPath(); g.moveTo(0,128); g.lineTo(256,128); g.stroke(); rep=[2,2]; }
-  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); t.anisotropy=4; return t; }
-function rkSkinMats(id){ if(RK_SKM[id]) return RK_SKM[id]; const S=(c,o)=>new THREE.MeshStandardMaterial({color:c, roughness:.32, ...(o||{})}); let M;
-  if(id==='caramelo') M={white:S('#ffffff',{map:rkTex('caramelo')}), red:S('#ff6fa8'), gold:S('#ffffff')};
-  else if(id==='cometa') M={white:S('#ffffff',{map:rkTex('cometa'), roughness:.4}), red:S('#7fd0ff'), gold:S('#f6c445',{metalness:.5})};
-  else if(id==='peluche') M={white:S('#ffffff',{map:rkTex('peluche'), roughness:1}), red:felt('#6cc070'), gold:felt('#f6c445')};
-  else M={white:S('#f2c14e',{roughness:.22, metalness:.85, envMap:toyEnv}), red:S('#c9861c',{roughness:.25, metalness:.85, envMap:toyEnv}), gold:S('#fff1b8',{roughness:.2, metalness:.9, envMap:toyEnv})};
-  return RK_SKM[id]=M; }
-function rkSkin(R,id){ if(R && typeof id==='string' && id.slice(0,2)==='v:'){ if(R.sk!==id){ vehApply(R,id.slice(2)); R.sk=id; } return; } if(R && R.vk) vehApply(R,''); id=RK_SKINS[id]?id:''; if(!R || !R.roles || R.sk===id) return; R.sk=id; try{ freeUnbatch(R.g); }catch(e){} const M=id?rkSkinMats(id):rkMats;
-  for(const k in R.roles) for(const m of R.roles[k]) m.material=M[k]; }
+function rkSkinMats(id){ if(RK_SKM[id]) return RK_SKM[id]; return RK_SKM[id]={white:id==='dorado'?new THREE.MeshStandardMaterial({color:'#ffffff', vertexColors:true, roughness:.34, metalness:.45, envMap:toyEnv, envMapIntensity:.5}):rkMats.white}; }
+function rkSkin(R,id){ if(R && typeof id==='string' && id.slice(0,2)==='v:'){ if(R.sk!==id){ vehApply(R,id.slice(2)); R.sk=id; } return; } if(R && R.vk) vehApply(R,''); id=RK_SKINS[id]?id:''; if(!R || !R.roles || R.sk===id) return; R.sk=id; const M=id?rkSkinMats(id):rkMats;
+  for(const m of R.roles.white) m.material=M.white; rkNivel(R,Math.max(0,R.nv)); }
 function rkMine(){ rkSkin(islandRocket,myRk()); rkSkin(myRocket,myRk()); if(STN.hr) rkSkin(STN.hr,myRk()); try{ sendPresence(true); }catch(e){} }
-function rkSvg(k){ const S=RK_SKINS[k]||{c:'#f5f1e6', c2:'#e5534b'}, L='stroke="#3a3040" stroke-width="1.8" stroke-linejoin="round"';
-  return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 27l-5 6 7-1M27 27l5 6-7-1" fill="'+S.c2+'" '+L+'/><path d="M20 3c5 4 7 10 7 17v9H13v-9c0-7 2-13 7-17z" fill="'+S.c+'" '+L+'/><path d="M14.2 11h11.6" stroke="'+S.c2+'" stroke-width="2.6"/><circle cx="20" cy="18" r="3.4" fill="#9fdcff" '+L+'/><path d="M16 29l1.5 5h5l1.5-5" fill="#ffb43c" stroke="#e5534b" stroke-width="1.4"/></svg>'; }
+function rkSvg(k){ const S=RKZ.C[k]||RKZ.C[''], a=S.b(0,1), b=S.b(1,1), L='stroke="#3a3040" stroke-width="1.6" stroke-linejoin="round"';   // v323: el acolchado
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 23c-6 2-9 8-8 13 3 1 5-3 9-6M27 23c6 2 9 8 8 13-3 1-5-3-9-6" fill="'+S.al[1]+'" '+L+'/><path d="M12 15c-2 6-1 12 3 16h10c4-4 5-10 3-16z" fill="'+a+'" '+L+'/><path d="M17 15c-1 6-1 12 1 16h4c2-4 2-10 1-16z" fill="'+b+'"/><path d="M12 15c1-5 5-8 8-9 3 1 7 4 8 9z" fill="'+S.pn+'" '+L+'/><path d="M11 15h18" stroke="'+S.ar+'" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="22" r="3.4" fill="#8fd3f7" stroke="'+S.ar+'" stroke-width="2"/><path d="M20 1l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" fill="'+S.ar+'" stroke="#3a3040" stroke-width=".9"/></svg>'; }
 // ---- v296: NAVES ESPACIALES (idea de Roger), etapa 2. El platillo volador y la nave garra se compran con el Michi galáctico (monedas, estrellas o anuncios)
 // y se escogen ahí mismo en lugar del cohete: salen en la plataforma de la isla, vuelan por el espacio, aterrizan en los planetas y en el hangar; tus amigos ven la tuya.
 // Por fuera son otra figura dentro del mismo «cohete» (así sirven el despegue, el vuelo, los pasajeros y el aterrizaje de siempre).
@@ -34322,7 +34397,7 @@ function shipTick(R,dt){ const S=R && R.ship; if(!S || !R.g.visible) return; con
   if(S.tipO) pntEmit(R,S,dt);
   if(S.cm) camoTick(R,S,dt);
   if(S.arcs){ S.mt=(S.mt||0)+dt*(S.magOn?2.4:.6); S.arcs.forEach((a,i)=>{ const k=(S.mt+i/3)%1; a.position.y=2-k*1.5; a.scale.x=4*(1-k*.45); }); } }   // (v296: la estela de la rápida y las ondas del imán)
-function shipTickAll(dt){ if(typeof myRocket==='undefined') return; try{ abVisTick(dt); }catch(e){} if(ISF.lbl && !isfOn()){ isfStop(); if(!ISF.ret && islandRocket.g.position.distanceTo(_isA.set(RK.x,RK.h,RK.z))>1) ISF.ret={t:0, from:islandRocket.g.position.clone(), yaw:islandRocket.g.rotation.y}; } isfReturnTick(dt); myRocket.flyHint=SP.on && SP.mode==='fly' && !SP.anim && !PP.fly; shipTick(islandRocket,dt); shipTick(myRocket,dt); if(STN.hr) shipTick(STN.hr,dt); for(const R of remoteRockets.values()) shipTick(R,dt); vehX4Tick(dt); }
+function shipTickAll(dt){ if(typeof myRocket==='undefined') return; try{ abVisTick(dt); }catch(e){} if(ISF.lbl && !isfOn()){ isfStop(); if(!ISF.ret && islandRocket.g.position.distanceTo(_isA.set(RK.x,RK.h,RK.z))>1) ISF.ret={t:0, from:islandRocket.g.position.clone(), yaw:islandRocket.g.rotation.y}; } isfReturnTick(dt); if(SP.on){ rkDet(myRocket,true); rkEscT(myRocket,SP.rocketAt && !SP.anim,dt); } else { rkDet(islandRocket); rkEscT(islandRocket,!islandRocket.flames.visible,dt); sideRockets.forEach(R=>rkDet(R)); if(STN.hr){ rkDet(STN.hr); rkEscT(STN.hr,STN.hgPad>=0 && !STN.hr.flames.visible,dt); } } for(const R of remoteRockets.values()) if(R.g.visible){ rkDet(R); rkEscT(R,!R.flames.visible,dt); } myRocket.flyHint=SP.on && SP.mode==='fly' && !SP.anim && !PP.fly; shipTick(islandRocket,dt); shipTick(myRocket,dt); if(STN.hr) shipTick(STN.hr,dt); for(const R of remoteRockets.values()) shipTick(R,dt); vehX4Tick(dt); }
 function vehSvg(k){ const L='stroke="#3a3040" stroke-width="1.8" stroke-linejoin="round"';
   if(k==='platillo') return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 30l-3 6M28 30l3 6" stroke="#8a93a8" stroke-width="2"/><ellipse cx="20" cy="18" rx="8" ry="7" fill="#a8ecff" '+L+'/><ellipse cx="20" cy="24" rx="17" ry="6" fill="#d4dae8" '+L+'/><circle cx="9" cy="24" r="1.6" fill="#ff3af0"/><circle cx="20" cy="27" r="1.6" fill="#18e8ff"/><circle cx="31" cy="24" r="1.6" fill="#ffc21a"/></svg>';
   if(k==='rapida') return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 30h9M2 24h8M5 18h6" stroke="#18e8ff" stroke-width="2" stroke-linecap="round"/><path d="M12 26l9-8 9 8z" fill="#f4f6fb" '+L+'/><path d="M12 24c0-3 4-5 12-5h6c4 0 7 2 7 5s-3 5-7 5H18c-4 0-6-2-6-5z" fill="#2a6cff" '+L+'/><ellipse cx="29" cy="22" rx="4" ry="2.4" fill="#a8ecff" '+L+'/></svg>';
@@ -34418,7 +34493,8 @@ function busActions(){ const pr=arRemote(player.rk.crew), nm=pr&&pr.name||'tu am
 // en la isla: cohete en su plataforma junto a la playa
 yield .767; const RK=(()=>{ const a=.72, rc=coastAtA(a);
   const r=rc-50, x=Math.cos(a)*r, z=Math.sin(a)*r, h=terrainH(x,z)+.25; return {x,z,h,yaw:Math.atan2(-Math.cos(a),-Math.sin(a))}; })();
-TELEPORTS.push({id:'cohete', name:'Cohete', x:RK.x-Math.cos(.72)*10, z:RK.z-Math.sin(.72)*10, noPortal:true});   // en el mapa, para llegar rápido
+const RK_SEP=25;   // v323: metros entre un cohete y otro
+TELEPORTS.push({id:'cohete', name:'Cohete', x:RK.x-Math.cos(.72)*12.5, z:RK.z-Math.sin(.72)*12.5, noPortal:true});   // en el mapa, para llegar rápido
 // ======================================================================================
 // ---------- v139: Isla Invierno, parte 1 (la isla, su muelle, caminos, pinos, el lago congelado, la cabaña por fuera) ----------
 // ======================================================================================
@@ -36969,18 +37045,18 @@ function wiMapDraw(g){ const E=WI.E, [x0,y0]=toMap(WI.x+E,WI.z+E), s=2*E/(2*MAP_
   const D=WI_DOCK, C=WI_CABIN; q([[D.s0,-D.W-.6],[D.s1,-D.W-.6],[D.s1,D.W+.6],[D.s0,D.W+.6]],'#8a6a3e'); q([[C.su-C.D/2,C.sv-C.W/2],[C.su+C.D/2,C.sv-C.W/2],[C.su+C.D/2,C.sv+C.W/2],[C.su-C.D/2,C.sv+C.W/2]],'#9a6a3e'); }
 yield .775; const islandRocket=makeRocket();
 islandRocket.g.position.set(RK.x,RK.h,RK.z); islandRocket.g.rotation.y=RK.yaw; scene.add(islandRocket.g); rkSkin(islandRocket,myRk());   // v289: tu cohete de colores
-{ const pad=new THREE.Mesh(new THREE.CylinderGeometry(6,6.4,.5,40),new THREE.MeshStandardMaterial({map:(()=>{ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='#b8bcc6'; g.fillRect(0,0,256,256);
-    g.strokeStyle='rgba(60,62,70,.25)'; g.lineWidth=2; for(let k=0;k<=256;k+=64){ g.beginPath(); g.moveTo(k,0); g.lineTo(k,256); g.stroke(); g.beginPath(); g.moveTo(0,k); g.lineTo(256,k); g.stroke(); }   // placas de metal
-    { const R=TK.rng(806); g.fillStyle='rgba(60,62,70,.4)'; for(let x=0;x<256;x+=64) for(let y=0;y<256;y+=64) [[6,6],[58,6],[6,58],[58,58]].forEach(([a,b])=>{ g.beginPath(); g.arc(x+a,y+b,1.8,0,7); g.fill(); });
-      for(let i=0;i<14;i++){ g.fillStyle='rgba(40,40,46,.035)'; g.beginPath(); g.ellipse(128+(R()-.5)*80,128+(R()-.5)*80,20+R()*30,10+R()*20,R()*3,0,7); g.fill(); } }   // hollín de despegues
-    g.strokeStyle='#f6c445'; g.lineWidth=14; g.beginPath(); g.arc(128,128,90,0,7); g.stroke(); g.fillStyle='#33343b'; g.font='900 64px Nunito, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('H',128,132);
-    TK.finish(c,{seed:807, amp:.05, grain:.04, fuzzDiv:24, len:1.8}); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; texIAReg(t,'is_cohete_base',texIARaw('is_cohete_base',768,768)); return t; })(), roughness:.8}));
-  pad.position.set(RK.x,RK.h-.2,RK.z); pad.receiveShadow=true; scene.add(pad);
-  obstacles.push({x:RK.x,z:RK.z,r:6,top:RK.h+.05,walk:true});
-  obstacles.push({x:RK.x,z:RK.z,r:2.5,top:RK.h+22,walk:false});
-  for(let k=0;k<4;k++){ const a=k*Math.PI/2+Math.PI/4+RK.yaw; obstacles.push({x:RK.x+Math.sin(a)*3.4,z:RK.z+Math.cos(a)*3.4,r:.6,top:RK.h+5,walk:false}); }
-  const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.2), new THREE.MeshStandardMaterial({map:textTex(['Cohete','¡Al espacio!'],512,170,'#fff3d6','#2a3f73','#4fb0ff'), roughness:.8, emissive:0xffffff, emissiveIntensity:0}));
-  const sp=rkLocal(0,0,8.5); sg.position.set(sp.x,RK.h+2.4,sp.z); sg.rotation.y=RK.yaw; scene.add(sg); fairGlow.push(sg.material); }
+// v323 (idea de Roger): tres plataformas en fila junto a la playa, cada una con su cohete, para que nadie espere ni se encimen
+yield .775; const RKS=[RK,...[-1,1].map(l=>{ const a=.72+l*RK_SEP/(Math.hypot(RK.x,RK.z)), r=coastAtA(a)-50, x=Math.cos(a)*r, z=Math.sin(a)*r; return {x,z,h:RK.h,yaw:Math.atan2(-Math.cos(a),-Math.sin(a))}; })], sideRockets=[1,2].map(i=>{ const R=makeRocket(), P=RKS[i]; R.g.position.set(P.x,P.h,P.z); R.g.rotation.y=P.yaw; scene.add(R.g); return R; });
+yield .775; { // las plataformas: cojines redondos de tela con su aro y sus puntadas (las tres en un solo dibujo) y el letrero a un lado
+  const B=rkzB(), M=new THREE.Matrix4(), q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)), uno=new THREE.Vector3(1,1,1), v=new THREE.Vector3(), se=MIN_Q||ULTRA?28:48, disco=new THREE.CircleGeometry(8.7,se), canto=new THREE.LatheGeometry([[9.05,-.75],[9.12,-.28],[9.0,-.06],[8.7,0]].map(([r,y])=>new THREE.Vector2(r,y)),se), aro=new THREE.TorusGeometry(7.75,.2,5,se), pq=new THREE.Quaternion();
+  rkzSuave(canto); RKS.forEach((P,k)=>{ const y=P.h-.01; rkzPon(B,disco,'#f7e2bd',M.compose(v.set(P.x,y,P.z),q,uno)); rkzPon(B,canto,'#ef9a5a',M.compose(v.set(P.x,y,P.z),pq.identity(),uno)); rkzPon(B,aro,['#ffc94a','#7cc8f5','#ff7f9f'][k],M.compose(v.set(P.x,y-.02,P.z),q,uno));
+    if(!(MIN_Q||ULTRA)) rkzHilo(B,(t,p,n)=>{ n.set(0,1,0); p.set(P.x+Math.sin(t*6.2832)*6.9,y+.015,P.z+Math.cos(t*6.2832)*6.9); },44,'#ffffff',.3,.08); });
+  const pads=new THREE.Mesh(rkzFin(B),rkMats.white); pads.receiveShadow=true; pads.userData.noBatch=true; pads.userData.noCol=true; scene.add(pads);
+  RKS.forEach(P=>{ const L=(x,y,z)=>{ const c=Math.cos(P.yaw), t=Math.sin(P.yaw); return [P.x+x*c+z*t, P.z-x*t+z*c]; }; obstacles.push({x:P.x,z:P.z,r:8.9,top:P.h+.05,walk:true}); obstacles.push({x:P.x,z:P.z,r:4.35,top:P.h+RK_ALTO,walk:false});
+    for(let k=0;k<4;k++){ const a=k*Math.PI/2+Math.PI/4; for(const [d,r,t] of [[4.9,1.1,8],[6.1,.85,5]]){ const [x,z]=L(Math.sin(a)*d,0,Math.cos(a)*d); obstacles.push({x,z,r,top:P.h+t,walk:false}); } } });
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.2), new THREE.MeshStandardMaterial({map:textTex(['Cohetes','¡Al espacio!'],512,170,'#fff3d6','#2a3f73','#4fb0ff'), roughness:.8, emissive:0xffffff, emissiveIntensity:0}));
+  const sp=rkLocal(5.6,0,8.9); sg.position.set(sp.x,RK.h+2.5,sp.z); sg.rotation.y=RK.yaw; scene.add(sg); fairGlow.push(sg.material);
+  const pt=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,3.4,8),felt('#c9955a')); rkLocal(5.6,0,8.74,pt.position); pt.position.y=RK.h+1.55; pt.castShadow=true; scene.add(pt); obstacles.push({x:pt.position.x,z:pt.position.z,r:.25,top:RK.h+3.2,walk:false}); }
 function rkLocal(lx,ly,lz,out){ const c=Math.cos(RK.yaw), s=Math.sin(RK.yaw); return (out||new THREE.Vector3()).set(RK.x+lx*c+lz*s, RK.h+ly, RK.z-lx*s+lz*c); }
 
 // ---------------- planetas ----------------
@@ -38170,7 +38246,7 @@ function surfRebite(b){ const S=SURF.S; if(!S) return; SVI.C.clear(); SVI.t=0; C
 yield .778; const _sun=new THREE.Vector3(), _st=new THREE.Vector3(), _sdu=new THREE.Vector3();
 // v315: lo que se puso antes de que se armara el suelo (tu cohete, las banderas, las vetas) se sienta en el suelo dibujado
 function surfSienta(S){ const pon=(o,d)=>{ const r=surfMalla(S,d); if(r===r && Math.abs(o.position.distanceTo(S.c)-r)>.02) placeOn(S,o,d,0); };
-  if(SP.rocketAt && !SP.anim && SP.rocketAt.P===S) pon(myRocket.g,SP.rocketAt.d); for(const m of S.flagMeshes||[]) pon(m,_sdu.copy(m.position).sub(S.c).normalize());
+  if(SP.rocketAt && !SP.anim && SP.rocketAt.P===S){ const d=SP.rocketAt.d, r=surfMalla(S,d); if(r===r){ const h=rkHunde(S,d); if(SP.rocketAt.r!==r || SP.rocketAt.h!==h){ SP.rocketAt.r=r; SP.rocketAt.h=h; placeOn(S,myRocket.g,d,h); } } } for(const m of S.flagMeshes||[]) pon(m,_sdu.copy(m.position).sub(S.c).normalize());
   if(VN.g && VN.S===S && VN.V){ let c=false; for(const v of VN.V){ if(v.sen) continue; const r=surfMalla(S,v.d); if(r!==r) continue; v.sen=true; v.l.copy(v.d).multiplyScalar(r-.15); v.p.copy(S.c).add(v.l); v.sol=null; c=true; } if(c) vnSync(); } }
 function surfUpdate(dt,t){ const S=SURF.S; if(!S) return; LQ_T.value+=dt; if(S.key==='neon') neonTick(S,dt); const d=arribaEn(S,SP.pos,_sdu);   // (v291: las olitas de los lagos)
   // qué cuadros se ven y cuáles faltan; luego se arman unos milisegundos (más mientras la atmósfera tapa la pantalla)
@@ -38770,7 +38846,7 @@ function solMallas(root,up,o={}){ const out=[], q0=new THREE.Quaternion().setFro
     const Q=[f[0],0,0,0,ql.x,ql.y,ql.z,ql.w,f[1],f[2],f[3],f[4]]; const O=solObj(c,q0,r,r,[solPz(Q,0)]); if(m.userData.sube) O.sube=1; out.push(O); };
   const ve=m=>{ if(!m.visible || (o.salta && o.salta(m))) return; if(m.isMesh){ const mt=Array.isArray(m.material)?m.material[0]:m.material, t=m.geometry.type; if(mt.blending!==THREE.AdditiveBlending && mt.side!==THREE.BackSide && t!=='CircleGeometry' && (t!=='PlaneGeometry' || o.planos)){
       if(m.isInstancedMesh){ if(o.copias) for(let i=0;i<m.count;i++){ m.getMatrixAt(i,W2); uno(m,W.multiplyMatrices(m.matrixWorld,W2)); } } else uno(m,m.matrixWorld); } } for(const h of m.children) ve(h); };
-  ve(root); return out; }
+  const so=root.userData.solido; if(so && so.parent===root) so.children.forEach(ve); else ve(root); return out; }   // (v323: el cohete choca con su cuerpo y sus aletas, no con una caja)
 // (se guardan mientras la cosa siga en el mismo lugar; si se mueve, como un cohete llegando, todavía no cuenta)
 function solFijo(root,up,o){ const e=root.matrixWorld.elements, k=[e[12],e[13],e[14],e[0],e[5],e[9]].map(v=>v.toFixed(2)).join()+(o&&o.k||''); let c=SOL.fix.get(root); if(!c || c.k!==k){ SOL.fix.set(root,c={k,L:null}); return []; } return c.L||(c.L=solMallas(root,up,o)); }
 function solBusca(P,rad){ SOL.t=.2; SOL.p.copy(SP.pos); const N=SOL.near; N.length=0; const up=SP.mode==='walk'?SP.up.clone():arribaEn(P,SP.pos,new THREE.Vector3()), add=(L,x)=>{ for(const o of L) if(o.p.distanceTo(SP.pos)<o.R+(x||rad||6)) N.push(o); };
@@ -43051,7 +43127,7 @@ function* stnSkyBuildG(){ if(STN.skyG) return STN.skyG; yield* porPartes('isla',
   const sun=new THREE.Sprite(spSunSprite.material.clone()); sun.material.fog=false; sun.position.set(.5,.8,.3).normalize().multiplyScalar(2300); sun.scale.setScalar(2300*.125); G.add(sun);
   G.traverse(o=>{ o.userData.noBatch=true; o.userData.noCol=true; if(o.isMesh) o.castShadow=o.receiveShadow=false; }); G.userData.stnKeep=true; G.visible=false; scene.add(G); STN.skyG=G; return G; }
 // tu cohete en el hangar
-function hgRocket(){ if(STN.hr) return STN.hr; const R=makeRocket(); R.lad.visible=false; R.g.visible=false; R.g.userData.stnKeep=true; R.g.traverse(o=>{ o.userData.noBatch=true; o.userData.noCol=true; }); scene.add(R.g); rkSkin(R,myRk()); STN.hr=R; return R; }
+function hgRocket(){ if(STN.hr) return STN.hr; const R=makeRocket(); rkEscT(R,0,9); R.g.visible=false; R.g.userData.stnKeep=true; R.g.traverse(o=>{ o.userData.noBatch=true; o.userData.noCol=true; }); scene.add(R.g); rkSkin(R,myRk()); STN.hr=R; return R; }
 yield .783; const _qUp=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI,0)), _qOut=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,1,0)));
 // qué plataformas usan los demás
 function hgTaken(){ const s=new Set(); for(const r of mp.remotes.values()) if(Array.isArray(r.hgp)) s.add(r.hgp[0]); return s; }
@@ -43071,7 +43147,7 @@ function* hangarG(){ yield* porPartes('estCuarto',stnBuildRoomG); yield* porPart
 // Al acercarte a la plataforma del cohete: el espacio completo, con los planetas que vas a ver al salir.
 const ADL={t:0, q:0};
 function* luegoG(){ for(const k of ['lagartija','fenec','escorpion','tortuga','serpiente','liebre','halcon']){ desAnimalGeo(k); yield; } for(const P of nearbyPlanets(HOME.c,2)){ surfPrep(P); yield; } evGoldP(); }
-function* saleG(){ yield* porPartes('isla',homeIslandTexG); planetMesh(HOME); HOME.mesh.visible=false; yield; if(SP.on) return; PLQ.J=planetasEn(homeDir(RK.x,RK.z,new THREE.Vector3()).multiplyScalar(HOME.R+surfPrep(HOME).atmH+250).add(HOME.c)); }
+function* saleG(){ const nv=RK_NV[0]?0:RK_NV[1]?1:2; if(!islandRocket.ship){ rkzGeo(islandRocket.sk,nv); yield; } rkzGeo('',nv); yield; yield* porPartes('isla',homeIslandTexG); planetMesh(HOME); HOME.mesh.visible=false; yield; if(SP.on) return; PLQ.J=planetasEn(homeDir(RK.x,RK.z,new THREE.Vector3()).multiplyScalar(HOME.R+surfPrep(HOME).atmH+250).add(HOME.c)); }
 function adelanta(){ if(SP.on || FREE.on) return; const n=performance.now(); if(!ADL.t) ADL.t=n; if(n<ADL.q) return; ADL.q=n+500; if(n-ADL.t>5000) pocoPide('luego',luegoG);
   if(player.pos.y<200 && Math.hypot(player.pos.x-RK.x,player.pos.z-RK.z)<160){ pocoPide('sale',saleG); pocoPide('espacio',espacioG); ADL.sp=true; } }
 function stnAdelanta(){ if(ADL.sp && !SP.on && !STN.solo && PLQ.J.length) conTurno(1.5,5,plTick);  if(STN.solo && !SP.on){ if(!POCO.k.has('espacio')){ pocoPide('espacio',espacioG); pocoPide('hangar',hangarG); PLQ.J=planetasEn(stnToSpace(STN_MOUTH,new THREE.Vector3())); } conTurno(pocoMin(!!player.rk),pocoMax(!!player.rk),plTick); } }
@@ -43309,7 +43385,7 @@ function renderStnOv(){ const body=ui('fishBody'), say=ui('fishSay'); body.textC
       const row=mineRow(null,[S.n,on?'Lo traes puesto ✓':own?'Ya es tuyo':'Casco, traje, guantes y botas'],[btn],astroSvg(k)); body.appendChild(row); phIcon(row.querySelector('.farm-ic'),phKeyOf(SHOP_BY[id]),()=>itemPhoto(SHOP_BY[id])); }
     return; }
   if(stnTab==='cohetes'){ tip('Tus amigos ven tu cohete de colores cuando vuelas.');
-    const cur=wardrobe.rk||'', r0=mineRow(null,['Cohete normal','Blanco y rojo, el de siempre'],[cur?['Usar',()=>stnRk('')]:['Usando ✓',()=>{},true]],rkSvg('')); body.appendChild(r0); phIcon(r0.querySelector('.farm-ic'),'rkph',()=>phRocket(''));
+    const cur=wardrobe.rk||'', r0=mineRow(null,['Cohete normal','Acolchado, con cojines de colores'],[cur?['Usar',()=>stnRk('')]:['Usando ✓',()=>{},true]],rkSvg('')); body.appendChild(r0); phIcon(r0.querySelector('.farm-ic'),'rkph',()=>phRocket(''));
     for(const k in RK_SKINS){ const S=RK_SKINS[k], own=wardrobe.own.includes('rk_'+k);
       const btn = !own ? ['Canjear · '+RK_STAR+' ⭐',()=>stnBuyRk(k),n<RK_STAR] : cur===k ? ['Usando ✓',()=>{},true] : ['Usar',()=>stnRk(k)];
       const row=mineRow(null,[S.n,S.d],[btn],rkSvg(k)); body.appendChild(row); phIcon(row.querySelector('.farm-ic'),'rkph'+k,()=>phRocket(k)); }
@@ -43821,7 +43897,7 @@ function stnBuyRk(k){ if(invCount('estrella')<RK_STAR || wardrobe.own.includes('
   try{ sonPremio(3); }catch(e){} flashNote('¡Tu cohete nuevo ya está listo! Así lo ven tus amigos cuando vuelas'); stnRk(k); }
 yield .784; try{ I18N.add({'Cosas':'Items','Trajes':'Suits','Cohetes':'Rockets','Quitártelo':'Take it off','Ponértelo':'Put it on','Lo traes puesto ✓':"You're wearing it ✓",'Ya es tuyo':"It's yours",'Casco, traje, guantes y botas':'Helmet, suit, gloves and boots',
   'El traje normal se compra con monedas en Personalizar → Astronauta; los de colores, aquí.':'The regular suit is bought with coins in Customize → Astronaut; the colored ones, here.',
-  'Tus amigos ven tu cohete de colores cuando vuelas.':'Your friends see your colored rocket when you fly.','Cohete normal':'Regular rocket','Blanco y rojo, el de siempre':'White and red, the usual one','Usar':'Use','Usando ✓':'Using ✓',
+  'Tus amigos ven tu cohete de colores cuando vuelas.':'Your friends see your colored rocket when you fly.','Cohete normal':'Regular rocket','Acolchado, con cojines de colores':'Padded, with colorful cushions','Usar':'Use','Usando ✓':'Using ✓',
   '¡Ya traes puesto tu traje nuevo! Cámbialo cuando quieras en Personalizar → Astronauta':"You're wearing your new suit! Change it anytime in Customize → Astronaut",'¡Tu cohete nuevo ya está listo! Así lo ven tus amigos cuando vuelas':'Your new rocket is ready! This is how your friends see it when you fly'}); }catch(e){}
 yield .784; ui('shChip').onclick=()=>flashNote('Lluvia de estrellas: atrápalas con el cohete en el espacio y busca las que caen en la isla (⭐ en el mapa). Canjéalas con el Michi galáctico en la estación espacial');
 window.__stnReady=true;
@@ -43831,7 +43907,7 @@ window.__stnReady=true;
 // ======================================================================================
 yield .784; const SP={on:false, mode:'', pos:new THREE.Vector3(), q:new THREE.Quaternion(), speed:0, planet:null, up:new THREE.Vector3(0,1,0), camFwd:new THREE.Vector3(0,0,1), face:new THREE.Vector3(0,0,1),
   hv:0, vy:0, walk:0, vel:new THREE.Vector3(), arrived:'', anim:null, lastYaw:0, near:null, chomp:0, rocketAt:null, rocketUp:new THREE.Vector3()};
-const myRocket=makeRocket(); myRocket.g.visible=false; spaceScene.add(myRocket.g); myRocket.lad.visible=false; rkSkin(myRocket,myRk());
+const myRocket=makeRocket(); myRocket.g.visible=false; spaceScene.add(myRocket.g); rkEscT(myRocket,0,9); rkSkin(myRocket,myRk());
 const fadeEl=()=>ui('spFade');
 function fade(on,ms=600){ const el=fadeEl(); el.style.transition='opacity '+ms+'ms'; el.hidden=false; requestAnimationFrame(()=>{ el.style.opacity=on?'1':'0'; }); if(!on) setTimeout(()=>{ if(el.style.opacity==='0') el.hidden=true; },ms+50); }
 // ---- en la isla ----
@@ -43852,7 +43928,7 @@ function rocketActions(){ const rk=player.rk;
     if(n>=N) return [{label:'Cohete lleno ('+n+'/'+N+')', run:()=>flashNote('Ya van '+N+' en el cohete: espera el siguiente viaje')}, null];
     return [{label:n?sub+' ('+n+'/'+N+')':sub, run:()=>{ player.rk={ph:'climb', t:0}; holding=false; try{ applyHeld(); renderHotbar(); }catch(e){} }}, null]; }
   return null; }
-function rocketGetOff(){ const b=vehOn()?rkLocal(0,0,6.4):rkLocal(0,0,RK_LADDER_Z+1.2); player.rk=null; player.pos.set(b.x,RK.h,b.z); player.vel.set(0,0,0); player.vy=0; plush.visible=true; islandRocket.door.rotation.y=0; sendPresence(true); }
+function rocketGetOff(){ if(player.rk && player.rk.tr) rkBaja(plush); const b=vehOn()?rkLocal(0,0,6.4):rkLocal(0,0,RK_LADDER_Z+1.2); player.rk=null; player.pos.set(b.x,RK.h,b.z); player.vel.set(0,0,0); player.vy=0; plush.visible=true; islandRocket.door.rotation.y=0; sendPresence(true); }
 yield .784; const _rb=new THREE.Vector3(), _rt=new THREE.Vector3();
 function rocketUpdate(dt){ const rk=player.rk; if(!rk) return; if(rk.ph[0]==='h'){ hgRocketUpdate(dt); return; } if(rk.ph==='ifly'||rk.ph==='iland'){ isfUpdate(dt); return; } if(rk.ph==='ibus'){ busUpdate(dt); return; } rk.t+=dt; const R=islandRocket;
   if(rk.ph==='climb' && R.ship){ const S=R.ship, k=Math.min(1,rk.t/2.4); R.door.rotation.y=-1.6*Math.min(1,rk.t/.6); if(!rk.p0){ rk.p0=player.pos.clone(); try{ audio.door(true); }catch(e){} }   // v296: a la nave: se abre la compuerta y el rayo te sube
@@ -43860,9 +43936,9 @@ function rocketUpdate(dt){ const rk=player.rk; if(!rk) return; if(rk.ph[0]==='h'
     if(k>=1){ rk.ph='door'; rk.t=0; plush.visible=false; } }
   else if(rk.ph==='door' && R.ship){ const k=Math.min(1,rk.t/1.1); R.door.rotation.y=-1.6*(1-k); plush.visible=false;
     if(k>=1){ rk.ph='seat'; rk.t=0; rk.seatT=Date.now()%1e9; const c=islandCrew(); if(c.length>1 && !c[0].me) flashNote('Vas de pasajero: '+c[0].name+' es el piloto'); sendPresence(true); } }
-  else if(rk.ph==='climb'){ const k=Math.min(1,rk.t/3.2); rkLocal(0,k*RK_DOOR_Y,RK_LADDER_Z+.42,_rb); player.pos.copy(_rb); player.facing=RK.yaw+Math.PI; player.vel.set(0,0,0); player.vy=0; player.grounded=true;
+  else if(rk.ph==='climb'){ const k=Math.min(1,rk.t/RK_TIEMPO); { const e=Math.min(1,k/RK_SUBE), w=THREE.MathUtils.smoothstep(k,RK_SUBE,1); rkEsc(1-e,_rt); rkLocal(0,Math.max(0,_rt.y-.05)*(1-w)+RK_DOOR_Y*w,_rt.z+rkSep(plush)+(.9-rkSep(plush))*w,_rb); } player.pos.copy(_rb); player.facing=RK.yaw+Math.PI; player.vel.set(0,0,0); player.vy=0; player.grounded=true;
     if(k>=1){ rk.ph='door'; rk.t=0; try{ audio.door(true); }catch(e){} } }
-  else if(rk.ph==='door'){ const k=Math.min(1,rk.t/1.1); R.door.rotation.y=-1.7*Math.min(1,k*1.6); rkLocal(0,RK_DOOR_Y+.06,RK_LADDER_Z+.42-(1.9*Math.max(0,(k-.45)/.55)),_rb); player.pos.copy(_rb);
+  else if(rk.ph==='door'){ const k=Math.min(1,rk.t/1.1); R.door.rotation.y=-1.7*Math.min(1,k*1.6); rkLocal(0,RK_DOOR_Y+.06,5.32-(1.9*Math.max(0,(k-.45)/.55)),_rb); player.pos.copy(_rb);
     if(k>=1){ rk.ph='seat'; rk.t=0; rk.seatT=Date.now()%1e9; const c=islandCrew(); if(c.length>1 && !c[0].me) flashNote('Vas de pasajero: '+c[0].name+' es el piloto'); sendPresence(true); } }
   else if(rk.ph==='seat'){ R.door.rotation.y+=(0-R.door.rotation.y)*Math.min(1,dt*3);
     // si el piloto despega, los pasajeros se van con él
@@ -43877,7 +43953,7 @@ function rocketUpdate(dt){ const rk=player.rk; if(!rk) return; if(rk.ph[0]==='h'
     if(!rk.snd){ rk.snd=1; try{ const A=audio.raw(); A.noise(A.ctx.currentTime,6.5,500,.35); A.tone('sawtooth',60,180,A.ctx.currentTime,6.5,.06); }catch(e){} }
     if(t>5.6 && !rk.fading){ rk.fading=1; cloudFade(true,1300); }   // (v290: entre nubes)
     if(t>7){ R.g.position.y=RK.h; R.flames.visible=false; const crew=rk.crew; player.rk=null; if(crew && arRemote(crew)) enterSpace('ride',{pilot:crew}); else enterSpace('fly'); } } }
-function rocketPose(t,dt){ const rk=player.rk; if(!rk) return; if(rk.ph==='door' && islandRocket.ship) plush.visible=false; if(rk.ph==='climb' && !islandRocket.ship){ pgPoseLimbs(plush,{climb:rk.t/3.2*3},t,dt,0); } if(rk.ph==='seat'||rk.ph==='launch'||rk.ph==='land'||rk.ph[0]==='h'||rk.ph[0]==='i') plush.visible=false; }
+function rocketPose(t,dt){ const rk=player.rk; if(!rk) return; if(rk.ph==='door' && islandRocket.ship) plush.visible=false; if(rk.ph==='climb' && !islandRocket.ship){ rkSube(plush,RK,Math.min(1,rk.t/RK_TIEMPO/RK_SUBE)*RK_ESN+THREE.MathUtils.smoothstep(rk.t/RK_TIEMPO,RK_SUBE,1)*1.6); rk.tr=1; } else if(rk.tr){ rk.tr=0; rkBaja(plush); } if(rk.ph==='seat'||rk.ph==='launch'||rk.ph==='land'||rk.ph[0]==='h'||rk.ph[0]==='i') plush.visible=false; }
 // v290: el cohete baja del cielo hasta su plataforma (al volver del espacio) y te bajas
 function islandLand(){ player.rk={ph:'land', t:0}; plush.visible=false; yaw=RK.yaw+Math.PI*.8; const R=islandRocket; R.g.position.y=RK.h+260; R.flames.visible=true; R.door.rotation.y=0; holding=false; try{ applyHeld(); renderHotbar(); }catch(e){} }
 function rocketCamera(dt){ const rk=player.rk; if(rk && rk.ph[0]==='h') return hgCamera(dt); if(rk && (rk.ph==='ifly'||rk.ph==='iland')) return isfCamera(dt); if(rk && rk.ph==='ibus') return busCamera(dt); if(!rk || (rk.ph!=='seat' && rk.ph!=='launch' && rk.ph!=='land')) return false; const R=islandRocket.g;
@@ -43923,7 +43999,7 @@ function enterSpace(mode,o={}){ const was=SP.on; SP.on=true; if(!was && !o.noLg)
     ATM.P=P0; ATM.k=1; ATM.ph='hold'; ATM.t=0;   // (v290: lo que falta del suelo se termina de armar tapado por su cielo)
     { const u=arribaDe(P,d,SP.up); SP.camFwd.copy(Math.abs(u.y)<.9?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0)).addScaledVector(u,-1).normalize(); SP.camFwd.addScaledVector(u,-SP.camFwd.dot(u)).normalize(); const V=vistaCerca(P,d,0); if(V){ SP.camFwd.copy(V.f); pitch=Math.max(pitch,.04); } SP.face.copy(SP.camFwd); }   // (v320: mirando hacia lo más bonito)
     // el cohete queda estacionado junto a ti (si llegaste de pasajero, el cohete es el del piloto)
-    if(o.noRocket) SP.rocketAt=null; else { const rg=!!rgnT(P), fw=rg?SP.camFwd.clone().applyAxisAngle(SP.up,-.05):SP.camFwd; parkRocket(P,rkSeco(P,d,fw,rg?13.5:9)); }   // (v320: a un lado, sin tapar la vista)
+    if(o.noRocket) SP.rocketAt=null; else { const rg=!!rgnT(P), fw=rg?SP.camFwd.clone().applyAxisAngle(SP.up,-.05):SP.camFwd; parkRocket(P,rkSeco(P,d,fw,rg?14.5:10.5)); }   // (v320: a un lado, sin tapar la vista)
     SP.arrived=P.key; bigText(P.name,2000,'Llegaste a'); markVisited(P,d); evLanded(P); }
   SP.lastYaw=yaw; myRocket.g.visible=SP.mode==='fly' || !!SP.rocketAt; spaceButtons(true); renderSpaceHud(true); try{ spVisible=nearbyPlanets(SP.pos,2); spCheckT=0; SP.near=null; SP.nearD=1e12; spaceAmbient(10); }catch(e){} if(!o.noFade) setTimeout(()=>fade(false,900),60); try{ sendPresence(true); }catch(e){} }
 function exitSpace(quiet){ if(SP.jump) spJumpEnd(true); spAimHide(); return exitSpace0(quiet); }
@@ -43932,7 +44008,10 @@ function exitSpace0(quiet){ if(!SP.on) return; preFuera(); if(ATE.el){ ATE.on=fa
   const b=rkLocal(0,0,RK_LADDER_Z+1.5); player.pos.set(b.x,RK.h,b.z); player.vel.set(0,0,0); player.vy=0; player.grounded=true; player.facing=RK.yaw; yaw=RK.yaw+Math.PI; plush.visible=true; plush.quaternion.identity(); plush.rotation.order='YXZ';
   spaceScene.background.copy(_space); spaceScene.fog.near=1e8; spaceScene.fog.far=2e8; spStars.material.opacity=1; spNebula.forEach(s=>s.material.opacity=.8); spParts.visible=false; partKind=''; spStreaks.visible=false;
   ui('spHud').hidden=true; if(!quiet){ fade(true,10); setTimeout(()=>fade(false,900),80); bigText('¡De vuelta en la isla!',1600); } try{ sendPresence(true); }catch(e){} }
-function parkRocket(P,d){ SP.rocketAt={P, d:d.clone()}; placeOn(P,myRocket.g,d,0); myRocket.flames.visible=false; myRocket.door.rotation.y=-1.6; }
+// v323: el cohete es más ancho: en una cuesta se hunde un poquito para que ninguna aleta quede en el aire
+yield .785; const _ahQ=new THREE.Quaternion(), _ahD=new THREE.Vector3(), _ahU=new THREE.Vector3();
+function rkHunde(P,d){ if(!P) return 0; arribaDe(P,d,_ahU); _ahQ.setFromUnitVectors(_y1,_ahU); const r=surfR(P,d), h0=r*d.dot(_ahU); let m=0; for(let k=0;k<4;k++){ const a=Math.PI/4+k*Math.PI/2; _ahD.set(Math.sin(a)*6,0,Math.cos(a)*6).applyQuaternion(_ahQ).addScaledVector(d,r).normalize(); m=Math.min(m,surfR(P,_ahD)*_ahD.dot(_ahU)-h0); } return Number.isFinite(m)?Math.max(-1.6,m):0; }
+function parkRocket(P,d){ SP.rocketAt={P, d:d.clone()}; placeOn(P,myRocket.g,d,rkHunde(P,d)); myRocket.flames.visible=false; myRocket.door.rotation.y=-1.6; }
 // ---- botones táctiles: en vuelo "Saltar" acelera y "Tirarse" frena ----
 function spaceButtons(on){ try{ centerText(ui('tJump'), on&&SP.mode==='fly'?'Acelerar':'Saltar'); centerText(ui('tDive'), on&&SP.mode==='fly'?'Frenar':'Tirarse'); }catch(e){} }
 // ---- v290: la atmósfera. Al entrar a un planeta la pantalla se pinta del color de su cielo (con rayitas) mientras se arma su suelo;
@@ -44163,7 +44242,7 @@ function padCamera(S,d,dist){ const side=_d.copy(Math.abs(d.y)<.9?_u.set(0,1,0):
 function startVLand(){ const S=SURF.S; if(!S || SP.anim) return; let d0=SP.pos.clone().sub(S.c).normalize(); if(S.nv) for(let k=0;k<2;k++){ const u=arribaDe(S,d0,new THREE.Vector3()), h=sobrePiso(S,SP.pos,u); if(h>0) d0.copy(SP.pos).addScaledVector(u,-h).sub(S.c).normalize(); }
   if(S.ast) d0=astLandNear(S,d0,altOf(S,SP.pos)); const d=dryNear(S,d0).clone(); if(d.angleTo(d0)*S.R<60){ const V=vistaCerca(S,d,75); if(V) d.copy(V.d); }   // (v290: en un asteroide, junto a sus vetas; v320: con buena vista)
   { const L=d.angleTo(d0)*S.R; if(L>950){ flashNote('🌊 Aquí es puro mar. La tierra más cercana: '+evArrow(d.clone().multiplyScalar(surfR(S,d)))+evFm(L)); return; } }
-  const up=arribaDe(S,d,new THREE.Vector3()), pad=S.c.clone().addScaledVector(d,surfR(S,d)), h0=THREE.MathUtils.clamp(altOf(S,SP.pos),40,400);
+  const up=arribaDe(S,d,new THREE.Vector3()), pad=S.c.clone().addScaledVector(d,surfR(S,d)).addScaledVector(up,rkHunde(S,d)), h0=THREE.MathUtils.clamp(altOf(S,SP.pos),40,400);
   SP.anim={kind:'descend', t:0, pre:1.4, dur:1.4+2+h0/55, P:S, d, pad, up, h0, cam:padCamera(S,d,62), from:myRocket.g.position.clone(), fq:myRocket.g.quaternion.clone(), tq:new THREE.Quaternion().setFromUnitVectors(_y1,up), live:1};
   SP.mode='walk'; SP.planet=S; SP.rocketAt=null; SP.seat=null; SP.speed=0; myRocket.door.rotation.y=0; spaceButtons(true);
   try{ const A=audio.raw(); A.noise(A.ctx.currentTime,SP.anim.dur,380,.25); A.tone('sawtooth',150,55,A.ctx.currentTime,SP.anim.dur,.05); }catch(e){}
@@ -44185,7 +44264,7 @@ function spaceAnim(dt){ const a=SP.anim; a.t+=dt; if(a.kind==='dock'){ stnDockAn
     SP.pos.copy(myRocket.g.position);
     if(k>=1){ myRocket.flames.visible=false; SP.anim=null; const S=a.P, d=a.d; parkRocket(S,d); markVisited(S,d); evLanded(S);
       // salir caminando por la puerta
-      SP.face.copy((rkVista(S,d,7.6)||rkJunto(S,d,7))[0]);   // (v290: la cámara te ve con tu cohete atrás)
+      SP.face.copy((rkVista(S,d,8.9)||rkJunto(S,d,8.4))[0]);   // (v290: la cámara te ve con tu cohete atrás)
       plush.visible=true; spaceButtons(true); bigText(S.name,1600,'Llegaste a'); try{ audio.land(1); }catch(e){} sendPresence(true); } return; }
   if(a.kind==='off'){ const t=a.t, y=t<1.2?0:3*(t-1.2)*(t-1.2); myRocket.g.position.copy(a.from).addScaledVector(a.up,y); myRocket.flames.visible=true; const fl=.8+Math.random()*.4+(t<1.2?-.4:Math.min(1,t*.2)); myRocket.flames.scale.set(fl,fl*(1+Math.min(1.5,t*.3)),fl);
     SP.pos.copy(myRocket.g.position);
@@ -44483,19 +44562,19 @@ function spaceActions0(){ if(SP.anim || SP.jump) return [null,null]; if(LR.fly) 
     else if(P && P.edible) a={label:'Morder', run:spaceBite};
     const far=SP.rocketAt && SP.pos.distanceTo(myRocket.g.position)>25;
     b = far ? {label:vehOn()?'Ir a la nave':'Ir al cohete', run:goToRocket} : SP.rocketAt ? {label:'Volver a la isla', run:()=>{ fade(true,700); setTimeout(()=>exitSpace(false),720); }}
-      : {label:'Llamar a mi '+vehNoun(), run:()=>{ if(NB.inB){ flashNote('Sal del edificio para llamar a tu cohete'); return; } parkRocket(P,rkSeco(P,SP.pos.clone().sub(P.c).normalize(),SP.face,7)); myRocket.g.visible=true; flashNote(vehOn()?'¡Tu nave llegó!':'¡Tu cohete llegó!'); try{ audio.land(1); sendPresence(true); }catch(e){} }};
+      : {label:'Llamar a mi '+vehNoun(), run:()=>{ if(NB.inB){ flashNote('Sal del edificio para llamar a tu cohete'); return; } parkRocket(P,rkSeco(P,SP.pos.clone().sub(P.c).normalize(),SP.face,9.5)); myRocket.g.visible=true; flashNote(vehOn()?'¡Tu nave llegó!':'¡Tu cohete llegó!'); try{ audio.land(1); sendPresence(true); }catch(e){} }};
     return [a,b]; }
   return null; }
 // en un planeta enorme: volver de un salto a la puerta del cohete
 function goToRocket(){ const at=SP.rocketAt; if(!at || SP.anim) return; fade(true,350);
   setTimeout(()=>{ if(!SP.rocketAt || !SP.planet) return; const S=SP.planet, d=SP.rocketAt.d; SP.dive=null; lvSeca(); player.diveAngle=0;
-    const pd=rkJunto(S,d,6.5)[1]; SP.face.copy(SP.camFwd); SURF.chk=0; if(SURF.on) surfStream(pd,true);
+    const pd=rkJunto(S,d,8.2)[1]; SP.face.copy(SP.camFwd); SURF.chk=0; if(SURF.on) surfStream(pd,true);
     camera.position.copy(SP.pos).addScaledVector(SP.up,3).addScaledVector(SP.camFwd,-6); camera.up.copy(SP.up); fade(false,600); flashNote('De vuelta en tu cohete'); try{ sendPresence(true); }catch(e){} },380); }
 // el cohete estacionado más cercano (el tuyo o el de alguien en el mismo planeta)
 yield .785; const _nr=new THREE.Vector3();
-function nearRocket(){ if(SP.rocketAt && SP.pos.distanceTo(myRocket.g.position)<8.5) return {own:true};
+function nearRocket(){ if(SP.rocketAt && SP.pos.distanceTo(myRocket.g.position)<10.5) return {own:true};
   for(const r of mp.remotes.values()){ const s=r.sp; if(!s || !(s[0]===2||s[0]===4) || !SP.planet || s[10]!==SP.planet.key || !Number.isFinite(s[12])) continue;
-    const p=pilotRocketPos(r,_nr); if(p && SP.pos.distanceTo(p)<10) return {uid:uidOf(r), name:r.name||'Alguien'}; }
+    const p=pilotRocketPos(r,_nr); if(p && SP.pos.distanceTo(p)<11.5) return {uid:uidOf(r), name:r.name||'Alguien'}; }
   return null; }
 // ¡ñam! una mordida frente a ti que todos en la sala ven
 const myBites=[];
@@ -44912,7 +44991,7 @@ function parseSpace(r,pr){ r.lp=Number.isFinite(pr.lp) && pr.lp>=1 ? Math.min(25
   const pv=Array.isArray(pr.pv)?pr.pv.slice(0,30).filter(e=>Array.isArray(e)&&e.length===5&&typeof e[0]==='string'&&e[0].length<40&&e.slice(1).every(Number.isFinite)).map(e=>({w:e[0], dx:e[1], dy:e[2], dz:e[3], m:e[4]|0})):null;
   const ps=pv?JSON.stringify(pv):''; if(ps!==(r.pvSig||'')){ r.pvSig=ps; r.pv=pv; if(bookIsOpen()) renderBook(); } }
 yield .785; const remoteRockets=new Map();
-function remoteRocketFor(r,space){ let rr=remoteRockets.get(r); if(!rr){ rr=makeRocket(); rr.lad.visible=false; remoteRockets.set(r,rr); } if(rr.sk!==(r.rs||'')) rkSkin(rr,r.rs); rr.vx=r.vx; const want=space?spaceScene:scene; if(rr.g.parent!==want) want.add(rr.g); return rr; }
+function remoteRocketFor(r,space){ let rr=remoteRockets.get(r); if(!rr){ rr=makeRocket(); rkEscT(rr,0,9); remoteRockets.set(r,rr); } if(rr.sk!==(r.rs||'')) rkSkin(rr,r.rs); rr.vx=r.vx; const want=space?spaceScene:scene; if(rr.g.parent!==want) want.add(rr.g); return rr; }
 function updateSpaceRemotes(dt,t){
   for(const r of mp.remotes.values()){ const rr=remoteRockets.get(r);
     if(SP.on && r.sp){ if(r.obj.parent!==spaceScene){ spaceScene.add(r.obj); r.obj.rotation.order='XYZ'; }
@@ -44922,7 +45001,7 @@ function updateSpaceRemotes(dt,t){
       if(s[0]===1){ r.obj.visible=false; const R=remoteRocketFor(r,true); R.g.visible=true; _f.set(s[4],s[5],s[6]).normalize(); _u.set(s[7],s[8],s[9]); _u.addScaledVector(_f,-_u.dot(_f)).normalize(); R.g.position.copy(r.spPos); _r.crossVectors(_u,_f); _m.makeBasis(_r,_f,_u.negate()); R.g.quaternion.setFromRotationMatrix(_m); R.flames.visible=true; R.flyHint=!(r.az && r.az[0]===PPI && r.az[1]===2); }   // v315: los números llegan redondeados: se enderezan para que su nave no salga un poquito chueca
       else if(s[0]===3){ r.obj.visible=false; if(rr) rr.g.visible=false; }
       else { const P=mine?SURF.S:P0;
-        if(P && Number.isFinite(s[12])){ const R=remoteRocketFor(r,true); R.g.visible=true; R.flames.visible=false; R.flyHint=false; R.door.rotation.y=-1.6; placeOn(P,R.g,_d.set(s[12],s[13],s[14]).normalize(),0); } else if(rr) rr.g.visible=false;
+        if(P && Number.isFinite(s[12])){ const R=remoteRocketFor(r,true); R.g.visible=true; R.flames.visible=false; R.flyHint=false; R.door.rotation.y=-1.6; _d.set(s[12],s[13],s[14]).normalize(); { const k=P.key+s[12]+s[13]+s[14]; if(R.hk!==k){ R.hk=k; R.hu=rkHunde(P,_d); } } placeOn(P,R.g,_d,R.hu); } else if(rr) rr.g.visible=false;
         r.obj.visible=s[0]!==4; _u.set(s[7],s[8],s[9]).normalize(); _f.set(s[4],s[5],s[6]); _f.addScaledVector(_u,-_f.dot(_u)).normalize(); r.obj.position.copy(r.spPos);
         if(P && !mine){ _d.copy(r.spPos).sub(P.c).normalize(); r.obj.position.copy(P.c).addScaledVector(_d,surfR(P,_d)); }   // desde el espacio: sobre el planeta chiquito
         _r.crossVectors(_u,_f).normalize(); _m.makeBasis(_r,_u,_f); r.obj.quaternion.setFromRotationMatrix(_m);
