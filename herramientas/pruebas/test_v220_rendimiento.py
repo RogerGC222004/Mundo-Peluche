@@ -1,6 +1,6 @@
 # v220: rendimiento para teléfonos lentos (el Huawei de Roger). Con su configuración (Mínima, ultra ligero, 30 m, sin sombras
 # ni clima) el juego manda a dibujar mucho menos: de cada grupo de copias (hojas, troncos, rocas, flores…) solo las de cerca,
-# los bombones de los portales ya no se dibujan desde toda la isla, en el Modo libre no se pintan las montañas de la isla,
+# en el Modo libre no se pintan las montañas de la isla,
 # los carteles de instrucciones son 2 dibujos (antes 8), los grupos vacíos no gastan dibujo y el mapa se redibuja menos
 # cuando el juego va lento. Lo que no se ve igual se choca (las rocas) y al regresar todo vuelve a aparecer.
 import asyncio, json
@@ -48,9 +48,6 @@ async def m():
     r=await ev("""(()=>{ let n=0, dyn=0, mv=0, full=0, obs=0; for(const R of ICULL.L){ const rec=AC.seen.get(R.m); if(!rec) continue; n++; if(rec.dyn) dyn++; if(rec.mv) mv++; if(rec.obs && rec.obs.length){ obs++; if(rec.obs.length>R.m.count) full++; } } return [n,dyn,mv,obs,full]; })()""")
     c=await ev("(()=>{ let n=0; for(const T of MAP.trees) if(obsNear(T[0],T[1]).some(o=>Math.hypot(o.x-T[0],o.z-T[1])<o.r+.6)) n++; return [n,MAP.trees.length]; })()")   # v316: los árboles ya no arman choques automáticos en su copa; cada tronco tiene el suyo, se dibuje o no
     ok(r[0]>5 and r[1]==0 and r[2]==0 and c[0]>=c[1]*.98, 'choques: los grupos de copias no se toman como "que se mueven" y todos los árboles tienen su tronco sólido aunque no se dibujen (revisados, movidos, que se mueven) %s, con tronco %s'%(r[:3],c))
-    # 4. los bombones de los portales: solo si estás cerca del castillo
-    r=await ev("""(()=>{ const B=ICULL.L.filter(R=>R.N===580/2); return B.map(R=>[R.N,R.m.count,R.bs.radius<0]); })()""")
-    ok(len(r)==2 and all(e[1]==0 and e[2] for e in r), 'lejos del castillo los bombones de los portales no se dibujan %s'%r)
     # 5. los carteles de instrucciones: 2 dibujos cada uno
     r=await ev("""(()=>{ const out=[]; scene.traverse(o=>{ if(o.isMesh && o.material && o.material.map && o.material.map.__paint && o.parent && o.parent!==scene) out.push(o.parent.children.filter(c=>c.isMesh).length); }); return [out.length, [...new Set(out)]]; })()""")
     ok(r[0]>=20 and r[1]==[1], 'los %s carteles de instrucciones son de 1 dibujo (el marco va en su lugar: v319) %s'%(r[0],r))

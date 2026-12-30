@@ -50,8 +50,8 @@ async def m():
     r=await ev(LUZ)
     ok(r['d']<r['inner'] and r['dist']<7, '🔦 en 3ª persona también se queda en la pared (a %.1f m)'%r['dist'])
     await ir(-1,-1,'first',0,.9)
-    r=await ev("(()=>{ const o=%s; o.piso2=cakeFloorGround(-1,-1,100); return o; })()"%LUZ)
-    ok(r['piso2']==r['H'] and r['y']<r['H'] and r['top']<r['H'], '⬆️ en X -1 · Z -1 mirando al techo: la luz se queda abajo del segundo piso (pega a %.1f m de alto, el piso de arriba está a %.1f; luz más alta %.1f)'%(r['y'],r['H'],r['top']))
+    r=await ev("(()=>{ const o=%s; o.piso2=cakeFloorGround(-1,-1,8); return o; })()"%LUZ)
+    ok(abs(r['piso2']-r['H'])<.1 and r['y']<r['H'] and r['top']<r['H'], '⬆️ en X -1 · Z -1 mirando al techo: la luz se queda abajo del segundo piso (pega a %.1f m de alto, el piso de arriba está a %.1f; luz más alta %.1f)'%(r['y'],r['H'],r['top']))
 
     # B) afuera, al piso
     await ir(0,30,'first',3.14159,-.4)

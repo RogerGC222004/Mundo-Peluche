@@ -5,7 +5,7 @@ REAL=open('threerepo/build/three.min.js').read()
 html='<!doctype html><meta charset=utf-8><style>[hidden]{display:none!important}</style>'+open(os.environ.get('JUEGO','/home/claude/mundo-peluche.html')).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
 RES=[]
 def ok(c,t,x=''): RES.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t, x, flush=True)
-FN=['updateCars','updateAircraft','cucoUpdate','shipUpdate','wiTick','pierUpdate','fiUpdate','blUpdate','farmUpdate','caveUpdate','desUpdate','updatePortals','arenaUpdate','seaTick']
+FN=['updateCars','updateAircraft','cucoUpdate','shipUpdate','wiTick','pierUpdate','fiUpdate','blUpdate','farmUpdate','caveUpdate','desUpdate','brillosNoche','arenaUpdate','seaTick']
 AYU=r"""(ns=>{ window.requestAnimationFrame=f=>{ if(f!==frame) setTimeout(f,5); return 1; }; settings.wxMsg=true; settings.weather=true; settings.fpsCap='free'; window.__c={}; window.__n=[]; window.__or={}; window.__cl='storm'; weatherOfSlot=()=>__cl;
  for(const n of ns){ const o=eval(n); __or[n]=function(...a){ __c[n]=(__c[n]||0)+1; return o.apply(this,a); }; eval(n+'=__or["'+n+'"]'); }
  const fn=flashNote; flashNote=(...a)=>{ __n.push(String(a[0])); return fn(...a); }; const w=audio.weather, t=audio.thunder; audio.weather=(r,v)=>{ __c.r=r; __c.v=v; return w(r,v); }; audio.thunder=p=>{ __c.tr=(__c.tr||0)+1; return t(p); };

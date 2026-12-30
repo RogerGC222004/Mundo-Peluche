@@ -23,6 +23,7 @@
   - Por zona: `test_pier`, `test_feed`, `test_pier_mp`, `test_pets`, `test_pets_mp`, `test_fi` (islas, globo, huerto),
     `test_bl_mp` (globos en sala), `test_race`, `test_cuco2`, `test_tramp2`, `test_loader`.
   - Capturas: `shot_tx.py '[["nombre",hora0a1,[camx,camy,camz],[mirax,miray,miraz],["low"]]]' juego.html prefijo`.
+- `pruebas/limites_zonas.py` — límite de dibujos y triángulos por zona (v323); correrla antes de publicar.
 - `adornos.py` — los adornos con detalle de los planetas (v316): `hoja` hace una foto con todos los de un planeta (de cerca, de lejos o con su
   forma para chocar) y `tono` mide si el de lejos tiene la misma luz que el de cerca. Se usa al agregar un planeta a `AD`.
 - `relieve/` — el relieve de la isla grande (v119): montañas, meseta con cañones, colinas y el río con su cascada.
