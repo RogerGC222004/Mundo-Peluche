@@ -45,11 +45,12 @@ async def m():
       onPeers({peers:[me,{peer:'p1',kind:'viewer',presence:pr}]}); for(let i=0;i<20;i++) updateRemotes(.05,clock.elapsedTime+i*.05); const r=[...mp.remotes.values()][0]; return r?[r.obj.userData.lodFar, r.obj.userData.body.geometry===FJ_GEO.lo]:['sin remoto']; })()""")
     ok(r==[True,True], 'otro jugador a 25 m: su frijolito va sencillo %s'%r)
     # 7. dibujar 6 peluches (3 frijolitos, 3 Chibis con boca 3D) cerca y lejos
+    # (v323: a la altura de la cámara: con el castillo completo, «el suelo más alto» era su techo y quedaban fuera de la vista; y se dibuja dos veces antes de contar, porque la sombra de lo quieto se guarda)
     r=await ev("""(()=>{ [window.__o,window.__c].forEach(o=>scene.remove(o)); const rs=[]; for(let i=0;i<6;i++){ const o=makePlush(i); scene.add(o); if(i%2) applyOutfit(o,{body:'av_chibi',chair:'hp_largo',cmouth:'bo_risa'}); rs.push(o); }
       const v=new THREE.Vector3(); camera.getWorldDirection(v); v.y=0; v.normalize(); const sd=new THREE.Vector3(-v.z,0,v.x);
-      const at=(d)=>{ rs.forEach((o,i)=>{ const p=camera.position.clone().addScaledVector(v,d).addScaledVector(sd,(i-2.5)*1.2); p.y=groundAt(p.x,p.z,99); o.position.copy(p); o.rotation.y=Math.atan2(-v.x,-v.z); o.updateMatrixWorld(true); plushLod(o); });
+      const at=(d)=>{ rs.forEach((o,i)=>{ const p=camera.position.clone().addScaledVector(v,d).addScaledVector(sd,(i-2.5)*1.2); p.y=camera.position.y-1; o.position.copy(p); o.rotation.y=Math.atan2(-v.x,-v.z); o.updateMatrixWorld(true); plushLod(o); });
         renderer.info.reset(); renderer.render(scene,camera); return Math.round(renderer.info.render.triangles/1000); };
-      rs.forEach(o=>o.visible=false); renderer.info.reset(); renderer.render(scene,camera); const base=Math.round(renderer.info.render.triangles/1000); rs.forEach(o=>o.visible=true);
+      rs.forEach(o=>o.visible=false); renderer.render(scene,camera); renderer.render(scene,camera); renderer.info.reset(); renderer.render(scene,camera); const base=Math.round(renderer.info.render.triangles/1000); rs.forEach(o=>o.visible=true);
       const c=at(7)-base, l=at(16)-base; rs.forEach(o=>scene.remove(o)); return [c,l]; })()""")
     ok(r[0]>0 and r[1]<r[0], '6 peluches: cerca +%dk triangulitos, lejos +%dk (antes de la revisión: cerca +245k)'%(r[0],r[1]))
     ok(not errs,'sin errores %s'%errs[:3]); await b.close()

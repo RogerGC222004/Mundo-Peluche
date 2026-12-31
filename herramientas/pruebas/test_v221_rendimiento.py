@@ -31,7 +31,8 @@ async def m():
     ctx,pg,errs,ev=await open_page(ROGER)
     # 1. al cargar ya está todo junto: la feria recién llegando no manda cientos de dibujos
     r=await ev("[BATCH.batches.size, window.__ldBatchMs, BATCH.warm]")
-    ok(r[0]>80 and r[2] is True, 'al cargar se juntan las piezas quietas: %s grupos en %s ms (en mi compu)'%(r[0],r[1]))
+   # (v323: antes pedía más de 80; el cohete viejo y los portales ya no son piezas quietas de la isla y quedan 79)
+    ok(r[0]>60 and r[2] is True, 'al cargar se juntan las piezas quietas: %s grupos en %s ms (en mi compu)'%(r[0],r[1]))
     r=await ev("(()=>{ startGame(); { const x=FAIR.x+8, z=FAIR.z-FAIR.R-6; player.pos.set(x,groundAt(x,z,99)+.05,z); } player.facing=0; yaw=Math.PI; __S(8); return __D(); })()")
     ok(r[0]<160, 'en la feria, recién llegando: %s dibujos (antes de juntar al cargar, unos 250 en mi compu y más de 300 en el Huawei)'%r[0])
     # 2. lo que se ve queda igual con y sin esconder las piezas lejanas

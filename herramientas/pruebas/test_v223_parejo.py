@@ -72,7 +72,8 @@ async def m():
     # 6. juntar piezas: las listas de cada vuelta se reusan y el resultado es el de siempre
     r=await ev("""(async()=>{ const a=BATCH.buf; for(let i=0;i<60 && !(BATCH.buf && BATCH.buf===a && !BATCH.col && !BATCH.cyc);i++){ __S(2); await new Promise(r=>setTimeout(r,60)); }
       const L=BATCH.buf.L; let nulls=true; for(let i=0;i<L.length;i++){ if(L[i]===null) break; } let n=0; scene.traverse(o=>{ if(o.isMesh) n++; }); return [!!BATCH.buf, BATCH.buf===a || a===undefined, BATCH.batches.size, BATCH.recs.size, n]; })()""")
-    ok(r[0] and r[1] and r[2]>80 and r[3]>1000, 'juntar piezas: las listas se reusan; %s grupos, %s piezas vigiladas %s'%(r[2],r[3],r))
+   # (v323: antes pedía más de 80; el cohete viejo y los portales ya no son piezas quietas de la isla y quedan 79)
+    ok(r[0] and r[1] and r[2]>60 and r[3]>1000, 'juntar piezas: las listas se reusan; %s grupos, %s piezas vigiladas %s'%(r[2],r[3],r))
     # 7. caminar: no hay errores y todo sigue
     r=await ev("(async()=>{ for(let i=0;i<120;i++){ keys.KeyW=true; if(i%40===0) keys.KeyA=!keys.KeyA; frame(); await new Promise(r=>setTimeout(r,10)); } keys.KeyW=false; keys.KeyA=false; return [AREA.list.length, LEJOS.L.length, obstacles.length]; })()")
     ok(r[0]>50 and r[1]>100 and r[2]>500, 'caminando un rato: zonas %s, piezas lejanas %s, choques %s'%tuple(r))

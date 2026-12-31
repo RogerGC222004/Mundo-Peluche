@@ -40,7 +40,8 @@ async def m():
     # 4. coches, aviones y bichitos no se juntan con lo de alrededor
     r=await ev("""(()=>{ const D=acDynRoots(); let inW=0, n=0; for(const b of BATCH.batches){ if(b.local) continue; for(const o of b.src||[]){ let q=o; while(q && q.parent!==scene) q=q.parent; if(q && D.has(q)) inW++; } }
       for(const c of cars){ c.root.traverse(o=>{ if(o.isMesh && BATCH.recs.get(o)) n++; }); } return [inW, n, BATCH.batches.size]; })()""")
-    ok(r[0]==0 and r[1]>0 and r[2]>80, 'ningún coche/avión/bichito quedó junto con lo de su alrededor (%s piezas de coches vigiladas, %s grupos)'%(r[1],r[2]))
+   # (v323: antes pedía más de 80; el cohete viejo y los portales ya no son piezas quietas de la isla y quedan 79)
+    ok(r[0]==0 and r[1]>0 and r[2]>60, 'ningún coche/avión/bichito quedó junto con lo de su alrededor (%s piezas de coches vigiladas, %s grupos)'%(r[1],r[2]))
     # 5. lo que se mueve: la zona apagada sigue al coche con su posición
     r=await ev("""(()=>{ const c=cars[0].root, it=AREA.list.find(q=>q[0]===c); if(!it) return null; c.userData._areaDyn=true; areaCullBegin(); areaCullEnd(); const c0=it[1].center.clone(), p0=c.position.clone();
       c.position.x+=7; areaCullBegin(); areaCullEnd(); const d=+(it[1].center.x-c0.x).toFixed(2); c.position.copy(p0); areaCullBegin(); areaCullEnd(); return [d, !!it[2]]; })()""")
