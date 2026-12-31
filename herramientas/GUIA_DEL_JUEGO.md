@@ -797,13 +797,32 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - **Ventanas de verdad:** por ellas se ve el mundo tal como está (la playa, el espacio, el planeta). Solo se dibuja el pedacito que cabe en la ventana.
 - **Tres vistas con el botón de la cámara (o V):** por fuera → cabina → tus ojos. Se recuerdan aparte estacionado (empieza en cabina) y volando (empieza por fuera, como siempre).
 - **Levantarte cuando quieras, también en pleno vuelo:** «Levantarse» te deja caminar; el cohete frena, no gira y se queda flotando hasta que alguien se siente a manejar. Al despegar y aterrizar todos van sentados. Si llevas la cámara por fuera, al levantarte entra sola a la cabina.
-- **Botones según dónde estés:** junto al asiento, «Sentarse a manejar»; en el tablero, 💡 Luces (normal y 3 más), 📯 Bocina y 📻 Radio (la música que suena en la bocina de la isla); en el atril, 📖 Leer el libro (las fichas de planetas y criaturas); en el sofá, «Sentarse»; y «Bajar» cuando está estacionado.
+- **Botones según dónde estés:** junto al asiento, «Sentarse a manejar»; en el tablero, 💡 Luces (normal y 3 más), 📯 Bocina y 📻 Radio (la música que suena en la bocina de la isla); en el atril, 📖 Leer el libro (la enciclopedia, ver abajo); en el sofá, «Sentarse»; y «Bajar» cuando está estacionado.
 - **Pasajeros:** van en el sofá, pueden levantarse, leer y usar el tablero (ver «Cada cohete con su grupo»).
 - **Es un interior:** nunca se cubre de nieve ni se moja (`NO_WX`); por las ventanas sí se ve nevar.
 - **Dibujitos de los botones:** cohete (despegar), peluche de pie (levantarse), puerta (bajar), palanca (manejar), bocina, radio, foco y sillón. Se escogen con `ic` en la acción (`pactIcon`).
 - **Límites:** las naves de la tienda, mientras vuelan bajito sobre la isla, se ven solo por fuera; igual los minijuegos de carreras y de pesca espacial.
 - **Rendimiento (Mínima: por fuera → cabina, dibujos y miles de triángulos):** isla 55/63 → 53/90; espacio 15/29 → 18/52; planeta 94/182 → 130/249. En Baja: isla 65/94 → 65/123; espacio 15/56 → 17/78; planeta 126/291 → 146/333. El cuarto pesa unos 12 mil triángulos en Baja y 6 mil en Mínima (tela lisa, sin textura). Viendo hacia la puerta no se dibuja nada de afuera (2 dibujos). Por fuera cuesta lo mismo que antes.
 - Código: `CBN` (estado), `CABN_P` (pared), `CABN_V` (ventanas), `CABN_S` (asientos), `CABN_OB` (lo que estorba), `CABN_LUZ`, `cabGeoG`/`cabG` (la arma por partes), `cabCtx` (dónde vas), `cabVe` (si la ves), `cabLibre` (el piloto se levantó), `cabTick`, `cabPose`, `cabCamara3`, `cabHueco` y `cabDibuja`/`dibS` (ventanas), `cabAcc` (botones), `cabPalanca` (palanca), `camBoton` (vistas). Prueba: `test_v323_cabina` (33).
+
+### La enciclopedia de la cabina (v323, idea de Roger)
+El libro del atril. Trae las fichas de siempre y además 4 pestañas. El libro del mapa («📖 Fichas») sigue igual, sin pestañas ni estrellas.
+
+| Pestaña | Qué muestra |
+|---|---|
+| Planetas | Las fichas de siempre (Galeia primero). |
+| Tipos | «N de 28 tipos de planeta». Los que faltan salen con «?». Tocas uno y ves tus planetas de ese tipo. |
+| Criaturas | Un renglón por planeta: las criaturas vistas con su foto y las que faltan con «?». |
+| Formas | «N de 31 formas de criatura». Las que faltan salen con «?». Tocas una y te lleva a la criatura. |
+| Favoritos | Los planetas y criaturas con estrellita. |
+
+- **La estrellita** está en la ficha abierta desde la cabina: en el planeta (si ya estuviste ahí) y en cada criatura vista. Hasta 60 planetas y 200 criaturas.
+- **Los favoritos nunca se borran:** el libro guarda los últimos 80 planetas y 3000 criaturas; los favoritos (y el planeta de cada criatura favorita) van aparte de esa cuenta.
+- **Lo encontrado no se olvida:** los tipos y las formas quedan apuntados aunque el planeta salga del libro. Lo que ya habías descubierto antes se apunta solo al abrirla.
+- La Luna Neón y los asteroides no cuentan como tipo; las criaturas de las lunas no cuentan como forma.
+- «Cerrar» te deja en la cabina. «Viajar a …» funciona igual que en las fichas.
+- **Se guarda** en `mundoPelucheEnciclo` (va en el código de progreso como `Enciclo`; al pasar a otro teléfono se juntan).
+- Código: `ENC_M` (lo guardado), `encFijos`, `encEspecies`, `encTipo`, `encForma`, `encRepasa`, `encTipos`, `encCriaturas`, `encFormas`, `encFavoritos`, `encPestanas`, `BOOK.cab`. Prueba: `test_v323_libro` (19).
 
 ### Mina (entrada en la ladera, cerca del castillo)
 - Sección 14.
@@ -2012,7 +2031,7 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
 - **Cuidados (v323):** al cargar un código, las marcas `< > " '` se cambian por signos parecidos; el color de cada bandera se revisa al abrir; si no hay espacio para guardar sale un aviso (máximo uno por minuto). Con el sonido apagado o la música en 0 no se crean notas. Cada nota de la música usa 1 sonido guardado en vez de 3 (`bellBuf`); se oye igual.
 - **Si el teléfono apaga los gráficos (v323, `GLP`):** se guarda enseguida; si no regresan en 2.5 s sale un aviso con «Volver a abrir». Si regresan solos, no sale nada. En la app, si Android cierra el dibujo por falta de memoria, la app se abre sola otra vez (si pasa dos veces en 2 minutos, se cierra). También le dice a Android que es un juego. Falta probarlo en un teléfono.
 - **Versión web más ligera (v323):** al armarla se le quitan los comentarios al código (`herramientas/limpia.js`, 0.88 MB menos) y se revisa que quede el mismo programa.
-- Lo que viaja en el código (`SAVE_KEYS`, 38): Amigas (tus criaturas; v320), Lugares (los que encontraste; v320), Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos, Lab (v318).
+- Lo que viaja en el código (`SAVE_KEYS`, 39): Enciclo (tipos, formas y favoritos; v323), Amigas (tus criaturas; v320), Lugares (los que encontraste; v320), Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos, Lab (v318).
 - **Cómo se unen dos teléfonos** (`mergeSaves`, arreglado en v293; antes en un teléfono nuevo se perdían varias cosas):
   | Qué | Cómo se une |
   |---|---|
