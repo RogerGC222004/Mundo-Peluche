@@ -25,9 +25,9 @@ async def m():
     a=await j("""let r=0, y=0; for(let k=0;k<24;k++){ CBN.p.set(Math.sin(k)*2.3,0,-1+Math.cos(k)); CBN.yaw=k*.7; pitch=-.9+k%5*.35; paso(12); const c=CBN.cam.position; r=Math.max(r,Math.hypot(c.x,c.z)); y=Math.max(y,c.y); } pitch=-.06; return [+r.toFixed(2),+y.toFixed(2)];""")
     ok(a[0]<4.05 and a[1]<4.7, 'la cámara nunca atraviesa las paredes ni el techo', a)
     # 4. botones de adentro
-    a=await j("""const o={}; CBN.p.set(-1.5,0,2.05); CBN.yaw=Math.PI; paso(3); o.tab=BOTS(); TOCAB('Prender radio'); paso(5); o.radio=[CBN.radio,!!BA.on||true]; TOCAB('Apagar radio'); paso(2); o.radio.push(CBN.radio); const i0=cabHemi.intensity; TOCAB('Luces'); TOCAB('Luces'); TOCAB('Luces'); o.luz=[CBN.luz,cabHemi.intensity<i0]; TOCAB('Luces'); o.luz0=CBN.luz; let bocina=1; try{ TOCAB('Bocina'); }catch(e){ bocina=0; } o.boc=bocina;
+    a=await j("""const o={}; CBN.p.set(-1.5,0,2.05); CBN.yaw=Math.PI; paso(3); o.tab=BOTS(); TOCAB('Prender radio'); paso(5); o.radio=[CBN.radio,!!BA.on||true]; TOCAB('Apagar radio'); paso(2); o.radio.push(CBN.radio); const i0=cabHemi.intensity; TOCAB('Luces'); TOCAB('Luces'); TOCAB('Luces'); o.luz=[CBN.luz,cabHemi.intensity<i0]; TOCAB('Luces'); o.luz4=CBN.luz; TOCAB('Luces'); o.luz0=CBN.luz; let bocina=1; try{ TOCAB('Bocina'); }catch(e){ bocina=0; } o.boc=bocina;
       CBN.p.set(CABN_LIBRO[0]-1,0,CABN_LIBRO[1]-1.1); paso(3); o.lib=BOTS(); TOCAB('Leer'); paso(3); o.book=VIEW.book; VIEW.book=false; applyHeld(); paso(2); CBN.p.set(CABN_S[3].s[0],0,CABN_S[3].s[1]); paso(3); o.sofa=BOTS(); TOCAB('Sentarse'); paso(40); o.sit=CBN.sit; o.lejos=+Math.hypot(plush.position.x-CABN_S[CBN.sit].x,plush.position.z-CABN_S[CBN.sit].z).toFixed(2); return o;""")
-    ok(a['tab']==['💡 Luces','📯 Bocina','📻 Prender radio'] and a['radio'][0] and not a['radio'][2] and a['luz']==[3,True] and a['luz0']==0 and a['boc'], 'en el tablero: 4 luces, bocina y radio', a)
+    ok(a['tab']==['💡 Luces','📯 Bocina','📻 Prender radio'] and a['radio'][0] and not a['radio'][2] and a['luz']==[3,True] and a['luz4']==4 and a['luz0']==0 and a['boc'], 'en el tablero: 5 luces, bocina y radio', a)
     ok(a['lib'][0]=='📖 Leer el libro' and a['book'], 'junto al atril se abre el libro de planetas', a['lib'])
     ok('Sentarse' in a['sofa'] and a['sit']>0 and a['lejos']<.1, 'te puedes sentar en el sofá', [a['sofa'],a['sit']])
     # 5. las tres vistas
