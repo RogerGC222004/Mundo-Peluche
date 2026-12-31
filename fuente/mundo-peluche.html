@@ -16491,7 +16491,7 @@ float stTh(int p){ if(p==2||p==6) return .42; if(p==7) return .22; return .04; }
   }
   diffuseColor.rgb=col; }
 `;
-function stInject(sh){ sh.vertexShader=ST_VS+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vStO=transformed; vStP=(uStInv*(modelMatrix*vec4(transformed,1.0))).xyz; vStV=(uVxM*(modelMatrix*vec4(transformed,1.0))).xyz;');
+function stInject(sh){ sh.vertexShader=ST_VS+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vStO=transformed; vec4 stC=modelViewMatrix*vec4(transformed,1.0); vStP=(uStInv*stC).xyz; vStV=(uVxM*stC).xyz;');
   sh.fragmentShader=ST_FS+sh.fragmentShader.replace('#include <roughnessmap_fragment>',ST_COL+'#include <roughnessmap_fragment>\n  roughnessFactor=mix(roughnessFactor,.14,stWet);'); }
 function stMat(S,m){ let c=S.mats.get(m); if(c) return c; try{ c=m.clone(); }catch(e){ return null; } wxNo(c);   /* (v315: la copia pierde su «NO_WX»; antes se le ponía hasta después y todo se preparaba dos veces) */ const U=stUni(S), ob=m.onBeforeCompile, ok=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;
   c.userData.stOrig=m; c.onBeforeCompile=(sh,r)=>{ if(ob) ob.call(m,sh,r); Object.assign(sh.uniforms,U); stInject(sh); }; c.customProgramCacheKey=()=>'st|'+(ok?ok():''); S.mats.set(m,c); return c; }
@@ -16523,12 +16523,14 @@ function stOutfitAfter(o,old){ const u=o.userData, S=u.stn; if(!S || !old) retur
 function stWrap(o,S){ jpQuita(o); const u=o.userData, skip=new Set([...(u.eyes||[]), u.crease].filter(Boolean)); stUni(S);
   o.traverseVisible(m=>{ if(!m.isMesh) return; if(m.material && (Array.isArray(m.material)?m.material.some(q=>q.userData && q.userData.stOrig):m.material.userData && m.material.userData.stOrig)){ return; } if(!stOkMesh(o,m,skip)) return; const T=stStateFor(o,S,m);
     if(Array.isArray(m.material)){ m.userData.stArr=m.material; m.material=m.material.map(q=>stOkMat(q)?(stMat(T,q)||q):q); } else { const c=stMat(T,m.material); if(!c) return; m.material=c; }
-    if(!m.userData.stHook){ m.userData.stHook=1; const prev=m.onBeforeRender; m.onBeforeRender=function(r,sc,cam,g,mat,gr){ if(mat && mat.userData && mat.userData.stOrig) stFrame(o); if(prev) prev.call(this,r,sc,cam,g,mat,gr); }; } }); }
+    if(!m.userData.stHook){ m.userData.stHook=1; const prev=m.onBeforeRender; m.onBeforeRender=function(r,sc,cam,g,mat,gr){ if(mat && mat.userData && mat.userData.stOrig) stFrame(o,cam); if(prev) prev.call(this,r,sc,cam,g,mat,gr); }; } }); }
 function stRestore(o){ o.traverse(m=>{ if(!m.isMesh || !m.material) return; if(Array.isArray(m.material)){ if(m.userData.stArr){ m.material=m.userData.stArr; m.userData.stArr=null; } return; } if(m.material.userData && m.material.userData.stOrig) m.material=m.material.userData.stOrig; }); }
 // justo antes de dibujar (una vez por cuadro): dónde va cada manchón (los del brazo o la pierna se mueven con él)
-function stFrame(o){ const S=o.userData.stn; if(!S || !S.U) return; const f=renderer.info.render.frame; if(S.fr===f) return; S.fr=f; const inv=S.U.uStInv.value.copy(o.matrixWorld).invert(), B=stBones(o); stSpU(S,B,inv);
-  if(S.vx){ const U=S.U; U.uVxM.value.copy(S.vx.bone.matrixWorld).invert().premultiply(S.vx.G); U.uVx.value.set(1,.6/VX_N,VX_N,0); U.uVxT.value=S.vx.tex; }   // (v240: la cuadrícula de la cosa)
-  for(const c of stCloths(S)){ stUni(c).uStInv.value.copy(inv); stSpU(c,B,inv); } }
+// v323: todo se mide desde la cámara. En un planeta estás a millones de metros del centro y la tarjeta de video no tiene tantos decimales: la orilla de la mancha brincaba hasta 24 cm por cuadro
+const _stI=new THREE.Matrix4();
+function stFrame(o,cam=camera){ const S=o.userData.stn; if(!S || !S.U) return; const f=renderer.info.render.frame; if(S.fr===f && S.cm===cam) return; S.fr=f; S.cm=cam; const inv=_stI.copy(o.matrixWorld).invert(), B=stBones(o); S.U.uStInv.value.multiplyMatrices(inv,cam.matrixWorld); stSpU(S,B,inv);
+  if(S.vx){ const U=S.U; U.uVxM.value.copy(S.vx.bone.matrixWorld).invert().premultiply(S.vx.G).multiply(cam.matrixWorld); U.uVx.value.set(1,.6/VX_N,VX_N,0); U.uVxT.value=S.vx.tex; }   // (v240: la cuadrícula de la cosa)
+  for(const c of stCloths(S)){ stUni(c).uStInv.value.copy(S.U.uStInv.value); stSpU(c,B,inv); } }
 function stSpU(S,B,inv){ const U=stUni(S); let n=0; for(const s of S.sp){ if(n>=ST_SP) break; if(!(s.a>.01)) continue; _stV.set(s.x,s.y,s.z); if(s.bi>0){ const b=B[s.bi]; if(!b) continue; b.localToWorld(_stV).applyMatrix4(inv); }
   U.uSpP.value[n].set(_stV.x,_stV.y,_stV.z,s.r); U.uSpM.value[n].set(s.p,Math.min(1,s.a),(s.c>>8&15)*16+(s.c>>4&15),s.c&15); n++; } U.uSpN.value=n; }
 // algo te tocó: p = sustancia; lv = hasta qué altura (m); fr = de panza (0–1); tp = encima (0–1). Le toca también a tu ropa.
@@ -38705,7 +38707,7 @@ function lvSuena(v,p){ try{ if(v===1 || v===5){ audio.splash(p); return; } const
   else if(v===6){ A.noise(t,.4,3200+r*1400,.055*p,.8); A.noise(t+.03,.18,300,.1*p,2); }
   else if(v===7){ A.tone('sine',1250+r*500,880,t,.1,.035*p); A.noise(t,.1,1500,.07*p,2); A.tone('sine',240,130,t,.1,.07*p); }
   else { A.noise(t,.2,330+r*120,.2*p,2.4); A.tone('sine',150+Math.random()*40,62,t,.15,.16*p); A.noise(t+.09,.09,900,.05*p,3); } }catch(e){} }
-function lvPaso(P,K,d,dt,ground,g0,f,run){ let feet=g0+SP.hv; const r=surfMalla(P,d), niv=alNivel(SP.pos,r===r && SM_L>-1e8?SM_L:liquidR(P,d)), h=LV.on?lvOla(P,d,.75):K.na?.03*Math.sin(LV.T*1.7):0, top=niv+h, vyA=LV.vyA, ml=SP.mud; LV.vyA=SP.vy; LV.top=top; SP.mud=false;
+function lvPaso(P,K,d,dt,ground,g0,f,run){ let feet=g0+SP.hv; const r=surfMalla(P,d), niv=alNivel(SP.pos,r===r && SM_L>-1e8?SM_L:liquidR(P,d)), h=LV.on?lvOla(P,d,.75):K.na?.03*Math.sin(LV.T*1.7):0, top=niv+h, vyA=LV.vyA, ml=SP.mud; LV.vyA=SP.vy; LV.top=top; SP.mud=false; LV.sobre=false;
   if(SP.sw) SP.wy+=niv-LV.nivA; LV.nivA=niv;   // (hay lagos inclinados: subes y bajas junto con su nivel)
   const up=!!(keys.Space||touchHold.up), upN=up && !LV.upA; LV.upA=up;
   if(K.na){ if(SP.sw && (niv-ground<.9 || Math.abs(SP.wy-feet)>8)){ SP.sw=false; SP.hv=Math.max(0,Math.min(SP.wy,feet+4)-ground); SP.vy=0; }   // llegaste a la orilla
@@ -38729,7 +38731,7 @@ function lvPaso(P,K,d,dt,ground,g0,f,run){ let feet=g0+SP.hv; const r=surfMalla(
   // en lo demás caminas adentro, hundido (cada uno lo suyo); si te quedas quieto, tantito más
   const Q=K.hu, v=K.v; if(!(SP.mk>0) || SP.mk>Q[1]+.4) SP.mk=Q[0]; const mv=SP.vel.length(), q=mv>.6?Q[0]:Q[1], aire=SP.hv>.05; SP.mk+=((aire?Q[0]:q)-SP.mk)*(1-Math.exp(-dt*(q>SP.mk?.45:2.2)));
   const cae=SP.hv<=.02 && vyA<-3; if(cae && !K.reb){ SP.mk=Math.min(Q[1]+.34,SP.mk-vyA*.1*Q[0]); if(niv-ground>.05) lvSuena(v,1); }
-  const lq=top-SP.mk; if(lq>ground){ if(SP.hv>.02) SP.hv=Math.max(0,feet-lq); ground=lq; SP.swim=true; SP.mud=true; lvAviso(P,0); } else SP.swim=false;
+  const lq=top-SP.mk; if(lq>ground){ if(SP.hv>.02) SP.hv=Math.max(0,feet-lq); ground=lq; LV.sobre=true; SP.swim=SP.mud=SP.hv<SP.mk; if(SP.mud) lvAviso(P,0); } else SP.swim=false;   // v323: solo cuenta si tus pies lo tocan (antes, volando muy arriba también)
   SP.wd=Math.max(0,top-ground-SP.hv);
   if(K.reb && cae && SP.wd>.12 && !SP.dive){ const im=18*dt-vyA; SP.vy=Math.min(13.5,up?Math.max(9.6,im*1.06+.6):im*.7); if(SP.vy>2){ SP.hv=.03; player.squash=.8; lvSuena(2,.5+SP.vy*.05); } else SP.vy=0; }   // ¡boing! (con «Saltar» apretado, cada vez más alto)
   if(v===6 && SP.wd>.05 && SP.hv<=.02 && Math.random()<dt*1.2){ SP.vy=5.4; SP.hv=.03; lvSuena(6,.9); }   // (la lava de peluche hace cosquillas: das brinquitos)
@@ -38737,12 +38739,12 @@ function lvPaso(P,K,d,dt,ground,g0,f,run){ let feet=g0+SP.hv; const r=surfMalla(
   if(SP.wd>.05 && SP.hv<=.02 && mv>.5 && (LV.pasoT-=dt)<=0){ LV.pasoT=v===7?.34:.5; lvSuena(v,.35+.4*Math.min(1,SP.wd)); } return ground; }
 function lvAviso(P,nada){ const now=performance.now(); if(nada && !swimHintShown){ swimHintShown=true; SURF.swimNote=now; flashNote(isTouch?'Nadando: mantén Saltar para subir y Tirarse para bajar':'Nadando: mantén Espacio para subir y Q para bajar'); return; } if(now-SURF.swimNote>20000){ SURF.swimNote=now; flashNote(P.type==='lava'?'¡Uy, lava! Es de peluche: solo hace cosquillas 🔥':LV.bz && !LV.avB?(LV.avB=1,isTouch?'Aquí también se bucea: mantén Tirarse para sumergirte y Saltar para subir':'Aquí también se bucea: mantén Q para sumergirte y Espacio para subir'):'¡Al lago de '+P.sty.liqN+'!'); } }
 // al salirte de caminar (cohete, cueva, regresar a la isla) ya no nadas
-function lvSeca(){ SP.sw=false; SP.wd=0; SP.mud=false; if(LV.bajo){ LV.bajo=false; try{ audio.underwater(false); }catch(e){} } }
+function lvSeca(){ SP.sw=false; SP.wd=0; SP.mud=false; LV.sobre=false; if(LV.bajo){ LV.bajo=false; try{ audio.underwater(false); }catch(e){} } }
 // la mancha: el agua moja y lava; la leche te deja blanquito un rato; el lodo, lo espeso y el slime te embarran hasta donde llegaron (la lava y el mercurio no manchan).
 // Regresa hasta dónde te cubre el agua (−1: nada)
-function lvMancha(S,H,flat){ const P=SURF.on?SURF.S:null, K=P?lvKind(P):null; if(!K || SP.mode!=='walk' || SP.anim || SP.seat || PCV.in || !(SP.wd>.02)) return -1; const v=K.v, f=flat?1:0;
-  if(v===1){ if(SP.sw){ stTouch(S,1,H*.82,1,0); return SP.wy<LV.top-H?H:H*.8; } stTouch(S,1,Math.min(H,SP.wd+.05),f,0); return SP.wd; }
-  if(v===6 || v===7) return -1; const lv=SP.sw?H*.82:Math.min(H,SP.wd+.06), t=P.type;
+function lvMancha(S,H,flat){ const P=SURF.on?SURF.S:null, K=P?lvKind(P):null; if(!K || SP.mode!=='walk' || SP.anim || SP.seat || PCV.in || !(SP.wd>.02)) return -1; const v=K.v, f=flat?1:0, todo=SP.sw && SP.wy<LV.top-H, ls=todo?H+.85:H*.82;   // v323: si te hundes entero, te manchas entero (hasta las manos arriba de la cabeza)
+  if(v===1){ if(SP.sw){ stTouch(S,1,ls,1,0); return SP.wy<LV.top-H?H:H*.8; } stTouch(S,1,Math.min(H,SP.wd+.05),f,0); return SP.wd; }
+  if(v===6 || v===7) return -1; const lv=SP.sw?ls:Math.min(H,SP.wd+.06), t=P.type;
   if(v===5){ stTouch(S,1,lv,SP.sw?1:f,0); stTouch(S,5,lv,SP.sw?1:f,0,lvHex(P)); stCap(S,5,.4); return -1; }
   const p=v===3?3:v===4 && (t==='pan' || t==='flores' || t==='caramelo')?4:t==='juguetes'?2:5; stTouch(S,p,lv,f,0,p===5?lvHex(P):0); return -1; }
 const lvHex=P=>parseInt((P.sty.man||P.sty.liq).slice(1),16);
@@ -40991,11 +40993,11 @@ function crAnima(c,dt,vz,vx,om){ const sp=c.sp, M=c.M, A=M.an, U=M.u, s=c.s, T=c
   else if(A.k==='vuela' && AIR_V[sp.shape] && c.pl!==undefined){ const v=AIR_V[sp.shape], z=Math.pow(Math.max(.35,s),.55), sb=c.va||0, pl=c.pl; if(v.pla && (a.plT=(a.plT||0)-dt)<=0){ a.pln=!a.pln; a.plT=a.pln?.7+Math.random()*1.8:1.3+Math.random()*2.8; } const aw=v.pla&&a.pln&&sb<.3?.06:1; a.g+=(aw*(.72+.3*Math.max(-.7,Math.min(1,sb)))*(1-pl)+(v.ar?.2*pl:0)-a.g)*Math.min(1,dt*5); g=a.g; a.fw=(a.fw===undefined?Math.random()*6:a.fw)+dt*PI2*v.r*(1+.35*Math.max(-.6,Math.min(1.2,sb)))*(1-(v.ar?.8:.97)*pl)/z; w=a.fw; li=v.ar?0:pl; ax=v.ar?1.15*pl:0; a.f=0; }   // v316: aletean más fuerte al subir, planean a ratos y al posarse juntan las alas
   else g=Math.min(1,u*.5);
   // la cabeza primero, luego el cuerpo y al final colas y orejas; se ladea hacia adentro de la vuelta, y al arrancar o frenar se inclina
-  const li2=(v,m)=>Math.max(-m,Math.min(m,v)), vu=A.k==='vuela', qv=1-(c.pl||0), bl=Math.min(1,dt*7); a.lag+=(-li2((a.om+dtw)*.3,.55)-a.lag)*bl; const kt=A.k==='patas'?li2(a.om*.32,A.km):A.k==='nada'||vu?li2(a.om*.5,A.km):a.kt||0; if(A.km) a.ka+=(li2(kt,A.km)-a.ka)*Math.min(1,dt*(A.k==='patas'?3:12));
-  a.sx+=(li2(a.vz*a.om*(vu?.12:.07),vu?.3:.13)-a.sx)*bl; a.sz+=(li2(ac*.05+(vu?a.vz*.13:0),vu?.42:.12)-a.sz)*Math.min(1,dt*5); const sx=a.sx+wx, sz=a.sz;
+  const li2=(v,m)=>Math.max(-m,Math.min(m,v)), vu=A.k==='vuela', jin=vu&&c.jin, qv=1-(c.pl||0), bl=Math.min(1,dt*7); a.lag+=(-li2((a.om+dtw)*.3,.55)-a.lag)*bl; const kt=A.k==='patas'?li2(a.om*.32,A.km):jin?li2(a.om*.25,A.km*.6):A.k==='nada'||vu?li2(a.om*.5,A.km):a.kt||0; if(A.km) a.ka+=(li2(kt,A.km)-a.ka)*Math.min(1,dt*(A.k==='patas'?3:jin?4:12));   // (jin: vuela contigo encima; de la curva se encarga amgLadea y aquí ya no se ladea otra vez)
+  a.sx+=((jin?(c.ro||0)*.2:li2(a.vz*a.om*(vu?.12:.07),vu?.3:.13))-a.sx)*bl; a.sz+=(li2(ac*.05+(vu?a.vz*.13:0),vu?.42:.12)-a.sz)*Math.min(1,dt*5); const sx=a.sx+wx, sz=a.sz;
   U.uW.value=w; U.uT.value=T; U.uP.value.set(a.f%1,ax,az,th); U.uQ.value.set(li,be,bob,g); U.uG.value.set(a.tw,a.lag,a.ka,0); U.uS.value.set(sx,sz);
   // respira; la medusa nada inflándose y encogiéndose
-  const me=sp.shape==='medusa'||sp.shape==='pulpo', k=me?-.075*Math.sin(c.pu||0):(A.k==='caracol'?.05*g*Math.sin(w):.012*Math.sin(T*2.1))+a.sq; let z=s; if(c.nace<1){ c.nace=Math.min(1,c.nace+dt*.9); z*=pzSm(0,1,c.nace)*.98+.02; } M.b.scale.set(z*(1-k*.5),z*(1+(A.k==='caracol'?-k*.5:k)),z*(A.k==='caracol'?1+k:1-k*.5)); if(vu) M.b.rotation.set(li2(a.vz*.05,.16)*qv-li2((c.va||0)*(sp.vl&&sp.shape!=='globo'&&sp.shape!=='semilla'||sp.shape==='pajaro'?.2:.05),.45)*qv,0,-li2(a.vz*a.om*.16,.4)*qv);
+  const me=sp.shape==='medusa'||sp.shape==='pulpo', k=me?-.075*Math.sin(c.pu||0):(A.k==='caracol'?.05*g*Math.sin(w):.012*Math.sin(T*2.1))+a.sq; let z=s; if(c.nace<1){ c.nace=Math.min(1,c.nace+dt*.9); z*=pzSm(0,1,c.nace)*.98+.02; } M.b.scale.set(z*(1-k*.5),z*(1+(A.k==='caracol'?-k*.5:k)),z*(A.k==='caracol'?1+k:1-k*.5)); if(vu) a.sb=jin?(a.sb||0)+((c.va||0)-(a.sb||0))*Math.min(1,dt*5):c.va||0; if(vu) M.b.rotation.set(li2(a.vz*.05,.16)*qv-li2(a.sb*(sp.vl&&sp.shape!=='globo'&&sp.shape!=='semilla'||sp.shape==='pajaro'?.2:.05),.45)*qv,0,jin?0:-li2(a.vz*a.om*.16,.4)*qv);
   // los ojitos van en la misma curva que la cara
   if(M.oj){ const [za,tw,sw,zr]=A.oj, t1=a.tw*tw, t2=a.ka*za, S2=Math.sin(t2), C2=Math.cos(t2), S3=Math.sin(t1+t2), C3=Math.cos(t1+t2), qx=Math.abs(a.ka)>.002?(1-C2)/a.ka:0, qz=Math.abs(a.ka)>.002?S2/a.ka:za, X=sx*sw, Z=sz*sw; M.oj.rotation.y=t1+t2; M.oj.position.set(qx-zr*S2+X*C3+Z*S3,bob,zr-za+qz-zr*C2-X*S3+Z*C3); }
   if(M.pu){ const o=c.off, v=c.ov, W=w*2; v.x+=(-o.x*60+(Math.sin(w)*1.2-ac*1.5)*g-(a.om+dtw)*3-v.x*4)*dt; v.y+=(-o.y*60-Math.abs(Math.cos(w))*1.5*g-v.y*4)*dt; o.addScaledVector(v,dt); const L=o.length(); if(L>.3) o.multiplyScalar(.3/L); M.pu.position.set(o.x*M.er*.7,Math.max(-.02,o.y+.02)*M.er*.7,0); }
@@ -41365,9 +41367,9 @@ function amgAltura(c,O,P,dt){ const an=c.M.an, H=amgPiso(P,c.p), s=c.s0; let ty,
     if(!hondo && !c.bur) amgBurbuja(c); if(c.bur){ if(c.bh!==undefined && c.bh!==hondo && c.bur) bolaSalpica(c,P,O.up); c.bh=hondo; c.bu=(c.bu||0)+((hondo?0:1)-(c.bu||0))*Math.min(1,dt*(hondo?7:4)); c.bur.visible=c.bu>.03; } }
   if(c.y===undefined || Math.abs(ty-c.y)>14) c.y=ty; const y0=c.y; c.y+=(ty-c.y)*Math.min(1,dt*k); c.va=c.cl===0?Math.max(-2.5,Math.min(2.5,(c.y-y0)/Math.max(dt,.004))):0; c.vy=c.cl===2?(c.y-y0)/Math.max(dt,.004):0; amgPon(P,c.p,c.y); }
 // la dibuja en su lugar: mira hacia donde va, se inclina con el suelo y mueve patas, alas o aletas según lo que avanzó de verdad. mnt: la llevas montada
-function amgPinta(c,P,up,dt,mnt){ const an=c.M.an, s=c.s; c.t+=dt; let vz=0, vx=0; if(c.hay && dt>1e-4){ _amA.copy(c.p).sub(c.dp).multiplyScalar(1/dt); _amA.addScaledVector(up,-_amA.dot(up)); if(_amA.lengthSq()<900){ vz=_amA.dot(c.hd); vx=_amA.dot(_amB.crossVectors(up,c.hd)); } } c.dp.copy(c.p); c.hay=true;
+function amgPinta(c,P,up,dt,mnt){ const an=c.M.an, s=c.s; c.t+=dt; c.jin=!!mnt; let vz=0, vx=0; if(c.hay && dt>1e-4){ _amA.copy(c.p).sub(c.dp).multiplyScalar(1/dt); _amA.addScaledVector(up,-_amA.dot(up)); if(_amA.lengthSq()<900){ vz=_amA.dot(c.hd); vx=_amA.dot(_amB.crossVectors(up,c.hd)); } } c.dp.copy(c.p); c.hay=true;
   const hop=crAnima(c,dt,vz,vx,c.om); if(c.chqS>0) c.chqS-=dt; const br=chqB(c); c.hop=hop+br; const N=c.cl===1 && !c.swim && !c.aire?amgNormal(P,c,up,_amN):_amN.copy(up); c.up.lerp(N,Math.min(1,dt*9)).normalize();
-  if(mnt){} else if(c.cl===2 && !an.pulso){ const pi=Math.max(-.6,Math.min(.6,Math.atan2(c.vy||0,Math.max(1.5,Math.abs(vz))))); c.pi=(c.pi||0)+(pi-(c.pi||0))*Math.min(1,dt*3.5); c.ro=0; } else { c.pi=0; c.ro=0; }
+  if(mnt){} else if(c.cl===2 && !an.pulso){ const pi=Math.max(-.6,Math.min(.6,Math.atan2(c.vy||0,Math.max(1.5,Math.abs(vz))))); c.pi=(c.pi||0)+(pi-(c.pi||0))*Math.min(1,dt*3.5); c.ro=0; } else { c.pi=0; c.ro=0; c.rv=0; }
   _amB.crossVectors(c.up,c.hd).normalize(); _amC.crossVectors(_amB,c.up).normalize(); _amU.copy(c.up); if(c.pi || c.ro){ _amE.copy(_amC).multiplyScalar(Math.cos(c.pi)).addScaledVector(c.up,Math.sin(c.pi)); _amU.crossVectors(_amE,_amB); if(c.ro){ _amC.copy(_amB); _amB.multiplyScalar(Math.cos(c.ro)).addScaledVector(_amU,-Math.sin(c.ro)); _amU.multiplyScalar(Math.cos(c.ro)).addScaledVector(_amC,Math.sin(c.ro)); } _amM.makeBasis(_amB,_amU,_amE); } else _amM.makeBasis(_amB,c.up,_amC); c.o.quaternion.setFromRotationMatrix(_amM);
   c.o.position.copy(c.p).addScaledVector(c.up,c.cl===2?(mnt?0:-an.yc*s):.02+(c.cl===1?hop:0)+br); if(c.cl!==2 && (c.pi || c.ro)){ const q=c.top*s*.42; c.o.position.addScaledVector(c.up,q).addScaledVector(_amU,-q); }   /* (se ladea sobre su panza, no sobre sus pies) */ if(c.bur){ if(mnt) c.bur.visible=false; bolaPone(c,P,up,dt); }
   const cd=camera.position.distanceTo(c.o.position); if(c.M.dm) c.M.dm.visible=cd<45; if(c.lab){ c.lab.visible=!mnt && cd<45; if(c.lab.visible){ const q=1+.16*Math.max(0,s-1); const e=CTO.c===c?1.3:1; c.lab.scale.set(1.15*q*e,.29*q*e,1); c.lab.material.color.setHex(CTO.c===c?0xcfeaff:0xffffff); } if(c.lab.visible){ if(c.bur && c.bur.visible) c.lab.position.copy(c.bur.position).addScaledVector(up,c.bur.scale.y+.24); else c.lab.position.copy(c.o.position).addScaledVector(up,(c.cl===2?an.yc+an.hh*1.15:c.top)*s+.34); } } }
@@ -41483,18 +41485,20 @@ const mtaSuelta=o=>{ mtaCabeza(o,0); for(const l of o.userData.legs||[]) if(l.us
 // Ya no corre como tú: agarra velocidad poco a poco, frena poco a poco y da la vuelta en curva (mientras más rápido va, más abierta). Las voladoras se inclinan en las curvas, levantan o bajan la nariz y, si se dejan caer, agarran vuelo y luego planean.
 // En 1ª persona ella y la vista giran juntas (nada de «espejo»); quietos, puedes voltear a los lados sin que ella se mueva.
 // ac/fr: qué tan rápido acelera y frena; g0/g1: cuánto gira por segundo parada y a toda velocidad; vm: a qué velocidad gira más abierto; ro: cuánto se inclina en las curvas
-const AMG_MA=[{ac:1.5, fr:.95, g0:4.6, g1:2.1, vm:15, ro:.72, g:13}, {ac:3, fr:3.6, g0:7, g1:3.3, vm:12, ro:.24, g:26}, {ac:2, fr:1.3, g0:5, g1:2.5, vm:11, ro:.6, g:12}], AMG_CUELLO=.75;   // AMG_CUELLO: quieto, hasta dónde volteas sin que gire
+const AMG_MA=[{ac:1.5, fr:.95, g0:4.6, g1:2.1, vm:15, ro:.56, g:13}, {ac:3, fr:3.6, g0:7, g1:3.3, vm:12, ro:.24, g:26}, {ac:2, fr:1.3, g0:5, g1:2.5, vm:11, ro:.6, g:12}], AMG_CUELLO=.75;   // AMG_CUELLO: quieto, hasta dónde volteas sin que gire
 yield .782; const _amLt=new THREE.Vector3();
 function amgManeja(vel,face,up,cf,T,sp,dt,dy,vy){ const c=AMG.A, m=AMG.ma, K=AMG_MA[c.cl], mv=sp>.05 && T.lengthSq()>.0025; if(dt<=0) return; let v0=vel.dot(face); _amLt.copy(vel).addScaledVector(face,-v0);
   if(c.cl===0){ const e=Math.max(0,Math.min(1,(-vy-2)/14)); m.e+=(e-m.e)*(1-Math.exp(-dt*(e>m.e?1.4:.4))); } else m.e*=Math.exp(-dt*3);   // lo que ganas al dejarte caer, y se va poco a poco
   const vT=mv?sp*(1+.8*m.e)*(c.cl===0?1-.25*Math.max(0,Math.min(1,vy/16)):1):0; let gi=0;
   if(camMode==='first'){ const d=crAng(up,face,cf); if(mv){ const r=d-dy; gi=dy+r*(1-Math.exp(-dt*5)); } else gi=d>AMG_CUELLO?d-AMG_CUELLO:d<-AMG_CUELLO?d+AMG_CUELLO:0; m.w+=(Math.max(-5,Math.min(5,gi/dt))-m.w)*(1-Math.exp(-dt*7));
     face.applyAxisAngle(up,gi); vel.applyAxisAngle(up,gi*.9); if(mv) T.setLength(vT); const l=vel.length(), k=vT>l?K.ac*1.25:K.fr*1.15; vel.lerp(mv?T:T.set(0,0,0),1-Math.exp(-dt*k)); }
-  else { const e=mv?crAng(up,face,T):0, q=Math.min(1,Math.abs(v0)/K.vm), gm=K.g0+(K.g1-K.g0)*q, wT=Math.max(-gm,Math.min(gm,e*4.2)); m.w+=(wT-m.w)*(1-Math.exp(-dt*13)); gi=m.w*dt; if(e*gi>0 && Math.abs(gi)>Math.abs(e)) gi=e; face.applyAxisAngle(up,gi);
+  else { const e=mv?crAng(up,face,T):0, q=Math.min(1,Math.abs(v0)/K.vm), gm=K.g0+(K.g1-K.g0)*q, wT=Math.max(-gm,Math.min(gm,e*4.2)); m.w+=(wT-m.w)*(1-Math.exp(-dt*(c.cl===0?9:13))); gi=m.w*dt; if(e*gi>0 && Math.abs(gi)>Math.abs(e)) gi=e; face.applyAxisAngle(up,gi);
     const a=mv?Math.max(.22,Math.cos(Math.min(1.57,Math.abs(e)))):1, vv=vT*a; if(v0<0) v0*=Math.exp(-dt*6); v0+=(vv-v0)*(1-Math.exp(-dt*(vv>v0?K.ac:mv?K.fr*1.9:K.fr))); _amLt.multiplyScalar(Math.exp(-dt*(c.cl===1?9:4))); vel.copy(face).multiplyScalar(v0).add(_amLt); }
   face.addScaledVector(up,-face.dot(up)).normalize(); }
 // la inclinación en las curvas y la nariz arriba o abajo (la tuya y las de tus amigos): c.ro y c.pi
-function amgLadea(c,v,vv,dt){ const K=AMG_MA[c.cl], ps=c.M.an.pulso||MTA_ALTO.has(c.sp.shape)?.45:1, r=Math.max(-K.ro,Math.min(K.ro,Math.atan2(c.om*v,K.g)))*ps*(c===AMG.A && camMode==='first'?.5:1), p=c.cl===1?(c.aire && !c.swim?Math.max(-.32,Math.min(.32,vv*.045)):0):Math.max(-.85,Math.min(.6,Math.atan2(vv,Math.max(c.cl===0?5:2.5,v))*.85))*ps; c.ro=(c.ro||0)+(r-(c.ro||0))*(1-Math.exp(-dt*4.5)); c.pi=(c.pi||0)+(p-(c.pi||0))*(1-Math.exp(-dt*(c.cl===1?7:3.4))); }
+function amgLadea(c,v,vv,dt){ const K=AMG_MA[c.cl], ps=c.M.an.pulso||MTA_ALTO.has(c.sp.shape)?.45:1, r=Math.max(-K.ro,Math.min(K.ro,Math.atan2(c.om*v,K.g)))*ps*(c===AMG.A && camMode==='first'?.5:1), p=c.cl===1?(c.aire && !c.swim?Math.max(-.32,Math.min(.32,vv*.045)):0):Math.max(-.85,Math.min(.6,Math.atan2(vv,Math.max(c.cl===0?5:2.5,v))*.85))*ps;
+  if(c.cl===0){ const w=5.5, x=(c.ro||0)-r, q=(c.rv||0)+w*x, e=Math.exp(-w*dt); c.ro=r+(x+q*dt)*e; c.rv=((c.rv||0)-w*q*dt)*e; } else c.ro=(c.ro||0)+(r-(c.ro||0))*(1-Math.exp(-dt*4.5));   /* v323: volando agarra y suelta la curva poco a poco (antes cambiaba de lado de golpe) */
+  c.pi=(c.pi||0)+(p-(c.pi||0))*(1-Math.exp(-dt*(c.cl===1?7:3.4))); }
 yield .782; const _amFr=new THREE.Vector3(), _amCf=new THREE.Vector3();
 function amgManejaI(T,sp,dt){ const dy=yaw-AMG.ma.y0, y=player.vel.y; AMG.ma.y0=yaw; player.vel.y=0; _amFr.set(Math.sin(player.facing),0,Math.cos(player.facing)); _amCf.set(-Math.sin(yaw),0,-Math.cos(yaw)); amgManeja(player.vel,_amFr,_amY,_amCf,T,sp,dt,Math.atan2(Math.sin(dy),Math.cos(dy)),player.swim?0:player.vy); player.facing=Math.atan2(_amFr.x,_amFr.z); player.vel.y=y; }   // en la isla
 // ---- montada: va donde vas tú, y tú vas sentado en su lomo ----
@@ -44688,9 +44692,9 @@ function walkUpdate(dt,t){ const P=SP.planet; if(!P){ SP.mode='fly'; return; }
     else if(t>-1e8 && fe+t>ground+.02){ sh=fe+t-ground; ground+=sh; if(SOL.ny<.6) SP.vel.addScaledVector(SOL.nv,40*dt); } }   // v315: te paras encima (en lo muy inclinado te resbalas)
   if(SOL.near.length && solTope(alPon(_soT.copy(SP.pos),ground)) && !solTope(alPon(_soT.copy(_sa),g0))){ SP.pos.copy(_sa); d.copy(SP.pos).sub(P.c).normalize(); ground=alPiso(SP.pos,d,_sa)+SOL.h; sh=SOL.h; SP.vel.multiplyScalar(.2); }   // v315: el suelo sube y ya no cabes debajo de un techo: no pasas
   // en el aire conservas tu altura aunque el suelo suba o baje (v316: antes subías volando pegado a una pared); y si el suelo se acaba de golpe (la orilla de un barranco, un piso o un techo), caes: no apareces abajo
-  const baja=gT-(ground-sh); let g1=g0; if(!SP.sw && !(SP.mud && SP.hv<=.02) && (AL.r?NB.S===P && !SP.swim && baja>1.2:SP.hv>.02 || baja>.3+SP.vel.length()*dt*2.2)){ SP.hv=Math.max(0,SP.hv+baja); g1=ground-sh+SOL.h; }
+  const baja=gT-(ground-sh); let g1=g0; if(!SP.sw && !(SP.mud && SP.hv<=.02) && (AL.r?NB.S===P && !SP.swim && !LV.sobre && baja>1.2:SP.hv>.02 || baja>.3+SP.vel.length()*dt*2.2)){ SP.hv=Math.max(0,SP.hv+baja); g1=ground-sh+SOL.h; }
   // lagos: flotas con medio cuerpo adentro y vas más lento
-  const lvT=P.isSurf && !PCV.in?lvKind(P):null; if(lvT){ ground=lvPaso(P,lvT,d,dt,ground,g1,f,run); if(SP.swim) sh=0; } else { SP.sw=false; SP.swim=false; SP.mud=false; SP.wd=0; }   // v315: los lagos (lvPaso)
+  const lvT=P.isSurf && !PCV.in?lvKind(P):null; if(lvT){ ground=lvPaso(P,lvT,d,dt,ground,g1,f,run); if(SP.swim || LV.sobre) sh=0; } else { LV.sobre=false; SP.sw=false; SP.swim=false; SP.mud=false; SP.wd=0; }   // v315: los lagos (lvPaso)
   if(SP.sw){ SOL.h=0; SOL.sm*=Math.exp(-dt*13); SP.hv=0; SP.vy=0; if(ESP.jp || ESP.jpThr){ ESP.jp=false; ESP.jpThr=false; espJpFlames(plush,false); } alPon(SP.pos,ground); SOL.at.copy(SP.pos); SP.walkMv=Math.min(1,SP.vel.length()/3.3); SP.swT=(SP.swT||0)+dt*(2.5+SP.walkMv*5); renderSpaceHud(); return; }   // v315: nadando no hay brinco ni gravedad
   if(sh!==SOL.h){ const pi=SP.hv<=.02; SP.hv+=SOL.h-sh; if(SP.hv<0){ SOL.sm=Math.max(-.7,SOL.sm+SP.hv); SP.hv=0; if(SP.vy<0) SP.vy=0; } else if(pi && SP.hv<.35){ SOL.sm=Math.min(.7,SOL.sm+SP.hv); SP.hv=0; } SOL.h=sh; }   // v315: subir o bajar un escaloncito (suavecito: SOL.sm) o caer desde arriba
   SOL.sm*=Math.exp(-dt*13);
