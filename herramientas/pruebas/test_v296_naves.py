@@ -38,8 +38,8 @@ async def m():
        'comprar naves (600 monedas o 40 estrellas), la pestaña «Naves» del Michi y escoger con qué viajas (se guarda; tus amigos la ven)', a)
     # 2. en la isla: te subes por la compuerta de abajo, despegas y en el espacio vuela plana
     a=json.loads(await ev("""JSON.stringify((()=>{ player.pos.set(RK.x+4,RK.h,RK.z+3); player.vel.set(0,0,0); __run(.5); const A=rocketActions(), o={lab:A&&A[0]&&A[0].label}; A[0].run(); __run(1.2);
-      o.open=+(-islandRocket.door.rotation.y).toFixed(2); o.beam=islandRocket.ship.beam.visible; __run(3); o.ph=player.rk&&player.rk.ph; o.hid=!plush.visible; o.closed=+(-islandRocket.door.rotation.y).toFixed(2);
-      const B=rocketActions(); B[0].run(); o.ifly=player.rk&&player.rk.ph; keys.Space=true; __run(60,()=>SP.on); keys.Space=false; __run(2); o.mode=SP.on&&SP.mode; o.tilt=+myRocket.ship.body.rotation.x.toFixed(2); return o; })())"""))
+      o.open=+(-islandRocket.door.rotation.y).toFixed(2); o.beam=islandRocket.ship.beam.visible; __run(3); o.ph=player.rk&&player.rk.ph; o.hid=!plush.visible||plush.parent!==scene; /* desde la v323 vas adentro de la cabina: no se te ve por fuera */ o.closed=+(-islandRocket.door.rotation.y).toFixed(2);
+      const B=rocketActions(); B[0].run(); o.ifly=player.rk&&player.rk.ph; __run(.3); o.hid=o.hid&&(!plush.visible||plush.parent!==scene); keys.Space=true; __run(60,()=>SP.on); keys.Space=false; __run(2); o.mode=SP.on&&SP.mode; o.tilt=+myRocket.ship.body.rotation.x.toFixed(2); return o; })())"""))
     ok(a['lab']=='Subir a la nave' and a['open']>1.5 and a['beam'] and a['ph']=='seat' and a['hid'] and a['closed']<.1 and a['ifly']=='ifly' and a['mode']=='fly' and a['tilt']<-1.4,
        'en la isla: la compuerta se abre con su rayo, te sube, se cierra, despegas, subes al espacio y ahí la nave vuela plana', a)
     # 3. en la atmósfera de un planeta: «Abrir puerta» y bajas flotando; la nave queda estacionada con la compuerta abierta

@@ -779,6 +779,18 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - **Choques:** el cuerpo y las aletas; antes en los planetas se podía pasar por debajo. En una cuesta se hunde un poquito para que ninguna aleta flote (`rkHunde`).
 - Código: `RKZ` (forma y colores), `rkzGeo` (la arma), `makeRocket`, `rkDet` (nivel), `rkEsc`/`rkEscT` (escalera), `rkSube`/`rkSubeRem` (subir), `RKS` (las tres plataformas), `sideRockets`, `RK`, `islandRocket`, `enterSpace`. Prueba: `test_v323_cohete` (25).
 
+### Cabina del cohete (v323, ideas de Roger)
+- **Un cuarto acolchado de verdad:** entras por la puerta y caminas solito al asiento del piloto. Es la misma cabina en el cohete, los de colores y las naves de la tienda (platillo y nave garra), en la isla, el espacio, los planetas y el hangar de la estación. «¡Despegar!» sale desde que entras: si lo tocas caminando, te sientas de una vez.
+- **Qué hay:** asiento del piloto con respaldo de corazón, sofá en rueda con 4 lugares, tablero con volante y palanca, 3 ventanas, atril con el libro y estrellas colgando.
+- **Ventanas de verdad:** por ellas se ve el mundo tal como está (la playa, el espacio, el planeta). Solo se dibuja el pedacito que cabe en la ventana.
+- **Tres vistas con el botón de la cámara (o V):** por fuera → cabina → tus ojos. Se recuerdan aparte estacionado (empieza en cabina) y volando (empieza por fuera, como siempre).
+- **Levantarte cuando quieras, también en pleno vuelo:** «Levantarse» te deja caminar; el cohete frena, no gira y se queda flotando hasta que alguien se siente a manejar. Al despegar y aterrizar todos van sentados. Si llevas la cámara por fuera, al levantarte entra sola a la cabina.
+- **Botones según dónde estés:** junto al asiento, «Sentarse a manejar»; en el tablero, 💡 Luces (normal y 3 más), 📯 Bocina y 📻 Radio (la música que suena en la bocina de la isla); en el atril, 📖 Leer el libro (las fichas de planetas y criaturas); en el sofá, «Sentarse»; y «Bajar» cuando está estacionado.
+- **Pasajeros:** van en el sofá, pueden levantarse, leer y usar el tablero. Si el piloto se va de la sala, el pasajero queda al volante.
+- **Límites por ahora:** adentro todavía no se ve a los amigos (ronda 3). Las naves de la tienda, mientras vuelan bajito sobre la isla, se ven solo por fuera; igual los minijuegos de carreras y de pesca espacial.
+- **Rendimiento (Mínima: por fuera → cabina, dibujos y miles de triángulos):** isla 55/63 → 53/90; espacio 15/29 → 18/52; planeta 94/182 → 130/249. En Baja: isla 65/94 → 65/123; espacio 15/56 → 17/78; planeta 126/291 → 146/333. El cuarto pesa unos 12 mil triángulos en Baja y 6 mil en Mínima (tela lisa, sin textura). Viendo hacia la puerta no se dibuja nada de afuera (2 dibujos). Por fuera cuesta lo mismo que antes.
+- Código: `CBN` (estado), `CABN_P` (pared), `CABN_V` (ventanas), `CABN_S` (asientos), `CABN_OB` (lo que estorba), `CABN_LUZ`, `cabGeoG`/`cabG` (la arma por partes), `cabCtx` (dónde vas), `cabVe` (si la ves), `cabLibre` (el piloto se levantó), `cabTick`, `cabPose`, `cabCamara3`, `cabHueco` y `cabDibuja`/`dibS` (ventanas), `cabAcc` (botones), `camBoton` (vistas). Prueba: `test_v323_cabina` (26).
+
 ### Mina (entrada en la ladera, cerca del castillo)
 - Sección 14.
 
@@ -1283,7 +1295,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
 ## 18. El espacio
 
 ### Cohete y vuelo
-- Te subes al cohete de la playa y despegas. En el espacio: «Saltar» acelera y «Tirarse» frena. Los amigos pueden ir de **pasajeros** (el piloto manda).
+- Te subes al cohete de la playa y despegas (por dentro: «Cabina del cohete», sección 10). En el espacio: «Saltar» acelera y «Tirarse» frena. Los amigos pueden ir de **pasajeros** (el piloto manda).
 - **Planetas de tamaño real:** la Luna de queso mide 5 km de ancho y está a 70 km de la isla; los demás planetas van de 3 a 150 km de ancho (diminutos 3–8, pequeños y medianos 10–40, grandes 40–80, colosales 80–150) y entre uno y otro hay de 200 a 800 km (celdas de 400 km, `SPACE_CELL`). Al entrar a la atmósfera hay niebla de su color; vuelas bajito y **aterrizas donde quieras**; para volver, sube hasta salir de la atmósfera.
 - **Mordidas**: le puedes dar mordidas a los planetas y **las ven todos**.
 - **Planeta Isla Peluche** (16 km de ancho): pintado con el mapa real de la isla, con nubes.

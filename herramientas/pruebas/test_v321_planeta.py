@@ -2,7 +2,7 @@
 import asyncio, os, json, re
 s=open('test_v320_amigas.py').read(); exec(s[:s.index("async def m():")],globals())
 MAN=r"""(()=>{ const o={ve:{}}; paso(10); const ve=()=>{ const u=plush.userData, L=[]; if(u.mg&&u.mg.lamp&&u.mg.lamp.visible) L.push('lamp'); if(u.itH&&u.itH.holder.visible) L.push('it'); if(u.obH&&u.obH.holder&&u.obH.holder.visible) L.push('ob'); if(u.bowRig&&u.bowRig.bow.visible) L.push('arco'); if(u.heldMap&&u.heldMap.visible) L.push('mapa'); return L.join(); };
-  for(const k of X.cosas){ mano(k); paso(6); o.ve[k]=ve(); } mano('lamp'); paso(6); const M=plush.userData.mg, a=M.org.clone(), b=M.spot.clone().sub(a); o.luz=[+(b.dot(SP.face)/b.length()).toFixed(2),+b.length().toFixed(1)]; o.luces=WL.V.slice(0,3).filter(v=>v.w>0).length;
+  for(const k of X.cosas){ mano(k); paso(12); o.ve[k]=ve(); } mano('lamp'); paso(6); const M=plush.userData.mg, a=M.org.clone(), b=M.spot.clone().sub(a); o.luz=[+(b.dot(SP.face)/b.length()).toFixed(2),+b.length().toFixed(1)]; o.luces=WL.V.slice(0,3).filter(v=>v.w>0).length;
   // montado: se ve lo de la mano; solo se usa lo que no estorba
   return JSON.stringify(o); })()"""
 MON=r"""(()=>{ const o={}; paso(12); mano('flag'); amgSubir(); for(let i=0;i<120&&!AMG.A.mta;i++) paso(1); paso(10); o.flag=plush.userData.itH.holder.visible; const U=k=>{ mano('es:'+k); paso(4); return !!espAllowed()&&!!espAction(); }; o.si=['burbujas','confeti','chispitas','cajita','trompeta'].map(U); o.no=['paraguas','globo','jetpack'].map(k=>{ U(k); return espJet()||!!espActPie()||(()=>{ const a=spaceActions(); return a.some(z=>z&&/paraguas|globo|jetpack/i.test(z.label)); })(); }); mano('bow'); paso(3); o.arco=bowHeld(); amgBajar(); paso(3); o.arco2=bowHeld(); return JSON.stringify(o); })()"""
