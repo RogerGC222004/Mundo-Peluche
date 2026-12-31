@@ -771,7 +771,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - Código: `BARRIOS`, `HS`.
 
 ### Cohete
-- **Tres plataformas en fila junto a la playa (v323, idea de Roger)**, a 25 m una de otra, cada una con su cohete. Por ahora te subes al de en medio y despegas al espacio (sección 18); los otros dos se usarán en la ronda 3, cada uno con su grupo.
+- **Tres plataformas en fila junto a la playa (v323, idea de Roger)**, a 25 m una de otra, cada una con su cohete. Te subes al que quieras y despegas al espacio (sección 18). Con una nave de la tienda, tu nave está en la de en medio y tu cohete en las de los lados: así escoges en cuál irte (tres naves pesaban 64 dibujos más en Mínima).
 - **Cohete acolchado (v323, diseño escogido por Roger):** gordito, de 12 gajos inflados con costuras, punta con estrella, 4 aletas gorditas, 5 ventanas redondas, puerta y escalera. Mide 23.5 m de alto y unos 9 m de ancho (el de antes, 4.8). Es el mismo en la isla, el espacio, los planetas y la estación.
 - **Escalera por su ranura (idea de Roger):** debajo de la puerta hay un hueco rectangular; la escalera se desliza hacia adentro en 1 segundo, antes de que el cohete se levante, y vuelve a salir al aterrizar (isla, planetas y hangar; tus amigos lo ven igual). Antes la escalera se iba volando pegada y en los planetas no salía.
 - **Subir pisando cada escalón (idea de Roger):** un pie en cada escalón, alternando, y las manos agarradas de los lados; el **Chibi**, de bracitos cortos, pone las manos en los escalones. Los 4 avatares, y también se le ve a tus amigos. Tarda 4.6 s.
@@ -779,17 +779,31 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - **Choques:** el cuerpo y las aletas; antes en los planetas se podía pasar por debajo. En una cuesta se hunde un poquito para que ninguna aleta flote (`rkHunde`).
 - Código: `RKZ` (forma y colores), `rkzGeo` (la arma), `makeRocket`, `rkDet` (nivel), `rkEsc`/`rkEscT` (escalera), `rkSube`/`rkSubeRem` (subir), `RKS` (las tres plataformas), `sideRockets`, `RK`, `islandRocket`, `enterSpace`. Prueba: `test_v323_cohete` (25).
 
+### Cada cohete con su grupo (v323, ronda 3, ideas de Roger)
+- **Tres cohetes, tres grupos:** caben 4 en cada uno (5 en el autobús). Puedes ir con tus amigos o solo, en uno vacío. Con gente adentro, por fuera se ve como el del primero que se subió.
+- **Al despegar uno, baja otro del cielo** a esa plataforma (1.5 s después de que ya no se ve; tarda 5.5 s). Mientras, no te puedes subir ahí. Al regresar del espacio bajas a una plataforma sin gente y el que estaba parado ahí se guarda, para no encimarse. Si las tres están ocupadas, apareces junto a ellas.
+- **Se ven adentro:** caminan, brincan, se sientan y agarran la palanca, con su nombre. La **luz** y la **bocina** son de todos; el radio, de cada quien. Dos no pueden sentarse en el mismo lugar: se queda el que llegó primero.
+- **Cualquiera puede manejar:** si el que maneja se levanta, el cohete se queda flotando y a los demás les sale «Sentarse a manejar». Si dos quieren al mismo tiempo, gana el primero. El cohete sigue siendo el mismo (mismo color o nave) y el de antes pasa a ser pasajero. Igual en la isla y estacionado en un planeta (ahí, solo si el dueño está adentro). Durante un salto no se puede.
+- **Si el que maneja se va** (de la sala, con el mapa o por la puerta), el cohete se queda con los que siguen adentro y uno de ellos queda manejando (el mismo en todos los teléfonos).
+- **Despegan y aterrizan juntos, sin salirse de la cabina**, también al volver a la isla. Si el piloto entra a la estación, los pasajeros llegan con él.
+- **Naves por la isla:** ahora en todas (no solo en el autobús) los pasajeros vuelan contigo; se ve por fuera y salen con «Abrir puerta».
+- **Límites:** en el hangar de la estación cada quien sale en su propio cohete.
+- **Peso:** cada amigo adentro, unos 4 dibujos y 8 mil triángulos en Mínima (versión ligera), 21 mil en Baja. Las plataformas pesan lo mismo que antes.
+- Código: `TRI` (estado), `RKS` (los tres lugares), `ISR` (los tres cohetes; `RK` e `islandRocket` son los de la plataforma que usas, `rkPlat`), `rkPads` (se van, llegan y se guardan), `rkPadLook`/`rkBase` (cómo se ve cada uno), `triGente` (los de tu cohete), `triManeja`, `triToma`, `triSigue`, `triHereda`, `triVigila`, `triPresta` (el cohete prestado), `triPinta` (los amigos adentro). En la sala: `cbn` (dónde estás adentro), `cbd` (dejaste el cohete), `rk[3]` (plataforma) y `sp[0]=5` (despegando o aterrizando). Prueba: `test_v323_grupo` (27, tres juegos conectados entre sí).
+
 ### Cabina del cohete (v323, ideas de Roger)
 - **Un cuarto acolchado de verdad:** entras por la puerta y caminas solito al asiento del piloto. Es la misma cabina en el cohete, los de colores y las naves de la tienda (platillo y nave garra), en la isla, el espacio, los planetas y el hangar de la estación. «¡Despegar!» sale desde que entras: si lo tocas caminando, te sientas de una vez.
-- **Qué hay:** asiento del piloto con respaldo de corazón, sofá en rueda con 4 lugares, tablero con volante y palanca, 3 ventanas, atril con el libro y estrellas colgando.
+- **Qué hay:** asiento del piloto con respaldo de corazón, sofá en rueda con 4 lugares, tablero con una **palanca de mando** acolchada con su bola de estrella (se inclina hacia donde giras y tu peluche la agarra; antes era un volante y Roger la prefirió así), 3 ventanas, atril con el libro y estrellas colgando.
 - **Ventanas de verdad:** por ellas se ve el mundo tal como está (la playa, el espacio, el planeta). Solo se dibuja el pedacito que cabe en la ventana.
 - **Tres vistas con el botón de la cámara (o V):** por fuera → cabina → tus ojos. Se recuerdan aparte estacionado (empieza en cabina) y volando (empieza por fuera, como siempre).
 - **Levantarte cuando quieras, también en pleno vuelo:** «Levantarse» te deja caminar; el cohete frena, no gira y se queda flotando hasta que alguien se siente a manejar. Al despegar y aterrizar todos van sentados. Si llevas la cámara por fuera, al levantarte entra sola a la cabina.
 - **Botones según dónde estés:** junto al asiento, «Sentarse a manejar»; en el tablero, 💡 Luces (normal y 3 más), 📯 Bocina y 📻 Radio (la música que suena en la bocina de la isla); en el atril, 📖 Leer el libro (las fichas de planetas y criaturas); en el sofá, «Sentarse»; y «Bajar» cuando está estacionado.
-- **Pasajeros:** van en el sofá, pueden levantarse, leer y usar el tablero. Si el piloto se va de la sala, el pasajero queda al volante.
-- **Límites por ahora:** adentro todavía no se ve a los amigos (ronda 3). Las naves de la tienda, mientras vuelan bajito sobre la isla, se ven solo por fuera; igual los minijuegos de carreras y de pesca espacial.
+- **Pasajeros:** van en el sofá, pueden levantarse, leer y usar el tablero (ver «Cada cohete con su grupo»).
+- **Es un interior:** nunca se cubre de nieve ni se moja (`NO_WX`); por las ventanas sí se ve nevar.
+- **Dibujitos de los botones:** cohete (despegar), peluche de pie (levantarse), puerta (bajar), palanca (manejar), bocina, radio, foco y sillón. Se escogen con `ic` en la acción (`pactIcon`).
+- **Límites:** las naves de la tienda, mientras vuelan bajito sobre la isla, se ven solo por fuera; igual los minijuegos de carreras y de pesca espacial.
 - **Rendimiento (Mínima: por fuera → cabina, dibujos y miles de triángulos):** isla 55/63 → 53/90; espacio 15/29 → 18/52; planeta 94/182 → 130/249. En Baja: isla 65/94 → 65/123; espacio 15/56 → 17/78; planeta 126/291 → 146/333. El cuarto pesa unos 12 mil triángulos en Baja y 6 mil en Mínima (tela lisa, sin textura). Viendo hacia la puerta no se dibuja nada de afuera (2 dibujos). Por fuera cuesta lo mismo que antes.
-- Código: `CBN` (estado), `CABN_P` (pared), `CABN_V` (ventanas), `CABN_S` (asientos), `CABN_OB` (lo que estorba), `CABN_LUZ`, `cabGeoG`/`cabG` (la arma por partes), `cabCtx` (dónde vas), `cabVe` (si la ves), `cabLibre` (el piloto se levantó), `cabTick`, `cabPose`, `cabCamara3`, `cabHueco` y `cabDibuja`/`dibS` (ventanas), `cabAcc` (botones), `camBoton` (vistas). Prueba: `test_v323_cabina` (26).
+- Código: `CBN` (estado), `CABN_P` (pared), `CABN_V` (ventanas), `CABN_S` (asientos), `CABN_OB` (lo que estorba), `CABN_LUZ`, `cabGeoG`/`cabG` (la arma por partes), `cabCtx` (dónde vas), `cabVe` (si la ves), `cabLibre` (el piloto se levantó), `cabTick`, `cabPose`, `cabCamara3`, `cabHueco` y `cabDibuja`/`dibS` (ventanas), `cabAcc` (botones), `cabPalanca` (palanca), `camBoton` (vistas). Prueba: `test_v323_cabina` (33).
 
 ### Mina (entrada en la ladera, cerca del castillo)
 - Sección 14.
@@ -812,7 +826,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
   - **Sin nieve en el mapa:** los materiales de los planetas llevan `NO_WX` (`wxNo` en `planetMat`, `planetMatCM` y `homeMat`); antes, si nevaba en la isla, las lunas y planetas del mapa 3D salían nevados de un lado.
   - **Sin estática:** el halo (`atmMat`) se dibuja siempre hasta el fondo, y en el espacio abierto la cámara dibuja desde 8 m (16 en la cabina; 1 m cerca de la estación) en `spDepth`. Antes, desde muy lejos, el halo salía a pedacitos encima del planeta.
   - **Contorno con su forma:** al apuntar, `spAimSil` proyecta los puntos del planeta y dibuja su silueta (cubo, huevo, picos…) en un SVG; antes era un círculo.
-  - **Letrero del espacio:** `.sp-hud` conserva su lugar y la ✕ nunca se corta (si algo no cabe, se baja lo de la izquierda; si aun así no cabe, un dato a la vez). **Mapa:** la ayuda se reacomoda si cambian los botones (`mapTopFit`) y los avisos salen debajo (`--tip-b`). Prueba: test_v316_espacio (6).
+  - **Letrero del espacio:** `.sp-hud` conserva su lugar (si algo no cabe, se baja lo de la izquierda; si aun así no cabe, un dato a la vez). **Mapa:** la ayuda se reacomoda si cambian los botones (`mapTopFit`) y los avisos salen debajo (`--tip-b`). Prueba: test_v316_espacio (6).
 - **Cámara de 3ª persona en el espacio (arreglada en la v316; en la 315 publicada sigue el error que vio Roger el 23 dic):** si despegabas con una ola grande prendida cerca del cohete, la isla se ponía en pausa con la ola prendida (`TS.on`) y `tubeCamClamp` subía la cámara al nivel del mar: en un planeta más abajo que la isla quedaba a más de 100 km del cohete, viendo al espacio, solo en 3ª persona y hasta volver a la isla. Ahora la ola se apaga al despegar (`tubeTick`) y las reglas del mar no tocan la cámara en el espacio. **Toda regla de la isla que mueva la cámara debe revisar `SP.on`.**
   - Al pasar de 1ª a 3ª volando, la cámara sale de una vez detrás del cohete (`SP.cam1`; antes quedaba adelante, viendo para atrás). Al aterrizar sigue al cohete y luego mira también el suelo. Prueba: test_v316_camara (6), que despega de la isla con una ola de verdad.
 - **Pasos y giros naturales en la isla, el mar, el aire y las mascotas (v316, ronda 3, idea de Roger; en borrador, 22 dic):** lo mismo que en los planetas (ahí está explicado `crPaso`), ahora con los animales de huesitos.
@@ -1295,7 +1309,8 @@ Código: `MINIS`, `FAIR`, `endMini`.
 ## 18. El espacio
 
 ### Cohete y vuelo
-- Te subes al cohete de la playa y despegas (por dentro: «Cabina del cohete», sección 10). En el espacio: «Saltar» acelera y «Tirarse» frena. Los amigos pueden ir de **pasajeros** (el piloto manda).
+- Te subes al cohete de la playa y despegas (por dentro: «Cabina del cohete», sección 10). En el espacio: «Saltar» acelera y «Tirarse» frena. Los amigos pueden ir contigo (sección 10, «Cada cohete con su grupo»).
+- **Volver a la isla (v323, idea de Roger):** ya no hay ningún botón que te regrese (se podía apretar sin querer): se quitaron la ✕ del letrero, «Volver a la isla», «Aterrizar en la isla» y la tecla X del espacio. Vuelves **volando** (entras solo por sus nubes y el cohete baja a la plataforma) o con el **mapa** (tocas la isla y escoges un lugar).
 - **Planetas de tamaño real:** la Luna de queso mide 5 km de ancho y está a 70 km de la isla; los demás planetas van de 3 a 150 km de ancho (diminutos 3–8, pequeños y medianos 10–40, grandes 40–80, colosales 80–150) y entre uno y otro hay de 200 a 800 km (celdas de 400 km, `SPACE_CELL`). Al entrar a la atmósfera hay niebla de su color; vuelas bajito y **aterrizas donde quieras**; para volver, sube hasta salir de la atmósfera.
 - **Mordidas**: le puedes dar mordidas a los planetas y **las ven todos**.
 - **Planeta Isla Peluche** (16 km de ancho): pintado con el mapa real de la isla, con nubes.
@@ -1725,7 +1740,7 @@ Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `NB`, `STY`, `
 
 ---
 
-- **Objetos especiales en planetas y lunas (v301, idea de Roger, ronda 1):** botas saltarinas (súper salto; en asteroides 60 %), botas veloces (turbo), paraguas (caes despacito), globo (subes y bajas flotando; se va al tocar el piso), burbujas, confeti, varita de chispitas, cajita musical y trompetita. Su botón va en el grande (lo que traes en la mano manda; «Volver a la isla» sigue en la ✕). Los efectos van en un marco que se pone donde estás con «arriba» hacia afuera del planeta (`ESPF`, `espFrameSync`, `espL`, `espFwd`); los de tus amigos solo si están en tu mismo planeta. **Ronda 2 (también v301):** pelota (rebota y rueda sobre el suelo de verdad del planeta, con su gravedad; sin mascota regresa rodando), bumerán (va y vuelve a tu mano), brocha (huellitas pegadas al suelo; `espGround` convierte el suelo del planeta y los pisos de la Luna Neón al marco), jetpack (mantén «Saltar» en el aire; hasta 13 m; se recarga en el piso; `spJetpack`) y gecko en la Luna Neón (empujas la pared de un edificio desde afuera y te pegas; arriba/abajo y de lado; arriba del todo te subes al techo o a la cornisa del edificio escalonado; Saltar te despega; `SPG`, `spgTry`, `spgMove`). Prueba: test_v301_especiales_planetas (6).
+- **Objetos especiales en planetas y lunas (v301, idea de Roger, ronda 1):** botas saltarinas (súper salto; en asteroides 60 %), botas veloces (turbo), paraguas (caes despacito), globo (subes y bajas flotando; se va al tocar el piso), burbujas, confeti, varita de chispitas, cajita musical y trompetita. Su botón va en el grande (lo que traes en la mano manda). Los efectos van en un marco que se pone donde estás con «arriba» hacia afuera del planeta (`ESPF`, `espFrameSync`, `espL`, `espFwd`); los de tus amigos solo si están en tu mismo planeta. **Ronda 2 (también v301):** pelota (rebota y rueda sobre el suelo de verdad del planeta, con su gravedad; sin mascota regresa rodando), bumerán (va y vuelve a tu mano), brocha (huellitas pegadas al suelo; `espGround` convierte el suelo del planeta y los pisos de la Luna Neón al marco), jetpack (mantén «Saltar» en el aire; hasta 13 m; se recarga en el piso; `spJetpack`) y gecko en la Luna Neón (empujas la pared de un edificio desde afuera y te pegas; arriba/abajo y de lado; arriba del todo te subes al techo o a la cornisa del edificio escalonado; Saltar te despega; `SPG`, `spgTry`, `spgMove`). Prueba: test_v301_especiales_planetas (6).
   - **Todo lo de la mano también en los planetas (v321, idea de Roger, 28 dic; `test_v321_planeta`).** Antes se escondía al salir de la isla y la linterna colgaba hacia abajo.
     - **A pie:** se ven y se usan todos: linterna (alumbra hacia adelante, con su luz en el suelo), bandera (también se ve en la isla), comidas, minerales, mapa del tesoro, tus creaciones (se lanzan) y los objetos especiales, aunque no los estés usando (`manoTick`, `manoPose`, `lampPl`, `manoEsModelo`).
     - **Montado en tu criatura:** se ve lo que traes en la mano (con la otra te agarras). Se usan burbujas, confeti, varita, cajita y trompetita (`ESP_MONTA`), y la linterna alumbra. El arco, las botas, el paraguas, el globo y el jetpack, solo a pie.
@@ -2032,7 +2047,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 | `mgPresence` (feria) | mg hk |
 | `arenaPresence` (minijuegos grandes) | az ag rt pgb dw |
 | `housePresence` (casita) | hb hg hq hp hl hh hx hlk hlc hs |
-| `spacePresence` (espacio) | sp bt rk fl pv rs hgp ab abv vx lp |
+| `spacePresence` (espacio) | sp bt rk fl pv rs hgp ab abv vx lp cbn cbd |
 | `vehPresence` (vehículos) | vh vs vp |
 | `wiPresence` (Isla Invierno) | wsn sb sbh |
 | `numPresence` (¡Al número!) | nbh nbt |

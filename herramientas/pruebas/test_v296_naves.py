@@ -149,7 +149,7 @@ async def m():
   const rem=[...mp.remotes.values()], rc=remoteRockets.get(rem.find(r=>uidOf(r)==='camiuid')), rp=remoteRockets.get(rem.find(r=>uidOf(r)==='plauid'));
   o.remK=[rc&&rc.ship&&rc.ship.kind, rp&&rp.ship&&rp.ship.kind]; o.remOp=rc&&rc.ship?+rc.ship.op.toFixed(2):null; peers([]); __run(.5);
   // autobús: 5 lugares
-  stnVeh('autobus'); player.pos.set(RK.x+4,RK.h,RK.z+3); const crew=(rs)=>peers([1,2,3,4].map(i=>({peer:'S'+i, presence:{p:[RK.x,RK.h,RK.z], n:'Ami'+i, id:'seat'+i, rs:i===1?rs:'', rk:[1,0,i]}}))); crew('v:autobus'); R2(.5); o.seatBus=(rocketActions()||[{}])[0].label; crew(''); R2(.5); o.seatRk=(rocketActions()||[{}])[0].label; peers([]); __run(.5);
+  stnVeh('autobus'); player.pos.set(RK.x+4,RK.h,RK.z+3); const crew=(rs)=>peers([1,2,3,4].map(i=>({peer:'S'+i, presence:{p:[RK.x,RK.h,RK.z], n:'Ami'+i, id:'seat'+i, rs:i===1?rs:'', rk:[1,0,i]}}))); crew('v:autobus'); R2(.5); o.seatBus=(rocketActions()||[{}])[0].label; crew(''); R2(.5); rkLocal(0,0,RK_LADDER_Z+.6,player.pos); player.pos.y=RK.h; player.vel.set(0,0,0); R2(.2); /* (v323: con gente adentro se ve su cohete, no tu nave: te subes por su escalera) */ o.seatRk=(rocketActions()||[{}])[0].label; peers([]); __run(.5);
   // de pasajero en el autobús de un amigo por la isla
   stnVeh('platillo'); const B=(rk)=>peers([{peer:'E', presence:{p:[RK.x,RK.h,RK.z], n:'Beto', id:'betouid', rs:'v:autobus', rk}}]); B([1,0,1]); R2(.3); player.rk={ph:'seat', t:0, seatT:Date.now()%1e9}; plush.visible=false; R2(.5);
   B([5,RK.x+40,RK.h+30,RK.z,0]); R2(.5); o.ph=player.rk&&player.rk.ph; R2(1.5); o.bpos=Math.round(player.pos.distanceTo(new THREE.Vector3(RK.x+40,RK.h+30,RK.z))); o.brk=JSON.stringify(spacePresence().rk); o.bact=rocketActions().map(x=>x&&x.label);
