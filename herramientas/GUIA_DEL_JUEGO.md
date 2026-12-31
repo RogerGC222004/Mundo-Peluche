@@ -477,7 +477,7 @@ Se compran una vez, **van al inventario** y se usan **con el objeto en la mano**
 El traje tapa ropa, gorro, peinado y orejitas (quedan gafas, cara y lo de la mano). Con el jetpack en la mano se esconde la mochila del traje.
 
 ### Cohetes de colores (4; con el Michi galáctico)
-Cohete caramelo, Cohete cometa, Cohete de peluche y Cohete dorado: **20 estrellas** cada uno. Tus amigos ven el tuyo.
+Cohete caramelo, Cohete cometa, Cohete de peluche y Cohete dorado: **20 estrellas** cada uno. Tus amigos ven el tuyo. Desde la v323 todos son el acolchado con otra tela: caramelo en espiral rosa y blanco, cometa azul con estrellitas cosidas, peluche café con verde y dorado brilloso (`RKZ.C`).
 
 Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTRO`, `astroBuild`, `RK_SKINS`, `rkSkin`, `stnBuySuit`, `stnBuyRk`.
 
@@ -771,8 +771,13 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - Código: `BARRIOS`, `HS`.
 
 ### Cohete
-- Plataforma junto a la playa (orilla nueva). Te subes y despegas al espacio (sección 18).
-- Código: `RK`, `islandRocket`, `enterSpace`.
+- **Tres plataformas en fila junto a la playa (v323, idea de Roger)**, a 25 m una de otra, cada una con su cohete. Por ahora te subes al de en medio y despegas al espacio (sección 18); los otros dos se usarán en la ronda 3, cada uno con su grupo.
+- **Cohete acolchado (v323, diseño escogido por Roger):** gordito, de 12 gajos inflados con costuras, punta con estrella, 4 aletas gorditas, 5 ventanas redondas, puerta y escalera. Mide 23.5 m de alto y unos 9 m de ancho (el de antes, 4.8). Es el mismo en la isla, el espacio, los planetas y la estación.
+- **Escalera por su ranura (idea de Roger):** debajo de la puerta hay un hueco rectangular; la escalera se desliza hacia adentro en 1 segundo, antes de que el cohete se levante, y vuelve a salir al aterrizar (isla, planetas y hangar; tus amigos lo ven igual). Antes la escalera se iba volando pegada y en los planetas no salía.
+- **Subir pisando cada escalón (idea de Roger):** un pie en cada escalón, alternando, y las manos agarradas de los lados; el **Chibi**, de bracitos cortos, pone las manos en los escalones. Los 4 avatares, y también se le ve a tus amigos. Tarda 4.6 s.
+- **Rendimiento:** 4 piezas en vez de 45 (en vuelo, de 18 dibujos a 3). Tres niveles: fino (Media o más, de cerca), normal (Baja a menos de 30 m, o el tuyo volando) y sencillo (de lejos y en Mínima).
+- **Choques:** el cuerpo y las aletas; antes en los planetas se podía pasar por debajo. En una cuesta se hunde un poquito para que ninguna aleta flote (`rkHunde`).
+- Código: `RKZ` (forma y colores), `rkzGeo` (la arma), `makeRocket`, `rkDet` (nivel), `rkEsc`/`rkEscT` (escalera), `rkSube`/`rkSubeRem` (subir), `RKS` (las tres plataformas), `sideRockets`, `RK`, `islandRocket`, `enterSpace`. Prueba: `test_v323_cohete` (25).
 
 ### Mina (entrada en la ladera, cerca del castillo)
 - Sección 14.

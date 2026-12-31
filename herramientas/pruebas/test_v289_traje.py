@@ -82,8 +82,8 @@ async def m():
     ok([r[0] for r in st['cohetes']]==['Cohete normal','Cohete caramelo','Cohete cometa','Cohete de peluche','Cohete dorado'] and st['dorado'][:6]==['dorado','dorado','dorado',True,'dorado',25] and st['dorado'][6]=='Usando ✓' and st['dorado'][7]=='Usar',
        'canjear un cohete (20 estrellas) lo usa: el de la isla y el del espacio cambian y va en tu presencia', st['dorado'])
     ok(st['normal']==['','',True,None], 'puedes volver al cohete normal (y luego al tuyo) cuando quieras', st['normal'])
-    # 6. el cohete de un amigo se ve de su color
-    rr=json.loads(await ev("""(()=>{ const r={}; parseSpace(r,{rs:'cometa'}); const R=remoteRocketFor(r,true); const a=[r.rs, R.sk, R.roles.red[0].material===rkSkinMats('cometa').red]; parseSpace(r,{rs:'nada'}); const R2=remoteRocketFor(r,true); a.push(R2.sk); R2.g.parent&&R2.g.parent.remove(R2.g); remoteRockets.delete(r); return JSON.stringify(a); })()"""))
+    # 6. el cohete de un amigo se ve de su color   (v323: el color va en la figura del acolchado, ya no en telas sueltas)
+    rr=json.loads(await ev("""(()=>{ const r={}; parseSpace(r,{rs:'cometa'}); const R=remoteRocketFor(r,true); const a=[r.rs, R.sk, R.m.cuerpo.geometry===rkzGeo('cometa',R.nv).cuerpo]; parseSpace(r,{rs:'nada'}); const R2=remoteRocketFor(r,true); a.push(R2.sk); R2.g.parent&&R2.g.parent.remove(R2.g); remoteRockets.delete(r); return JSON.stringify(a); })()"""))
     ok(rr==['cometa','cometa',True,''], 'el cohete de tus amigos se ve del color que escogieron (y uno que no existe, normal)', rr)
     # 7. se guarda (al volver a abrir el juego)
     await ev("saveWardrobe(); sessionStorage.setItem('keep','1'); 1")
