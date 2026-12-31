@@ -5,8 +5,9 @@ AQ=os.path.dirname(os.path.abspath(__file__)); T3=os.path.join(AQ,'threerepo/bui
 html='<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>[hidden]{display:none!important}</style>'+open(JUEGO).read().replace("function frame(){","window.__T={ev(s){return eval(s);}}; function frame(){",1)
 RES=[]
 def ok(c,t,x=''): RES.append(bool(c)); print(('BIEN ' if c else 'MAL  ')+t,x,flush=True)
+# (v323: el castillo del inicio ya tiene techo; «lo más alto» era el techo: ahora se para en la terraza, como al jugar)
 PRE=r"""window.requestAnimationFrame=()=>0; startGame(); settings.fpsCap='free'; settings.autoRes=false; freeEnvSky=()=>({p:.455,w:'clear'}); window.__n=0; { const r=renderer.render; renderer.render=function(S,c){ if((S===scene||S===spaceScene)&&!renderer.getRenderTarget()&&(!c||c===camera)) __n++; return r.apply(this,arguments); }; }
- window.__F=(n,ms)=>{ const a=__n; for(let i=0;i<n;i++){ capLast=0; if(ms){ const t=performance.now(); while(performance.now()-t<ms); } frame(); } return __n-a; }; window.__va=(id)=>{ const t=TELEPORTS.find(q=>q.id===id); if(SP.on) exitSpace(true); player.pos.set(t.x,groundAt(t.x,t.z,t.yHint||99),t.z); player.vel.set(0,0,0); player.vy=0; player.swim=false; }; __F(30); 1"""
+ window.__F=(n,ms)=>{ const a=__n; for(let i=0;i<n;i++){ capLast=0; if(ms){ const t=performance.now(); while(performance.now()-t<ms); } frame(); } return __n-a; }; window.__va=(id)=>{ const t=TELEPORTS.find(q=>q.id===id); if(SP.on) exitSpace(true); player.pos.set(t.x,groundAt(t.x,t.z,t.yHint||(id==='inicio'?9:99)),t.z); player.vel.set(0,0,0); player.vy=0; player.swim=false; }; __F(30); 1"""
 async def abre(p,op):
   b=await p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader"]); pg=await b.new_page(viewport={"width":330,"height":150},locale='es-MX',has_touch=True,is_mobile=True); errs=[]
   pg.on("pageerror",lambda e:errs.append(str(e)[:300])); pg.on("console",lambda m:errs.append(m.text[:200]) if m.type=='warning' and 'Error' in m.text else None)
