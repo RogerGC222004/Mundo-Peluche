@@ -615,7 +615,7 @@ Solo el dueño los abre. «Sacar todo» / «Guardar todo»; mantener presionado 
 - Una línea guía con flechitas lleva a la placa de un minijuego si llevas un rato cerca sin pisarla (solo hasta que lo juegues una vez).
 
 ### Banderas
-Con la bandera en la mano la plantas; desde el mapa («Mis banderas») regresas ahí. Se guardan las últimas 12. En planetas, los amigos de la sala también las ven.
+Con la bandera en la mano la plantas (v323: solo con los pies en el piso, ni en el aire ni nadando); desde el mapa («Mis banderas») regresas ahí. Se guardan las últimas 12. En planetas, los amigos de la sala también las ven.
 
 Código: `INV`, `INV_N`, `invAdd`, `invDrop`, `ITEMS`, `itTool`, `DR` (piso; `DR_MAX` 40), `drPresence`, `CF` (cofres), `DK_` (`chest:'c'|'m'|'g'`), `drawMap`, `TELEPORTS`, `teleportTo`, `mapClusters`, `MGG` (línea guía), `flags`.
 
@@ -1334,7 +1334,8 @@ Código: `MINIS`, `FAIR`, `endMini`.
 - Te subes al cohete de la playa y despegas (por dentro: «Cabina del cohete», sección 10). En el espacio: «Saltar» acelera y «Tirarse» frena. Los amigos pueden ir contigo (sección 10, «Cada cohete con su grupo»).
 - **Volver a la isla (v323, idea de Roger):** ya no hay ningún botón que te regrese (se podía apretar sin querer): se quitaron la ✕ del letrero, «Volver a la isla», «Aterrizar en la isla» y la tecla X del espacio. Vuelves **volando** (entras solo por sus nubes y el cohete baja a la plataforma) o con el **mapa** (tocas la isla y escoges un lugar).
 - **Planetas de tamaño real:** la Luna de queso mide 5 km de ancho y está a 70 km de la isla; los demás planetas van de 3 a 150 km de ancho (diminutos 3–8, pequeños y medianos 10–40, grandes 40–80, colosales 80–150) y entre uno y otro hay de 200 a 800 km (celdas de 400 km, `SPACE_CELL`). Al entrar a la atmósfera hay niebla de su color; vuelas bajito y **aterrizas donde quieras**; para volver, sube hasta salir de la atmósfera.
-- **Mordidas**: le puedes dar mordidas a los planetas y **las ven todos**.
+- **Mordidas**: le puedes dar mordidas a los planetas de comida y **las ven todos**. Desde la v323, «Morder» (y «Plantar bandera») salen **solo con los pies en el piso**: no volando, cayendo ni nadando; tampoco flotando sobre un líquido hondo ni trepado en algo alto. En lo bajito, tocando el fondo, sí.
+- **Bajarte de tu criatura en el aire** (v323): caes normal, como en la isla (antes en los planetas bajabas muy lento). Al salirte del cohete en vuelo sí bajas suavecito.
 - **Planeta Isla Peluche** (16 km de ancho): pintado con el mapa real de la isla, con nubes.
 - El arco no funciona en el espacio. En el espacio siempre es de noche.
 - **Cámara (v302):** a cualquier velocidad sigue a la nave de cerca (se mueve junto con ella; antes a 25 km/s se quedaba ~1 km atrás).
