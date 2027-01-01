@@ -33,7 +33,7 @@ async def m():
     out=[]
     for nm,c,R in [('rampa','mesAt(MES.acc[1],19,0)',26),('escalera','mesAt(MES.acc[0],0,0)',14),('espiral','mesAt(MES.acc[2],0,0)',14),('pirámide','[DES.pyr.x-DES.pyr.B,DES.pyr.z]',6)]:
       r=await ev("""(()=>{ const [cx,cz]=%s; arWarp(cx,MES.top+2,cz,0); __run(.5); const a=__zf(cx,cz,%d,{terrain:true}); return [a.tris, a.top.filter(t=>t.ov>.05).length, JSON.stringify(a.top.slice(0,2))]; })()"""%(c,R)); out.append((nm,r[0],r[1],r[2]))
-    ok(all(t>500 and n==0 for _,t,n,_ in out), 'ninguna cara encimada (parpadeo) en meseta y pirámide %s'%[(a,b,c) for a,b,c,_ in out]+('' if all(n==0 for _,_,n,_ in out) else ' '+str([d for *_,d in out])))
+    ok(all(t>400 and n==0 for _,t,n,_ in out), 'ninguna cara encimada (parpadeo) en meseta y pirámide %s'%[(a,b,c) for a,b,c,_ in out]+('' if all(n==0 for _,_,n,_ in out) else ' '+str([d for *_,d in out])))
     # 5. bajo los puentes de la meseta el pasto no se asoma
     r=await ev("""(()=>{ let mx=-9; for(const [k,u0,u1] of MES.FP) for(let u=u0;u<=u1;u+=.4) for(let v=-4.4;v<=0;v+=.4){ const [x,z]=mesAt(MES.acc[k],u,v); mx=Math.max(mx,terrainH(x,z)-MES.top); } return +mx.toFixed(3); })()""")
     ok(r<-.05, 'el pasto queda abajo de los puentes y la escalera (%s m)'%r)

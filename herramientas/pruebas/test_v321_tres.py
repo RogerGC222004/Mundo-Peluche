@@ -3,7 +3,7 @@ import re, os
 exec(open('test_v320_amigas.py').read().split('async def m():')[0])
 PRE=r"""window.QS=new Map(); for(let i=-7;i<8;i++) for(let j=-7;j<8;j++) for(let k=-7;k<8;k++){ const P=planetAt(i,j,k); if(!P||P.home) continue; for(const s of speciesOf(P)) if(!s.lc && s.size>=.75 && s.size<1.5 && !QS.has(s.shape)) QS.set(s.shape,s); }
 window.sin=()=>{ for(const k of Object.keys(keys)) keys[k]=false; stick.x=stick.y=0; };
-window.paso0=paso; window.paso=(n,dt=1/30)=>{ for(let i=0;i<n;i++){ paso0(1,dt); if(!SP.on) petsUpdate(dt,clock.elapsedTime); } };
+window.paso0=paso; window.paso=(n,dt=1/30)=>{ for(let i=0;i<n;i++){ paso0(1,dt); if(!SP.on) petsUpdate(dt,clock.elapsedTime); AMG.mt-=dt*1000; } };
 window.alta=(...N)=>{ if(AMG.mnt) amgBajar(1); AMG.E=[]; paso(2); AMG.L=N.map((n,i)=>{ const sp=n==='chica'?ESP3.c:QS.get(n); return {id:'x'+n,k:sp.key,n:n,s:amgTalla(sp,sp.size),t:0}; }); };
 window.listas=()=>{ paso(2); poco(1500); return AMG.V.length===AMG.E.length && AMG.V.every(c=>c.listo && c.o.visible); };
 window.arr=()=>SP.on?SP.up:new THREE.Vector3(0,1,0); window.yo=()=>SP.on?SP.pos:player.pos;
