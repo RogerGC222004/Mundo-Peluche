@@ -5,6 +5,7 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 
 ## En el borrador: v324 (sin publicar; GAME_VERSION sigue en 323 hasta publicar)
 - **Ronda 1 de errores (2 ene):** los amigos se ven a su altura de verdad (antes el tope era 100 m), el pasajero de las naves especiales llega al espacio y se queda, y un logro secreto ya no sale sin querer. Prueba nueva: `test_v324_amigos`.
+- **Ronda 2 (2 ene), partidas sin estorbos:** pared en fútbol y béisbol (`campoMuro`), sin jalones ni naves a quien juega, hockey sin goles no paga (antes de 1 minuto), globo en el béisbol y sus botones en el teléfono. Prueba nueva: `test_v324_partidas`.
 
 ## Última publicada
 - **v323 PUBLICADA (1 ene 2027, noche; Roger dijo «Publica»):** criaturas con sonidos y nuevos sonidos de premios; cohete con cabina, radio y libro, para ir con amigos; castillo mejorado; sin portales (se viaja con el mapa); acercar y alejar la cámara; tus criaturas ya no te tapan; logros secretos.

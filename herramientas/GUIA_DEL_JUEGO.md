@@ -685,6 +685,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - Código: `AIRPORT`, `aircraft`, `AIR_TYPES`, `iPilot`.
 
 ### Globos aerostáticos
+- v324: en el teléfono, sobre la cancha de fútbol o en la práctica de béisbol, salen «Subir» y «Bajar» a la izquierda de los botones del juego.
 - **6 globos** junto al lago, uno por jugador. Joystick para avanzar, Subir y Bajar para la altura. Si uno se queda solo más de 3 minutos, regresa a su lugar. Logro «Globero».
 - Código: `BL_ST`, `BL`, `blExit`.
 
@@ -1293,7 +1294,7 @@ Todo lo de afuera de los 16 minijuegos grandes de la isla se rehízo con las pie
 | Bateo | Batea justo cuando llega la pelota (1 a 3 puntos por golpe) | Tus puntos (+4 con 8 golpes) |
 | Baile | Flechas a tiempo; perfecto da más; combos | Puntos ÷ 9 |
 | Topos | 9 agujeros; si golpeas uno vacío te mareas | Golpes × 0.6 |
-| Hockey de mesa | 2 jugadores de verdad; cada uno pisa una placa; gana quien meta 5 goles (o más a los 2 min) | 12 / 6 / 4 |
+| Hockey de mesa | 2 jugadores de verdad; cada uno pisa una placa; gana quien meta 5 goles (o más a los 2 min). Si el rival se va: 6 si ganabas, 3 si no; nada si iban 0 a 0 y no pasó un minuto (v324) | 12 / 6 / 4 |
 | Rueda de la fortuna | Paseo; gira igual para todos | — |
 | Carrusel | Paseo | — |
 
@@ -1326,6 +1327,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
 - **Alineación automática:** 4º el de más poder; 1º–3º los 3 más rápidos del resto; 5º–9º por poder.
 - **Estadísticas (1 a 99):** al bat Poder, Contacto, Vista, Velocidad, Defensiva; lanzando Velocidad, Control, Movimiento, Resistencia. **Entrenar** en el home, el montículo o los jardines (9 ejercicios).
 - **Juego libre** con amigos: una pelota para todos; si empieza un partido, «¿te unes?» (10 s).
+- **v324:** durante un partido con amigos, el que no juega no entra a la cancha ni al campo (pared de 60 m de alto; también a pie, en coche, globo, avión o nave); sí llega a la placa para unirse. Al que ya estaba adentro se le pregunta «¿te unes?». En un partido de béisbol no te puedes subir al globo. Mientras juegas (fútbol, béisbol, minijuegos o Feria) nadie te jala con el arco, y las naves no atrapan a quien está en un partido o pescando.
 - Premio del partido: ganar 80, empatar 50, perder 30.
 - Código: `BBS`, `BBG`, `BBM`, `BBN`, `BBF`, `BBST`, `BBM_ROLES`, `bbmLineup`, `BBTR_INFO`, `BBU`.
 
