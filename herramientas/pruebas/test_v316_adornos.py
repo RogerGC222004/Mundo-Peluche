@@ -41,7 +41,8 @@ async def m():
       async def j(s): return json.loads(await ev(s))
       return pg,ev,j,errs
     pg,ev,j,errs=await abre('low')
-    a=await j(MOL); tipos=sorted({k.split('.')[0] for k in a}); tipos=[t for t in tipos if t in os.environ['TIPOS'].split(',')] if os.environ.get('TIPOS') else tipos   # (TIPOS=pastel,bosque para revisar solo esos)
+    a=await j(MOL); tipos=sorted({k.split('.')[0] for k in a if not k.startswith('d_')});   # (los d_… son los de adentro de los planetas: aquí solo se revisan sus moldes; sus lugares, en test_secreto_sabores)
+    tipos=[t for t in tipos if t in os.environ['TIPOS'].split(',')] if os.environ.get('TIPOS') else tipos   # (TIPOS=pastel,bosque para revisar solo esos)
     ok(all(sum(k.startswith(t+'.') for k in a)>=8 for t in tipos), 'cada planeta nuevo trae 8 adornos distintos o más', {t:sum(k.startswith(t+'.') for k in a) for t in tipos})
     ok(all(v['nan']==0 and v['mal']<=max(6,v['cerca']*.1) for v in a.values()), 'sin caras volteadas ni números rotos', {k:v['mal'] for k,v in a.items() if v['mal']>max(6,v['cerca']*.1)})
     ok(all(v['cerca']<={'g':4800,'m':2500,'c':1200}[v['cl']] and v['lejos']<={'g':1000,'m':600,'c':100}[v['cl']] for v in a.values()), 'el detallado y el sencillo pesan lo previsto', {k:[v['cl'],v['cerca'],v['lejos']] for k,v in a.items() if not(v['cerca']<={'g':4800,'m':2500,'c':1200}[v['cl']] and v['lejos']<={'g':1000,'m':600,'c':100}[v['cl']])})

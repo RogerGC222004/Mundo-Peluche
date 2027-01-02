@@ -65,7 +65,7 @@
 | Cosa | Cuántas | Notas |
 |---|---|---|
 | Avatares (tipos de cuerpo) | 4 | Frijolito, Chibi, Amigurumi, Cubito (gratis) |
-| Artículos en la tienda (en total) | 3,981 | Contando los de los 4 avatares, gestos, pinturas, pantallas de carga, perfil, objetos especiales, trajes, cohetes y naves (no cuenta las 24 mascotas) |
+| Artículos en la tienda (en total) | 3,989 | Contando los de los 4 avatares, gestos, pinturas, pantallas de carga, perfil, objetos especiales, trajes, cohetes y naves (no cuenta las 24 mascotas) |
 | Mascotas | 24 | 22 con monedas (240 a 720) y 2 con estrellas fugaces |
 | Objetos especiales | 18 | Arco, bandera, linterna, jetpack, goggles de buzo y 13 más |
 | Gestos | 13 | 2 gratis |
@@ -146,6 +146,7 @@ Abajo dice «© 2026 RogerGC · Todos los derechos reservados».
 
 - En coche: Acelerar, Frenar, Luces (la palanca gira). En avión o helicóptero: más potencia/subir y menos potencia/bajar.
 - Todos los botones se mueven y cambian de tamaño en **Opciones → Botones en pantalla** (21 elementos: palanca, Gestos, Saludar, Tirarse, Saltar, Luces, Frenar, Acelerar, botones del vehículo, barra de objetos, Acción 1 a 5, Pausa y Cambiar cámara). «Restablecer» regresa al acomodo de fábrica (el de v277). Desde la v316 ahí mismo se escogen los **colores** (ver «Controles de costura»); «Colores de fábrica» los regresa sin mover nada.
+- **Acercar y alejar la cámara (v323, idea de Roger, 31 dic):** en 3ª persona, con dos dedos (separarlos acerca, juntarlos aleja) o con la rueda del ratón; de 2.5 a 18 m (empieza en 5.5; antes la rueda llegaba a 12 y en el teléfono no se podía). Se guarda en Opciones (`settings.camD`). El dedo de la palanca y los de los botones no cuentan. Código: `camZoom`, `camZTick`, `camQ`. Prueba: `test_v323_camara` (7).
 - **En computadora (v319, 27 dic; Roger: «hacer que el juego sea jugable en PC»):** antes era solo para teléfono; ahora es **teléfono y computadora** (para la web y itch.io). Solo cambia si `isTouch` es falso; en el teléfono todo queda igual. El código está en `pcTecla`, `pcTick`, `pcPide`, `pcClic` y `PC`.
 
 | Tecla | Qué hace |
@@ -548,14 +549,14 @@ Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTR
 
 - **Cada criatura suena (v323, idea de Roger, 29 dic; `test_v323_sonidos`).** 27 sonidos cortitos sin voces, escogidos por él (`CR_SND`, mp3 dentro del juego, ~370 KB). Familia: si nada, las marinas; si vuela, las voladoras; si camina, según su material (`CR_FAM`: peluditas, piedra y cristal, blanditas, lava, metal, golosinas). Suenan al acercarte (las sueltas y las tuyas al mirarlas; no se la pasan saludando), al acariciarlas, al comer (con su antojo, además se ponen contentas), al hacerse tu amiga, al subirte, al despegar en una voladora y al entrar al agua montado. Variantes (`crTono`): grandes más graves y chicas más agudas, cada especie con su tono, un cambio muy leve cada vez, las de cristal con eco y bajo el agua apenas apagadas. Usan el volumen de Efectos. Código: `crVoz`, `crSaluda`, `crCerca` y `audio.cr`.
 - **Premios con sonido grabado (v323, escogidos por Roger, 29 dic; `test_v323_premios`).** 5 sonidos sin voces (`PRM_SND`, ~47 KB en total), con el volumen de «Efectos»: **monedas** (cualquier moneda que ganes), **ganar** (xilófono: minijuegos grandes si quedas primero o juegas solo, minijuegos de la feria con premio, fútbol y béisbol ganados, 1.º en la fiesta, meta de tus mapas y al llegar a la Isla Invierno), **cofre** (todos los cofres y el tesoro del mapa), **compra** (tienda, mascotas, semillas, picos, casa, vehículos, estación, tablas) y **pesca** (al atrapar un pez). Premio, cofre, compra y pesca suenan solos, sin el tintineo encima (`sonPremio`). Botones, puertas, teletransporte y colocar objetos se quedan como estaban: Roger escuchó opciones y no mejoraban.
-- **Se dejan ver (v321, idea de Roger, 28 dic; `test_v321_compas`).** Antes se ponían atrás de ti y en 1ª persona casi nunca las veías. Lo mismo vale para tus criaturas amigas (`acoMeta`):
-  - **Parado:** si solo volteas, no se mueven. Si quedan fuera de tu vista, al ratito (como 2 segundos y medio) se ponen donde las ves, a un lado del centro, y te miran.
-  - **Caminando en 1ª persona:** van tantito adelante y a un lado, sin taparte el centro. **En 3ª:** a tu lado.
+- **Van contigo sin taparte (idea de Roger, 1 ene; antes, desde la v321, se ponían adelante; `test_v323_lugares`, `test_v321_compas`).** Vale para tu mascota y para tus criaturas amigas (`acoMeta`). Su lugar cuenta según **hacia dónde caminaste**, no hacia dónde volteas (`acoGuia`):
+  - **Parado:** se quedan donde están aunque voltees. A los 7 segundos se acomodan tantito, despacito. Si una te quedó enfrente, se quita sin correr.
+  - **Caminando:** van a tu lado, con la cara a tu altura; en 1ª persona quedan fuera de tu vista. Si das media vuelta, se vuelven a repartir los lugares y las que quedaron enfrente te rodean.
   - **Al dar la vuelta** te acompañan por el lado que les queda más cerca, sin cruzarse; igualan tu velocidad (antes las lentas se quedaban).
   - **Acariciar:** ahora también a las de la tienda (botón «Acariciar a Pío» cuando estás parado junto a ella: corazones y brinquitos) y a las criaturas que se montan (sale junto a «Montar a…»). Es a la que apuntas (`acoMimo`).
   - **Varias juntas (ronda 8, idea de Roger; `test_v321_tres`):** tus criaturas (hasta 3) y tu mascota de la tienda, cada una en su lugar (`acoLugares`, `acoSitio`):
-    - **En 3ª persona:** una a cada lado de ti; la tercera (y la cuarta) atrás de esas, un poco más afuera.
-    - **En 1ª persona:** una adelante a la izquierda y otra adelante a la derecha; la tercera (y la cuarta) más adelante, entre la de su lado y el centro.
+    - **En el suelo:** una a cada lado; la tercera (y la cuarta) atrás, un poco a un lado para no taparte de la cámara.
+    - **Las que vuelan:** arriba de ti (`acoAire`): una, justo encima; dos, una de cada lado; tres, la de en medio más alta. Si pasan sobre una alta, suben un poco. Bajo techo (`acoTapa`) o si vas montado, van bajito como las demás; bajan para jugar y por la pelota.
     - **Se reparten** para caminar lo menos posible: si una queda más cerca del lugar de otra, lo intercambian en vez de cruzarse.
     - **No se enciman:** se usa su tamaño de verdad, con alas, picos y cola (`acoFig`, `acoMide`; antes el juego creía que el murciélago medía la tercera parte de lo que abren sus alas). `acoHue` calcula el hueco entre dos y `acoSepara` las hace a un lado si se acercan de más, también de la que montas.
     - Si te quedas quieto, a ratos dos se juntan a jugar y salen corazones (`acoJuntas`, `acoJuego`).
@@ -1670,7 +1671,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
   - **Cabeza:** orejas (de siempre, caídas, de osito, de murciélago), antenas (dos, una sola que brilla, en espiral), cuernos (dos, de borrego, uno solo, de venado), brotecito, copete o sombrero de hongo. **Espalda:** cresta, alitas, picos, caparazón con placas, aleta, joroba, flores (cristales en las duras). **Cola:** de bolita, ardilla, larga, castor, pez, espiral o con estrella que brilla. **Brazos:** normales, largos, aletitas, cuatro, pinzas o sin. **Pies:** normales, de ave, de pato, con deditos o uno solo. **Detalles:** ojos en palitos, cachetes, melena, lunares que brillan. Lo que no combina se quita solo.
   - **Materiales** según el planeta: peluche, pelo, gomita, metal con remaches, galleta con chispas, glaseado, chocolate, caramelo de rayas, malvavisco, cristal, piedra, lava con grietas que brillan y los que brillan.
   - **Moverse de forma natural (v316, ronda 2, idea de Roger; en borrador, 22 dic):** vale para planetas, lunas y cuevas.
-    - **Pausas:** caminan 3–9 s, se paran 1.6–6 s, miran a los lados (o a ti, si estás a menos de 9 m) y siguen; pasan parados más o menos un tercio del tiempo. Si el mayor de una familia se para, los demás se van parando. Solo algunas son curiosas (55 %, cambia cada 7–15 s): se acercan a verte un ratito y se van.
+    - **Pausas:** caminan 3–9 s, se paran 1.6–6 s, miran a los lados (o a ti, si estás a menos de 9 m) y siguen; pasan parados más o menos un tercio del tiempo. Si el mayor de una familia se para, los demás se van parando. Solo algunas son curiosas (55 %, cambia cada 7–15 s): se acercan a verte un ratito y se van. Si una chiquita queda a más de 45 m del mayor de su familia y tú estás cerca (60 m), regresa **caminando**; si no la ves, aparece junto a él (1 ene: antes desaparecía de tu lado y fallaba un cuadro).
     - **Arrancan y frenan poco a poco, y nunca se voltean de golpe** (antes, frente a un lago o adorno, daban media vuelta en un cuadro): buscan por dónde pasar (`crPasa`, `lcLibre`).
     - **Giros:** primero voltea la cabeza, luego se tuerce el cuerpo (los pies se quedan) y al final siguen colas y orejas; se ladean hacia adentro de la vuelta. Cada uno de los 31 cuerpos tiene su manera en `CR_GIRO` (desde qué altura se tuerce, cuánto, y los largos —gusano, dino, caracol— cuánto se curvan como arco) y su material en `CR_FLEX` (la piedra y el cristal casi no se doblan; la gomita, más). El gusano y el caracol solo dan vuelta avanzando, en curva.
     - **Piezas y ojos siguen la misma curva:** cada punto guarda `aG` (cuánto cae en la curva, su distancia a la raíz, cuánto sigue a la cabeza y cuánto se mece; `crDobla`). Lo durito (cuernos, caparazón, concha, flores) gira completo con su raíz: al agregar una pieza dura hay que llamar `raiz(p)` antes de dibujarla. Los ojos van en `M.oj`.
@@ -1940,6 +1941,9 @@ Las 13 ideas, en 5 rondas (de 2 a 4 ideas cada una). Antes de cada ronda se le p
 
 ## 22. Logros, misiones del día, novedades y guía de bienvenida
 
+### Logros secretos (premios especiales; idea de Roger)
+Hay logros secretos con premios especiales: en la lista de Logros solo se ve su pista. Su explicación se guarda aparte, fuera del repositorio.
+
 ### Logros (26; botón 🏆 en el menú principal)
 Cada uno con 3 medallas: **bronce 50, plata 150, oro 400 monedas**.
 
@@ -2041,6 +2045,8 @@ Código: `PAR`, `PARS`, `parTick`, `onlineAsk`, `MundoPriv`, `app/puente.js`, `a
 - **Cuidados (v323):** al cargar un código, las marcas `< > " '` se cambian por signos parecidos; el color de cada bandera se revisa al abrir; si no hay espacio para guardar sale un aviso (máximo uno por minuto). Con el sonido apagado o la música en 0 no se crean notas. Cada nota de la música usa 1 sonido guardado en vez de 3 (`bellBuf`); se oye igual.
 - **Si el teléfono apaga los gráficos (v323, `GLP`):** se guarda enseguida; si no regresan en 2.5 s sale un aviso con «Volver a abrir». Si regresan solos, no sale nada. En la app, si Android cierra el dibujo por falta de memoria, la app se abre sola otra vez (si pasa dos veces en 2 minutos, se cierra). También le dice a Android que es un juego. Falta probarlo en un teléfono.
 - **Versión web más ligera (v323):** al armarla se le quitan los comentarios al código (`herramientas/limpia.js`, 0.88 MB menos) y se revisa que quede el mismo programa.
+- **De la ropa también viajan** la nave elegida (`veh`) y las fiestas ganadas para el Marco de fiesta (`pfw`, la mayor de las dos); hasta la 322 se olvidaban. Prueba: `test_v323_reporte`.
+- Si el progreso con secretos pasa por un teléfono con la **322**, esa copia sale sin los logros secretos ni sus premios (la 322 no los conoce). El teléfono original no pierde nada.
 - Lo que viaja en el código (`SAVE_KEYS`, 39): Enciclo (la enciclopedia; v323), Amigas (tus criaturas; v320), Lugares (los que encontraste; v320), Fut, Beis, Monedas, Ropa, Banderas, Especies, Planetas, Jugador, MejorVuelta, Opciones, Peces, Mascotas, Mina, Huerto, Casa, Islas, Baldes, Vehiculo, Tutorial, Surf, Libre, Mapas, MapFav, Criaturas, Objetos, Barra, Id, Logros, Inv, Cofres, **Motos, SoloRec, NumRec, Conchas** (v293), Boletos, Lab (v318).
 - **Cómo se unen dos teléfonos** (`mergeSaves`, arreglado en v293; antes en un teléfono nuevo se perdían varias cosas):
   | Qué | Cómo se une |
@@ -2063,13 +2069,14 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 ---
 
 ## 25. Cuidados al cambiar el código (lo que más errores ha causado)
+- **Lo que se lee al cargar no puede usar constantes que se crean más abajo (1 ene).** `amgLee` usaba la clave del ajolote antes de que existiera: el error quedaba callado en un `try`, la lista de criaturas salía vacía y al guardar se borraba la buena (así se perdieron las de Roger). Ahora la clave va antes y, si la lista no se puede leer, se guarda aparte (`mundoPelucheAmigasAntes`) antes de escribir encima. Las pruebas de algo que se guarda deben **cerrar y volver a abrir el juego**.
 
 1. **Un `//` a media línea se come el resto del código** de esa línea. Pasó en v215b, v220, v229, v232, v256 (el destello al llegar de un viaje; arreglado en v293), v279 y v292. Usar `/* */` o poner el comentario al final de la línea; después de cada cambio, buscar líneas con `//` seguido de código y correr `node --check` sobre el `<script>` más grande.
 2. **Nombres que se pisan en la presencia** (lo que se manda a los amigos). Cada parte junta sus claves en un solo objeto; si dos usan la misma, gana la última y la otra se pierde sin avisar. Pasó con `gv` (versión vs. regalos → los regalos usan `dg`), `fl` (barrida del fútbol → `fsl`), `hp` (hangar del cohete → `hgp`) y `pb` (bloques rotos del Pogo → `pgb`); todos arreglados en v293. **Antes de usar una clave nueva, revisar esta lista:**
 
 | Quién | Claves |
 |---|---|
-| Principal (`sendPresence`) | n c p f m pub gv a w ge hd pb sf eo pto bz mn pq ps pf fsl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu ep cu sh dk pz tz pt sn sx bl bs ai |
+| Principal (`sendPresence`) | hoy dnt brt sxp anj aj n c p f m pub gv a w ge hd pb sf eo pto bz mn pq ps pf fsl d s h vc dv lt cs ds ap as sd id bw ou tb pl pu ep cu sh dk pz tz pt sn sx bl bs ai |
 | `pfPresence` (Modo fiesta) | fy |
 | `obPresence` (objetos creados) | oa ob ol |
 | `fnPresence` (Modo libre en sala) | fa fb fd fe fg fh fk fm fo fq fs fw fy fz pi |

@@ -7,7 +7,7 @@ LLEGA=r"""(()=>{ window.__llega=(ty,sm,min,f)=>{ for(let k=0;k<6;k++){ const P=_
 async def m():
   async with async_playwright() as p:
     b,ev,errs=await abre(p,'low'); await ev(LLEGA)
-    r=json.loads(await ev(r"""(()=>{ const t=Object.keys(STY).filter(k=>k!=='neon'), sin=t.filter(k=>{ const S={sty:STY[k]}; return !lvKind(S) || !STY[k].sh || !STY[k].dp; }), n={}; for(const k of t) n[STY[k].lq]=(n[STY[k].lq]||0)+1; return JSON.stringify({t:t.length,sin,n,viejo:typeof liquidMat}); })()"""))
+    r=json.loads(await ev(r"""(()=>{ const t=Object.keys(STY).filter(k=>k!=='neon' && !k.startsWith('d_')), sin=t.filter(k=>{ const S={sty:STY[k]}; return !lvKind(S) || !STY[k].sh || !STY[k].dp; }), n={}; for(const k of t) n[STY[k].lq]=(n[STY[k].lq]||0)+1; return JSON.stringify({t:t.length,sin,n,viejo:typeof liquidMat}); })()"""))
     ok(r['t']==28 and not r['sin'] and len(r['n'])==7 and r['viejo']=='undefined','los 28 biomas llevan su líquido de verdad (7 líquidos) y ya no queda el plano viejo',r)
     # ---- leche ----
     r=json.loads(await ev(r"""(()=>{ const out={}, S=__llega('galleta',1,3.2); __limpio(); __run(3); out.sup=__m(); __anda(1.2,1); out.nada=__m(); pitch=.05; touchHold.down=true; __run(1.6); out.hondo=__m(); out.ve=spaceScene.fog.far; out.bajo=LV.bajo; touchHold.down=false; out.man=[+myStn.A[5].toFixed(2),+myStn.A[1].toFixed(2)]; touchHold.up=true; __run(1); touchHold.up=false; __run(4); out.fin=__m(); return JSON.stringify(out); })()"""))

@@ -56,7 +56,7 @@ async def m():
 
     # C) logros
     r=await ev(r"""(async()=>{ const o={}; lgFirst(); lgDerive(); lgBadge(); o.peces=lgVal('peces'); o.dot=ui('lgDot').hidden?'':ui('lgDot').textContent;
-      o.btnMenu=!!ui('lgBtn').closest('#menuMain'); o.n=LOGROS.length; lgOpen(); await __W(); o.rows=ui('lgList').querySelectorAll('.lg-row').length;
+      o.btnMenu=!!ui('lgBtn').closest('#menuMain'); o.n=LOGROS.length; lgOpen(); await __W(); o.rows=ui('lgList').querySelectorAll('.lg-row:not(.lg-sec)').length;
       const b=ui('lgList').querySelector('.lg-claim[data-id="pesca"]'); o.btn=b?b.textContent:''; const c0=coins, m0=LG.s.monedas||0; b.click(); await __W();
       o.gano=coins-c0; o.noCuenta=(LG.s.monedas||0)===m0; o.med=LG.c.pesca; o.otra=!ui('lgList').querySelector('.lg-claim[data-id="pesca"]'); lgClaim('pesca'); o.doble=coins-c0;
       o.guardado=JSON.parse(localStorage.getItem('mundoPelucheLogros')).c.pesca; ui('lgOv').hidden=true; return o; })()""")

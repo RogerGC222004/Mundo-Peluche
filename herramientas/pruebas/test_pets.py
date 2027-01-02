@@ -32,7 +32,7 @@ async def m():
     await pg.evaluate("document.getElementById('soloBtn').click()"); await pg.wait_for_timeout(1500)
     # caminar: mover al jugador hacia adelante
     r=await pg.evaluate("""(()=>{ const P=__P.P(); const out=[]; const p0=P.pos.clone();
-      __P.step(60,i=>{ P.pos.x+=0.12; P.facing=Math.PI/2; });
+      __P.step(60,i=>{ P.vel.set(3.6,0,0); P.pos.x+=0.12; P.facing=Math.PI/2; }); P.vel.set(0,0,0);
       const m=__P.myPet.inst; out.push(['tras caminar', +P.pos.x.toFixed(2), +m.x.toFixed(2), +m.z.toFixed(2), +Math.hypot(m.x-P.pos.x,m.z-P.pos.z).toFixed(2), m.P.root.visible, m.name]);
       __P.step(40); out.push(['quieto', +Math.hypot(m.x-P.pos.x,m.z-P.pos.z).toFixed(2), +m.y.toFixed(2), +P.pos.y.toFixed(2)]);
       P.pos.x+=60; __P.step(2); out.push(['teletransporte', +Math.hypot(m.x-P.pos.x,m.z-P.pos.z).toFixed(2)]);
