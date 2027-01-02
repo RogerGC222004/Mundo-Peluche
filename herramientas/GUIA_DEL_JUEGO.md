@@ -685,6 +685,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - Código: `AIRPORT`, `aircraft`, `AIR_TYPES`, `iPilot`.
 
 ### Globos aerostáticos
+- v324, vehículos: avión y helicóptero dan la vuelta solitos al llegar a la orilla del mapa (5,920 m). En el mar te bajas del helicóptero nadando a su lado.
 - v324: en el teléfono, sobre la cancha de fútbol o en la práctica de béisbol, salen «Subir» y «Bajar» a la izquierda de los botones del juego.
 - **6 globos** junto al lago, uno por jugador. Joystick para avanzar, Subir y Bajar para la altura. Si uno se queda solo más de 3 minutos, regresa a su lugar. Logro «Globero».
 - Código: `BL_ST`, `BL`, `blExit`.

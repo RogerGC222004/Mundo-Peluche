@@ -10325,7 +10325,7 @@ function tsTick(){ if(MIN_Q){ TS.on=false; TS.cut.w=0; TS.cutD.w=0; return false
   for(let i=0;i<NV;i++){ const t=i/(NV-1), v=T.V0+(T.V1-T.V0)*t, a=(v+.6*H)*w1, b=(v+.6*H)*w2; RW.v[i]=v; RW.kv[i]=smooth(0,.07,t)*smooth(1,.93,t); RW.eb[i]=smooth(0,TS.EB,Math.min(T.V0-v, v-T.V1)); RW.g1[i]=Math.exp(-a*a); RW.g2[i]=Math.exp(-b*b); }
   for(let j=0;j<NU;j++){ const u=-L/2+L*j/(NU-1), bx=T.Ox+T.tx*u, bz=T.Oz+T.tz*u, blk=TS.blk[j], kc0=tubeKC(T.q,u,T.dir,L,T.H);
     const k=kc0[0]*(1-blk), c=Math.max(kc0[1],blk*smooth(0,.3,T.fade)), dec=Math.exp(-Math.max(0,T.dir*u-up)/(2*T.H+25)), endF=smooth(L/2,L/2-Math.max(10,1.5*T.H),Math.abs(u)), kc=Math.max(k,c), wc=kc>0?c/kc:0;
-    const sc=Math.max(0,swellH(bx,bz))/hc, ebU=smooth(0,TS.EB,L/2-Math.abs(u)), kf=kc*endF*T.fade, fl=.85*k, fc=c*.9*dec, ff=endF*T.fade, wyk=.28*H*dec;   // sc: qué tan alta va la ola grande en esta columna (comparada con el centro)
+    const sc=Math.min(1.4,Math.max(0,swellH(bx,bz))/hc), ebU=smooth(0,TS.EB,L/2-Math.abs(u)), kf=kc*endF*T.fade, fl=.85*k, fc=c*.9*dec, ff=endF*T.fade, wyk=.28*H*dec;   // sc: qué tan alta va la ola grande en esta columna (comparada con el centro)
     for(let i=0;i<NV;i++){ const q=j*NV+i, v=RW.v[i], K=kf*RW.kv[i];
       P[q*3]=bx-T.nx*v; P[q*3+1]=SEA_Y; P[q*3+2]=bz-T.nz*v;
       // a dónde va: la curva del tubo, o (donde ya rompió) una loma de espuma que se va aplanando detrás
@@ -20096,6 +20096,7 @@ function seatOccupant(ci,seat){
 const iDrive=()=>player.car && player.car.seat===0 && player.car.kind==='seated';
 
 // Física sencilla de coche: acelerar, frenar/reversa, girar según la velocidad
+const _carQ={x:0,y:0,z:0};
 function stepCar(c,dt,inp){
   const T=c.T, gr=carGround(c.x,c.z,c.trackI); c.trackI=gr.i;
   const wet=vehicleWet(c.x,c.z), off=!gr.paved, maxV=wet?7:off?T.maxV*.8:T.maxV;   // por el pasto un poco más lento; bajo el agua, despacito
@@ -20123,6 +20124,8 @@ function stepCar(c,dt,inp){
       if(d<min && d>1e-4){ c.x+=dx/d*(min-d); c.z+=dz/d*(min-d); if(Math.abs(c.v)>4) audio.bump(); c.v*=.4; }
     }
   }
+  // v324: en el fondo del mar, las cúpulas, túneles y arcos de las Cuevas Coral también lo detienen
+  if(wet && c.y<SEA_Y-4) for(const [k,l] of [[2.4,0],[2.2,1.2],[2.2,-1.2],[0,1.5],[0,-1.5],[-2.2,1.2],[-2.2,-1.2]]){ const x=c.x+fx*k+fz*l, z=c.z+fz*k-fx*l, q=_carQ; q.x=x; q.z=z; q.y=c.y+.3; uwCollide(q); const dx=q.x-x, dz=q.z-z; if(Math.abs(dx)+Math.abs(dz)>.002){ c.x+=dx; c.z+=dz; if(Math.abs(c.v)>4) audio.bump(); c.v*=.5; } }
   // choques con otros coches
   for(const o of cars){ if(o===c) continue;
     const [ox,oz]=carFwd(o);
@@ -20800,6 +20803,11 @@ function airGroundY(x,z,y){ const h=terrainH(x,z); let g=h<SEA_Y ? SEA_Y-.15 : h
   return g; }
 // v131: helicópteros y aviones chocan con las islas flotantes (antes las atravesaban). Por los lados rebotan; si llegan casi a la altura de arriba, se posan.
 let airBumpNote=0;
+// v324: el mundo también se acaba para aviones y helicópteros (antes se podía seguir derecho y solo había mar): en la orilla dan la vuelta solitos, suave
+function airOrilla(a,dt){ const r=Math.hypot(a.x,a.z), lim=MAP_W-80; if(r<lim) return; const ux=a.x/r, uz=a.z/r, fx=Math.sin(a.h), fz=Math.cos(a.h);
+  if(fx*ux+fz*uz>-.35){ const q=Math.atan2(-ux,-uz)-a.h, d=Math.atan2(Math.sin(q),Math.cos(q)); a.h+=Math.sign(d||1)*Math.min(Math.abs(d),dt*1.1); }
+  const t=lim+260; if(r>t){ a.x=ux*t; a.z=uz*t; }
+  if(iPilot() && player.ac.i===a.i && performance.now()-airBumpNote>6000){ airBumpNote=performance.now(); flashNote('Aquí se acaba el mapa: damos la vuelta'); } }
 function airIslands(a){
   const rad=a.T.kind==='plane'?5:4.2;
   for(const I of FI){ const dx=a.x-I.x, dz=a.z-I.z; if(Math.abs(dx)>I.R+rad+2 || Math.abs(dz)>I.R+rad+2) continue;
@@ -20878,7 +20886,7 @@ function stepPlane(a,dt,inp){
     }
   }
   const cp=Math.cos(a.p); a.x+=Math.sin(a.h)*a.v*cp*dt; a.z+=Math.cos(a.h)*a.v*cp*dt;
-  airIslands(a);
+  airIslands(a); airOrilla(a,dt);
 }
 function stepHeli(a,dt,inp,piloted){
   a.rotor=Math.max(0,Math.min(1,a.rotor+(piloted?dt/2.5:-dt/6)));
@@ -20896,7 +20904,7 @@ function stepHeli(a,dt,inp,piloted){
   a.p+=((-a.v/24)*.28-a.p)*Math.min(1,dt*3);
   a.b+=((lift&&!a.onGround?inp.steer*.18:0)-a.b)*Math.min(1,dt*3);
   a.x+=Math.sin(a.h)*a.v*dt; a.z+=Math.cos(a.h)*a.v*dt;
-  airIslands(a);
+  airIslands(a); airOrilla(a,dt);
 }
 const iPilot=()=>player.ac && player.ac.mode==='seated' && player.ac.seat===0;
 function airInputs(){
@@ -20971,6 +20979,7 @@ function landOnFoot(a,lx,lz,yaw){
   player.pos.set(w.x, a.T.kind==='plane'? a.y+PL.F : groundAt(w.x,w.z,w.y+1), w.z);
   if(a.T.kind!=='plane') player.pos.y=groundAt(w.x,w.z,player.pos.y+1);
   player.facing=a.h+yaw; player.grounded=true; player.vy=0; player.vel.set(0,0,0);
+  if(a.T.kind!=='plane'){ const ws=swimLevel(w.x,w.z); if(ws!==null && player.pos.y<ws-1.1 && a.y>ws-3){ player.pos.y=ws-.6; player.swim=true; player.grounded=false; try{ splashBurst(w.x,ws,w.z,.5); }catch(e){} } }   // v324: en el mar te bajas nadando junto al helicóptero (antes aparecías en el fondo)
   player.ac=null; forceFirst(false); updateTouchMode(); try{ sendPresence(true); }catch(e){}
 }
 const L3=(p,q,t)=>[p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t, p[2]+(q[2]-p[2])*t];
@@ -25403,7 +25412,8 @@ function espJpTick(dt,id,ok){ ESP.jdt=dt; if(SP.on){ if(SP.mode!=='walk'){ ESP.j
 // no sube más de 13 m sobre el piso, ni cerca de las islas flotantes (esas son para el arco), ni hasta el techo de la estación
 function espJpBlock(){ const p=player.pos; for(const I of FI) if(Math.hypot(p.x-I.x,p.z-I.z)<I.R+12 && p.y<I.y+40) return 'fi';
   if(p.y>STN_Y-30) return p.y>STN_Y+3.2 ? 'h' : '';
-  return p.y-groundAt(p.x,p.z,p.y+.2)>ESP_JP_MAXH ? 'h' : ''; }
+  let g=groundAt(p.x,p.z,p.y+.2); if(p.y>SEA_Y-3 && g<SEA_Y) g=Math.max(g,waterSurfaceY(p.x,p.z));   // (v324: sobre el mar se mide desde el agua, no desde el fondo)
+  return p.y-g>ESP_JP_MAXH ? 'h' : ''; }
 function espJpFlames(o,on){ const L=o && o.userData.jpFl; if(!L) return; for(const f of L){ f.visible=on; if(on) f.scale.set(1,.75+Math.random()*.55,1); } }
 function espJpUI(on){ const el=ui('jpFuel'); if(!el) return; const show=on && state==='play';
   if(el.hidden===show){ el.hidden=!show; if(show){ const b=ui('tJump').getBoundingClientRect(); if(b.width){ el.style.left=Math.round(b.left+b.width/2-34)+'px'; el.style.top=Math.round(b.top-22)+'px'; el.style.right='auto'; el.style.bottom='auto'; } } ESP.jpW=-1; }
@@ -35996,11 +36006,11 @@ function vehEnter(){ if(!VE.w) return; startPlay('veh',0); const P=player.pg; P.
   flashNote('Anda en: '+can+(S.canAir?(isTouch?' · Subir/Bajar para volar':' · Espacio sube, Q baja'):'')+(isTouch?'':' · H claxon'+(VE.w.L&&VE.w.L.head.length?' · L luces':'')+(VE.w.L&&VE.w.L.sr.length?' · K sirena':'')+(vehFxOf(VE.w).length?' · J especial ⭐':''))+(VE.w.S.sub?' · Bajar para sumergirte':'')); }
 function vehExit(){ VE.siren=false; VE.invis=false; VE.trail=false; VE.shieldT=0; const W=VE.w; if(!W || !player.pg || player.pg.k!=='veh') return; const side=new THREE.Vector3(W.rad+1.4,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),W.h);
   stopPlay(); VE.drive=false; blButtons(false); const x=W.x+side.x, z=W.z+side.z, wl=swimLevel(x,z), t=terrainH(x,z);
-  if(wl!==null && t<wl-1.1){ player.pos.set(x,wl-.6,z); player.swim=true; player.grounded=false; } else { player.pos.set(x,groundAt(x,z,W.y+2)+.05,z); player.grounded=true; } player.vel.set(0,0,0); player.vy=0; updateTouchMode(); }
+  if(wl!==null && t<wl-1.1 && groundAt(x,z,W.y+2)<wl-1){ player.pos.set(x,wl-.6,z); player.swim=true; player.grounded=false; } else { player.pos.set(x,groundAt(x,z,W.y+2)+.05,z); player.grounded=true; } player.vel.set(0,0,0); player.vy=0; updateTouchMode(); }
 function vehRide(P,dt){ const W=VE.w; if(!W){ setTimeout(()=>{ if(player.pg===P) stopPlay(); },0); return null; } const S=W.S;
   let f=0, s=0; if(keys.KeyW||keys.ArrowUp) f+=1; if(keys.KeyS||keys.ArrowDown) f-=1; if(keys.KeyD||keys.ArrowRight) s+=1; if(keys.KeyA||keys.ArrowLeft) s-=1; f-=stick.y; s+=stick.x; f=Math.max(-1,Math.min(1,f)); s=Math.max(-1,Math.min(1,s));
   const up=keys.Space||touchHold.up, dn=keys.KeyQ||keys.ShiftLeft||touchHold.down;
-  const g=groundAt(W.x,W.z,W.y+1.5), wl=swimLevel(W.x,W.z), deep=wl!==null && terrainH(W.x,W.z)<wl-1.2, px=W.x, pz=W.z, py=W.y;
+  const g=groundAt(W.x,W.z,W.y+1.5), wl=swimLevel(W.x,W.z), deep=wl!==null && terrainH(W.x,W.z)<wl-1.2 && g<wl+.1, px=W.x, pz=W.z, py=W.y;   // (v324: encima de un muelle o del barco no es agua)
   if(W.mode==='air'){
     const heli=S.heli>0 && !(S.lift>=S.mass*.7), vmax=(heli?Math.max(12,S.vAir*.55):S.balloon>=S.mass && !(S.lift>=S.mass*.7 && S.air>0) ? 8 : S.vAir)*vehSpeedMul(W,'air'), glide=!heli && vmax>8;   // v184: helicóptero
     W.v+=((heli?f*vmax:(f>=0?.55+.45*f:.3)*vmax)-W.v)*(1-Math.exp(-dt*(heli?1.2:.6)));   // v184: el helicóptero se queda quieto si no avanzas
@@ -36017,9 +36027,10 @@ function vehRide(P,dt){ const W=VE.w; if(!W){ setTimeout(()=>{ if(player.pg===P)
     if(S.canAir && up && (W.v>10 || S.heli>0) && !(W.depth>0)){ W.mode='air'; W.vy=3; }
   } else {
     const ok=S.canLand, vl=S.vLand*vehSpeedMul(W,'land'); W.v+=(f*(f>=0?vl:vl*.4)*(ok?1:0)-W.v)*(1-Math.exp(-dt*(ok?1.1:3))); W.h-=s*dt*1.6*(S.grip?1.3:1)*Math.min(1,Math.abs(W.v)/4)*Math.sign(W.v||1);
-    W.x+=Math.sin(W.h)*W.v*dt; W.z+=Math.cos(W.h)*W.v*dt; const wl2=swimLevel(W.x,W.z), deep2=wl2!==null && terrainH(W.x,W.z)<wl2-1.2, g2=groundAt(W.x,W.z,W.y+1.5);
-    if(deep2){ if(S.canWater){ W.mode='water'; W.y=wl2-.3; } else { W.x=px; W.z=pz; W.v=0; if(performance.now()-(W.noteT||0)>3000){ W.noteT=performance.now(); flashNote('¡No flota! Ponle flotadores para entrar al agua'); } } }
-    else { if(g2-W.y>1.1+(S.climb||0)*1.4){ W.x=px; W.z=pz; W.v*=-.2; } else W.y=g2; }
+    W.x+=Math.sin(W.h)*W.v*dt; W.z+=Math.cos(W.h)*W.v*dt; const wl2=swimLevel(W.x,W.z), g2=groundAt(W.x,W.z,W.y+1.5), deep2=wl2!==null && terrainH(W.x,W.z)<wl2-1.2 && g2<wl2+.1, abajo=deep2?wl2-.3:g2;
+    if(W.y-abajo>1.3 && !(deep2 && !S.canWater)){ W.vy=Math.max(-32,Math.min(0,W.vy||0)-20*dt); W.y=Math.max(abajo,W.y+W.vy*dt); }   // v324: al salirse de una orilla, cae (antes aparecía abajo de golpe)
+    else if(deep2){ W.vy=0; if(S.canWater){ W.mode='water'; W.y=wl2-.3; } else { W.x=px; W.z=pz; W.v=0; if(performance.now()-(W.noteT||0)>3000){ W.noteT=performance.now(); flashNote('¡No flota! Ponle flotadores para entrar al agua'); } } }
+    else { if((W.vy||0)<-7) try{ audio.land(.6); }catch(e){} W.vy=0; if(g2-W.y>1.1+(S.climb||0)*1.4){ W.x=px; W.z=pz; W.v*=-.2; } else W.y=g2; }
     W.tilt*=.9; W.pitch*=.9;
     if(S.canAir && up && (W.v>12 || S.balloon>=S.mass || S.heli>0)){ W.mode='air'; W.vy=3; }
     if(!ok && f && performance.now()-(W.noteT||0)>3000){ W.noteT=performance.now(); flashNote(W.S.whyLand?'En tierra no anda: '+W.S.whyLand:'En tierra no anda'); }
@@ -36033,7 +36044,7 @@ function vehRide(P,dt){ const W=VE.w; if(!W){ setTimeout(()=>{ if(player.pg===P)
   P.v=0; const st=vehSeatWorld(W,0); return {pos:[st.x,st.y-.415,st.z], yaw:W.h, sit:1, grip:1}; }
 function vehSeatPose(i){ const W=VE.w; if(!W) return null; const st=vehSeatWorld(W,i); return {pos:[st.x,st.y-.415,st.z], yaw:W.h, sit:1, grip:1}; }
 function vehActions(){ if(!VE.built || player.car||player.ac||player.mg||player.balloon||player.rk||SP.on) return null; const p=player.pos;
-  if(player.pg && player.pg.k==='veh'){ const W=VE.w, flying=W && W.mode==='air' && W.y>groundAt(W.x,W.z,W.y+1)+1.5;
+  if(player.pg && player.pg.k==='veh'){ const W=VE.w, flying=W && W.mode!=='water' && W.y>groundAt(W.x,W.z,W.y+1)+1.5;
     if(flying) return [{label:'Aterriza para bajar', disabled:true, run:()=>{}}, null]; if(Math.abs(W.v)>3) return [{label:'Frena para bajar', disabled:true, run:()=>{}}, null];
     const L=HS&&HS.mine!==null?LOTS[HS.mine]:null, ps=L&&vehLotSpot(L), home=ps && Math.hypot(W.x-ps.x,W.z-ps.z)<30 && W.mode==='land';
     return [{label:'Bajar', run:vehExit}, home?{label:'Estacionar en mi casita 🏠', run:vehParkHome}:null]; }
@@ -36637,7 +36648,7 @@ function vehSeatsTaken(owner){ const s=new Set(); for(const r of mp.remotes.valu
 function vehBoard(owner,seat){ startPlay('vehp',seat); const P=player.pg; P.owner=owner; flashNote('¡Vas de pasajero! 🚗'); try{ sendPresence(true); }catch(e){} }
 function vehpRide(P,dt){ const W=P.owner===myUid?VE.w:(VR.map.get(P.owner)||{}).W; if(!W){ setTimeout(()=>{ if(player.pg===P) vehpExit(); },0); return null; } const st=vehSeatWorld(W,P.i); return {pos:[st.x,st.y-.415,st.z], yaw:W.h, sit:1, grip:1}; }
 function vehpExit(){ const P=player.pg; if(!P || P.k!=='vehp') return; const W=(VR.map.get(P.owner)||{}).W; stopPlay(); if(W){ const side=new THREE.Vector3(-(W.rad+1.4),0,0).applyAxisAngle(new THREE.Vector3(0,1,0),W.h), x=W.x+side.x, z=W.z+side.z, wl=swimLevel(x,z), t=terrainH(x,z);
-    if(wl!==null && t<wl-1.1){ player.pos.set(x,wl-.6,z); player.swim=true; player.grounded=false; } else { player.pos.set(x,groundAt(x,z,W.y+2)+.05,z); player.grounded=true; } } player.vel.set(0,0,0); player.vy=0; }
+    if(wl!==null && t<wl-1.1 && groundAt(x,z,W.y+2)<wl-1){ player.pos.set(x,wl-.6,z); player.swim=true; player.grounded=false; } else { player.pos.set(x,groundAt(x,z,W.y+2)+.05,z); player.grounded=true; } } player.vel.set(0,0,0); player.vy=0; }
 
 // ---------- v143: Isla Dulce, parte 1 (Montaña de Pastel, río de chocolate, lago de limonada, bosque de dulces, playa de azúcar, muelle de galleta) ----------
 // ======================================================================================
@@ -55798,7 +55809,7 @@ try{ I18N.add({'Toque':'Bunt','Quitar toque':'Cancel bunt','¡Toque!':'Bunt!','�
 yield .797; try{ I18N.add({'¿Con qué mano juegas?':'Which hand do you play with?','Diestro':'Right-handed','Zurdo':'Left-handed','Béisbol: juegas zurdo':'Baseball: play left-handed','Béisbol: ampáyer':'Baseball: umpire','Con ampáyer':'With umpire','Sin ampáyer':'No umpire',
   'Bateas del lado de primera base y lanzas con la mano izquierda (también se escoge en la ventana del partido).':'You bat on the first-base side and throw with your left hand (you can also pick it in the game window).',
   'Un ampáyer detrás del catcher marca strike, out y safe. Quítalo si tu teléfono va lento.':'An umpire behind the catcher calls strikes, outs and safes. Turn it off if your phone is slow.'}); }catch(e){}
-try{ I18N.add({'⏳ Hay un partido en curso: únete en la placa o míralo desde las gradas':'⏳ A game is being played: join at the plate or watch from the stands','Termina tu partido primero':'Finish your game first','Juego libre':'Free play','Tirar':'Throw','Llegó un amigo: ¡juego libre!':'A friend arrived: free play!','Juego libre: batea en el home, lanza desde el montículo o tírasela a un amigo':'Free play: bat at home plate, pitch from the mound or throw it to a friend',
+try{ I18N.add({'⏳ Hay un partido en curso: únete en la placa o míralo desde las gradas':'⏳ A game is being played: join at the plate or watch from the stands','Termina tu partido primero':'Finish your game first','Aquí se acaba el mapa: damos la vuelta':'The map ends here: turning around','Juego libre':'Free play','Tirar':'Throw','Llegó un amigo: ¡juego libre!':'A friend arrived: free play!','Juego libre: batea en el home, lanza desde el montículo o tírasela a un amigo':'Free play: bat at home plate, pitch from the mound or throw it to a friend',
   '¡Atrapada!':'Caught it!','¡Hit!':'Hit!','La cancha está ocupada (juego libre)':'The field is busy (free play)','Va a empezar un partido, ¿te unes?':'A game is about to start. Join in?',
   'Si no, sales por el túnel en':'If not, you leave through the tunnel in','Unirme':'Join','La cancha se usa para un partido: saliste por el túnel':'The field is being used for a game: you left through the tunnel'}); }catch(e){}
 // ======================================================================================
@@ -56791,10 +56802,14 @@ function jskRide(P,dt){ const R=JSK.ride; if(!R){ setTimeout(()=>{ if(player.pg=
   const shift=keys.ShiftLeft||keys.ShiftRight, run=(settings.alwaysRun?!shift:shift)||Math.hypot(stick.x,stick.y)>.95, vmax=run?18:12;
   R.t+=dt; R.v+=(f*(f>=0?vmax:vmax*.3)-R.v)*(1-Math.exp(-dt*(f===0?.6:1.1))); R.h-=s*dt*(1.5+.4*Math.min(1,Math.abs(R.v)/6))*(R.v<0?-1:1);
   const px=R.x, pz=R.z; R.x+=Math.sin(R.h)*R.v*dt; R.z+=Math.cos(R.h)*R.v*dt;
-  if(tblWaterAt(R.x,R.z)===null){ R.x=px; R.z=pz; R.v*=-.25; if(!jskRide.toldT || performance.now()-jskRide.toldT>6000){ jskRide.toldT=performance.now(); flashNote('Aquí ya no hay agua: la moto solo anda en el mar'); } }
+  if(tblWaterAt(R.x,R.z)===null && tblWaterAt(px,pz)===null){   // v324: si baja la ola y queda en seco, se resbala solita hacia el agua y te deja moverte hacia allá
+    const gx=terrainH(px+1,pz)-terrainH(px-1,pz), gz=terrainH(px,pz+1)-terrainH(px,pz-1), gl=Math.hypot(gx,gz); if(terrainH(R.x,R.z)>terrainH(px,pz)+.002){ R.x=px; R.z=pz; R.v*=.5; } R.v=Math.max(-3,Math.min(3,R.v));
+    if(gl>1e-4){ R.x-=gx/gl*4*dt; R.z-=gz/gl*4*dt; } }
+  else if(tblWaterAt(R.x,R.z)===null){ R.x=px; R.z=pz; R.v*=-.25; if(!jskRide.toldT || performance.now()-jskRide.toldT>6000){ jskRide.toldT=performance.now(); flashNote('Aquí ya no hay agua: la moto solo anda en el mar'); } }
   for(const o of obsNear(R.x,R.z)){ if(o.walk) continue; if(o.top!==undefined && o.top<R.y+.25) continue; if(o.bot!==undefined && o.bot>R.y+1.6) continue;
     const dx=R.x-o.x, dz=R.z-o.z, d=Math.hypot(dx,dz), m=o.r+.8; if(d<m && d>1e-4){ R.x=o.x+dx/d*m; R.z=o.z+dz/d*m; R.v*=.5; } }
   { const lim=MAP_W-80, r=Math.hypot(R.x,R.z); if(r>lim){ R.x*=lim/r; R.z*=lim/r; R.v*=.5; } }
+  { let [lx,lz]=shipL(R.x,R.z); if(shipInDeck(lx,lz,-1.3)){ const w=SH.hw(Math.max(SH.L0,Math.min(SH.L1,lz)))+1.35, a=lz-(SH.L0-1.35), b=SH.L1+1.35-lz, l=w-Math.abs(lx); if(l<=a && l<=b) lx=Math.sign(lx||1)*w; else lz=a<b?SH.L0-1.35:SH.L1+1.35; const [x,z]=shipW(lx,lz); R.x=x; R.z=z; if(Math.abs(R.v)>4) audio.bump(); R.v*=.4; } }   // v324: el casco del barco la detiene
   R.y=tubeWaterY(R.x,R.z); const [pt,rl]=tblSlope(R.x,R.z,R.h); R.pitch+=(pt-Math.min(.12,Math.max(0,R.v/90))-R.pitch)*(1-Math.exp(-dt*5)); R.roll+=(rl+s*.22*Math.min(1,Math.abs(R.v)/5)-R.roll)*(1-Math.exp(-dt*5));
   if(Math.abs(R.v)>1.5 && performance.now()-lastLookT>1500) yaw=lerpAng(yaw, R.h+Math.PI, 1-Math.exp(-dt*2.2));
   if(Math.abs(R.v)>3 && Math.random()<dt*10) try{ splashBurst(R.x-Math.sin(R.h)*1.3,R.y,R.z-Math.cos(R.h)*1.3,.14+Math.min(.25,Math.abs(R.v)/60)); }catch(e){}
