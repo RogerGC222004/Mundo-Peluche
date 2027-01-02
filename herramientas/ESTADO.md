@@ -3,6 +3,9 @@
 Regla: se actualiza con cada commit y se borra lo que ya no es cierto. Máximo ~10 puntos por sección.
 Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de cuenta ni datos de Roger.
 
+## En el borrador: v324 (sin publicar; GAME_VERSION sigue en 323 hasta publicar)
+- **Ronda 1 de errores (2 ene):** los amigos se ven a su altura de verdad (antes el tope era 100 m), el pasajero de las naves especiales llega al espacio y se queda, y un logro secreto ya no sale sin querer. Prueba nueva: `test_v324_amigos`.
+
 ## Última publicada
 - **v323 PUBLICADA (1 ene 2027, noche; Roger dijo «Publica»):** criaturas con sonidos y nuevos sonidos de premios; cohete con cabina, radio y libro, para ir con amigos; castillo mejorado; sin portales (se viaja con el mapa); acercar y alejar la cámara; tus criaturas ya no te tapan; logros secretos.
   - Lista completa (285). **La lista y sus repeticiones encontraron 2 errores que se arreglaron antes de subir:** el juego no abría si el navegador no dejaba guardar (lectura sin `try` en `amgLee`; lo revisa `test_v319_itch`) y una estrellita sin su dibujo en algunos avisos (`test_v245_sin_emojis`).

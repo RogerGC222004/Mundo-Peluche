@@ -18802,7 +18802,7 @@ function onPeers({peers}){
     if(p.sameTab || p.kind==='agent') continue;
     const pr=p.presence||{}, pos=pr.p;
     if(!Array.isArray(pos) || pos.length!==3) continue;
-    const x=clampN(pos[0],-7000,9100,0), y=clampN(pos[1],-420,100,0), z=clampN(pos[2],-7000,7000,0);   // (v215: hasta la planicie del Modo libre, que está en x=9000)
+    const x=clampN(pos[0],-7000,9100,0), y=clampN(pos[1],-420,13000,0), z=clampN(pos[2],-7000,7000,0);   // (v324: el tope de altura era 100 y arriba de eso se veía a los amigos enterrados o congelados: la montaña, el jetpack, las criaturas y la estación llegan más alto)   // (v215: hasta la planicie del Modo libre, que está en x=9000)
     const color=Number.isInteger(pr.c)&&pr.c>=0&&pr.c<PLUSH_COLORS.length ? pr.c : 0;
     const rawName=cleanName(pr.n)||'Peluche', name=parName(rawName, typeof pr.id==='string'&&pr.id?pr.id.slice(0,12):p.peer);   // v250: Para papás puede ocultar apodos
     seen.add(p.peer);
@@ -44659,7 +44659,7 @@ function crewUpdate(dt){ const riding=SP.mode==='ride', H=riding?SP.crew:SP.seat
   if(s[0]===3){ if(riding){ if(s[12] && s[12]!==myUid && arRemote(s[12])) triSigue(s[12]); } else triHereda(H,nm); return; }
   if(riding || Number.isFinite(s[12])){ if(!riding && TRI.sP && (s[10]!==TRI.sP[10] || Math.hypot(s[12]-TRI.sP[12],s[13]-TRI.sP[13],s[14]-TRI.sP[14])>2e-3)){ triHereda(H,nm); return; } TRI.sP=s; } TRI.rsP=r.rs||'';
   if(riding){
-    if(s[0]===1 || s[0]===5){ const R=remoteRockets.get(r); if(R && R.g.visible){ SP.pos.copy(R.g.position); SP.q.copy(R.g.quaternion); } else SP.pos.set(s[1],s[2],s[3]); renderSpaceHud(); return; }   // (5: despegando o aterrizando; siguen adentro)
+    if(s[0]===1 || s[0]===5){ const R=remoteRockets.get(r); if(R && R.g.visible && R.g.parent===spaceScene){   /* (v324: el primer cuadro su nave todavía está donde iba en la isla: con ese lugar, el pasajero «bajaba» solo) */ SP.pos.copy(R.g.position); SP.q.copy(R.g.quaternion); } else SP.pos.set(s[1],s[2],s[3]); renderSpaceHud(); return; }   // (5: despegando o aterrizando; siguen adentro)
     // el piloto aterrizó: bajas a su lado
     const P=planetByKey(s[10]); if(!P) return; const at=_ct.set(s[1],s[2],s[3]).sub(P.c).normalize();
     const side=_cw.set(Math.random()-.5,Math.random()-.5,Math.random()-.5); side.addScaledVector(at,-side.dot(at)).normalize();
@@ -46850,7 +46850,7 @@ function sxFoto(it){ const av=myAv(), key=phKeyOf(it), c0=phGet(key); if(c0!==un
 // El techo cede un poco cada vez que te vuelves a subir rápido (MAC.ce) y regresa si paras. Pasando MAC_M metros del límite sales al espacio montado en ella, a su velocidad de siempre.
 // En el espacio: SP.mode='monta' (sin cohete). Se regresa acercándose: a un planeta o a la isla entras por su cielo, volando en tu criatura.
 // ======================================================================================
-const MAC_M=40, macEn=()=>SP.on && SP.mode==='monta';
+const MAC_M=40, MAC_RI=20, macEn=()=>SP.on && SP.mode==='monta';
 function macBaja(){ MAC.b=clock.elapsedTime; }
 // hay que llevar el ritmo: volver a subirte antes de MAC_R segundos. Mientras más alto, menos cede; si te tardas, pierdes un pedazo
 const MAC_R=.36;
@@ -46858,11 +46858,11 @@ function macSube(){ const c=AMG.A; if(!c || c.cl!==0 || MAC.h<-9) return; const 
 // desde amgVuelo y amgVueloI: h = a qué altura vas, max = el límite de siempre. Devuelve el límite de ahorita
 function macTecho(h,max,dt){ MAC.h=h-max; if((MAC.t-=dt)<=0 && MAC.ce>0) MAC.ce=Math.max(0,MAC.ce-14*dt); if(MAC.h>MAC_M && !MAC.sal && !ATM.ph) macSale(); return max+MAC.ce; }
 function macCero(){ MAC.ce=0; MAC.t=0; MAC.h=-99; }
-function macSale(){ macCero(); atmWhoosh(); if(SP.on){ MAC.de=SURF.P; ATM.P=SURF.P; ATM.ph='out'; SP.mode='monta'; SP.rocketAt=null; SP.q.setFromUnitVectors(_y1,SP.up); myRocket.g.visible=false; spaceButtons(true); try{ sendPresence(true); }catch(e){} return; } MAC.sal=.6; cloudFade(true,520); }   // (desde aquí ya vas saliendo: aunque sigas tocando el botón, no te bajas)
+function macSale(){ MAC.ri=MAC.ce>=MAC_RI; macCero(); atmWhoosh(); if(SP.on){ MAC.de=SURF.P; ATM.P=SURF.P; ATM.ph='out'; SP.mode='monta'; SP.rocketAt=null; SP.q.setFromUnitVectors(_y1,SP.up); myRocket.g.visible=false; spaceButtons(true); try{ sendPresence(true); }catch(e){} return; } MAC.sal=.6; cloudFade(true,520); }   // (desde aquí ya vas saliendo: aunque sigas tocando el botón, no te bajas)
 // de la isla al espacio (cuando ya lo taparon las nubes)
 function macTick(dt){ if(!(MAC.sal>0)) return; if(SP.on || !AMG.mnt){ MAC.sal=0; cloudFade(false,500); return; } if((MAC.sal-=dt)>0) return; MAC.sal=0; enterSpace('monta',{noLg:1,sigue:1}); setTimeout(()=>{ const e=fadeEl(); if(e.style.opacity==='0') e.classList.remove('nube'); },1200); macLogro(); }
-function macLogro(){ lgSecreto('cielo'); }
-yield .785; const MAC={ce:0, t:0, h:-99, b:-9, sal:0, ll:0, de:null, P:{c:new THREE.Vector3(), vacio:true}}, _mcD=new THREE.Vector3(), _mcQ=new THREE.Quaternion(), _mcI=new THREE.Quaternion();
+function macLogro(){ if(MAC.ri) lgSecreto('cielo'); MAC.ri=false; }   // (v324: solo cuenta con el ritmo)
+yield .785; const MAC={ri:false, ce:0, t:0, h:-99, b:-9, sal:0, ll:0, de:null, P:{c:new THREE.Vector3(), vacio:true}}, _mcD=new THREE.Vector3(), _mcQ=new THREE.Quaternion(), _mcI=new THREE.Quaternion();
 // enterSpace('monta'): arriba de donde ibas, mirando hacia donde ibas
 function macArriba(){ SP.mode='monta'; SP.planet=null; SP.rocketAt=null; const d=homeDir(player.pos.x,player.pos.z,_mcD); SP.pos.copy(HOME.c).addScaledVector(d,HOME.R+surfPrep(HOME).atmH+60); SP.up.copy(d); _mcQ.setFromUnitVectors(_y1,d); SP.camFwd.set(-Math.sin(yaw),0,-Math.cos(yaw)).applyQuaternion(_mcQ); SP.face.set(Math.sin(player.facing),0,Math.cos(player.facing)).applyQuaternion(_mcQ); SP.vel.copy(player.vel).setY(0).applyQuaternion(_mcQ); SP.vy=6; SP.hv=60; SP.sw=false; SP.speed=0; SP.q.copy(_mcQ); SP.arrived='home'; MAC.ll=4; camera.position.copy(SP.pos).addScaledVector(SP.camFwd,-8).addScaledVector(d,3); camera.up.copy(d); }
 function macVuela(dt,best,bd){ if(!AMG.mnt || !AMG.A || AMG.A.cl!==0){ macCohete(1); return; }
