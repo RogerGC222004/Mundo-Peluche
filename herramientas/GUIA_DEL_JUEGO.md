@@ -932,6 +932,7 @@ Una mamá ballena y su bebé nadan del lado derecho de la tienda de Tortu (lado 
 | Isla del Tesoro | **Cofre de 90 monedas al día** |
 
 - Se sube con el **arco**: dispárale a las **dianas rojas y blancas**; la cuerda te jala. Debajo de cada isla hay un cartel «Necesitas un objeto especial para subir… ¿Cuál será?» que solo sale si no tienes el arco.
+- v324: por debajo no se atraviesan (ni con el globo de mano, las botas saltarinas o volando); por un lado, volando, sí se llega.
 - Logros «Islas en el cielo» (llegar a 2, 4 y 6 distintas) y «Arquero».
 - Código: `FI`, `FI_GROUND`, `fiArrive`, `FI_CHEST`, `fiSignBuild`.
 
