@@ -12,7 +12,7 @@ async def m():
       elif "three" in r.request.url: await r.fulfill(body=REAL, content_type="application/javascript")
       else: await r.abort()
     await ctx.route("https://**/*", route)
-    A,ea=await open_game(ctx,'Ana'); await A.evaluate("document.getElementById('mpCreate').click()"); await A.wait_for_timeout(500)
+    A,ea=await open_game(ctx,'Ana'); await A.evaluate("document.getElementById('mpCreate').click()"); await A.wait_for_function(r"/Código \w{6}/.test(document.getElementById('roomDiag').textContent)",timeout=60000)
     code=re.search(r'Código (\w{6})', await A.text_content('#roomDiag')).group(1)
     B,eb=await open_game(ctx,'Beto'); await B.wait_for_selector('#mpCode',state='visible',timeout=120000); await B.fill('#mpCode',code,timeout=120000); await B.evaluate("document.getElementById('mpJoin').click()"); await B.wait_for_timeout(2500)
     await A.evaluate("(()=>{ const b=__B.BL[2]; __B.P().pos.set(b.x+1,b.y,b.z); __B.blEnter(b); __B.touchHold.up=true; })()")

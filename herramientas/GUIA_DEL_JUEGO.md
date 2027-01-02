@@ -490,6 +490,7 @@ Código: `ESP_DEF`, `ESP`, `espMine`, `espAllowed`, `espPres`, `espParse`, `ASTR
 ## 8. Mascotas
 
 **24 mascotas.** Se compran en Personalizar → Mascotas, se les pone nombre y te siguen (también nadando, en el carrito y en la patineta). Tus amigos ven tu mascota y su nombre.
+- **Si vuelas alto (v324):** a más de 10 m del piso o del agua, tu mascota te espera escondida y vuelve contigo al bajar.
 
 | Precio | Mascotas |
 |---|---|
@@ -749,6 +750,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - **El pasto cortito** (`GP`, `gpTick`): el suelo se reparte en cuadros de 8 m que se preparan de a poquito (menos de 1 ms por cuadro); toma el **color del suelo** de ese punto (`GCOL`), se encoge hacia la orilla para que no se note dónde acaba y **se aparta junto a tus pies**. No sale en caminos (`mtSenda`), agua, playa, pista, plazas, feria, vecindarios, minijuegos, Valle, meseta ni arena; en el oasis y la Isla Selva, sí. Arriba de 28 m no se dibuja.
 - **Viento más fuerte (v316):** con brisa se mecen; con lluvia y, sobre todo, con **tormenta** se doblan hacia donde sopla, por ráfagas (también las copas de los árboles). Está en `arMat`; la fuerza es `WIND.k`.
 - **Meseta Champiñón (idea de Roger):** en su piso gris ya no hay árboles, arbustos ni flores normales (eran 183 árboles y miles de flores de cuando esa tierra todavía no era de hongos). Las rocas se quedaron.
+  - **Caer por la orilla (v324):** resbalas poco a poco hacia afuera (`empujaA`); igual en la casa del árbol.
 - **Arreglo:** unas 7,000 matitas del bosque estaban en el fondo del mar; se quitaron.
 - **Cuánto cuesta (toda la escena):** en Baja, entre 2 y 17 % menos triángulos que antes de la ronda 5; en Mínima, casi igual; en Alta, de 9 % menos (Isla Selva) a 14 % más (parque).
 - Código: `matas` → las figuras en `ARB`; `mtFlores`, `mtRocaPon`, `mtRocaTipo`, `mtDetalles`, `mtTocones`, `mtHongo`, `mtAlto`, `mtLibre` (¿se puede poner algo aquí?), `MT_SIN` (las que no dan sombra en Baja). Prueba: test_v316_plantas (18).
@@ -851,6 +853,7 @@ El libro del atril. Trae las fichas de siempre y además 4 pestañas. El libro d
   - **No te dejan atorado:** si estás quieto, el que se para es el animal; si quedas entre él y una pared, a los .35 s se quita él, y si ni así, a los 1.3 s lo atraviesas 2 s.
   - **No se enciman entre ellos:** se desvían antes de tocarse, cada quien un poquito a su derecha, y el chico le da el paso al grande. Los patitos bebé siguen a su mamá como antes.
   - **No se empujan, se apartan:** pececitos, sardinas, payasos, peces linterna, gaviotas volando, tucán y halcón. **Sin choque a propósito:** mariposas, peces voladores, lucecitas pixel y el gusanito de queso cuando está bajo tierra. El búho no se mueve de su rama. Tu mascota y las de tus amigos se hacen a un lado y nunca te frenan. En coche, avión o globo no hay choque con animales (como antes).
+  - **Desde el aire (v324):** si vas en avión, helicóptero, globo o nave, gaviotas, tucán y halcón se apartan de lado y desde más lejos; nunca se alejan más de 8 m de su camino (`chqNave`, `chqTope`).
   - **Las criaturas de los planetas** que se te acercan curiosas ya no se te enciman: al llegar cerca se van a pasear 4–8 s.
   - **En línea:** clave `ep` de la presencia (hasta 4 animales: número, x×5, z×5). Solo los que todos ven en el mismo lugar: animalitos de la isla, patitos, gomitas y mar por abajo del agua. Los demás (desierto, bosque, planetas…) son distintos en cada teléfono. Los que siguen un camino por la hora guardan aparte tu empujón (`shy`/`q`), el de los demás (`rq`) y lo que se apartaron (`sep`), y regresan caminando.
   - Código: `CHQ`, `chqPeso`, `chqVida`, `chqJugador`, `chqEntre`, `chqRed`, `chqEspacio`, `chqCueva`. Solo los que están a menos de 30 m; cuesta ~0.02 ms por cuadro en la compu. Prueba: test_v316_choques (13).
@@ -884,6 +887,7 @@ El libro del atril. Trae las fichas de siempre y además 4 pestañas. El libro d
 
 ### Muelle y casita de Tortu
 - Muelle de madera con la casita azul de techo de paja al final. **10 cañas fijas** (5 por lado), cada una con su balde. Lo que pescas va al **balde** de tu caña (o al que cargas); si no hay balde o no cabe, a tu inventario. Ver pesca en la sección 14.
+- **Balde olvidado (v324):** si lo dejas lejos (más de 4 m de su lugar) y no estás junto a él, regresa solo con sus peces a los 3 minutos.
 - **Tortu** (un peluchito disfrazado de tortuga) tiene 5 pestañas: **Vender peces · Catálogo de peces · 🏄 Tablas de surf · 🐚 Conchas · 🚤 Motos acuáticas**.
 - Escalerita al mar junto al muelle (para lanzar la tabla).
 - Código: `PIER`, `pierActions`, `openFishOv`, `fishOv`.
@@ -1312,6 +1316,7 @@ Código: `MINIS`, `FAIR`, `endMini`.
 ## 17. Estadios: fútbol y béisbol
 
 ### Cancha de fútbol (al sur del Mirador)
+- **Ver un partido desde las gradas (v324):** si tus amigos juegan un partido y tú no, ves a sus jugadores, el balón, el marcador y el reloj (`fbVeTick`, `FBV`; sale de lo que ya mandaba el líder, `fbm`).
 - Estadio de 150 × 110 m, cancha de 90 × 58 con porterías de 8.4 × 3 m, 19 filas de gradas (se suben), túnel, marcador, torres de luz (de noche hay luz de estadio y 4 sombritas por jugador).
 - **Partido 11 contra 11** contra la CPU o con amigos: **2 tiempos de 10 minutos**, medio tiempo de ~20 s con cambio de lado, saques, tiros de esquina, faltas (barrida al rival antes que al balón; en tu área es penal).
 - Placa dorada al salir del túnel: «Jugar contra la CPU» → equipo (Rojo/Azul) y dificultad.
@@ -1820,6 +1825,7 @@ Código: `SP`, `SPACE_CELL`, `PTYPES`, `PT_NEW`, `NEON`, `NSHIP`, `NB`, `STY`, `
 | 🪣 Sustancias | Cubeta: agua, slime, lodo, miel, pintura, espuma y arena · chorro chico/mediano/grande o **bola** |
 | 📦 Mis creaciones | Tus minijuegos, criaturas y objetos |
 | Nieve | Bola de nieve y muñeco de nieve (se derrite si no hay nieve) |
+| Nieve en el barco (v324) | En la cubierta no se hacen muñecos de nieve |
 
 - **Pintar:** 12 colores; un bloque toma el color; las piezas del taller pasan a su siguiente tela.
 - **Lugar:** piso (pasto, arena, nieve, dulce, espacio), hora (como la isla, día, atardecer, noche) y clima (como la isla, soleado, nublado, lluvia, tormenta, nieve, niebla). Espacio = siempre noche y despejado. La lluvia de verdad junta agua.
@@ -2114,6 +2120,7 @@ Código: `SAVE_KEYS`, `saveSnapshot`, `mergeSaves`, `applySave`, `encodeSave`, `
 
    `s` = nadando: en la isla y, desde la v315, también en los lagos de los planetas (ahí la escribe `SP.sw`).
    Ojo: `fy` la usan dos, el Modo fiesta (un objeto) y el Modo libre en sala (una lista de juguetes que se caen). No chocan porque nunca están prendidos a la vez; no usarla en nada más.
+   `fhd` (v324, Modo libre en sala): lista del dueño con quién carga cada cosa, `[[pieza, jugador]…]`; si dos la agarran a la vez, se la queda uno (`fnCargas`).
    También pasa al leer: dos lectores que escriben el mismo dato del amigo (pasaba con `r.hp`; desde v293 el hangar se lee en `r.hgp`).
 3. **Lo nuevo que se guarda debe ir en el código de progreso:** agregarlo a `SAVE_KEYS` **y** a `mergeSaves` (si no, se pierde al cambiar de teléfono).
 4. La sala **junta** lo nuevo con lo anterior: lo que deja de aplicar hay que mandarlo en `null` (si no se manda, el amigo sigue viendo lo último; por eso `hgp` va en `null` al salir del hangar).

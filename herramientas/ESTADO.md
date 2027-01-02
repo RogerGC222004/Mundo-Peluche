@@ -10,6 +10,9 @@ Nada privado aquí (el repo es público): sin correos personales, llaves, IDs de
 - **Ronda 4 (2 ene), paredes, techos y candados:** la cabeza topa al subir (`techoSube`: islas flotantes, casitas, muelle, gradas, pirámide), techo en las cuevas de los planetas y pisos en los edificios de la Luna Neón (`topePl`), el vehículo armado y el ajolote ya no meten a nadie a una casita cerrada, y Cuco empuja de a poquito. Prueba nueva: `test_v324_paredes`.
 - **Ronda 5 (2 ene), viajar, menú y botones:** salir al menú limpia todo, botones solo a tu altura, la bandera te baja del globo, la Dulcería con amigos, dos en Cuco y caer sobre Cuco. Prueba nueva: `test_v324_menu_botones`.
 - **Ronda 6 (2 ene), monedas y premios:** campana, garra, estambres, rueda, baile, cofres del día y cambios de hora, barco, vetas y árboles, y el mapa del tesoro con el inventario lleno. Prueba nueva: `test_v324_premios`.
+- **Ronda 7 (2 ene), cosas que se quedaban raras:** balde olvidado, una pelota para una persona en el Modo libre, caer de la Meseta sin brincos, muñecos en el barco, mascota al volar y gaviotas con el helicóptero. Prueba nueva: `test_v324_lejos`.
+- **Ronda 8 (2 ene):** ver el partido de fútbol de tus amigos desde las gradas (en la misma prueba). Queda pendiente una decisión de Roger sobre el código de progreso.
+- **Pruebas puestas al día:** `test_bl_mp` y `test_cuco_mp` ahora esperan a que la sala esté lista (antes, medio segundo fijo) y `test_v324_vehiculos` mide «menos de 7 segundos» en la moto acuática.
 
 ## Última publicada
 - **v323 PUBLICADA (1 ene 2027, noche; Roger dijo «Publica»):** criaturas con sonidos y nuevos sonidos de premios; cohete con cabina, radio y libro, para ir con amigos; castillo mejorado; sin portales (se viaja con el mapa); acercar y alejar la cámara; tus criaturas ya no te tapan; logros secretos.
