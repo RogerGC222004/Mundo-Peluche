@@ -336,8 +336,11 @@ Ver la sección 14: peces (Tortu y Gavin), minerales y cosas del espacio (Topo y
 | Cofres de los techos de la Luna Neón | 5 en total |
 | Cofres de los lugares de los planetas (v320) | 5 en total |
 | Cofres fijos de la isla | 1 cada uno |
+| Campana de la torre más alta (Trampolines, v324) | 5 boletos por subida: hay que volver a bajar al piso |
 
 Código: `addCoins`, `coinNote`, `adOffer`, `adDoubleBtn`, `ADS`, `shopAdMini`, `arResult`, `cpuCoinK`, `endMini`, `fbEndResult`, `bbmEndFx`, `openChest`, `wrkOpen`, `jiChestOpen`, `tutEnd`, `hOwnerLikes`, `BOT` (botellas), `EV` (eventos), `PCV` (cuevas).
+
+**Arreglos de premios de la v324:** los 7 cofres de una vez al día (isla del tesoro, pirámide, cañón, mina, cristal, templo y gema) recuerdan sus últimos 40 días (`diaYa`, llave `mundoPelucheDiasCofre`); si la hora del teléfono estuvo mal, el barco hundido, las vetas y los árboles de fruta no se quedan bloqueados. La **garra** te da el peluche si sales mientras baja y lo iba a agarrar. En **Estambres enredados** la bolita se para si no la guías 6 segundos. Entrar y salir de la Rueda no cuenta como jugado (12 segundos mínimo). En **Baile**, picar sin que haya flecha corta el combo. Si el **mapa del tesoro** cae al piso por tener el inventario lleno, su cofre lo espera.
 
 ---
 
@@ -611,6 +614,7 @@ Solo el dueño los abre. «Sacar todo» / «Guardar todo»; mantener presionado 
 - Botón fijo 🗺️. Usa toda la pantalla. Los botones dorados son para **viajar** (44 lugares); los muy juntos se agrupan con un número (tocarlo acerca).
 - Al viajar (`teleportTo`) te bajas solo de todo: globo, cohete, avión, camello/juegos del parque, minijuego, arco, y desde v306 también del **coche** (sin animación), la **caña de pescar** se guarda y se corta la **subida al trampolín**. Si agregas algo nuevo en lo que el avatar «queda subido», agrégalo también ahí (prueba `test_v306_viajar`).
 - «Más»: tus casitas, la leyenda y tus banderas. «🌌 Espacio»: mapa del espacio, y «🌙 Lunas ▾»: las dos lunas (sección 18). «📖 Fichas»: el Libro de planetas.
+- **Botones a tu altura (v324):** los de la feria, el parque, la mina, las placas de la CPU, la Isla Selva y el Pico Nevado solo salen si estás a su altura (ya no cayendo del cielo ni desde un techo). Viajar a tu bandera te baja del globo, del cohete o del trampolín. Salir al menú también corta la subida al trampolín y guarda el globo de mano y el paraguas. Mientras compras en la Dulcería, tus amigos te ven en su puerta.
 - En el Modo libre es «Mapa de tu planicie» (tocar = ir ahí).
 - **Acercar y alejar sin tirones (v317, lo vio Roger):** lo fijo del mapa se guarda en cuadritos de 128 píxeles (`MCL`, `mapCuadrito`), en 2 o 3 capas (una por cada acercamiento). Mientras mueves los dedos solo se estiran; donde no alcanzan se ve el mapa completo, menos nítido (`mapFondo`). Al soltar, la capa nítida se pinta por cuadritos, del centro a la orilla, y cada uno sale en cuanto está. Los arbolitos se estampan (`mapArbolitos`: cada color y tamaño se pinta una sola vez). El planeta en 3D de alejar del todo se prepara al abrir el mapa (`globoG`). **Ojo al medir:** el navegador puede guardar lo pintado en un lienzo escondido y pintarlo todo junto al usarlo.
 - Una línea guía con flechitas lleva a la placa de un minijuego si llevas un rato cerca sin pisarla (solo hasta que lo juegues una vez).
@@ -694,6 +698,7 @@ La isla creció en v119 (al doble) y en v271 (otra vez, con la forma que dibujó
 - Tortuga de orejas rojas de peluche, del tamaño de unos 3 coches. Camina en tierra y nada en el agua. **Caben 5 peluches**: el primero que se sube la guía; los demás van sentados en el caparazón.
 - Con un pez en la mano, «Darle el pez a Cuco»: se agacha y se lo come (corazones).
 - En la casita de Tortu hay una pecera con un **mini Cuco**. Logro «Amigo de Cuco».
+- **v324:** si dos se suben al mismo tiempo, uno guía y el otro pasa atrás (`cucoChoca`); si caes del cielo sobre su caparazón, te resbalas a un lado (`cucoSaca`).
 - Código: `CU`, `cucoUpdate`, `feedCuco`, `cucoPresence`. Modelo (v313): `CU_PIEL` (caparazón, panza y piel con huesos, empacados), `cuGeo`, `makeTurtle` (los asientos guardan la altura de la tela: `CU_SEATS`).
 
 ### Montañas, río, mirador, cañón y cascada (el relieve de v119–v120)
